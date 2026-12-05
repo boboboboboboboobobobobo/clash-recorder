@@ -237,3 +237,106 @@ def test_a_support_card_keeps_three_elixir_and_waits_while_the_other_lane_is_cro
     assert advise.r23_support_gate(r.st(5.2), {}, sup())["action"] == "hold" and advise.r23_support_gate(r.st(5.2, t=200.0), {}, sup())["action"] == "play"   # double elixir keeps 2
     d = {"action": "play", "plan": [{"card": "Knight", "slot": 3, "cost": 3, "lane": "left", "to_ref": [150, 620], "why": "1 Giant in the left lane"}]}
     assert advise.r23_support_gate(r.st(3.0), {}, d)["action"] == "play"                           # a defence is never held
+
+
+def test_a_card_that_measurably_loses_more_tower_is_swapped_for_a_better_one_in_hand():
+    """Overnight 2026-12-05: Cannon was the first answer to Barbarians 76 times (543 hp lost on average), Valkyrie 35 times (315)."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    import test_round20 as r
+    barbs = [r.unit(140 + 8 * i, 400 + 6 * i, "Barbarians", tid=10 + i) for i in range(4)]
+    hand = ["Cannon", "Valkyrie", "Musketeer", "Bomber"]
+    state = r.st(7.0, hand=hand, enemies=barbs, t=120.0)
+    old, advise._R24_TABLE = advise._R24_TABLE, {"Barbarians": {
+        "Cannon": {"n": 76, "avg_loss": 543}, "Valkyrie": {"n": 35, "avg_loss": 315}, "Musketeer": {"n": 30, "avg_loss": 741},
+        "Bomber": {"n": 40, "avg_loss": 731}}}
+    try:
+        for bad in ("Cannon", "Bomber", "Musketeer"):
+            plan = {"action": "play", "plan": [{"card": bad, "slot": hand.index(bad), "cost": 3, "lane": "left", "to_ref": [150, 620],
+                                                "why": "4 Barbarians in the left lane"}]}
+            out = advise.r24_learned_gate(state, r.KB, 1.0, {}, plan, [])
+            assert out.get("r24") and out["plan"][0]["card"] == "Valkyrie" and "round 24 learned" in out["plan"][0]["why"], bad
+        good = {"action": "play", "plan": [{"card": "Valkyrie", "slot": 1, "cost": 4, "lane": "left", "to_ref": [150, 620], "why": "4 Barbarians"}]}
+        assert not advise.r24_learned_gate(state, r.KB, 1.0, {}, good, []).get("r24")
+        poor = r.st(3.0, hand=hand, enemies=barbs, t=120.0)                      # Valkyrie (4) is not affordable: the Cannon stays
+        plan = {"action": "play", "plan": [{"card": "Cannon", "slot": 0, "cost": 3, "lane": "left", "to_ref": [150, 620], "why": "4 Barbarians"}]}
+        assert not advise.r24_learned_gate(poor, r.KB, 1.0, {}, plan, []).get("r24")
+        advise._R24_TABLE = {"Barbarians": {"Cannon": {"n": 3, "avg_loss": 900}, "Valkyrie": {"n": 35, "avg_loss": 315}}}
+        assert not advise.r24_learned_gate(state, r.KB, 1.0, {}, plan, []).get("r24")     # 3 episodes are not evidence
+        out = advise.advise(state, r.KB, 1.0, {})                                # whole chain still returns a plan
+        assert out["action"] in ("play", "hold")
+    finally:
+        advise._R24_TABLE = old
+
+
+def test_the_first_answer_meets_the_push_instead_of_waiting_at_the_tower():
+    """Overnight 2026-12-05: Valkyrie dropped 80-160 px behind the push lost 325 hp of tower on average, within 80 px 110."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    import test_round20 as r
+    barbs = [r.unit(160 + 8 * i, 395 + 3 * i, "Barbarians", tid=10 + i) for i in range(4)]         # deepest at y 404
+    st = r.st(7.0, hand=["Cannon", "Valkyrie", "Musketeer", "Bomber"], enemies=barbs, t=120.0)
+
+    def plan(card, y, why="4 Barbarians in the left lane", rule="", lane="left"):
+        return {"action": "play", "plan": [advise._r8_mkplay(1, card, 4.0, lane, 170, y, why, rule, r.WIN, 1.0)]}
+
+    out = advise.r25_meet_gate(st, r.KB, 1.0, plan("Valkyrie", 560))
+    q = out["plan"][0]
+    assert q["r25"] and q["to_ref"] == [170, 474] and q["to_frame"] == advise.to_frame(170, 474, r.WIN, 1.0)       # 404 + 70
+    out = advise.r25_meet_gate(st, r.KB, 1.0, plan("Bomber", 590))
+    assert out["plan"][0]["to_ref"][1] == round(404 + 0.9 * 4.5 * advise.TILE_PX)                                   # inside its range
+    assert not advise.r25_meet_gate(st, r.KB, 1.0, plan("Valkyrie", 485))["plan"][0].get("r25")                    # already close
+    assert not advise.r25_meet_gate(st, r.KB, 1.0, plan("Cannon", 560))["plan"][0].get("r25")                      # a building
+    assert not advise.r25_meet_gate(st, r.KB, 1.0, plan("Valkyrie", 560, rule="r18_kite"))["plan"][0].get("r25")
+    assert not advise.r25_meet_gate(st, r.KB, 1.0, plan("Valkyrie", 560, lane="right"))["plan"][0].get("r25")      # nobody in that lane
+    near = [r.unit(170, 520, "Barbarians", tid=1)]                                                                   # already at the tower
+    assert not advise.r25_meet_gate(r.st(7.0, enemies=near), r.KB, 1.0, plan("Valkyrie", 560))["plan"][0].get("r25")
+
+
+def _r26():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    import test_round20 as r
+    return r
+
+
+def test_the_battle_ram_goes_at_six_elixir_and_the_giant_still_waits():
+    """359 Battle Rams: 807 dealt / 192 lost when sent at 6-7 elixir, 833 / 316 at 7-8, 635 / 194 at 8-9."""
+    r = _r26()
+    hand = ["Bomber", "Battle Ram", "Valkyrie", "Knight"]
+    s = r.st(6.3, hand=hand, t=100.0)
+    s["opponent"] = {"elixir_est": 6.0, "deploys_seen": 6, "last_deploy_t": 80.0, "last_deploy_x": 420, "last_deploy_cost": 3}
+    out = advise.advise(dict(s), r.KB, 1.0, {})
+    assert out["action"] == "play" and out["plan"][0]["card"] == "Battle Ram"
+    advise.R26_GATE = False
+    try:
+        old = advise.advise(dict(s), r.KB, 1.0, {})
+    finally:
+        advise.R26_GATE = True
+    assert old["action"] == "hold" or old["plan"][0]["card"] != "Battle Ram"
+    low = advise.advise(dict(s, elixir=5.4), r.KB, 1.0, {})                    # 5.4 - 4 leaves less than 2
+    assert low["action"] == "hold" or low["plan"][0]["card"] != "Battle Ram"
+
+
+def test_a_win_condition_goes_to_the_lane_with_no_defenders():
+    """Battle Ram into a lane with enemy units on their side: 460 hp of tower (n 68); into an empty lane: 868 (n 271)."""
+    r = _r26()
+    guard = [r.unit(420, 300, "Musketeer", tid=5, vy=0.0)]                      # on their side of the right lane
+    s = r.st(7.0, enemies=guard, t=100.0)
+    ram = {"action": "play", "plan": [r.ram("round 13 tempo: Battle Ram in the right lane")]}
+    out = advise.r26_open_lane(s, r.KB, 1.0, {"push_lane": "right"}, ram)
+    q = out["plan"][0]
+    assert q["r26"] and q["lane"] == "left" and q["to_ref"][0] < 262 and "open lane" in q["why"]
+    assert not advise.r26_open_lane(r.st(7.0, t=100.0), r.KB, 1.0, {}, ram)["plan"][0].get("r26")                  # nobody there: unchanged
+    both = guard + [r.unit(150, 300, "Knight", tid=6, vy=0.0)]
+    assert not advise.r26_open_lane(r.st(7.0, enemies=both, t=100.0), r.KB, 1.0, {}, ram)["plan"][0].get("r26")    # both lanes guarded
+    push = guard + [r.unit(150, 450, "Giant", tid=7)]                                                              # the other lane is being attacked
+    assert not advise.r26_open_lane(r.st(7.0, enemies=push, t=100.0), r.KB, 1.0, {}, ram)["plan"][0].get("r26")
+    s2 = r.st(7.0, enemies=guard, t=100.0)
+    s2["towers"]["enemy_left"] = 0.0                                                                                # that tower is already down
+    assert not advise.r26_open_lane(s2, r.KB, 1.0, {}, ram)["plan"][0].get("r26")
+    knight = {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "right", 412, 500, "1 Giant in the right lane", "", r.WIN, 1.0)]}
+    assert not advise.r26_open_lane(s, r.KB, 1.0, {}, knight)["plan"][0].get("r26")                                 # not a win condition

@@ -592,6 +592,7 @@ def test_a_hand_of_the_original_cards_plays_exactly_like_the_round_5_advisor():
             swarm_value = any(abs(new_v[k] - old_v[k]) > 1e-6 for k in new_v)
         if (key(a) != key(b) and "round 8 late decoy" not in (a.get("why") or "") and not any(u.get("type") in advise.LOCK_TANKS for u in units)
                 and not lone_untyped and not swarm_value and a.get("rule") != "round10_cap_spread"
+                and not a.get("r24") and not any(p.get("r25") for p in a.get("plan", []))   # rounds 24 / 25: learned matchup swap, meet-the-push drop point
                 and not any(p.get("rule") == "r12_late_front" for p in a.get("plan", []))   # round 12: a melee answer to a deep named attacker goes in front of it
                 and not str(a.get("rule") or "").startswith("round13")       # round 13: swarm soak / tempo win condition / counter-push / double-elixir pair
                 and not any(str(p.get("rule") or "").startswith("r18") or "round 18" in (p.get("why") or "") or p["card"] == "Arrows"

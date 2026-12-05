@@ -71,6 +71,7 @@ UNVERIFIED: set = set()      # reward_screen left this set on 2026-12-04: real f
 PLAY_AGAIN_TRIES, PLAY_AGAIN_PATIENCE_S = 3, 20.0   # then fall back to OK
 TAP_BOX = (45, 30)             # half-size (ref px) of the box checked for gem icons around a tap point
 MAX_SAME_TAPS = 4
+FARM_UNKNOWN_S = 180.0       # farm mode: an unrecognised screen stops the run only after this long
 MAX_SAME = {"chest_reveal": 60, "reward_screen": 40}            # a chest needs many taps: its own "did not move on" limit
 OWN_RATE = {"chest_reveal": 30, "reward_screen": 30}     # 2026-12-04: several rewards in a row hit "rate limit 6/min" after six taps and sat there            # taps per minute, counted apart from --max-per-min
 RECOVER_AFTER_S, RECOVER_GAP_S, RECOVER_MAX = 5.0, 4.0, 3    # unknown screen: first recovery tap after, gap between, most taps
@@ -197,7 +198,13 @@ class Autopilot:
             if img is not None and self.save_unknown:
                 self.save_unknown(img, why)
                 self.saved_unknown = True
-        if now - self.unknown_since >= self.unknown_timeout_s:
+        # 2026-12-05 (overnight run): nine stops on "unrecognised screen ... for 20s" right after a Play Again tap (a slow matchmaking / loading
+        # page); each one idled the farm until something restarted it. Nothing is tapped on an unknown screen apart from the safe recovery,
+        # so the farm waits FARM_UNKNOWN_S for it to resolve. A covered window keeps the short limit.
+        limit = self.unknown_timeout_s
+        if self.farm and why.startswith("unrecognised"):
+            limit = max(limit, FARM_UNKNOWN_S)
+        if now - self.unknown_since >= limit:
             return self._stop(f"{why} for {now - self.unknown_since:.0f}s", img)
         return {"result": "skip", "why": why}
 
@@ -382,9 +389,14 @@ def main() -> int:
     def save_unknown(img: Any, why: str) -> None:
         d = ROOT / "state" / "autopilot_unknown"
         d.mkdir(parents=True, exist_ok=True)
-        if len(list(d.glob("*.png"))) < 40:
-            cv2.imwrite(str(d / f"{time.strftime('%Y%m%d-%H%M%S')}.png"), img)
-            log({"event": "saved_unknown", "why": why})
+        old = sorted(d.glob("*.png"))
+        for f in old[:max(0, len(old) - 39)]:       # keep the newest 40 (the folder filled up on 2026-11-26 and nothing was saved after)
+            try:
+                f.unlink()
+            except OSError:
+                pass
+        cv2.imwrite(str(d / f"{time.strftime('%Y%m%d-%H%M%S')}.png"), img)
+        log({"event": "saved_unknown", "why": why})
 
     if a.once:
         if covered():

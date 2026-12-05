@@ -1,0 +1,850 @@
+{
+ "_provenance": "tools/learn_matchups.py: 1294 episodes from 364 archived matches; lane tower health lost in the 20 s after an enemy card reached our half, by our first answer card. Small samples: use n.",
+ "matchups": {
+  "Archers": {
+   "Archers": {
+    "n": 3,
+    "avg_loss": 630,
+    "median_loss": 0
+   },
+   "Arrows": {
+    "n": 10,
+    "avg_loss": 354,
+    "median_loss": 96
+   },
+   "Battle Ram": {
+    "n": 2,
+    "avg_loss": 28,
+    "median_loss": 28
+   },
+   "Bomber": {
+    "n": 12,
+    "avg_loss": 458,
+    "median_loss": 176
+   },
+   "Cannon": {
+    "n": 3,
+    "avg_loss": 174,
+    "median_loss": 113
+   },
+   "Giant": {
+    "n": 2,
+    "avg_loss": 222,
+    "median_loss": 222
+   },
+   "Knight": {
+    "n": 18,
+    "avg_loss": 292,
+    "median_loss": 129
+   },
+   "Mini P.E.K.K.A": {
+    "n": 11,
+    "avg_loss": 341,
+    "median_loss": 134
+   },
+   "Minions": {
+    "n": 1,
+    "avg_loss": 15,
+    "median_loss": 15
+   },
+   "Musketeer": {
+    "n": 5,
+    "avg_loss": 344,
+    "median_loss": 86
+   },
+   "Skeletons": {
+    "n": 3,
+    "avg_loss": 707,
+    "median_loss": 232
+   },
+   "Valkyrie": {
+    "n": 11,
+    "avg_loss": 173,
+    "median_loss": 86
+   }
+  },
+  "Barbarians": {
+   "Arrows": {
+    "n": 11,
+    "avg_loss": 560,
+    "median_loss": 351
+   },
+   "Battle Ram": {
+    "n": 2,
+    "avg_loss": 286,
+    "median_loss": 286
+   },
+   "Bomber": {
+    "n": 40,
+    "avg_loss": 731,
+    "median_loss": 554
+   },
+   "Cannon": {
+    "n": 76,
+    "avg_loss": 543,
+    "median_loss": 432
+   },
+   "Knight": {
+    "n": 29,
+    "avg_loss": 476,
+    "median_loss": 254
+   },
+   "Mini P.E.K.K.A": {
+    "n": 26,
+    "avg_loss": 487,
+    "median_loss": 288
+   },
+   "Musketeer": {
+    "n": 30,
+    "avg_loss": 741,
+    "median_loss": 477
+   },
+   "Skeletons": {
+    "n": 1,
+    "avg_loss": 1053,
+    "median_loss": 1053
+   },
+   "Valkyrie": {
+    "n": 35,
+    "avg_loss": 315,
+    "median_loss": 130
+   }
+  },
+  "Battle Ram": {
+   "Arrows": {
+    "n": 4,
+    "avg_loss": 722,
+    "median_loss": 810
+   },
+   "Bomber": {
+    "n": 3,
+    "avg_loss": 600,
+    "median_loss": 670
+   },
+   "Cannon": {
+    "n": 1,
+    "avg_loss": 147,
+    "median_loss": 147
+   },
+   "Knight": {
+    "n": 2,
+    "avg_loss": 447,
+    "median_loss": 447
+   },
+   "Mini P.E.K.K.A": {
+    "n": 4,
+    "avg_loss": 432,
+    "median_loss": 320
+   },
+   "Musketeer": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Valkyrie": {
+    "n": 3,
+    "avg_loss": 143,
+    "median_loss": 0
+   }
+  },
+  "Bomber": {
+   "Archers": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Battle Ram": {
+    "n": 2,
+    "avg_loss": 196,
+    "median_loss": 196
+   },
+   "Cannon": {
+    "n": 2,
+    "avg_loss": 722,
+    "median_loss": 722
+   },
+   "Giant": {
+    "n": 1,
+    "avg_loss": 1312,
+    "median_loss": 1312
+   },
+   "Knight": {
+    "n": 4,
+    "avg_loss": 162,
+    "median_loss": 84
+   },
+   "Mini P.E.K.K.A": {
+    "n": 1,
+    "avg_loss": 521,
+    "median_loss": 521
+   },
+   "Musketeer": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Skeletons": {
+    "n": 2,
+    "avg_loss": 60,
+    "median_loss": 60
+   },
+   "Valkyrie": {
+    "n": 2,
+    "avg_loss": 228,
+    "median_loss": 228
+   }
+  },
+  "Giant": {
+   "Archers": {
+    "n": 3,
+    "avg_loss": 457,
+    "median_loss": 521
+   },
+   "Arrows": {
+    "n": 10,
+    "avg_loss": 845,
+    "median_loss": 799
+   },
+   "Battle Ram": {
+    "n": 3,
+    "avg_loss": 823,
+    "median_loss": 265
+   },
+   "Bomber": {
+    "n": 13,
+    "avg_loss": 784,
+    "median_loss": 598
+   },
+   "Cannon": {
+    "n": 40,
+    "avg_loss": 500,
+    "median_loss": 264
+   },
+   "Giant": {
+    "n": 2,
+    "avg_loss": 1274,
+    "median_loss": 1274
+   },
+   "Goblin Cage": {
+    "n": 16,
+    "avg_loss": 159,
+    "median_loss": 39
+   },
+   "Knight": {
+    "n": 23,
+    "avg_loss": 617,
+    "median_loss": 348
+   },
+   "Mini P.E.K.K.A": {
+    "n": 36,
+    "avg_loss": 552,
+    "median_loss": 217
+   },
+   "Musketeer": {
+    "n": 10,
+    "avg_loss": 503,
+    "median_loss": 284
+   },
+   "Skeletons": {
+    "n": 4,
+    "avg_loss": 563,
+    "median_loss": 311
+   },
+   "Valkyrie": {
+    "n": 10,
+    "avg_loss": 1011,
+    "median_loss": 826
+   }
+  },
+  "Goblin Brawler": {
+   "Arrows": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 7,
+    "avg_loss": 352,
+    "median_loss": 356
+   },
+   "Cannon": {
+    "n": 2,
+    "avg_loss": 141,
+    "median_loss": 141
+   },
+   "Knight": {
+    "n": 3,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Mini P.E.K.K.A": {
+    "n": 3,
+    "avg_loss": 707,
+    "median_loss": 718
+   },
+   "Musketeer": {
+    "n": 2,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Valkyrie": {
+    "n": 3,
+    "avg_loss": 49,
+    "median_loss": 0
+   }
+  },
+  "Goblin Giant": {
+   "Knight": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Valkyrie": {
+    "n": 1,
+    "avg_loss": 182,
+    "median_loss": 182
+   }
+  },
+  "Goblins": {
+   "Archers": {
+    "n": 9,
+    "avg_loss": 103,
+    "median_loss": 64
+   },
+   "Arrows": {
+    "n": 12,
+    "avg_loss": 297,
+    "median_loss": 26
+   },
+   "Battle Ram": {
+    "n": 3,
+    "avg_loss": 319,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 4,
+    "avg_loss": 204,
+    "median_loss": 57
+   },
+   "Cannon": {
+    "n": 4,
+    "avg_loss": 858,
+    "median_loss": 716
+   },
+   "Giant": {
+    "n": 1,
+    "avg_loss": 79,
+    "median_loss": 79
+   },
+   "Knight": {
+    "n": 11,
+    "avg_loss": 480,
+    "median_loss": 313
+   },
+   "Mini P.E.K.K.A": {
+    "n": 4,
+    "avg_loss": 230,
+    "median_loss": 182
+   },
+   "Musketeer": {
+    "n": 6,
+    "avg_loss": 358,
+    "median_loss": 245
+   },
+   "Skeletons": {
+    "n": 4,
+    "avg_loss": 132,
+    "median_loss": 52
+   },
+   "Spear Goblins": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Valkyrie": {
+    "n": 15,
+    "avg_loss": 122,
+    "median_loss": 46
+   }
+  },
+  "Knight": {
+   "Arrows": {
+    "n": 9,
+    "avg_loss": 415,
+    "median_loss": 460
+   },
+   "Battle Ram": {
+    "n": 2,
+    "avg_loss": 212,
+    "median_loss": 212
+   },
+   "Bomber": {
+    "n": 5,
+    "avg_loss": 394,
+    "median_loss": 504
+   },
+   "Cannon": {
+    "n": 10,
+    "avg_loss": 192,
+    "median_loss": 106
+   },
+   "Knight": {
+    "n": 11,
+    "avg_loss": 245,
+    "median_loss": 46
+   },
+   "Mini P.E.K.K.A": {
+    "n": 21,
+    "avg_loss": 276,
+    "median_loss": 146
+   },
+   "Musketeer": {
+    "n": 3,
+    "avg_loss": 232,
+    "median_loss": 0
+   },
+   "Valkyrie": {
+    "n": 6,
+    "avg_loss": 117,
+    "median_loss": 34
+   }
+  },
+  "Mini P.E.K.K.A": {
+   "Arrows": {
+    "n": 14,
+    "avg_loss": 945,
+    "median_loss": 1100
+   },
+   "Battle Ram": {
+    "n": 3,
+    "avg_loss": 260,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 19,
+    "avg_loss": 589,
+    "median_loss": 446
+   },
+   "Cannon": {
+    "n": 17,
+    "avg_loss": 613,
+    "median_loss": 444
+   },
+   "Goblin Cage": {
+    "n": 2,
+    "avg_loss": 929,
+    "median_loss": 929
+   },
+   "Knight": {
+    "n": 36,
+    "avg_loss": 377,
+    "median_loss": 124
+   },
+   "Mini P.E.K.K.A": {
+    "n": 27,
+    "avg_loss": 427,
+    "median_loss": 0
+   },
+   "Musketeer": {
+    "n": 13,
+    "avg_loss": 232,
+    "median_loss": 40
+   },
+   "Skeletons": {
+    "n": 3,
+    "avg_loss": 881,
+    "median_loss": 646
+   },
+   "Valkyrie": {
+    "n": 18,
+    "avg_loss": 334,
+    "median_loss": 81
+   }
+  },
+  "Minion Horde": {
+   "Archers": {
+    "n": 2,
+    "avg_loss": 347,
+    "median_loss": 347
+   },
+   "Arrows": {
+    "n": 1,
+    "avg_loss": 183,
+    "median_loss": 183
+   },
+   "Bomber": {
+    "n": 2,
+    "avg_loss": 782,
+    "median_loss": 782
+   },
+   "Giant": {
+    "n": 1,
+    "avg_loss": 744,
+    "median_loss": 744
+   },
+   "Knight": {
+    "n": 4,
+    "avg_loss": 233,
+    "median_loss": 224
+   },
+   "Mini P.E.K.K.A": {
+    "n": 1,
+    "avg_loss": 229,
+    "median_loss": 229
+   }
+  },
+  "Minions": {
+   "Archers": {
+    "n": 6,
+    "avg_loss": 98,
+    "median_loss": 30
+   },
+   "Arrows": {
+    "n": 15,
+    "avg_loss": 216,
+    "median_loss": 112
+   },
+   "Battle Ram": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 10,
+    "avg_loss": 525,
+    "median_loss": 272
+   },
+   "Cannon": {
+    "n": 3,
+    "avg_loss": 463,
+    "median_loss": 86
+   },
+   "Giant": {
+    "n": 2,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Guards": {
+    "n": 1,
+    "avg_loss": 3052,
+    "median_loss": 3052
+   },
+   "Knight": {
+    "n": 10,
+    "avg_loss": 211,
+    "median_loss": 166
+   },
+   "Mini P.E.K.K.A": {
+    "n": 4,
+    "avg_loss": 366,
+    "median_loss": 210
+   },
+   "Musketeer": {
+    "n": 18,
+    "avg_loss": 242,
+    "median_loss": 76
+   },
+   "Spear Goblins": {
+    "n": 1,
+    "avg_loss": 1280,
+    "median_loss": 1280
+   },
+   "Valkyrie": {
+    "n": 6,
+    "avg_loss": 330,
+    "median_loss": 126
+   }
+  },
+  "Musketeer": {
+   "Archers": {
+    "n": 1,
+    "avg_loss": 132,
+    "median_loss": 132
+   },
+   "Arrows": {
+    "n": 7,
+    "avg_loss": 387,
+    "median_loss": 226
+   },
+   "Battle Ram": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 12,
+    "avg_loss": 629,
+    "median_loss": 508
+   },
+   "Cannon": {
+    "n": 12,
+    "avg_loss": 782,
+    "median_loss": 706
+   },
+   "Knight": {
+    "n": 11,
+    "avg_loss": 499,
+    "median_loss": 462
+   },
+   "Mini P.E.K.K.A": {
+    "n": 16,
+    "avg_loss": 474,
+    "median_loss": 293
+   },
+   "Musketeer": {
+    "n": 9,
+    "avg_loss": 506,
+    "median_loss": 467
+   },
+   "Skeletons": {
+    "n": 1,
+    "avg_loss": 1259,
+    "median_loss": 1259
+   },
+   "Valkyrie": {
+    "n": 5,
+    "avg_loss": 667,
+    "median_loss": 558
+   }
+  },
+  "P.E.K.K.A": {
+   "Arrows": {
+    "n": 4,
+    "avg_loss": 716,
+    "median_loss": 616
+   },
+   "Battle Ram": {
+    "n": 1,
+    "avg_loss": 195,
+    "median_loss": 195
+   },
+   "Bomber": {
+    "n": 8,
+    "avg_loss": 324,
+    "median_loss": 120
+   },
+   "Cannon": {
+    "n": 15,
+    "avg_loss": 423,
+    "median_loss": 118
+   },
+   "Knight": {
+    "n": 4,
+    "avg_loss": 219,
+    "median_loss": 0
+   },
+   "Mini P.E.K.K.A": {
+    "n": 8,
+    "avg_loss": 530,
+    "median_loss": 241
+   },
+   "Musketeer": {
+    "n": 6,
+    "avg_loss": 495,
+    "median_loss": 336
+   },
+   "Valkyrie": {
+    "n": 5,
+    "avg_loss": 803,
+    "median_loss": 1139
+   }
+  },
+  "Royal Hogs": {
+   "Skeletons": {
+    "n": 1,
+    "avg_loss": 788,
+    "median_loss": 788
+   },
+   "Zap": {
+    "n": 1,
+    "avg_loss": 339,
+    "median_loss": 339
+   }
+  },
+  "Skeleton Army": {
+   "Archers": {
+    "n": 3,
+    "avg_loss": 627,
+    "median_loss": 68
+   },
+   "Arrows": {
+    "n": 3,
+    "avg_loss": 113,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 1,
+    "avg_loss": 28,
+    "median_loss": 28
+   },
+   "Knight": {
+    "n": 6,
+    "avg_loss": 341,
+    "median_loss": 73
+   },
+   "Musketeer": {
+    "n": 2,
+    "avg_loss": 216,
+    "median_loss": 216
+   },
+   "Skeletons": {
+    "n": 3,
+    "avg_loss": 3,
+    "median_loss": 0
+   }
+  },
+  "Skeletons": {
+   "Archers": {
+    "n": 3,
+    "avg_loss": 135,
+    "median_loss": 144
+   },
+   "Arrows": {
+    "n": 15,
+    "avg_loss": 354,
+    "median_loss": 172
+   },
+   "Battle Ram": {
+    "n": 8,
+    "avg_loss": 94,
+    "median_loss": 0
+   },
+   "Bomber": {
+    "n": 10,
+    "avg_loss": 298,
+    "median_loss": 0
+   },
+   "Cannon": {
+    "n": 8,
+    "avg_loss": 81,
+    "median_loss": 0
+   },
+   "Knight": {
+    "n": 6,
+    "avg_loss": 206,
+    "median_loss": 14
+   },
+   "Mini P.E.K.K.A": {
+    "n": 6,
+    "avg_loss": 15,
+    "median_loss": 0
+   },
+   "Musketeer": {
+    "n": 6,
+    "avg_loss": 200,
+    "median_loss": 14
+   },
+   "Skeletons": {
+    "n": 4,
+    "avg_loss": 135,
+    "median_loss": 22
+   },
+   "Valkyrie": {
+    "n": 13,
+    "avg_loss": 196,
+    "median_loss": 0
+   }
+  },
+  "Spear Goblins": {
+   "Arrows": {
+    "n": 10,
+    "avg_loss": 141,
+    "median_loss": 23
+   },
+   "Battle Ram": {
+    "n": 1,
+    "avg_loss": 51,
+    "median_loss": 51
+   },
+   "Bomber": {
+    "n": 4,
+    "avg_loss": 148,
+    "median_loss": 155
+   },
+   "Cannon": {
+    "n": 5,
+    "avg_loss": 166,
+    "median_loss": 153
+   },
+   "Knight": {
+    "n": 9,
+    "avg_loss": 128,
+    "median_loss": 57
+   },
+   "Mini P.E.K.K.A": {
+    "n": 3,
+    "avg_loss": 66,
+    "median_loss": 56
+   },
+   "Musketeer": {
+    "n": 2,
+    "avg_loss": 160,
+    "median_loss": 160
+   },
+   "Valkyrie": {
+    "n": 8,
+    "avg_loss": 61,
+    "median_loss": 23
+   }
+  },
+  "Tombstone": {
+   "Cannon": {
+    "n": 1,
+    "avg_loss": 0,
+    "median_loss": 0
+   },
+   "Giant": {
+    "n": 1,
+    "avg_loss": 87,
+    "median_loss": 87
+   },
+   "Mini P.E.K.K.A": {
+    "n": 2,
+    "avg_loss": 0,
+    "median_loss": 0
+   }
+  },
+  "Valkyrie": {
+   "Arrows": {
+    "n": 6,
+    "avg_loss": 282,
+    "median_loss": 61
+   },
+   "Battle Ram": {
+    "n": 3,
+    "avg_loss": 582,
+    "median_loss": 864
+   },
+   "Bomber": {
+    "n": 14,
+    "avg_loss": 600,
+    "median_loss": 286
+   },
+   "Cannon": {
+    "n": 16,
+    "avg_loss": 457,
+    "median_loss": 16
+   },
+   "Knight": {
+    "n": 14,
+    "avg_loss": 352,
+    "median_loss": 366
+   },
+   "Mini P.E.K.K.A": {
+    "n": 13,
+    "avg_loss": 414,
+    "median_loss": 59
+   },
+   "Musketeer": {
+    "n": 6,
+    "avg_loss": 704,
+    "median_loss": 856
+   },
+   "Valkyrie": {
+    "n": 12,
+    "avg_loss": 246,
+    "median_loss": 42
+   }
+  }
+ }
+}

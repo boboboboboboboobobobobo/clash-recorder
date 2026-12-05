@@ -2791,7 +2791,8 @@ def round8_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out:
     if wcs and r8.get("wc_seen") is None:
         r8["wc_seen"] = now                  # the clock starts when a win condition is first in hand (the bot may start mid-match; names flicker, so it is never reset by a vanishing name)
     wc_clock = max(r8["wc_t"] if r8["wc_t"] is not None else 0.0, r8.get("wc_seen") if r8.get("wc_seen") is not None else now)
-    starving = bool(wcs) and now >= WC_STARVE_S and now - wc_clock >= WC_STARVE_S
+    starve_s = R26_STARVE_S if (R26_GATE and any(s["name"] in R26_FAST_WC for s in wcs)) else WC_STARVE_S      # round 26: the measured card goes sooner
+    starving = bool(wcs) and now >= starve_s and now - wc_clock >= starve_s
 
     # (d) a big tower hit with no answer planned: the best defender now
     if not plan and r8["big_t"] is not None and 0 <= now - r8["big_t"] <= BIG_HIT_WINDOW_S:
@@ -3344,7 +3345,8 @@ def round13_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out
     # (b) tempo win condition (Giant behind a survivor, else in the lane the opponent is not pressuring)
     wcs = [s for s in slots if _r8_is_wc(s["name"], kb) and card_role(s["name"]) == "tank"]
     info_ok = now >= R13_INFO_S or (opp.get("deploys_seen") or 0) >= 2
-    if wcs and info_ok and now >= OPENING_HOLD_S and (last_wc is None or now - last_wc >= R13_WC_GAP_S):
+    fast = R26_GATE and bool(wcs) and min(wcs, key=lambda s: s["cost"])["name"] in R26_FAST_WC
+    if wcs and info_ok and now >= OPENING_HOLD_S and (last_wc is None or now - last_wc >= (R26_GAP_S if fast else R13_WC_GAP_S)):
         w = min(wcs, key=lambda s: s["cost"])
         s_lane = None
         if surv:
@@ -3357,7 +3359,7 @@ def round13_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out
             lane = "left" if (el_ is not None and er_ is not None and el_ < er_ - 0.02) else (other(memory["push_lane"]) if memory.get("push_lane") in ("left", "right") else "right")
         if lane in blocked:
             lane = other(lane) if other(lane) not in blocked and s_lane is None else None
-        spare = R13_WC_SPARE_DOUBLE if (double or s_lane) else R13_WC_SPARE
+        spare = R13_WC_SPARE_DOUBLE if (double or s_lane) else (R26_SPARE if fast else R13_WC_SPARE)
         if lane is not None and elixir + 1e-9 >= w["cost"] + spare:
             if s_lane == lane:
                 su = min((u for u in surv if lane_of(u["x"]) == lane), key=lambda u: u["y"])
@@ -4270,7 +4272,8 @@ def round18_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out
                 ranged = (st["range"] >= 3.0) if st else ("ranged_dps" in (pr.roles or ()))
                 splash = bool(st and st["splash"])
                 dps = (st["dmg"] / max(0.1, st["hit_s"]) * st["n"]) if st else 50.0
-                cands.append(((0 if ranged else (1 if splash else 2)), -dps / max(1.0, sl["cost"]), sl, ranged))
+                # round 26: ranged splash first (359 Battle Rams: Bomber behind it 946 hp of tower, Valkyrie 849, alone 766, Musketeer 747, Knight 720)
+                cands.append(((-1 if (ranged and splash and R26_GATE) else 0 if ranged else (1 if splash else 2)), -dps / max(1.0, sl["cost"]), sl, ranged))
             cands.sort(key=lambda z: (z[0], z[1]))
             floor = 0.0 if push["n"] == 0 else R18_SUPPORT_LEFT2
             regen = 2.0 / 2.8 if now >= DOUBLE_ELIXIR_S else 1.0 / 2.8
@@ -5187,11 +5190,201 @@ def r23_support_gate(state: dict, memory: dict, out: dict, new_answers: list | N
                    + (f" and {n} enemy unit(s) are across the bridge in the other lane" if n else "") + ": hold"}
 
 
+# ---- round 24: learned matchups (2026-12-05, 1294 push episodes from 364 archived matches, tools/learn_matchups.py) -----------------------------------
+# data/learned_matchups.json holds the lane tower health lost in the 20 s after an enemy card reached our half, by our FIRST answer card.
+# Barbarians: Cannon first 76 times (avg 543 lost), Bomber 40 (731), Musketeer 30 (741), Valkyrie 35 (315). Mini P.E.K.K.A: Cannon 613, Bomber 589,
+# Musketeer 232, Valkyrie 334. Giant: Valkyrie 1011, Bomber 784, Cannon 500. When the planned first answer has measurably cost more than another
+# card in hand that is affordable now, the rules run again without the bad card, so the better one goes out with its own placement.
+R24_GATE = True
+R24_MIN_N = 8                   # both cards need this many measured episodes
+R24_MIN_GAIN = 150.0            # the alternative lost at least this much less tower health on average ...
+R24_RATIO = 0.7                 # ... and at most this share of the planned card's loss
+_R24_TABLE: dict | None = None
+
+
+def r24_table() -> dict:
+    global _R24_TABLE
+    if _R24_TABLE is None:
+        try:
+            _R24_TABLE = json.loads((Path(__file__).resolve().parent / "data" / "learned_matchups.json").read_text(encoding="utf-8")).get("matchups") or {}
+        except Exception:       # noqa: BLE001
+            _R24_TABLE = {}
+    return _R24_TABLE
+
+
+def r24_learned_gate(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict, new_answers: list | None = None) -> dict:
+    if not R24_GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    table = r24_table()
+    if not table:
+        return out
+    el = state.get("elixir")
+    if not isinstance(el, (int, float)) or isinstance(el, bool):
+        return out
+    p = out["plan"][0]
+    why, ln, card = str(p.get("why") or ""), p.get("lane"), p.get("card")
+    if not card or ln not in ("left", "right") or "crown tower" in why or why.startswith("OVERRIDE") or any(w in why for w in R23_WORDS):
+        return out
+    group = [u for u in r20_incoming(state, None).get(ln) or [] if u["y"] >= THREAT_Y and u.get("type")]
+    if not group:
+        return out
+    enemy = max((u["type"] for u in group), key=lambda t: float((kb["cards"].get(t) or {}).get("cost") or 3))
+    row = table.get(enemy) or {}
+    mine = row.get(card)
+    if not mine or mine.get("n", 0) < R24_MIN_N:
+        return out
+    known = {}
+    for h in state.get("hand") or []:
+        c = h.get("card")
+        r = row.get(c) if c else None
+        if h.get("state") == "card" and r and r.get("n", 0) >= R24_MIN_N:
+            cost = h.get("cost") if isinstance(h.get("cost"), (int, float)) else (kb["cards"].get(c) or {}).get("cost")
+            known[c] = (r, cost)
+    best = min(((r["avg_loss"], c) for c, (r, cost) in known.items() if isinstance(cost, (int, float)) and cost <= el + 1e-9), default=None)
+    if best is None:
+        return out
+
+    def worse(r: dict) -> bool:
+        return best[0] <= r["avg_loss"] - R24_MIN_GAIN and best[0] <= R24_RATIO * r["avg_loss"]
+
+    if not worse(mine):
+        return out
+    bad = {c for c, (r, _) in known.items() if worse(r)}         # every card in hand the measured best clearly beats (the rules' next pick may be one)
+    answers = memory.get("answers")
+    before = {id(a) for a in answers or []}
+    st2 = dict(state)
+    st2["hand"] = [({"slot": h.get("slot"), "state": "empty"} if h.get("card") in bad else h) for h in state.get("hand") or []]
+    out2 = _advise_r20(st2, kb, frame_scale, memory)
+    if not (isinstance(out2, dict) and out2.get("action") == "play" and out2.get("plan") and out2["plan"][0].get("lane") == ln
+            and out2["plan"][0].get("card") and out2["plan"][0].get("card") not in bad):
+        if answers:
+            for a in [a for a in answers if id(a) not in before]:
+                answers.remove(a)
+        return out
+    if answers and new_answers:
+        for a in new_answers:                                   # the first plan is not made
+            if a in answers:
+                answers.remove(a)
+    memory["r24_swaps"] = int(memory.get("r24_swaps") or 0) + 1
+    plan = [dict(q) for q in out2["plan"]]
+    plan[0]["why"] = (f"round 24 learned: {card} lost {mine['avg_loss']:g} hp on average against {enemy} in {mine['n']} recorded pushes, "
+                      f"{best[1]} {best[0]:g}. ") + str(plan[0].get("why") or "")
+    return {**out2, "plan": plan, "r24": True}
+
+
+# ---- round 26: attack more, into the open lane (2026-12-05, 359 Battle Ram plays in 360 archived matches) ----------------------------------------
+# Enemy lane tower health lost in the 25 s after a Battle Ram, and ours in the same 25 s:
+#   our elixir 6-7 at the play: 807 dealt / 192 lost (n 139)    7-8: 833 / 316 (n 119)    8-9: 635 / 194 (n 75)    9+: 609 / 325 (n 26)
+#   lane with no enemy unit on their side: 868 (n 271)          lane with defenders while the other was empty: 460 (n 68)
+#   an offline count of the opponent's elixir (5 at the start, regeneration, minus typed deploys) did not predict the damage: 0-2: 795, 8-10: 806
+# The ram was sent about once a match. For the measured card only (R26_FAST_WC; Giant and Hog Rider keep their rules, there is no data on them):
+# starvation clock 40 -> 30 s, tempo spare 3 -> 2 (the ram goes at 6 elixir), tempo gap 20 -> 15 s.
+# r26_open_lane: a win condition aimed at a lane that has enemy units on their side goes to the other lane when that one is empty.
+R26_GATE = True
+R26_FAST_WC = {"Battle Ram"}
+R26_STARVE_S = 30.0
+R26_SPARE = 2.0
+R26_GAP_S = 15.0
+
+
+def r26_open_lane(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if not R26_GATE or cl is None or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    p = out["plan"][0]
+    card, ln, win = p.get("card"), p.get("lane"), state.get("window")
+    why = str(p.get("why") or "")
+    if not card or ln not in ("left", "right") or not win or not _r8_is_wc(card, kb) or "behind our surviving" in why or "counter-push" in why:
+        return out
+    ot = other(ln)
+    n = {"left": 0, "right": 0}
+    for u in state.get("enemy_units") or []:
+        if u.get("stale") or not isinstance(u.get("x"), (int, float)) or not isinstance(u.get("y"), (int, float)) or is_ghost(u):
+            continue
+        if u["y"] < RIVER_Y:
+            n[lane_of(u["x"])] += 1
+        elif lane_of(u["x"]) == ot:
+            return out                                           # the other lane is being attacked: the ram there walks into the push
+    towers = state.get("towers") or {}
+    if n[ln] == 0 or n[ot] > 0 or not _r18_alive({"your_" + k[6:]: v for k, v in towers.items() if k.startswith("enemy_")}, ot):
+        return out                                               # the other lane's enemy tower must still stand
+    col, row, src = cl._push_tile(cl.profile(card, kb), ot)
+    col, row = cl.clear_tile(col, row)
+    tx, ty = cl.tile_xy(col, row)
+    q = _r8_mkplay(p["slot"], card, p.get("cost"), ot, tx, ty,
+                   f"round 26 open lane: {n[ln]} enemy unit(s) on their side of the {ln} lane, none in the {ot} lane. " + why, p.get("rule") or "", win, frame_scale)
+    q["r26"] = True
+    if isinstance(memory.get("tank"), dict) and memory["tank"].get("card") == card:
+        memory["tank"]["lane"] = ot
+    if memory.get("push_lane") == ln:
+        memory["push_lane"] = ot
+    rest = [x for x in out["plan"][1:] if x.get("lane") != ln or is_spell_card(x.get("card"))]      # support aimed at the old lane is dropped
+    return {**out, "plan": [q] + rest}
+
+
+# ---- round 25: meet the push, do not wait at the tower (2026-12-05, 870 first answers in the overnight run) ------------------------------------------
+# Lane tower health lost in the 20 s after a push crossed, by where the first answer was dropped (reference y; our tower row is 545):
+#   Knight          470-520: 160 (n 66)    560+: 633 (n 16)      Valkyrie   up to 80 px behind the deepest enemy: 110 (n 42)   80-160 px: 325 (n 90)   560+: 1009
+#   Mini P.E.K.K.A  up to 80 px behind: 284 (n 75)   80-160: 547 (n 55)        Bomber  560+: 520 (n 109)   160+ px behind: 567 (n 73)   470-520: 173 (n 10)
+#   Musketeer       160+ px behind the deepest enemy: 907 (n 16), nearer: about 310
+# A troop dropped at the tower while the push is still at the river lets the push arrive. The first answer now lands at most R25_MELEE_PX
+# (melee) or 0.9 x its range (ranged) behind the deepest attacker, never further forward than R25_MIN_Y (inside the tower's reach) and never
+# further back than the rules chose. Buildings, spells, win conditions, pulls / kites and plays without an attacker in the lane are untouched.
+R25_GATE = True
+R25_MELEE_PX = 70.0
+R25_RANGED_SHARE = 0.9
+R25_MIN_Y = 470.0
+R25_MIN_MOVE = 20.0              # smaller corrections are not worth a different tile
+
+
+def r25_meet_gate(state: dict, kb: dict, frame_scale: float, out: dict) -> dict:
+    if not R25_GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    p = out["plan"][0]
+    card, ln, ref = p.get("card"), p.get("lane"), p.get("to_ref")
+    why, rule = str(p.get("why") or ""), str(p.get("rule") or "")
+    win = state.get("window")
+    if not card or ln not in ("left", "right") or not ref or len(ref) < 2 or not win:
+        return out
+    if is_spell_card(card) or is_building_type(card) or _r8_is_wc(card, kb) or "kite" in rule or "pull" in why or "kite" in why             or "crown tower" in why or why.startswith("OVERRIDE") or any(w in why for w in R23_WORDS):
+        return out
+    st = _r18_stats(card, True)
+    if st is None or st.get("building"):
+        return out
+    group = [u for u in r20_incoming(state, None).get(ln) or [] if u["y"] >= THREAT_Y]
+    if not group:
+        return out
+    deep = max(u["y"] for u in group)
+    limit = R25_MELEE_PX if st["range"] < 3.0 else R25_RANGED_SHARE * st["range"] * TILE_PX
+    ty = float(ref[1])
+    new_y = max(R25_MIN_Y, deep + limit)
+    if cl is not None:                               # never onto a tower's tiles: step forward off the footprint
+        for _ in range(8):
+            if not cl._in_footprint(*_tiles.ref_to_tile(ref[0], new_y)):
+                break
+            new_y -= TILE_PX / 2.0
+        if new_y < R25_MIN_Y or cl._in_footprint(*_tiles.ref_to_tile(ref[0], new_y)):
+            return out
+    if ty - new_y < R25_MIN_MOVE:
+        return out
+    q = dict(p)
+    q["to_ref"] = [ref[0], round(new_y)]
+    q["to_frame"] = to_frame(ref[0], new_y, win, frame_scale)
+    q["why"] = (f"round 25 meet the push: dropped {ty - new_y:.0f} px further forward (the deepest attacker is at y {deep:.0f}, "
+                f"the tower row is {MY_TOWER_Y}). ") + why
+    q["r25"] = True
+    return {**out, "plan": [q] + list(out["plan"][1:])}
+
+
 def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None) -> dict:
     """The play plan for one recorder state: every earlier round (`_advise_r20`), the round 22 lane priority, then the round 21 reserve gate."""
     memory = memory if memory is not None else {}
     before = {id(a) for a in memory.get("answers") or []}
     out = _advise_r20(state, kb, frame_scale, memory)
+    try:
+        new = [a for a in memory.get("answers") or [] if id(a) not in before]
+        out = r24_learned_gate(state, kb, frame_scale, memory, out, new)
+    except Exception as exc:        # noqa: BLE001
+        memory["r24_error"] = repr(exc)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
         out = r22_lane_priority(state, kb, frame_scale, memory, out, new)
@@ -5202,6 +5395,14 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
         out = r23_support_gate(state, memory, out, new)
     except Exception as exc:        # noqa: BLE001
         memory["r23_error"] = repr(exc)
+    try:
+        out = r26_open_lane(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r26_error"] = repr(exc)
+    try:
+        out = r25_meet_gate(state, kb, frame_scale, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r25_error"] = repr(exc)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
         return r21_reserve_gate(state, memory, out, new)

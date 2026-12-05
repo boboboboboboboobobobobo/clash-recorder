@@ -1609,3 +1609,34 @@ Tests: tests/test_live_1204.py (11). Full suite 1365 passed, the 12 known failur
 - Support plays: 6 of 13 'round 18 support' went out at 2.9-4.5 elixir. `advise.r23_support_gate`: a support card leaves 2.5 (2 in double) and is held while enemy units are across the bridge in the other lane; a support in the attacked lane is untouched. Switch `R23_GATE`.
 - Still open: with 3+ enemies on our half the bank was under 2 in 177 of 550 rows (m10 69/159, m11 38/115, m4 35/83).
 - Tests: 1373 passed, the 12 known failures. Not seen live.
+
+## 2026-12-05 overnight run (20:29-09:47, 228 matches: 69 wins, 93 losses, 66 unread of which 46 were 0-3 losses)
+- Win rate by hour: about 45% until 03:00, about 20% after 04:00. Executor timings and recorder frame gaps did not change.
+- Cause: `archive_after_match` ran inside the capture loop and read the whole of timeline.jsonl + units.jsonl + exec_log.jsonl (500 MB by morning) after every match. Delay from the first in-battle frame to the recorder's match start: median 0.2-2.9 s at 22:00-23:00, 13 s at 03:00, 23 s at 09:00 (max 43 s). The bot joined every match that late.
+- Fix: `archive._read_match_tail` reads the match from the end of each file (0.12 s for the latest match against 14.3 s; record counts identical to the stored summaries for m1, m100, m220), exec_log tail 16 MB, and the recorder calls `archive_after_match_async` (background thread).
+- Autopilot: nine stops on "unrecognised screen for 20s" right after a Play Again tap. Farm mode now waits `FARM_UNKNOWN_S` = 180 s (a covered window keeps 20 s). `state/autopilot_unknown` now keeps the newest 40 frames (it had been full since 2026-11-26, so none of last night's screens were saved).
+- Focus: `play_unfocused` fired twice; 37 focus failures, all the 'New notification' toast.
+- tools/sim.py: cost lookup no longer fails on cards missing from cards.json.
+- Not seen live.
+
+## 2026-12-05 round 24: learned matchups, and what the delay numbers say
+- Delay, measured on 848 pushes in the 100 matches before 03:00: with 4+ elixir the first answer came 0.6 s after the crossing (median), p90 3.8 s; slow answers did not lose more tower than fast ones (215 against 265 hp). Executor timings: state age 55 ms, decision 3 ms, drag 350 ms. The delay that cost matches was the late join (fixed above).
+- Troop naming on 46 sampled matches: 16% of tracks never named, 39% of sightings unnamed, time to first name p50 0.35 s / p90 2.8 s. The classifier's refused top guess matched the later name in 40-52% of frames, so lowering the threshold would add wrong names. Left as is.
+- `tools/learn_matchups.py` -> `data/learned_matchups.json`: 1294 push episodes from 364 archived matches; lane tower health lost in 20 s by our first answer card. Barbarians: Valkyrie 315 (n 35), Knight 476, Cannon 543 (n 76, the most used), Bomber 731, Musketeer 741. Mini P.E.K.K.A: Musketeer 232, Valkyrie 334, Knight 377, Bomber 589, Cannon 613. Giant: Cannon 500, Bomber 784, Valkyrie 1011.
+- The base rules pick Valkyrie against Barbarians; the round 18 duel then swaps to Cannon ("destroys 100%, survives") or Bomber. `advise.r24_learned_gate`: when the planned first answer lost 150+ hp more (and 1/0.7 times more) than an affordable card in hand, both with 8+ episodes, the rules run again without the cards the best one clearly beats. Switch `R24_GATE`.
+- Tests: 1376 passed, the 12 known failures. Not seen live. Re-run `python tools/learn_matchups.py` after more matches to refresh the table.
+
+## 2026-12-05 (second pass): tower princess, PC load, placement
+- Enemy tower princess read as a troop: in 38 sampled overnight matches 2502 enemy detections sat inside the enemy tower boxes, 235 named "Musketeer". They flicker (track 1.4 s median, then gone > 1 s, back at the same pixel), so the 3 s stillness clock of `GhostFilter` restarted. Now a spot that was dropped once, or seen a second time within 90 s, is remembered for the match (`GHOST_SPOT_PX`, `GHOST_RETURN_S`), stillness limit 2 s, and the recorder publishes no troop name for an enemy unit while it is inside an enemy tower box. Replay on the sample: 2144 -> 1248 detections published (now unnamed), 0 of 40158 detections outside the boxes dropped.
+- PC load overnight: the recorder console shows 55-69 s pauses after each match by 09:50 (the whole-history read; fixed earlier today, it also parsed about 480 MB of JSON into memory every match). Added `clash_recorder/logrot.py`: at process start timeline / units / events over 64 MB, exec_log over 64 MB, planner_shadow over 32 MB and the console logs over 5 MB move to `<name>.old`.
+- Placement (870 first answers overnight, lane tower loss in 20 s): Knight dropped at y 470-520: 160 (n 66), at y 560+: 633 (n 16); Valkyrie within 80 px of the deepest attacker 110 (n 42), 80-160 px behind 325 (n 90), 560+ 1009 (n 18); Mini P.E.K.K.A within 80 px 284 (n 75), 80-160 px 547 (n 55); Bomber 560+ 520 (n 109), 470-520 173 (n 10); Musketeer 160+ px behind 907 (n 16). `advise.r25_meet_gate`: the first troop answer lands at most 70 px (melee) or 0.9 x range (ranged) behind the deepest attacker, not above y 470, never on a tower tile, never further back than the rules chose. Switch `R25_GATE`. The y buckets come from screen drop points converted with an assumed scale of 1.318; the loss numbers are correlations (a card dropped at the tower is also a late card).
+- Not seen live.
+
+## 2026-12-05 round 26: attack more, into the open lane (359 Battle Ram plays, 360 archived matches)
+- Enemy lane tower health lost in 25 s after a ram / ours in the same 25 s: our elixir 6-7: 807 / 192 (n 139); 7-8: 833 / 316 (n 119); 8-9: 635 / 194 (n 75); 9+: 609 / 325 (n 26).
+- Lane with no enemy unit on their side: 868 (n 271); lane with defenders while the other was empty: 460 (n 68).
+- Support within 6 s: Bomber 946 (n 81), Valkyrie 849 (n 16), none 766 (n 129), Cannon 760, Musketeer 747, Knight 720, Arrows 568.
+- By reason: tempo 1037 / 880, starvation 832, fallback 642, counter-push 537, at the cap 670, behind on crowns 327, "punish: the opponent is drained" 237 (n 17).
+- Opponent elixir, counted offline (5 at the start, regeneration, minus typed deploys): 0-2: 795, 2-4: 632, 4-6: 881, 6-8: 678, 8-10: 806. No relation to the damage, so no rule was built on it.
+- About one ram per match. Changes, for Battle Ram only (`R26_FAST_WC`): starvation clock 40 -> 30 s, tempo spare 3 -> 2 (goes at 6 elixir), tempo gap 20 -> 15 s; support ranking puts ranged splash first; `r26_open_lane` moves a win condition to the other lane when its lane has enemy units on their side and the other has none (not when the other lane is being attacked or its tower is down). Switch `R26_GATE`. Giant / Hog Rider rules unchanged (no data).
+- Tests: 1380 passed + the 12 known failures; test_recorder_speed failed once under load and passes alone. Not seen live.

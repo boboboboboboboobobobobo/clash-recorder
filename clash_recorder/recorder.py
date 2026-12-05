@@ -31,7 +31,7 @@ from .result import you_crowns
 from .deploy import DatasetWriter, deploy_cfg, detect_deploy_clocks
 from .track_typing import TrackTyper
 from .unit_types import UnitTyper
-from .units import OUR_TOWER_GHOST_BOXES, GhostFilter, UnitSmoother, clock_disk_in_crop, clock_on_unit, filter_static, ground_point, unit_crop
+from .units import GHOST_BUILDINGS, OUR_TOWER_GHOST_BOXES, GhostFilter, UnitSmoother, clock_disk_in_crop, clock_on_unit, filter_static, ground_point, unit_crop
 from .tracker import HandTracker, StickyNames, median, vote_name
 from . import vision as v
 
@@ -481,6 +481,10 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
     events_path = out_dir / "events.jsonl"
     timeline_path = out_dir / "timeline.jsonl"
     units_path = out_dir / "units.jsonl"
+    from .logrot import rotate_if_big
+    for _p in (events_path, timeline_path, units_path):      # finished matches are already in state/matches/
+        if rotate_if_big(_p, 64):
+            print(f"{_p.name} was over 64 MB: moved to {_p.name}.old", flush=True)
     last_units_log = 0.0
     ends_dir = out_dir / "ends"
     ends_dir.mkdir(exist_ok=True)
@@ -864,6 +868,8 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                     if track_typing is not None:
                         for d in reading.units:
                             d.update(track_typing.public(d, t))      # type / type_p / candidates / coarse / track id / age / velocity
+                            if d.get("tower_box") and d.get("team") == "enemy" and d.get("type") not in GHOST_BUILDINGS:
+                                d["type"], d["type_p"] = None, 0.0   # 2026-12-05: the enemy tower princess was published as "Musketeer"
                         reading.units[:] = [d for d in reading.units if not enemy_ghost_on_our_tower(d)]
                     if opp is not None and t - opp_fed_t >= OPP_FEED_S:
                         opp_fed_t = t
@@ -1003,8 +1009,8 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                         _say(f"match {match_no} ended after {round(last_hud_t - match_start, 1)} s"
                              f" (crowns read: {crowns})")
                         try:
-                            from .archive import archive_after_match
-                            archive_after_match(out_dir, run_id, match_no, cfg)
+                            from .archive import archive_after_match_async
+                            archive_after_match_async(out_dir, run_id, match_no, cfg, lambda exc: _log_error(out_dir, exc))
                         except Exception as exc:  # sorting must never stop the recorder
                             _log_error(out_dir, exc)
                         match_start = None

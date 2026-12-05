@@ -64,6 +64,72 @@ def _read_jsonl(path: Path) -> list[dict]:
     return out
 
 
+TAIL_CHUNK = 4 * 1024 * 1024
+
+
+def _read_match_tail(path: Path, run: str, match: int) -> list[dict]:
+    """The records of one match, read from the END of an append-only .jsonl (2026-12-05: the overnight run 213230 had 500 MB of timeline +
+    units; reading them whole after every match blocked the recorder 20+ s and the next match was joined 13-23 s late). Reads backwards in
+    chunks and stops at the first record of an earlier match or another run."""
+    out: list[dict] = []
+    if not path.exists():
+        return out
+    with path.open("rb") as f:
+        f.seek(0, 2)
+        pos, carry, done = f.tell(), b"", False
+        while pos > 0 and not done:
+            n = min(TAIL_CHUNK, pos)
+            pos -= n
+            f.seek(pos)
+            buf = f.read(n) + carry
+            lines = buf.split(b"\n")
+            if pos > 0:
+                carry, lines = lines[0], lines[1:]          # the first piece may be half a line: keep it for the next chunk
+            else:
+                carry = b""
+            for raw in reversed(lines):
+                raw = raw.strip()
+                if not raw:
+                    continue
+                try:
+                    obj = json.loads(raw.decode("utf-8", "replace"))
+                except ValueError:
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                if _is_match(obj, run, match):
+                    out.append(obj)
+                    continue
+                r, m = obj.get("run"), obj.get("match")
+                # an earlier match of this run always ends the search; another run's line only once ours were found (a restarted
+                # recorder appends its own run after them)
+                if (r == run and isinstance(m, int) and m < match) or (out and r is not None and r != run):
+                    done = True
+                    break
+    out.reverse()
+    return out
+
+
+def _read_tail_bytes(path: Path, nbytes: int) -> list[dict]:
+    """The last `nbytes` of a .jsonl (exec_log: one match is about 80 kB)."""
+    out: list[dict] = []
+    if not path.exists():
+        return out
+    with path.open("rb") as f:
+        f.seek(0, 2)
+        size = f.tell()
+        f.seek(max(0, size - nbytes))
+        lines = f.read().split(b"\n")
+    for raw in lines[1 if size > nbytes else 0:]:
+        try:
+            obj = json.loads(raw.decode("utf-8", "replace"))
+        except ValueError:
+            continue
+        if isinstance(obj, dict):
+            out.append(obj)
+    return out
+
+
 def _is_match(rec: dict, run: str, match: int) -> bool:
     return rec.get("run") == run and rec.get("match") == match
 
@@ -233,8 +299,9 @@ def archive_match(state_dir: Path, run: str, match: int, cfg: Optional[dict] = N
     data = data or {}
 
     def get(key: str) -> list[dict]:
-        recs = data[key] if key in data else _read_jsonl(state_dir / f"{key}.jsonl")
-        return [r for r in recs if _is_match(r, run, match)]
+        if key not in data:
+            return _read_match_tail(state_dir / f"{key}.jsonl", run, match)
+        return [r for r in data[key] if _is_match(r, run, match)]
 
     events = get("events")
     start = next((r for r in events if r.get("type") == "match_start"), None)
@@ -242,7 +309,7 @@ def archive_match(state_dir: Path, run: str, match: int, cfg: Optional[dict] = N
     if end is None:
         return None
     timeline, units = get("timeline"), get("units")
-    exec_log = data["exec_log"] if "exec_log" in data else _read_jsonl(state_dir / "exec_log.jsonl")
+    exec_log = data["exec_log"] if "exec_log" in data else _read_tail_bytes(state_dir / "exec_log.jsonl", 16 * 1024 * 1024)
     frames = _pick_frames(state_dir / "ends", run, match)
     seen = _read_frames(frames, cfg)
     res = decide_result(end, timeline, seen["you_popup"], end.get("duration_s"), seen)
@@ -336,3 +403,19 @@ def archive_after_match(out_dir: Path, run: str, match: int, cfg: Optional[dict]
     s = archive_match(out_dir, run, match, cfg)
     rebuild_index(out_dir)
     return s
+
+
+def archive_after_match_async(out_dir: Path, run: str, match: int, cfg: Optional[dict] = None, on_error=None):
+    """The recorder's hook: the same work on a background thread, so the capture loop never waits for it."""
+    import threading
+
+    def work() -> None:
+        try:
+            archive_after_match(out_dir, run, match, cfg)
+        except Exception as exc:        # noqa: BLE001
+            if on_error is not None:
+                on_error(exc)
+
+    t = threading.Thread(target=work, name=f"archive-m{match}", daemon=True)
+    t.start()
+    return t

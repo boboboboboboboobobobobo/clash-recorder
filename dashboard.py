@@ -89,6 +89,11 @@ class Supervisor:
                     return ("another recorder is already writing state/latest.json (not started by this panel). "
                             "Close it first, otherwise two recorders fight over the file")
             STATE.mkdir(exist_ok=True)
+            try:
+                from clash_recorder.logrot import rotate_if_big
+                rotate_if_big(STATE / f"{name}_stdout.log", 5)
+            except Exception:       # noqa: BLE001
+                pass
             out = open(STATE / f"{name}_stdout.log", "ab")
             self.procs[name] = subprocess.Popen(self._cmd(name), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
                                                 creationflags=CREATE_NEW_CONSOLE)

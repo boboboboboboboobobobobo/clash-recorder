@@ -106,7 +106,7 @@ def simulate(rows: list[dict], units: dict, deploys: list[dict], deck: list[str]
             continue
         last_batch = t
         for p in fresh:
-            cost = kb["cards"][p["card"]]["cost"]
+            cost = (kb["cards"].get(p["card"]) or {}).get("cost", p.get("cost") or 0.0)      # draft cards (Battle Ram) are not in cards.json
             if cost > elixir + 1e-9:
                 continue
             plays.append({"t": t, "card": cyc.play(p["slot"]), "elixir_before": elixir, "cost": cost,

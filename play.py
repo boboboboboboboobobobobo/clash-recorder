@@ -763,6 +763,12 @@ def read_state(latest: Path) -> Optional[dict]:
 
 
 def main() -> int:
+    try:
+        from clash_recorder.logrot import rotate_if_big
+        rotate_if_big(ROOT / "state" / "exec_log.jsonl", 64)
+        rotate_if_big(ROOT / "state" / "planner_shadow.jsonl", 32)
+    except Exception:       # noqa: BLE001
+        pass
     ap = argparse.ArgumentParser(description="Fast executor for Training Camp and friendly battles.")
     ap.add_argument("--mode", choices=["training", "friendly", "bots"], required=True,
                     help="your statement of what kind of battle this is (training camp, a friendly, or low-trophy "

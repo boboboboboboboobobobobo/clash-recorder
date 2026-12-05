@@ -573,3 +573,74 @@ def test_a_row_of_reward_pages_is_tapped_through_without_the_shared_rate_limit()
     assert not p.stopped
     assert len(be.clicks) >= 15               # was 6 (the shared 6-per-minute limit)
     assert autopilot.OWN_RATE["reward_screen"] == 30 and autopilot.ACT_SCREENS["reward_screen"] == 1.5
+
+
+def test_the_farm_waits_three_minutes_on_an_unrecognised_screen_before_stopping():
+    """Overnight 2026-12-05: nine stops 20 s after a Play Again tap; each idled the farm."""
+    p, be, *_ = make(np.zeros((868, 524, 3), np.uint8), unknown_timeout_s=20.0, farm=True)
+    t = 0.0
+    while t < 170.0 and not p.stopped:
+        p.tick(t)
+        t += 1.0
+    assert not p.stopped
+    while t < 200.0 and not p.stopped:
+        p.tick(t)
+        t += 1.0
+    assert p.stopped and "unrecognised" in p.stop_reason
+    q, *_ = make(np.zeros((868, 524, 3), np.uint8), unknown_timeout_s=20.0)          # not farming: the short limit
+    for i in range(25):
+        q.tick(float(i))
+    assert q.stopped
+
+
+def test_a_match_is_read_from_the_end_of_a_long_log(tmp_path):
+    """Overnight 2026-12-05: reading 500 MB of history after every match blocked the recorder 20 s."""
+    import json
+    from clash_recorder import archive as A
+    f = tmp_path / "timeline.jsonl"
+    rows = []
+    for m in range(1, 60):
+        rows += [{"run": "r", "match": m, "t": i, "pad": "x" * 200} for i in range(40)]
+        rows.append({"run": "r", "note": "between matches"})
+    rows += [{"run": "r", "match": 60, "t": 0}]                                      # the next match has already started
+    f.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+    old_chunk, A.TAIL_CHUNK = A.TAIL_CHUNK, 3000                                     # several chunks, lines cut at the edges
+    try:
+        for m in (59, 30, 1):
+            got = A._read_match_tail(f, "r", m)
+            assert got == [r for r in A._read_jsonl(f) if A._is_match(r, "r", m)] and len(got) == 40
+        assert A._read_match_tail(f, "r", 61) == [] and A._read_match_tail(tmp_path / "none.jsonl", "r", 1) == []
+    finally:
+        A.TAIL_CHUNK = old_chunk
+
+
+def test_big_logs_are_rotated_and_small_ones_left(tmp_path):
+    from clash_recorder.logrot import rotate_if_big
+    big, small = tmp_path / "units.jsonl", tmp_path / "events.jsonl"
+    big.write_bytes(b"x" * (2 * 1024 * 1024))
+    small.write_bytes(b"y" * 1000)
+    (tmp_path / "units.jsonl.old").write_bytes(b"previous")
+    assert rotate_if_big(big, 1) and not rotate_if_big(small, 1) and not rotate_if_big(tmp_path / "missing.jsonl", 1)
+    assert not big.exists() and (tmp_path / "units.jsonl.old").stat().st_size == 2 * 1024 * 1024 and small.exists()
+
+
+def test_a_flickering_tower_decoration_is_remembered_for_the_match():
+    """Overnight 2026-12-05: the enemy tower princess came back at the same pixel every few seconds and was named Musketeer."""
+    from clash_recorder.units import GhostFilter
+    g = GhostFilter()
+    spot = {"team": "enemy", "x": 150.0, "y": 186.0}
+    shown = 0
+    t = 0.0
+    for burst in range(6):                              # 1.2 s visible, 2 s gone, six times
+        for i in range(6):
+            shown += len(g.update(t, [dict(spot)]))
+            t += 0.2
+        for i in range(10):
+            g.update(t, [])
+            t += 0.2
+    assert shown <= 7                                   # the first burst only; later ones are dropped at once
+    walker = [{"team": "enemy", "x": 160.0, "y": 200.0 + 6 * i} for i in range(8)]     # a troop walking out of the box is never dropped
+    assert all(len(g.update(100 + 0.2 * i, [dict(u)])) == 1 for i, u in enumerate(walker))
+    assert len(g.update(200.0, [{"team": "enemy", "x": 300.0, "y": 400.0}])) == 1
+    g.reset()
+    assert len(g.update(0.0, [dict(spot)])) == 1        # a new match starts clean

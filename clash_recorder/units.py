@@ -362,7 +362,13 @@ class UnitSmoother:
 # Enemy tower plates and sprites in reference px: tiles.TOWER_SPRITES widened upwards to include the HP plate. A troop never stands still
 # inside its OWN tower sprite for seconds: it walks away after its 1-2 s deploy delay.
 ENEMY_TOWER_GHOST_BOXES = ((133, 136, 198, 232), (385, 136, 444, 232), (245, 60, 339, 194))   # lower 20 px left out: troops are deployed there
-GHOST_STILL_S = 3.0           # stationary this long inside such a box = decoration
+GHOST_STILL_S = 2.0           # stationary this long inside such a box = decoration (3.0 until 2026-12-05)
+# 2026-12-05 (overnight run, 38 sampled matches): 2502 enemy detections sat inside the enemy tower boxes, 235 of them named "Musketeer" (the
+# tower princess). They flicker: a track lasted 1.4 s (median), vanished for more than GHOST_GAP_S and came back at the same pixel, so the
+# 3 s clock restarted every time and almost none was dropped. A spot that was dropped once, or that shows up a second time after a gap,
+# is now remembered for the rest of the match and dropped at once.
+GHOST_SPOT_PX = 5.0           # a detection this close to a remembered spot is the same decoration
+GHOST_RETURN_S = 90.0         # a second appearance at the same pixel within this long confirms the spot
 GHOST_MOVE_PX = 3.5
 GHOST_GAP_S = 1.0             # the same spot may be missing this long (badge covered) without restarting the clock
 GHOST_BUILDINGS = {"Tombstone", "Cannon", "Goblin Cage", "Goblin Hut", "Barbarian Hut", "Furnace", "Tesla", "Inferno Tower", "Bomb Tower",
@@ -384,13 +390,20 @@ class GhostFilter:
     def __init__(self, boxes=ENEMY_TOWER_GHOST_BOXES, still_s: float = GHOST_STILL_S, team: str = "enemy") -> None:
         self.boxes, self.still_s, self.team = boxes, still_s, team
         self.cands: list[dict[str, Any]] = []
+        self.past: list[dict[str, Any]] = []         # spots whose candidate expired (seen once, briefly)
+        self.spots: list[tuple] = []                 # confirmed decoration spots, kept for the match
         self.dropped = 0
         self.seen = 0
 
     def reset(self) -> None:
         self.cands = []
+        self.past = []
+        self.spots = []
         self.dropped = 0
         self.seen = 0
+
+    def _near(self, u: dict[str, Any], x: float, y: float) -> bool:
+        return abs(x - u["x"]) <= GHOST_SPOT_PX and abs(y - u["y"]) <= GHOST_SPOT_PX
 
     def _in_box(self, u: dict[str, Any]) -> bool:
         return any(x0 <= u["x"] <= x1 and y0 <= u["y"] <= y1 for x0, y0, x1, y1 in self.boxes)
@@ -406,23 +419,38 @@ class GhostFilter:
             if not self._in_box(u) or u.get("type") in GHOST_BUILDINGS:
                 out.append(u)
                 continue
+            u["tower_box"] = True                    # the recorder publishes no troop name for it while it is in there
+            if any(self._near(u, x, y) for x, y in self.spots):
+                self.dropped += 1
+                continue
             c = next((c for c in self.cands if abs(c["x"] - u["x"]) <= GHOST_MOVE_PX and abs(c["y"] - u["y"]) <= GHOST_MOVE_PX
                       and t - c["last_t"] <= GHOST_GAP_S), None)
             if c is None:
+                back = next((q for q in self.past if self._near(u, q["x"], q["y"]) and t - q["last_t"] <= GHOST_RETURN_S), None)
+                if back is not None:                 # the same pixel again after a gap: a troop does not do that
+                    self.spots.append((back["x"], back["y"]))
+                    self.dropped += 1
+                    continue
                 c = {"x": u["x"], "y": u["y"], "first_t": t, "last_t": t}
                 self.cands.append(c)
             c["last_t"] = t
             touched.add(id(c))
             if t - c["first_t"] >= self.still_s:
+                if not any(abs(c["x"] - x) <= GHOST_SPOT_PX and abs(c["y"] - y) <= GHOST_SPOT_PX for x, y in self.spots):
+                    self.spots.append((c["x"], c["y"]))
                 self.dropped += 1
                 continue
             out.append(u)
+        gone = [c for c in self.cands if t - c["last_t"] > GHOST_GAP_S]
+        # only a candidate that stood still for a moment is remembered (a troop walking through leaves one frame per pixel)
+        self.past = [q for q in self.past if t - q["last_t"] <= GHOST_RETURN_S] + [c for c in gone if c["last_t"] - c["first_t"] >= 0.4]
         self.cands = [c for c in self.cands if t - c["last_t"] <= GHOST_GAP_S]
         return out
 
     @property
     def ghosts(self) -> list[tuple]:
-        return [(round(c["x"]), round(c["y"]), round(c["first_t"], 1)) for c in self.cands if c["last_t"] - c["first_t"] >= self.still_s]
+        live = [(round(c["x"]), round(c["y"]), round(c["first_t"], 1)) for c in self.cands if c["last_t"] - c["first_t"] >= self.still_s]
+        return live + [(round(x), round(y), 0.0) for x, y in self.spots if not any(abs(x - g[0]) <= 6 and abs(y - g[1]) <= 6 for g in live)]
 
 
 # ---------------------------------------------------------------------------------------------------------------------
