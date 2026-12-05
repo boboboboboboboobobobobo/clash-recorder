@@ -125,6 +125,7 @@ def type_cards(kb: dict | None = None) -> dict[str, tuple[float, int]]:
 
 SPRITE_FAMILIES = ({"Skeletons", "Skeleton Army"}, {"Goblins", "Spear Goblins", "Goblin Gang"}, {"Minions", "Minion Horde"})
 RECENT_CARD_S = 8.0
+RECENT_PLAYS_S = 15.0
 SWARM_OF = {"Skeletons": "Skeleton Army", "Minions": "Minion Horde", "Goblins": "Goblin Gang"}
 
 
@@ -197,6 +198,7 @@ class OpponentModel:
     detected_cost: float = 0.0        # elixir the detections asked for before the cap
     ignored_births: int = 0           # tracks that were not charged (our half, tower sprite, spawner)
     merged: int = 0                   # groups recognised as a card charged moments ago (DUP_S) and not charged again
+    retyped: int = 0                  # deploys charged by head count whose cost was corrected once the troop was named
 
     def __post_init__(self) -> None:
         self.mid = self.lo = self.hi = self.start
@@ -412,7 +414,35 @@ class OpponentModel:
                 self._spend(g[0]["t"], len(g), sum(i["x"] for i in g) / len(g), sum(i["y"] for i in g) / len(g), [i["type"] for i in g],
                             [i["id"] for i in g])
             self.pending = []
+        self._retype(t)
         return self.deploys[before:]
+
+    # 2026-12-05 (overnight run, 934 deploys in 76 matches): 69 % had a card name when they were charged, another 11 % got one on a nearby unit
+    # within 6 s (median 2.4 s later), 21 % never. A deploy charged by head count (1 unit = 3 elixir ...) keeps that guess for good, so the
+    # estimate stays wrong after the troop is named. While its tracks are remembered, the charge is corrected to the named card's cost.
+    RETYPE_S = 8.0
+
+    def _retype(self, t: float) -> None:
+        by_id = {tr["id"]: tr for tr in self.tracks}
+        for d in reversed(self.deploys):
+            if t - BADGE_DELAY_S - d["t"] > self.RETYPE_S:
+                break
+            if d.get("typed") or d.get("over_budget"):
+                continue
+            types = [by_id[m]["type"] for m in d.get("_members") or [] if m in by_id and by_id[m].get("type")]
+            if self.pool:
+                types = [resolve_family(tt, d["units"], self.pool) for tt in types]
+            cost = group_cost(types, self.table)
+            if cost is None:
+                continue
+            diff = d["assumed_cost"] - cost                 # positive: they spent less than charged -> give it back
+            self.mid = min(self.cap, max(0.0, self.mid + diff))
+            self.lo = min(self.cap, max(0.0, self.lo + (d["assumed_cost"] + 1.0 - cost)))
+            self.hi = min(self.cap, max(0.0, self.hi + (1.0 - cost)))
+            self.charged -= diff
+            self.detected_cost -= diff
+            d.update(assumed_cost=cost, typed=True, types=sorted(set(types)), retyped=True)
+            self.retyped += 1
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -425,6 +455,10 @@ class OpponentModel:
             "last_deploy_cost": self.deploys[-1]["assumed_cost"] if self.deploys else None,
             "over_budget": self.over_budget,
             "merged": self.merged,
+            "retyped": self.retyped,
+            # 2026-12-05: what they played in the last RECENT_PLAYS_S seconds, for the attack rule (advise round 27) and the panel
+            "recent": [{"t": d["t"], "x": d["x"], "cost": d["assumed_cost"], "typed": d["typed"], "card": (d["types"][0] if len(d["types"]) == 1 else None)}
+                       for d in self.deploys if self.last_t is not None and self.last_t - d["t"] <= RECENT_PLAYS_S],
             "charged": round(self.charged, 1),
             "basis": "tracked units (type voted per track), per-type card costs, untyped by group size; spend capped by what regeneration "
                      "allowed (over_budget counts the deployments that exceeded it and re-synced the estimate)",

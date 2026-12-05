@@ -1640,3 +1640,18 @@ Tests: tests/test_live_1204.py (11). Full suite 1365 passed, the 12 known failur
 - Opponent elixir, counted offline (5 at the start, regeneration, minus typed deploys): 0-2: 795, 2-4: 632, 4-6: 881, 6-8: 678, 8-10: 806. No relation to the damage, so no rule was built on it.
 - About one ram per match. Changes, for Battle Ram only (`R26_FAST_WC`): starvation clock 40 -> 30 s, tempo spare 3 -> 2 (goes at 6 elixir), tempo gap 20 -> 15 s; support ranking puts ranged splash first; `r26_open_lane` moves a win condition to the other lane when its lane has enemy units on their side and the other has none (not when the other lane is being attacked or its tower is down). Switch `R26_GATE`. Giant / Hog Rider rules unchanged (no data).
 - Tests: 1380 passed + the 12 known failures; test_recorder_speed failed once under load and passes alone. Not seen live.
+
+## 2026-12-05 (d) - attack by what the opponent just played
+
+Measured on the overnight data (359 Battle Ram plays, 447 enemy deploys replayed):
+- Enemy plays named when charged: 69 %. Named within a few seconds after: +11 %. Never named: about 21 %. Spells are not seen at all.
+- Ram damage in 25 s: 965 when the opponent played nothing in the last 10 s, 608 after they played 6+ elixir,
+  391-464 when they had just played in the ram's lane, 887 when they had not.
+
+Changes:
+- `opponent.py`: `_retype` corrects a play's cost once its troop is named (81 % named after replay); snapshot gains `recent` (last 15 s of plays) and `retyped`.
+- `advise.py` round 27: the ram switches lane when the opponent played only in its lane in the last 10 s; otherwise it waits for 8 s
+  without an enemy play (at most 10 s, never at 9+ elixir). Defence plays are never held.
+- Tests: two in `tests/test_live_1204.py`.
+
+Not seen in a live game yet. Recognition is not perfect and cannot be made so from the screen alone.

@@ -5321,6 +5321,87 @@ def r26_open_lane(state: dict, kb: dict, frame_scale: float, memory: dict, out: 
     return {**out, "plan": [q] + rest}
 
 
+# ---- round 27: attack by what the opponent just played (2026-12-05, the same 359 Battle Ram plays) ------------------------------------------------
+# Enemy tower health lost in 25 s after a ram / ours, by the opponent's deploys the recorder saw before it:
+#   nothing played in the last 10 s: 965 / 231 (n 128)        6+ elixir played in the last 10 s: 608 / 381 (n 52)
+#   last play 8+ s ago: about 930 / 230 (n 151)               last play under 8 s ago: about 640 / 250 (n 208)
+#   they played in the ram's lane in the last 10 s: 391-464 (n 98)     nothing in that lane: 887 (n 261)
+# So against these opponents the ram lands when they are quiet and where they have not just put troops; "they spent, so attack" loses
+# (their troops are on the field). The opponent model now publishes its last 15 s of plays (`recent`).
+#   - they played in the ram's lane in the last R27_LANE_S and not in the other: the ram goes to the other lane
+#   - else any play in the last R27_QUIET_S: the ram waits (at most R27_MAX_WAIT_S, never at R27_CAP elixir)
+R27_GATE = True
+R27_LANE_S = 10.0
+R27_QUIET_S = 8.0
+R27_MAX_WAIT_S = 10.0
+R27_CAP = 9.0
+
+
+def _r27_move(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict, ot: str, note: str, tag: str) -> dict:
+    p = out["plan"][0]
+    ln, card = p["lane"], p["card"]
+    col, row, _src = cl._push_tile(cl.profile(card, kb), ot)
+    col, row = cl.clear_tile(col, row)
+    tx, ty = cl.tile_xy(col, row)
+    q = _r8_mkplay(p["slot"], card, p.get("cost"), ot, tx, ty, note + str(p.get("why") or ""), p.get("rule") or "", state["window"], frame_scale)
+    q[tag] = True
+    if isinstance(memory.get("tank"), dict) and memory["tank"].get("card") == card:
+        memory["tank"]["lane"] = ot
+    if memory.get("push_lane") == ln:
+        memory["push_lane"] = ot
+    rest = [x for x in out["plan"][1:] if x.get("lane") != ln or is_spell_card(x.get("card"))]      # support aimed at the old lane is dropped
+    return {**out, "plan": [q] + rest}
+
+
+def r27_opponent_plays(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict, saved: dict | None = None) -> dict:
+    if not R27_GATE or cl is None or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        memory.pop("r27_since", None)
+        return out
+    p = out["plan"][0]
+    card, ln, why = p.get("card"), p.get("lane"), str(p.get("why") or "")
+    now, el = state.get("t"), state.get("elixir")
+    if (card not in R26_FAST_WC or ln not in ("left", "right") or not state.get("window") or "behind our surviving" in why or "counter-push" in why
+            or why.startswith("OVERRIDE") or not isinstance(now, (int, float)) or not isinstance(el, (int, float))):
+        return out
+    recent = [d for d in (state.get("opponent") or {}).get("recent") or []
+              if isinstance(d.get("t"), (int, float)) and isinstance(d.get("x"), (int, float)) and now - d["t"] >= -1.5]
+    if not recent:
+        memory.pop("r27_since", None)
+        return out
+    ot = other(ln)
+    spent = {"left": 0.0, "right": 0.0}
+    for d in recent:
+        if now - d["t"] <= R27_LANE_S:
+            spent[lane_of(d["x"])] += float(d.get("cost") or 0.0)
+    quiet = min(now - d["t"] for d in recent)
+    towers = state.get("towers") or {}
+    other_ok = (_r18_alive({"your_" + k[6:]: v for k, v in towers.items() if k.startswith("enemy_")}, ot)
+                and not any(not u.get("stale") and isinstance(u.get("y"), (int, float)) and isinstance(u.get("x"), (int, float))
+                            and u["y"] >= RIVER_Y and lane_of(u["x"]) == ot for u in state.get("enemy_units") or []))
+    if spent[ln] > 0 and spent[ot] <= 0 and other_ok and not p.get("r26"):
+        memory.pop("r27_since", None)
+        return _r27_move(state, kb, frame_scale, memory, out, ot,
+                         f"round 27: the opponent played {spent[ln]:g} elixir in the {ln} lane in the last {R27_LANE_S:g} s and nothing in the {ot} lane. ", "r27")
+    if quiet < R27_QUIET_S and el < R27_CAP:
+        since = memory.setdefault("r27_since", now)
+        if now - since <= R27_MAX_WAIT_S:
+            for k, v in (saved or {}).items():                  # the ram was not played: its clocks go back
+                tgt = memory.get(k[0]) if isinstance(k, tuple) else None
+                if isinstance(k, tuple) and isinstance(tgt, dict):
+                    tgt[k[1]] = v
+                elif not isinstance(k, tuple):
+                    if v is None:
+                        memory.pop(k, None)
+                    else:
+                        memory[k] = v
+            last = max(recent, key=lambda d: d["t"])
+            return {"action": "hold", "r27": True,
+                    "why": f"round 27: the opponent played {last.get('card') or 'a card'} ({float(last.get('cost') or 0):g} elixir) {quiet:.1f} s ago; "
+                           f"{card} waits for {R27_QUIET_S:g} s without a play (waited {now - since:.1f} of {R27_MAX_WAIT_S:g} s)"}
+    memory.pop("r27_since", None)
+    return out
+
+
 # ---- round 25: meet the push, do not wait at the tower (2026-12-05, 870 first answers in the overnight run) ------------------------------------------
 # Lane tower health lost in the 20 s after a push crossed, by where the first answer was dropped (reference y; our tower row is 545):
 #   Knight          470-520: 160 (n 66)    560+: 633 (n 16)      Valkyrie   up to 80 px behind the deepest enemy: 110 (n 42)   80-160 px: 325 (n 90)   560+: 1009
@@ -5379,6 +5460,8 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
     """The play plan for one recorder state: every earlier round (`_advise_r20`), the round 22 lane priority, then the round 21 reserve gate."""
     memory = memory if memory is not None else {}
     before = {id(a) for a in memory.get("answers") or []}
+    saved = {("r8", "wc_t"): (memory.get("r8") or {}).get("wc_t"), ("r13", "wc_t"): (memory.get("r13") or {}).get("wc_t"),
+             "tank": memory.get("tank"), "push_lane": memory.get("push_lane")}
     out = _advise_r20(state, kb, frame_scale, memory)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
@@ -5399,6 +5482,10 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
         out = r26_open_lane(state, kb, frame_scale, memory, out)
     except Exception as exc:        # noqa: BLE001
         memory["r26_error"] = repr(exc)
+    try:
+        out = r27_opponent_plays(state, kb, frame_scale, memory, out, saved)
+    except Exception as exc:        # noqa: BLE001
+        memory["r27_error"] = repr(exc)
     try:
         out = r25_meet_gate(state, kb, frame_scale, out)
     except Exception as exc:        # noqa: BLE001

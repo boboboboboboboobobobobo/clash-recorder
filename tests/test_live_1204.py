@@ -340,3 +340,57 @@ def test_a_win_condition_goes_to_the_lane_with_no_defenders():
     assert not advise.r26_open_lane(s2, r.KB, 1.0, {}, ram)["plan"][0].get("r26")
     knight = {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "right", 412, 500, "1 Giant in the right lane", "", r.WIN, 1.0)]}
     assert not advise.r26_open_lane(s, r.KB, 1.0, {}, knight)["plan"][0].get("r26")                                 # not a win condition
+
+
+def _ram_state(r, recent, elixir=7.0, t=100.0, enemies=()):
+    s = r.st(elixir, enemies=enemies, t=t)
+    s["opponent"] = {"elixir_est": 5.0, "recent": recent}
+    return s
+
+
+def test_the_ram_avoids_the_lane_the_opponent_just_played_in_and_waits_while_they_are_busy():
+    """359 Battle Rams: 965 dealt with no enemy play in the last 10 s, 391-464 when they had just played in that lane."""
+    r = _r26()
+    ram = lambda: {"action": "play", "plan": [r.ram("round 13 tempo: Battle Ram in the right lane")]}          # noqa: E731
+    right = [{"t": 95.0, "x": 420, "cost": 4, "typed": True, "card": "Musketeer"}]
+    out = advise.r27_opponent_plays(_ram_state(r, right), r.KB, 1.0, {}, ram())
+    assert out["plan"][0]["r27"] and out["plan"][0]["lane"] == "left" and "round 27" in out["plan"][0]["why"]
+    both = right + [{"t": 96.0, "x": 150, "cost": 3, "typed": True, "card": "Knight"}]
+    mem = {"r8": {"wc_t": 100.0}, "push_lane": "right"}
+    out = advise.r27_opponent_plays(_ram_state(r, both), r.KB, 1.0, mem, ram(), {("r8", "wc_t"): 40.0, "push_lane": None})
+    assert out["action"] == "hold" and out["r27"] and "Knight" in out["why"]
+    assert mem["r8"]["wc_t"] == 40.0 and "push_lane" not in mem                                                 # the ram's clocks went back
+    assert advise.r27_opponent_plays(_ram_state(r, both, t=111.0), r.KB, 1.0, mem, ram())["action"] == "play"   # waited 10 s: it goes
+    assert advise.r27_opponent_plays(_ram_state(r, both, elixir=9.5), r.KB, 1.0, {}, ram())["action"] == "play"  # at the cap
+    old = [{"t": 85.0, "x": 420, "cost": 4, "typed": True, "card": "Musketeer"}]
+    assert advise.r27_opponent_plays(_ram_state(r, old), r.KB, 1.0, {}, ram())["plan"][0].get("r27") is None     # 15 s ago: quiet
+    assert advise.r27_opponent_plays(_ram_state(r, []), r.KB, 1.0, {}, ram())["plan"][0].get("r27") is None
+    push = [r.unit(150, 450, "Giant", tid=7)]                                                                    # the other lane is under attack
+    out = advise.r27_opponent_plays(_ram_state(r, right, enemies=push), r.KB, 1.0, {}, ram())
+    assert out["action"] == "hold" or out["plan"][0]["lane"] == "right"
+    knight = {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "right", 412, 500, "1 Giant in the right lane", "", r.WIN, 1.0)]}
+    assert advise.r27_opponent_plays(_ram_state(r, both), r.KB, 1.0, {}, knight)["action"] == "play"            # a defence is never held
+
+
+def test_an_enemy_play_charged_by_head_count_is_corrected_when_its_troop_is_named():
+    """Overnight 2026-12-05: 11 % of enemy plays were named only a moment after they were charged."""
+    import json
+    from pathlib import Path
+    from clash_recorder import opponent as O
+    kb = json.loads((Path(__file__).resolve().parent.parent / "cards.json").read_text(encoding="utf-8"))
+    m = O.OpponentModel(kb)
+    t = 20.0
+    for i in range(12):                                             # an unnamed unit walks down the right lane
+        m.update(t, [{"team": "enemy", "x": 410.0, "y": 150.0 + 8 * i, "type": None}])
+        t += 0.25
+    assert len(m.deploys) == 1 and not m.deploys[0]["typed"]
+    guess, before = m.deploys[0]["assumed_cost"], m.mid
+    for i in range(12, 20):                                         # ... and is then named
+        m.update(t, [{"team": "enemy", "x": 410.0, "y": 150.0 + 8 * i, "type": "Giant"}])
+        t += 0.25
+    d = m.deploys[0]
+    assert d["typed"] and d["types"] == ["Giant"] and d["assumed_cost"] == 5 and m.retyped == 1 and len(m.deploys) == 1
+    snap = m.snapshot()
+    assert snap["retyped"] == 1 and snap["recent"] and snap["recent"][0]["card"] == "Giant" and snap["recent"][0]["cost"] == 5
+    if guess != 5:
+        assert m.mid < before + 3.0                                 # the estimate moved by the correction, not by a second charge
