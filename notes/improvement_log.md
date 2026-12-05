@@ -1655,3 +1655,15 @@ Changes:
 - Tests: two in `tests/test_live_1204.py`.
 
 Not seen in a live game yet. Recognition is not perfect and cannot be made so from the screen alone.
+
+## 2026-12-05 (e) - opponent elixir in the panel, recogniser retrained on the new games
+
+- Panel: "Their elixir (beta)" row (estimate, low-high range, last card seen, cost, seconds ago). `dashboard.py` read a key that
+  never existed (`elixir_mid`), so the value was always empty before.
+- 1,751 crops from the matches of 2026-12-04 put on sheets (1,050 the classifier was unsure of, the rest spread over its classes) and
+  labelled by eye: 1,077 named, 674 not identifiable (deploy clock, explosion, crowd). Labels: `data/audit/unit_labels_20261205.json`.
+- Old model on those 1,077 (never seen): 71.5 % right; names a real troop correctly at p >= 0.8 on 54 %, precision 95 %.
+- Retrained (same model type, 6,282 labels), whole runs held out: on the new games 84 % right, real troops named 72 %, precision 96 %.
+  All data: 88 % right; p >= 0.9 covers 81 % at 95 %.
+- A one-hidden-layer net on the same features was tried: troops named 79 % but precision 92 %. Not used.
+- Not recognised at all: cards with too few crops (Wizard 8, Inferno Tower 7, Tesla 2) and every spell.

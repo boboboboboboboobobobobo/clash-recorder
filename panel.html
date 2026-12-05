@@ -48,6 +48,7 @@ main{flex:1;min-height:0;padding:12px 14px;overflow:auto}
 .kv{display:grid;grid-template-columns:70px 1fr;gap:3px 8px;align-content:start}
 .kv span{color:var(--dim)}.kv b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .hand{display:flex;gap:4px;flex-wrap:wrap}.hand em{font-style:normal;background:#1a2030;border-radius:5px;padding:1px 6px}
+.kv small{color:var(--dim);font-size:11px}
 .bar{height:6px;background:#1a2030;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#d14bff}
 .tw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:12px}
 .tw div{background:#1a2030;border-radius:5px;padding:2px}.tw .e{color:#ff8d8d}.tw .f{color:#8dbdff}
@@ -85,6 +86,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 8px 3
     <span>Recorder</span><b id="l-rec">-</b>
     <span>Match</span><b id="l-match">-</b>
     <span>Elixir</span><div><b id="l-el">-</b><div class="bar"><i id="l-elbar" style="width:0"></i></div></div>
+    <span>Their elixir <small>beta</small></span><div><b id="l-oel">-</b><div class="bar"><i id="l-oelbar" style="width:0;background:var(--bad)"></i></div><small id="l-olast"></small></div>
     <span>Hand</span><div class="hand" id="l-hand"></div>
     <span>Units</span><b id="l-units">-</b>
     <span>Next play</span><b id="l-plan">-</b>
@@ -156,6 +158,10 @@ async function refresh(){
  $('l-rec').style.color=stale||st.status!=='ok'?'var(--bad)':'var(--ok)';
  $('l-match').textContent=stale?'-':(st.in_match?'in match, '+Math.round(st.t||0)+' s':'not in a match');
  const el=stale?null:st.elixir;$('l-el').textContent=el==null?'-':(+el).toFixed(1);$('l-elbar').style.width=(el==null?0:el*10)+'%';
+ const oe=stale||!st.in_match?null:st.opp_elixir,orr=st.opp_range||[],ol=st.opp_last;
+ $('l-oel').textContent=oe==null?'-':'~'+(+oe).toFixed(1)+(orr[0]!=null&&orr[1]!=null?' ('+(+orr[0]).toFixed(0)+'–'+(+orr[1]).toFixed(0)+')':'');
+ $('l-oelbar').style.width=(oe==null?0:Math.max(0,Math.min(10,oe))*10)+'%';
+ $('l-olast').textContent=oe==null||!ol?'':'last: '+(ol.card||'unknown troop')+' ('+(+ol.cost||0)+') '+Math.max(0,Math.round((st.t||0)-ol.t))+' s ago';
  $('l-hand').innerHTML=stale?'':(st.hand||[]).map(h=>`<em>${esc(h||'?')}</em>`).join('');
  $('l-units').textContent=stale?'-':`${st.enemy_units} enemy · ${st.friendly_units} ours`;
  const p=s.plan,pl=$('l-plan');
