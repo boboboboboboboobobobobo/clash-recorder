@@ -5438,6 +5438,108 @@ def r28_focus(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict
                      f"{card} goes at the damaged tower. ", "r28")
 
 
+# ---- round 29: defence budget (2026-12-05, 31 live matches at 1300 trophies, 205 attacks) --------------------------------------------------------------
+# Elixir we played in the 10 s around an attack, by what the attack cost the opponent: 0-2 elixir -> 7.0 (2.2 cards), 2.5-4 -> 7.0, 4.5-6 -> 8.2,
+# 7+ -> 8.0. The spend did not follow the threat, and when an enemy Battle Ram crossed we held 3.1 elixir (median; under 3 in 32 % of 37) and the
+# hold reason was "nothing affordable". Each rule answers the group it sees; none counts what the lane has already been given.
+#   - a further defensive card in a lane is held while the cards played there in the last R29_WINDOW_S already cost the attack's value + R29_MARGIN
+#   - not at R29_CAP elixir, not for an attack worth R29_BIG or more, not when that tower is under R29_TOWER, and not when our defenders are gone
+#     (the attackers have reached the tower, or R29_GONE_S after the last card none of our units is in the lane: the earlier cards did not hold)
+R29_GATE = True
+R29_WINDOW_S = 10.0
+R29_MARGIN = 1.0
+R29_BIG = 7.0
+R29_TOWER = 0.4
+R29_CAP = 9.0
+R29_GONE_S = 2.5              # a card played this long ago with none of our units in the lane is spent (a spell, or it died)
+
+
+def r29_budget_gate(state: dict, kb: dict, memory: dict, out: dict, new_answers: list | None = None) -> dict:
+    if not R29_GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan") or not new_answers:
+        return out                                              # no new answer record: the plan is not a defence
+    el, now = state.get("elixir"), state.get("t")
+    if not isinstance(el, (int, float)) or isinstance(el, bool) or el >= R29_CAP or not isinstance(now, (int, float)):
+        return out
+    ln = new_answers[-1].get("lane")
+    p = out["plan"][0]
+    if ln not in ("left", "right") or p.get("lane") != ln or str(p.get("why") or "").startswith("OVERRIDE"):
+        return out
+    ok = lambda u: not u.get("stale") and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float)) and lane_of(u["x"]) == ln   # noqa: E731
+    group = [u for u in state.get("enemy_units") or [] if ok(u) and u["y"] >= THREAT_Y]
+    if not group:
+        return out
+    value = group_value(group, kb.get("cards") or {})
+    if value >= R29_BIG:
+        return out
+    ids = {id(a) for a in new_answers}
+    spent = sum(float(a.get("cost") or 0.0) for a in memory.get("answers") or []
+                if id(a) not in ids and a.get("lane") == ln and 0 <= now - float(a.get("t") or -1e9) <= R29_WINDOW_S)
+    if spent < value + R29_MARGIN:
+        return out
+    seen_n = max((int(a.get("n") or 0) for a in memory.get("answers") or []
+                  if id(a) not in ids and a.get("lane") == ln and 0 <= now - float(a.get("t") or -1e9) <= R29_WINDOW_S), default=0)
+    if len(group) > seen_n:
+        return out                                              # more attackers than the lane was answered for: reinforcements
+    tw = (state.get("towers") or {}).get("your_" + ln)
+    if isinstance(tw, (int, float)) and tw < R29_TOWER:
+        return out
+    mine = [u for u in state.get("friendly_units") or [] if ok(u) and u["y"] >= RIVER_Y]
+    last = max((float(a.get("t") or -1e9) for a in memory.get("answers") or [] if id(a) not in ids and a.get("lane") == ln), default=-1e9)
+    if not mine and (any(u["y"] >= MY_TOWER_Y - 60 for u in group) or now - last >= R29_GONE_S):
+        return out                                              # nothing of ours is left in the lane: the earlier cards did not hold
+    answers = memory.get("answers")
+    if answers:
+        for a in new_answers:
+            if a in answers:
+                answers.remove(a)
+    memory["r29_holds"] = int(memory.get("r29_holds") or 0) + 1
+    return {"action": "hold", "r29": True,
+            "why": f"round 29 budget: {spent:g} elixir already played in the {ln} lane in the last {R29_WINDOW_S:g} s against an attack worth "
+                   f"{value:.1f}; {p.get('card') or 'the next card'} stays in hand"}
+
+
+# ---- round 30: the pocket (2026-12-05) ------------------------------------------------------------------------------------------------------------
+# When an enemy princess tower has fallen, cards can be placed across the river on that side. A win condition sent down that lane is placed R30_ROW
+# (5 tiles past the river, in front of where the tower stood) instead of at the bridge. The exact depth of the pocket is not measured here: if the
+# game refuses the placement (the card is still in hand and the elixir did not drop) the rule switches itself off for the rest of the match.
+R30_GATE = True
+R30_ROW = 10.0
+R30_DOWN_S = 6.0
+T_FIRST_OWN_ROW = 17.0          # tiles.FIRST_OWN_ROW: the first row on our side of the river
+
+
+def r30_pocket(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    now, el = state.get("t"), state.get("elixir")
+    if not R30_GATE or cl is None or not isinstance(now, (int, float)) or not isinstance(el, (int, float)):
+        return out
+    last = memory.get("r30")
+    if isinstance(last, dict):
+        if now < last["t"]:
+            memory.pop("r30", None)                             # a new match
+            memory.pop("r30_off", None)
+        elif now - last["t"] >= 1.5:
+            in_hand = any(isinstance(h, dict) and h.get("card") == last["card"] for h in state.get("hand") or [])
+            if now - last["t"] <= 5.0 and in_hand and el >= last["elixir"] - 0.5:
+                memory["r30_off"] = True
+            memory.pop("r30", None)
+    if memory.get("r30_off") or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan") or not state.get("window"):
+        return out
+    p = out["plan"][0]
+    card, ln, why = p.get("card"), p.get("lane"), str(p.get("why") or "")
+    if card not in R28_WC or ln not in ("left", "right") or "behind our surviving" in why or why.startswith("OVERRIDE"):
+        return out
+    tw = ((memory.get("r5") or {}).get("tw") or {}).get("enemy_" + ln) or {}
+    if not (tw.get("seen") and isinstance(tw.get("none_since"), (int, float)) and now - tw["none_since"] >= R30_DOWN_S):
+        return out
+    tx, ty = cl.tile_xy(float(cl.LANE_COL[ln]), R30_ROW)
+    q = _r8_mkplay(p["slot"], card, p.get("cost"), ln, tx, ty,
+                   f"round 30: the enemy {ln} tower is down: {card} goes in the pocket, {T_FIRST_OWN_ROW - R30_ROW:g} tiles past our edge of the river. " + why,
+                   p.get("rule") or "", state["window"], frame_scale)
+    q["r30"] = True
+    memory.setdefault("r30", {"t": float(now), "card": card, "elixir": float(el)})
+    return {**out, "plan": [q] + list(out["plan"][1:])}
+
+
 # ---- round 25: meet the push, do not wait at the tower (2026-12-05, 870 first answers in the overnight run) ------------------------------------------
 # Lane tower health lost in the 20 s after a push crossed, by where the first answer was dropped (reference y; our tower row is 545):
 #   Knight          470-520: 160 (n 66)    560+: 633 (n 16)      Valkyrie   up to 80 px behind the deepest enemy: 110 (n 42)   80-160 px: 325 (n 90)   560+: 1009
@@ -5527,9 +5629,18 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
     except Exception as exc:        # noqa: BLE001
         memory["r28_error"] = repr(exc)
     try:
+        out = r30_pocket(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r30_error"] = repr(exc)
+    try:
         out = r25_meet_gate(state, kb, frame_scale, out)
     except Exception as exc:        # noqa: BLE001
         memory["r25_error"] = repr(exc)
+    try:
+        new = [a for a in memory.get("answers") or [] if id(a) not in before]
+        out = r29_budget_gate(state, kb, memory, out, new)
+    except Exception as exc:        # noqa: BLE001
+        memory["r29_error"] = repr(exc)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
         return r21_reserve_gate(state, memory, out, new)

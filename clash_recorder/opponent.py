@@ -125,6 +125,7 @@ def type_cards(kb: dict | None = None) -> dict[str, tuple[float, int]]:
     return out
 
 
+LOOKALIKE = {"P.E.K.K.A": "Mini P.E.K.K.A"}       # a bigger card the classifier confuses with a cheaper one (see _close)
 SPRITE_FAMILIES = ({"Skeletons", "Skeleton Army"}, {"Goblins", "Spear Goblins", "Goblin Gang"}, {"Minions", "Minion Horde"})
 RECENT_CARD_S = 8.0
 RECENT_PLAYS_S = 15.0
@@ -263,6 +264,13 @@ class OpponentModel:
         if self.pool:
             types = [resolve_family(tt, n_units, self.pool) if tt else tt for tt in (types or [])]
         typed = group_cost(types or [], self.table)
+        if typed is not None and typed > self.mid + OVER_BUDGET_SLACK and any(tt in LOOKALIKE for tt in types or []):
+            # 2026-12-05 (31 live matches): 7 of 14 plays named P.E.K.K.A (7 elixir) were more than the opponent could hold; the classifier's
+            # labellers could not always tell it from the Mini P.E.K.K.A (4) either. A play they could not afford is charged as the smaller twin.
+            alt = [LOOKALIKE.get(tt, tt) for tt in types or []]
+            alt_c = group_cost(alt, self.table)
+            if alt_c is not None and alt_c < typed:
+                types, typed = alt, alt_c
         mid_c = typed if typed is not None else assumed_cost(n_units)
         strong = typed is not None
         lo_c = mid_c if strong else mid_c + 1.0

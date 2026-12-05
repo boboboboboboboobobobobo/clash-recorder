@@ -1697,3 +1697,25 @@ Changes:
 - `tools/train_unit_svm.py --no-validate` trains without the 45-minute folds.
 
 Not seen live. Spells are still invisible; Goblins / Spear Goblins are mostly not told apart, by the labellers either.
+
+## 2026-12-05 (g) - overspending on defence, the pocket, P.E.K.K.A overcharge
+
+From the user's watching (overdefends, broke when the ram comes, never uses the pocket, opponent counter overprices) and the 31 live
+matches of today:
+- Elixir played in the 10 s around an attack, by the attack's cost: 0-2 -> 7.0, 2.5-4 -> 7.0, 4.5-6 -> 8.2, 7+ -> 8.0 (205 attacks).
+- When an enemy Battle Ram crossed (37): our answer came 0.35 s BEFORE the crossing at the median, but we held 3.1 elixir and under 3
+  in 32 %; the hold reason then was "nothing affordable". The late ram defence is the empty bank, not the reaction.
+- Opponent model: 7 of 14 plays named P.E.K.K.A were more than they could hold.
+
+Changes:
+- `advise` round 29 (budget): a further defensive card in a lane is held while the lane already got the attack's value + 1 in the
+  last 10 s. Off at 9+ elixir, for attacks worth 7+, under 40 % tower, and when our defenders are gone with attackers on the tower.
+  Estimate from the play log (threat values read from the play reasons): 230 of 617 defensive plays held, about 22 elixir a match.
+- `advise` round 30 (pocket): with an enemy princess tower down, a win condition sent down that lane is placed 5 tiles past the
+  river. The depth of the pocket was not found in any source and is not measured; a refused placement (card still in hand, elixir
+  not spent) turns the rule off for the match.
+- `opponent`: a P.E.K.K.A they cannot afford is charged as a Mini P.E.K.K.A (unaffordable plays over today's matches 38 -> 32).
+
+Could not be replayed offline: saved matches do not hold the hand's card names, so the advisor cannot be re-run on them.
+Not looked at: the tower hit-point reading ("slightly off"). First live match on the new recogniser: 78 % of enemy sightings named
+(55 % before), 83 % after the first half second.

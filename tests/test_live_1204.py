@@ -466,3 +466,78 @@ def test_a_win_condition_goes_at_the_damaged_enemy_tower():
     assert advise.r28_focus(st(0.30, 1.0, cannon), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None    # their building guards that lane
     knight = {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "right", 412, 500, "1 Giant in the right lane", "", r.WIN, 1.0)]}
     assert advise.r28_focus(st(0.30, 1.0), r.KB, 1.0, {}, knight)["plan"][0].get("r28") is None           # only win conditions move
+
+
+def test_a_lane_that_already_got_its_elixir_gets_no_more_cards():
+    """31 live matches: 7.0 elixir played around attacks worth 0-2, 8.0 around attacks worth 7+; 3.1 in the bank when an enemy ram crossed."""
+    r = _r26()
+    knight = lambda: {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "left", 170, 500, "1 Bomber in the left lane", "", r.WIN, 1.0)]}   # noqa: E731
+    en = [r.unit(150, 450, "Bomber", tid=7)]                                            # a 2-elixir attack
+
+    def run(mem_answers, elixir=6.0, enemies=en, towers=None, friends=()):
+        s = r.st(elixir, enemies=enemies, t=100.0)
+        s["friendly_units"] = list(friends)
+        if towers:
+            s["towers"] = dict(s.get("towers") or {}, **towers)
+        new = {"t": 100.0, "lane": "left", "cost": 3.0, "cards": ["Knight"]}
+        mem = {"answers": list(mem_answers) + [new]}
+        return advise.r29_budget_gate(s, r.KB, mem, knight(), [new]), mem
+    mine = [{"x": 160, "y": 480, "team": "friendly", "type": "Valkyrie"}]
+    out, mem = run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], friends=mine)
+    assert out["action"] == "hold" and out["r29"] and "round 29" in out["why"] and len(mem["answers"]) == 1      # 4 already against 2
+    assert run([], friends=mine)[0]["action"] == "play"                                                          # the first answer always goes
+    assert run([{"t": 95.0, "lane": "right", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], friends=mine)[0]["action"] == "play"     # the other lane's spend
+    assert run([{"t": 80.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], friends=mine)[0]["action"] == "play"      # 20 s ago
+    assert run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], elixir=9.5, friends=mine)[0]["action"] == "play"   # at the cap
+    assert run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], towers={"your_left": 0.2}, friends=mine)[0]["action"] == "play"
+    big = [r.unit(150, 450, "Giant", tid=7), r.unit(160, 430, "Musketeer", tid=8)]                               # 9 elixir: no cap
+    assert run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], enemies=big, friends=mine)[0]["action"] == "play"
+    two = en + [r.unit(170, 440, "Bomber", tid=9)]                                                               # a second attacker arrived
+    assert run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], enemies=two, friends=mine)[0]["action"] == "play"
+    at_tower = [r.unit(165, 520, "Bomber", tid=7)]                                                               # our defender died, it is on the tower
+    assert run([{"t": 95.0, "lane": "left", "cost": 4.0, "n": 1, "cards": ["Valkyrie"]}], enemies=at_tower)[0]["action"] == "play"
+
+
+def test_a_win_condition_goes_in_the_pocket_once_that_enemy_tower_is_down():
+    r = _r26()
+    ram = lambda: {"action": "play", "plan": [dict(r.ram("round 13 tempo: Battle Ram in the right lane"))]}       # noqa: E731
+    down = {"r5": {"tw": {"enemy_right": {"seen": True, "none_since": 60.0}, "enemy_left": {"seen": True, "none_since": None}}}}
+    s = r.st(7.0, hand=["Battle Ram", "Knight", "Bomber", "Arrows"], t=100.0)
+    mem = json_copy(down)
+    out = advise.r30_pocket(s, r.KB, 1.0, mem, ram())
+    q = out["plan"][0]
+    assert q["r30"] and q["to_ref"][1] < advise.RIVER_Y - 60 and "round 30" in q["why"] and mem["r30"]["card"] == "Battle Ram"
+    standing = {"r5": {"tw": {"enemy_right": {"seen": True, "none_since": None}}}}
+    assert advise.r30_pocket(s, r.KB, 1.0, standing, ram())["plan"][0].get("r30") is None
+    fresh = {"r5": {"tw": {"enemy_right": {"seen": True, "none_since": 98.0}}}}                                   # unread for 2 s: not trusted yet
+    assert advise.r30_pocket(s, r.KB, 1.0, fresh, ram())["plan"][0].get("r30") is None
+    # the game refused it (the ram is still in hand 2 s later, the elixir did not drop): the rule goes off for the match
+    later = r.st(7.6, hand=["Battle Ram", "Knight", "Bomber", "Arrows"], t=102.0)
+    out = advise.r30_pocket(later, r.KB, 1.0, mem, ram())
+    assert mem.get("r30_off") and out["plan"][0].get("r30") is None
+    # it went through (the ram left the hand): the rule stays on
+    mem2 = json_copy(down)
+    advise.r30_pocket(s, r.KB, 1.0, mem2, ram())
+    gone = r.st(3.2, hand=["Valkyrie", "Knight", "Bomber", "Arrows"], t=102.0)
+    advise.r30_pocket(gone, r.KB, 1.0, mem2, {"action": "hold"})
+    assert not mem2.get("r30_off")
+
+
+def json_copy(d):
+    import json
+    return json.loads(json.dumps(d))
+
+
+def test_a_pekka_the_opponent_cannot_afford_is_charged_as_a_mini_pekka():
+    """31 live matches: 7 of 14 plays named P.E.K.K.A were over the opponent's elixir; after the fix 0 of 8."""
+    import json
+    from pathlib import Path
+    from clash_recorder import opponent as O
+    kb = json.loads((Path(__file__).resolve().parent.parent / "cards.json").read_text(encoding="utf-8"))
+    m = O.OpponentModel(kb)
+    m.mid, m.lo, m.hi = 4.5, 3.5, 5.5
+    t = 40.0
+    for i in range(14):
+        m.update(t, [{"team": "enemy", "x": 400.0, "y": 150.0 + 6 * i, "type": "P.E.K.K.A"}])
+        t += 0.25
+    assert m.deploys and m.deploys[-1]["types"] == ["Mini P.E.K.K.A"] and m.deploys[-1]["assumed_cost"] == 4 and not m.deploys[-1]["over_budget"]
