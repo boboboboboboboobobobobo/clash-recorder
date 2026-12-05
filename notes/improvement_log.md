@@ -1667,3 +1667,33 @@ Not seen in a live game yet. Recognition is not perfect and cannot be made so fr
   All data: 88 % right; p >= 0.9 covers 81 % at 95 %.
 - A one-hidden-layer net on the same features was tried: troops named 79 % but precision 92 %. Not used.
 - Not recognised at all: cards with too few crops (Wizard 8, Inferno Tower 7, Tesla 2) and every spell.
+
+## 2026-12-05 (f) - live slump at 1300 trophies: new cards, recogniser rebuilt, finish the damaged tower
+
+Live run 20261205-123725 (21 matches with this morning's changes): 4 wins, 12 losses, 5 unread. Elixir, lag and plays per match were the
+same as overnight. What differed:
+- 45 % of enemy unit sightings had no name (37 % overnight); unnamed attackers were in the lane in 30 of 31 windows where a tower lost
+  600+ hp in 12 s. The arena is new (wooden floor) but the floor costs little: a model that never saw it still names Barbarians 94 %,
+  Mini P.E.K.K.A 84 %. The loss is three cards common here that it had not learned: Wizard 0 %, Fire Spirit 0 %, Skeleton Dragons 31 %
+  (16 % of the enemy troops). Skeleton Dragons fly; named "Skeletons" or unnamed they were answered with ground troops.
+- Damage was spread: 1.0-1.5 towers of damage dealt won 80 % when on one tower (n 20) and 19 % when split (n 27); 24 of 79 lost
+  matches with no tower taken left an enemy tower at 20 % or less.
+
+Changes:
+- Labels: +2,400 random crops of 2026-12-04 and +1,800 of the wooden arena, by eye (3,029 named, 1,171 not identifiable). 9,311 in all.
+- Recogniser: a second model (one hidden layer, same features) averaged with the first; classes + Wizard, Skeleton Dragons, Fire Spirit.
+  Whole runs held out (8,091 labels), names at p >= 0.8: troops named right 86.2 -> 90.1 %, precision 96.0 -> 95.0 %; random sample of
+  the grass games 89.6 -> 93.1 % at 97.9 %. Wooden arena, odd matches held out: 91.5 % at 98.5 % (the model shipped at noon: 67 %).
+  Unlabelled wooden-arena crops the model is unsure of: 26 % -> 12 %. 3 ms per crop.
+- Tried and not used: extra colour/thumbnail features (same accuracy, lower precision); removing floor-coloured pixels (+3 points only
+  on an arena never trained on).
+- `track_typing`: a named enemy keeps its name through 4 refused votes (about 1.2 s); a decoration vote still drops it at once.
+  Gaps inside a named track came back with the same name 793 times and another 257 times.
+- `advise` round 28: a win condition goes to the enemy tower at 85 % or less and 10 points under the other, unless their push or a
+  building of theirs is in that lane. `cards.json`: Skeleton Dragons.
+- `opponent`: Goblin Hut spear goblins and the Goblin Cage's Brawler are not charged as cards (60 matches replayed: plays the opponent
+  could not afford 82 -> 75).
+- `recorder`: the "covered by" console line no longer raises on window titles outside the code page.
+- `tools/train_unit_svm.py --no-validate` trains without the 45-minute folds.
+
+Not seen live. Spells are still invisible; Goblins / Spear Goblins are mostly not told apart, by the labellers either.

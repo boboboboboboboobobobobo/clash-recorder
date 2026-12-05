@@ -879,6 +879,27 @@
         "Giant"
       ],
       "note": "Rare building (read from the collection screen: rarity Rare, type Building, cost 4). Pulls Giant and Hog Rider; per memory it releases a Goblin Brawler when destroyed (not verified)."
+    },
+    "Skeleton Dragons": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "air",
+      "roles": [
+        "air",
+        "splash"
+      ],
+      "answered_by": [
+        "Musketeer",
+        "Wizard",
+        "Archers",
+        "Arrows",
+        "Minions",
+        "Mega Minion",
+        "Tesla",
+        "Inferno Tower"
+      ],
+      "note": "Two flying splash units; ground-only units (Knight, Valkyrie, Mini P.E.K.K.A, Bomber, Cannon) cannot hit them."
     }
   }
 }

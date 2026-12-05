@@ -70,7 +70,9 @@ def test_refused_vote_keeps_the_name_only_when_it_is_still_the_best_candidate():
     old = {"type": "Giant", "type_p": 0.9, "type_src": "svm"}
     same = tt._merge_guess(old, {"type": None, "type_p": 0.0, "type_src": "svm", "candidates": [["Giant", 0.45], ["Knight", 0.2]]})
     assert same["type"] == "Giant" and same["type_held"]
-    other = tt._merge_guess(old, {"type": None, "type_p": 0.0, "type_src": "svm", "candidates": [["Goblins", 0.45], ["Giant", 0.2]]})
+    other = old                                           # another best candidate: held for HOLD_VOTES votes (2026-12-05), then dropped
+    for _ in range(tt.HOLD_VOTES + 1):
+        other = tt._merge_guess(other, {"type": None, "type_p": 0.0, "type_src": "svm", "candidates": [["Goblins", 0.45], ["Giant", 0.2]]})
     assert other["type"] is None
     new = tt._merge_guess(old, {"type": "Goblins", "type_p": 0.85, "type_src": "svm", "candidates": [["Goblins", 0.85]]})
     assert new["type"] == "Goblins"
@@ -394,3 +396,73 @@ def test_an_enemy_play_charged_by_head_count_is_corrected_when_its_troop_is_name
     assert snap["retyped"] == 1 and snap["recent"] and snap["recent"][0]["card"] == "Giant" and snap["recent"][0]["cost"] == 5
     if guess != 5:
         assert m.mid < before + 3.0                                 # the estimate moved by the correction, not by a second charge
+
+
+def test_goblin_hut_spear_goblins_and_the_cage_brawler_are_not_charged_as_cards():
+    """60 matches replayed 2026-12-05: 82 -> 75 enemy plays the opponent could not have afforded."""
+    import json
+    from pathlib import Path
+    from clash_recorder import opponent as O
+    kb = json.loads((Path(__file__).resolve().parent.parent / "cards.json").read_text(encoding="utf-8"))
+    assert O.group_cost(["Goblin Brawler"], O.type_cards(kb)) == 0
+    assert O.type_cards(kb)["Skeleton Dragons"][0] == 4 and "air" in kb["cards"]["Skeleton Dragons"]["roles"]
+    m = O.OpponentModel(kb)
+    t = 30.0
+    hut = {"team": "enemy", "x": 400.0, "y": 200.0, "type": "Goblin Hut"}
+    for _ in range(16):                                              # the hut stands (one card)
+        m.update(t, [dict(hut)])
+        t += 0.25
+    n = len(m.deploys)
+    for i in range(16):                                              # its spear goblin walks off: not a second card
+        m.update(t, [dict(hut), {"team": "enemy", "x": 405.0, "y": 215.0 + 6 * i, "type": "Spear Goblins"}])
+        t += 0.25
+    assert len(m.deploys) == n and m.ignored_births >= 1
+
+
+def test_the_recogniser_uses_both_models_and_knows_the_cards_of_the_wooden_arena():
+    """2026-12-05: whole runs held out, troops named right at p >= 0.8 86 % -> 90 %; held-out wooden-arena matches 91.5 % at 98.5 % precision."""
+    from pathlib import Path
+    import numpy as np
+    from clash_recorder import unit_svm as us
+    m = us.UnitSVM(Path(__file__).resolve().parent.parent)
+    assert m.mlp is not None and m.mlp[0].shape[0] == m.W.shape[1] and m.mlp[2].shape[1] == len(m.classes)
+    for c in ("Wizard", "Skeleton Dragons", "Mini P.E.K.K.A", "Barbarians"):
+        assert c in m.classes
+    p = m.scores(np.full((83, 100, 3), 90, np.uint8))
+    assert abs(float(p.sum()) - 1.0) < 1e-4 and p.min() >= 0
+
+
+def test_a_named_enemy_keeps_its_name_through_a_few_refused_votes_but_not_through_a_decoration_vote():
+    from clash_recorder import track_typing as tt
+    old = {"type": "Giant", "type_p": 0.9, "type_src": "svm"}
+    refused = {"type": None, "type_p": 0.0, "type_src": "svm", "p_not_unit": None, "candidates": [["Knight", 0.3]]}
+    g = old
+    for i in range(tt.HOLD_VOTES):
+        g = tt._merge_guess(g, dict(refused))
+        assert g["type"] == "Giant" and g["type_held"] and g["held_n"] == i + 1
+    assert tt._merge_guess(g, dict(refused))["type"] is None                                    # the hold runs out
+    assert tt._merge_guess(old, {"type": None, "type_src": "svm", "p_not_unit": 0.9, "candidates": []})["type"] is None
+    assert tt._merge_guess(g, {"type": "Knight", "type_p": 0.8, "type_src": "svm"})["type"] == "Knight"   # a real answer always wins
+
+
+def test_a_win_condition_goes_at_the_damaged_enemy_tower():
+    """221 decided matches: 1.0-1.5 towers of damage dealt won 80 % when it was on one tower and 19 % when it was split."""
+    r = _r26()
+    ram = lambda lane="right": {"action": "play", "plan": [dict(r.ram("round 13 tempo: Battle Ram in the right lane"), lane=lane)]}   # noqa: E731
+
+    def st(left, right, enemies=()):
+        s = r.st(7.0, enemies=enemies, t=100.0)
+        s["towers"] = dict(s.get("towers") or {}, enemy_left=left, enemy_right=right)
+        return s
+    out = advise.r28_focus(st(0.30, 1.0), r.KB, 1.0, {}, ram())
+    assert out["plan"][0]["r28"] and out["plan"][0]["lane"] == "left" and "round 28" in out["plan"][0]["why"]
+    assert advise.r28_focus(st(1.0, 0.30), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None            # already going there
+    assert advise.r28_focus(st(0.95, 1.0), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None            # barely scratched
+    assert advise.r28_focus(st(0.60, 0.65), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None           # no clear weaker tower
+    assert advise.r28_focus(st(None, 1.0), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None            # a tower is down / unread
+    push = [r.unit(150, 450, "Giant", tid=7)]
+    assert advise.r28_focus(st(0.30, 1.0, push), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None      # their push is in that lane
+    cannon = [r.unit(150, 250, "Cannon", tid=8)]
+    assert advise.r28_focus(st(0.30, 1.0, cannon), r.KB, 1.0, {}, ram())["plan"][0].get("r28") is None    # their building guards that lane
+    knight = {"action": "play", "plan": [advise._r8_mkplay(3, "Knight", 3.0, "right", 412, 500, "1 Giant in the right lane", "", r.WIN, 1.0)]}
+    assert advise.r28_focus(st(0.30, 1.0), r.KB, 1.0, {}, knight)["plan"][0].get("r28") is None           # only win conditions move

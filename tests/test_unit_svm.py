@@ -99,7 +99,11 @@ def test_old_crops_do_not_vote_and_scores_are_computed_once_per_crop():
 def test_an_svm_answer_is_never_overruled_by_a_held_name():
     old = {"type": "Giant", "type_p": 0.9, "type_src": "svm"}
     assert tt._merge_guess(old, {"type": "Knight", "type_p": 0.62, "type_src": "svm"})["type"] == "Knight"
-    assert tt._merge_guess(old, {"type": None, "type_p": 0.0, "type_src": "svm"})["type"] is None
+    assert tt._merge_guess(old, {"type": None, "type_p": 0.0, "type_src": "svm", "p_not_unit": 0.9})["type"] is None     # a decoration vote drops it
+    g = old                                    # 2026-12-05: a refused vote is held for HOLD_VOTES votes, then the name goes
+    for _ in range(tt.HOLD_VOTES + 1):
+        g = tt._merge_guess(g, {"type": None, "type_p": 0.0, "type_src": "svm"})
+    assert g["type"] is None
 
 
 class StubTyper:

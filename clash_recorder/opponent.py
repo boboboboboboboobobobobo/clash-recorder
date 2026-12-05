@@ -42,8 +42,9 @@ MATCH_PX = 45.0       # base gate: a detection this close to a remembered unit i
 SPEED_PX_S = 120.0    # extra gate per second since the unit was last seen, used only for a unit with no measured velocity
 TRACK_MEMORY_S = 3.5  # a unit that vanishes (behind a tower, under another sprite) is remembered this long (3.0 over-counted; 8.0 absorbed real new cards, see tools/opp_validate.py)
 SPAWNER_PX = 70.0     # skeletons/goblins this close to a spawner building are its spawn, not a new card
-SPAWNER_TYPES = {"Tombstone", "Goblin Hut", "Barbarian Hut", "Furnace", "Witch", "Night Witch"}
-SPAWN_TYPES = {None, "Skeletons", "Goblins", "Barbarians", "Fire Spirit", "Bats"}
+# 2026-12-05: the Goblin Hut spawns SPEAR Goblins and the Goblin Cage releases a Goblin Brawler; both were charged as new cards
+SPAWNER_TYPES = {"Tombstone", "Goblin Hut", "Barbarian Hut", "Furnace", "Witch", "Night Witch", "Goblin Cage"}
+SPAWN_TYPES = {None, "Skeletons", "Goblins", "Spear Goblins", "Barbarians", "Fire Spirit", "Bats", "Goblin Brawler"}
 CLUSTER_PX = 60.0     # confirmed cards this close, born within CLUSTER_S, are one deployment (a swarm spreads out as it walks)
 CLUSTER_S = 1.2
 BADGE_DELAY_S = 1.0   # a troop shows its badge about a second after the card is played
@@ -80,6 +81,7 @@ TYPE_CARDS = {
     "Giant": (5, 1), "Mini P.E.K.K.A": (4, 1), "Minions": (3, 3), "Goblins": (2, 3), "Skeletons": (1, 3), "Bomber": (2, 1),
     "Tombstone": (3, 1), "Archers": (3, 2), "Knight": (3, 1), "Musketeer": (4, 1), "Spear Goblins": (2, 3), "Valkyrie": (4, 1),
     "Wizard": (5, 1), "Hog Rider": (4, 1), "Battle Ram": (4, 1), "Barbarians": (5, 5), "Cannon": (3, 1), "Goblin Cage": (4, 1),
+    "Goblin Brawler": (0, 1),          # not a card: it comes out of a Goblin Cage (a deployment named Brawler costs nothing)
     "Skeleton Army": (3, 15), "Mega Minion": (3, 1), "Prince": (5, 1), "Baby Dragon": (4, 1), "Witch": (5, 1), "Balloon": (5, 1),
 }
 BUILDINGS = {"Tombstone", "Cannon", "Goblin Cage", "Goblin Hut", "Barbarian Hut", "Furnace", "Tesla", "Inferno Tower", "Bomb Tower",

@@ -60,8 +60,15 @@ def test_behind_the_giant_goes_at_the_weaker_tower():
 
 def test_not_behind_keeps_the_quiet_lane():
     a, _ = run_to(advise, behind=False)
-    assert giant_lane(a) in ("right", None), a.get("why")
     assert a.get("rule") != "round15_weak_tower"
+    # 2026-12-05 (round 28): a tower at 24 % against one at 100 % is finished even when we are not behind (split damage won 19 %, focused 80 %)
+    assert giant_lane(a) in ("left", None), a.get("why")
+    advise.R28_GATE = False
+    try:
+        old, _ = run_to(advise, behind=False)
+    finally:
+        advise.R28_GATE = True
+    assert giant_lane(old) in ("right", None), old.get("why")
 
 
 def test_towers_close_in_hp_keep_the_lane():

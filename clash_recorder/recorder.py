@@ -1029,9 +1029,10 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                 if cover_key != last_cover_key:
                     last_cover_key = cover_key
                     if cover:
-                        print(time.strftime("%H:%M:%S"),
-                              f"covered at {cover.get('points')} of 9 points by {cover.get('by')}: "
-                              + (f"still reading ({cover.get('src')})" if status == "ok" else "cannot read (occluded)"), flush=True)
+                        # a covering window's title can hold characters the console code page cannot print (errors.log, 31 tracebacks)
+                        msg = (f"covered at {cover.get('points')} of 9 points by {cover.get('by')}: "
+                               + (f"still reading ({cover.get('src')})" if status == "ok" else "cannot read (occluded)"))
+                        print(time.strftime("%H:%M:%S"), msg.encode("ascii", "replace").decode("ascii"), flush=True)
                 if cover:
                     state["cover"] = cover
                 if layout_now is not None:

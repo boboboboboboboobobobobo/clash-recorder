@@ -5402,6 +5402,42 @@ def r27_opponent_plays(state: dict, kb: dict, frame_scale: float, memory: dict, 
     return out
 
 
+# ---- round 28: finish the damaged tower (2026-12-05, 221 decided matches of 2026-12-04/05) ------------------------------------------------------------
+# Matches where we dealt 1.0-1.5 towers of damage: 80 % won when 80 %+ of it was on ONE tower (n 20), 19 % when it was split (n 27). Of 79 lost
+# matches in which we took no tower, 24 ended with an enemy tower at 20 % or less and 31 with both towers damaged. The lane choices (the lane the
+# opponent is not using, round 26 open lane, round 27) send each ram where it lands best and so spread the damage.
+#   - once one enemy tower is at R28_HP or less and R28_GAP below the other, a win condition goes to that lane, whatever moved it elsewhere
+#   - not when enemy troops are across the river in that lane (the ram would meet them), and not for a play that follows our own troops
+R28_GATE = True
+R28_WC = {"Battle Ram", "Giant", "Hog Rider"}
+R28_HP = 0.85
+R28_GAP = 0.10
+R28_BUILDINGS = {"Cannon", "Tesla", "Inferno Tower", "Bomb Tower", "Tombstone", "Goblin Cage", "Goblin Hut", "Barbarian Hut", "Furnace"}
+
+
+def r28_focus(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if not R28_GATE or cl is None or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    p = out["plan"][0]
+    card, ln, why = p.get("card"), p.get("lane"), str(p.get("why") or "")
+    if (card not in R28_WC or ln not in ("left", "right") or not state.get("window") or "behind our surviving" in why or "counter-push" in why
+            or why.startswith("OVERRIDE")):
+        return out
+    towers = state.get("towers") or {}
+    hp = {k: towers.get("enemy_" + k) for k in ("left", "right")}
+    if not all(isinstance(v, (int, float)) and v > 0 for v in hp.values()):
+        return out                                              # a tower is down or unread: the other rules choose
+    weak = min(hp, key=lambda k: hp[k])
+    if weak == ln or hp[weak] > R28_HP or hp[other(weak)] - hp[weak] < R28_GAP:
+        return out
+    if any(not u.get("stale") and isinstance(u.get("y"), (int, float)) and isinstance(u.get("x"), (int, float)) and lane_of(u["x"]) == weak
+           and (u["y"] >= RIVER_Y or u.get("type") in R28_BUILDINGS) for u in state.get("enemy_units") or []):
+        return out                                              # their push, or a defensive building of theirs, is in that lane
+    return _r27_move(state, kb, frame_scale, memory, out, weak,
+                     f"round 28: the enemy {weak} tower is at {hp[weak] * 100:.0f} % and the {other(weak)} one at {hp[other(weak)] * 100:.0f} %: "
+                     f"{card} goes at the damaged tower. ", "r28")
+
+
 # ---- round 25: meet the push, do not wait at the tower (2026-12-05, 870 first answers in the overnight run) ------------------------------------------
 # Lane tower health lost in the 20 s after a push crossed, by where the first answer was dropped (reference y; our tower row is 545):
 #   Knight          470-520: 160 (n 66)    560+: 633 (n 16)      Valkyrie   up to 80 px behind the deepest enemy: 110 (n 42)   80-160 px: 325 (n 90)   560+: 1009
@@ -5486,6 +5522,10 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
         out = r27_opponent_plays(state, kb, frame_scale, memory, out, saved)
     except Exception as exc:        # noqa: BLE001
         memory["r27_error"] = repr(exc)
+    try:
+        out = r28_focus(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r28_error"] = repr(exc)
     try:
         out = r25_meet_gate(state, kb, frame_scale, out)
     except Exception as exc:        # noqa: BLE001

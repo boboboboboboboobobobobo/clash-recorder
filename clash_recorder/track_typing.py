@@ -43,6 +43,7 @@ CALL_AGES = (0.0, 0.4, 1.2, 2.5, 4.5, 7.5, 11.0, 16.0)
 CROP_EVERY_S = 0.35
 RIVER_Y_TT = 395.0
 STICKY_REPLACE_P = 0.7
+HOLD_VOTES = 4            # refused classifier votes a named enemy track keeps its name for (see _merge_guess)
 VEL_WINDOW_S = 0.6
 VEL_MIN_SPAN_S = 0.25
 CAND_PUBLISHED = 3
@@ -211,6 +212,15 @@ def _merge_guess(old: Optional[dict], new: dict) -> dict:
         if new.get("type") is None and cands and cands[0][0] == old["type"]:
             kept = dict(new)
             kept["type"], kept["type_p"], kept["type_held"] = old["type"], old.get("type_p"), True
+            return kept
+        # 2026-12-05 (run 20261205-123725, 20 live matches): 45 % of enemy unit sightings had no name and unnamed attackers were in the lane in
+        # 30 of 31 windows where a tower lost 600+ hp. Of the gaps inside a named track 793 came back with the SAME name and 257 with another;
+        # holding the name for the first second of a gap was right for 73 % of the held sightings. A refused vote (not a decoration) therefore
+        # keeps the name for HOLD_VOTES more votes (about 1.2 s at one vote per 0.3 s), then lets go.
+        if new.get("type") is None and new.get("p_not_unit") is None and int(old.get("held_n") or 0) < HOLD_VOTES:
+            kept = dict(new)
+            kept["type"], kept["type_p"], kept["type_held"] = old["type"], old.get("type_p"), True
+            kept["held_n"] = int(old.get("held_n") or 0) + 1
             return kept
         return new
     nt, np_ = new.get("type"), float(new.get("type_p") or 0.0)

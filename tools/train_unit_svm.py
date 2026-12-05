@@ -83,6 +83,57 @@ def softmax_train(X: np.ndarray, y: np.ndarray, k: int, l2: float, epochs: int, 
     return Wm, b
 
 
+def mlp_train(X: np.ndarray, y: np.ndarray, k: int, hid: int = 384, epochs: int = 14, l2: float = 1e-4, drop: float = 0.5, seed: int = 0) -> list:
+    """One hidden layer (ReLU), input dropout 0.2, hidden dropout `drop`, Adam. Returns [W1 (d x hid), b1, W2 (hid x k), b2]."""
+    rng = np.random.default_rng(seed)
+    n, d = X.shape
+    P = [(rng.standard_normal((d, hid)) * np.sqrt(2 / d)).astype(np.float32), np.zeros(hid, np.float32),
+         (rng.standard_normal((hid, k)) * np.sqrt(1 / hid)).astype(np.float32), np.zeros(k, np.float32)]
+    M, V = [np.zeros_like(p) for p in P], [np.zeros_like(p) for p in P]
+    cw = (n / (k * np.maximum(1, np.bincount(y, minlength=k)))).astype(np.float32) ** 0.5
+    lr, bs, st = 0.001, 256, 0
+    for ep in range(epochs):
+        if ep == int(epochs * 0.6):
+            lr *= 0.3
+        order = rng.permutation(n)
+        for i in range(0, n, bs):
+            j = order[i:i + bs]
+            x = X[j]
+            x = x * (rng.random(x.shape, dtype=np.float32) > 0.2) / 0.8
+            h = np.maximum(0, x @ P[0] + P[1])
+            m = (rng.random(h.shape, dtype=np.float32) > drop) / (1 - drop)
+            h2 = h * m
+            z = h2 @ P[2] + P[3]
+            z -= z.max(axis=1, keepdims=True)
+            p = np.exp(z)
+            p /= p.sum(axis=1, keepdims=True)
+            p[np.arange(len(j)), y[j]] -= 1.0
+            p *= cw[y[j]][:, None]
+            p /= len(j)
+            dh = (p @ P[2].T) * m * (h > 0)
+            grads = (x.T @ dh + l2 * P[0], dh.sum(axis=0), h2.T @ p + l2 * P[2], p.sum(axis=0))
+            st += 1
+            for q, g in enumerate(grads):
+                M[q] = 0.9 * M[q] + 0.1 * g
+                V[q] = 0.999 * V[q] + 0.001 * g * g
+                P[q] -= lr * (M[q] / (1 - 0.9 ** st)) / (np.sqrt(V[q] / (1 - 0.999 ** st)) + 1e-8)
+    return P
+
+
+def both(Xn: np.ndarray, Wm: np.ndarray, b: np.ndarray, P: list) -> np.ndarray:
+    """Class probabilities of standardised rows: geometric mean of the linear model and the hidden-layer model (unit_svm.UnitSVM.scores)."""
+    z = Xn @ Wm.T + b
+    z -= z.max(axis=1, keepdims=True)
+    p = np.exp(z)
+    p /= p.sum(axis=1, keepdims=True)
+    z = np.maximum(0, Xn @ P[0] + P[1]) @ P[2] + P[3]
+    z -= z.max(axis=1, keepdims=True)
+    q = np.exp(z)
+    q /= q.sum(axis=1, keepdims=True)
+    g = np.sqrt((p + 1e-9) * (q + 1e-9))
+    return g / g.sum(axis=1, keepdims=True)
+
+
 def build(files: list, labels: dict, classes: list, aug: int, rng) -> tuple:
     wide = ROOT / "state" / "unit_crops_wide"
     X, y = [], []
@@ -109,6 +160,7 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--folds", type=int, default=4)
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--no-validate", action="store_true", help="skip the held-out folds (about 45 min) and keep the stored validation report")
     a = ap.parse_args()
     labels = load_labels()
     wide = ROOT / "state" / "unit_crops_wide"
@@ -126,7 +178,7 @@ def main() -> None:
     conf = collections.Counter()
     tot = collections.Counter()
     per = collections.defaultdict(collections.Counter)
-    for k in range(a.folds):
+    for k in range(0 if a.no_validate else a.folds):
         test_runs = set(runs[k::a.folds])
         tr = [f for f in labels if f[:15] not in test_runs]
         te = [f for f in labels if f[:15] in test_runs]
@@ -134,12 +186,12 @@ def main() -> None:
             continue
         Xtr, ytr = build(tr, labels, classes, a.aug, rng)
         mean, std = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-3
-        Wm, b = softmax_train((Xtr - mean) / std, ytr, len(classes), a.l2, a.epochs)
+        Xtr = (Xtr - mean) / std
+        Wm, b = softmax_train(Xtr, ytr, len(classes), a.l2, a.epochs)
+        P = mlp_train(Xtr, ytr, len(classes))
+        del Xtr
         Xte, yte = build(te, labels, classes, 0, rng)
-        z = ((Xte - mean) / std) @ Wm.T + b
-        z -= z.max(axis=1, keepdims=True)
-        p = np.exp(z)
-        p /= p.sum(axis=1, keepdims=True)
+        p = both((Xte - mean) / std, Wm, b, P)
         pred, pm = p.argmax(axis=1), p.max(axis=1)
         for yi, pi, pp in zip(yte, pred, pm):
             tot["n"] += 1
@@ -159,14 +211,21 @@ def main() -> None:
     rep["per_class"] = {c: {"n": v["n"], "recall": round(v["ok"] / max(1, v["n"]), 2)} for c, v in sorted(per.items())}
     rep["top_confusions"] = [f"{t} -> {p}: {n}" for (t, p), n in conf.most_common(15)]
     print(json.dumps(rep, indent=1))
+    if a.no_validate:
+        try:
+            rep = json.loads((ROOT / "data" / "unit_svm" / "meta.json").read_text(encoding="utf-8")).get("validation") or rep
+        except (OSError, ValueError):
+            pass
     if a.no_save:
         return
     X, y = build(list(labels), labels, classes, a.aug, rng)
     mean, std = X.mean(axis=0), X.std(axis=0) + 1e-3
-    Wm, b = softmax_train((X - mean) / std, y, len(classes), a.l2, a.epochs)
+    X = (X - mean) / std
+    Wm, b = softmax_train(X, y, len(classes), a.l2, a.epochs)
+    P = mlp_train(X, y, len(classes))
     d = ROOT / "data" / "unit_svm"
     d.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(str(d / "weights.npz"), W=Wm.astype(np.float16), b=b)
+    np.savez_compressed(str(d / "weights.npz"), W=Wm.astype(np.float16), b=b, M1=P[0].astype(np.float16), c1=P[1], M2=P[2].astype(np.float16), c2=P[3])
     (d / "meta.json").write_text(json.dumps({"classes": classes, "mean": [round(float(v), 5) for v in mean], "std": [round(float(v), 5) for v in std],
                                              "temp": 1.0, "features": us.FEATURE_VERSION, "l2": a.l2, "n_labels": len(labels), "validation": rep}), encoding="utf-8")
     print("saved", d)
