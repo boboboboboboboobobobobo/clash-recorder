@@ -1,0 +1,380 @@
+{
+  "sha": "d5461b0a59bff33c4da2fc845b07275b66b2d6ff",
+  "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/trees/d5461b0a59bff33c4da2fc845b07275b66b2d6ff",
+  "tree": [
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cbda85dc0a036cee5732792257d175c58b64cc6c",
+      "size": 56,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/cbda85dc0a036cee5732792257d175c58b64cc6c"
+    },
+    {
+      "path": "README.md",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d7f7d521d542cf2b93f3775dbc9d0b69b8508df3",
+      "size": 140,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/d7f7d521d542cf2b93f3775dbc9d0b69b8508df3"
+    },
+    {
+      "path": "docs",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "124b13670ff9d4add865db0c922f257b8935008a",
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/trees/124b13670ff9d4add865db0c922f257b8935008a"
+    },
+    {
+      "path": "docs/.nojekyll",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "size": 0,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "path": "docs/css",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "47e113e898c0c1a05f21e8ea7b571cca83c8638f",
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/trees/47e113e898c0c1a05f21e8ea7b571cca83c8638f"
+    },
+    {
+      "path": "docs/css/index.css",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd5a65ce8bd1c70287b3b5150931cfaab13018e2",
+      "size": 173,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/bd5a65ce8bd1c70287b3b5150931cfaab13018e2"
+    },
+    {
+      "path": "docs/css/index.css.map",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "624703f8405c2efcdc3bac89baed94145bd24fb4",
+      "size": 141,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/624703f8405c2efcdc3bac89baed94145bd24fb4"
+    },
+    {
+      "path": "docs/css/index.scss",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4ec5ac8702c70ead8b02786f084a090017da353e",
+      "size": 132,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/4ec5ac8702c70ead8b02786f084a090017da353e"
+    },
+    {
+      "path": "docs/index.html",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1fee1aedb19b4e588b4b9800f18cb03527e91f09",
+      "size": 2838,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/1fee1aedb19b4e588b4b9800f18cb03527e91f09"
+    },
+    {
+      "path": "docs/json",
+      "mode": "040000",
+      "type": "tree",
+      "sha": "a15157e0b5ba110dc0dc6906a60c5ce6d18f5849",
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/trees/a15157e0b5ba110dc0dc6906a60c5ce6d18f5849"
+    },
+    {
+      "path": "docs/json/alliance_badges.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0dd824590355e9ef38d72e1fcc51572d6bcc62ef",
+      "size": 32230,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/0dd824590355e9ef38d72e1fcc51572d6bcc62ef"
+    },
+    {
+      "path": "docs/json/arenas.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "38d88147dca8d901b1bc96509f5627ff2a9efe3d",
+      "size": 127375,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/38d88147dca8d901b1bc96509f5627ff2a9efe3d"
+    },
+    {
+      "path": "docs/json/battle_timelines.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8419ec707b2e41afb643d28722c02a69f4c4a9ad",
+      "size": 12928,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/8419ec707b2e41afb643d28722c02a69f4c4a9ad"
+    },
+    {
+      "path": "docs/json/buildings_evo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bacfaf0f3803a6399bc79fd5d2c5e873575e8b64",
+      "size": 1932,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/bacfaf0f3803a6399bc79fd5d2c5e873575e8b64"
+    },
+    {
+      "path": "docs/json/cards.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3194825bf0349a2bd75110099ead148d212c6d65",
+      "size": 52777,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/3194825bf0349a2bd75110099ead148d212c6d65"
+    },
+    {
+      "path": "docs/json/cards_evo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "aafae47698c35444549f0708f05c66e1eee88c4a",
+      "size": 56568,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/aafae47698c35444549f0708f05c66e1eee88c4a"
+    },
+    {
+      "path": "docs/json/cards_i18n.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "91b80a90bef02603f2ac088fdfe995181da4831b",
+      "size": 684203,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/91b80a90bef02603f2ac088fdfe995181da4831b"
+    },
+    {
+      "path": "docs/json/cards_i18n_evo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "de76f2f7093128e58d8e59a31d7c513c566f45cf",
+      "size": 1060300,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/de76f2f7093128e58d8e59a31d7c513c566f45cf"
+    },
+    {
+      "path": "docs/json/cards_stats.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e08b8c05d544b992066536da4a07a48bc457ee77",
+      "size": 3501243,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/e08b8c05d544b992066536da4a07a48bc457ee77"
+    },
+    {
+      "path": "docs/json/cards_stats_building.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd0b442bddfff6d0da9343b0582122288ed84d95",
+      "size": 934695,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/cd0b442bddfff6d0da9343b0582122288ed84d95"
+    },
+    {
+      "path": "docs/json/cards_stats_character_buff.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2e7a15652c06f42072d64a5bba8e04eb3bc3c59d",
+      "size": 132910,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/2e7a15652c06f42072d64a5bba8e04eb3bc3c59d"
+    },
+    {
+      "path": "docs/json/cards_stats_characters.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e73a5272a0aa6625f23ba50b5c4b158fb1246c8c",
+      "size": 1302904,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/e73a5272a0aa6625f23ba50b5c4b158fb1246c8c"
+    },
+    {
+      "path": "docs/json/cards_stats_projectile.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1a79c1ffae236a817d31639a3913b83fbf420a8b",
+      "size": 161802,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/1a79c1ffae236a817d31639a3913b83fbf420a8b"
+    },
+    {
+      "path": "docs/json/cards_stats_spell.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dd939f9d58594b0562bd3e800874ab72dad3239",
+      "size": 320139,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/1dd939f9d58594b0562bd3e800874ab72dad3239"
+    },
+    {
+      "path": "docs/json/cards_stats_troop.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "28f01cd2655f22d3f18003faab8b271b5ad8ded7",
+      "size": 270499,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/28f01cd2655f22d3f18003faab8b271b5ad8ded7"
+    },
+    {
+      "path": "docs/json/challenges.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b67279c257e86beb4637a1d6c9ed0fd777fab309",
+      "size": 29164,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/b67279c257e86beb4637a1d6c9ed0fd777fab309"
+    },
+    {
+      "path": "docs/json/chest_order.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ecfffaf825be2aaad38a5688a6360396cb008549",
+      "size": 25950,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/ecfffaf825be2aaad38a5688a6360396cb008549"
+    },
+    {
+      "path": "docs/json/clan_chest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "96b0635fc52e023e10d7a72677f3f98933ac4e7a",
+      "size": 312,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/96b0635fc52e023e10d7a72677f3f98933ac4e7a"
+    },
+    {
+      "path": "docs/json/consumables.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a9141698571d6a70d320a01e5b5820db51846f91",
+      "size": 138061,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/a9141698571d6a70d320a01e5b5820db51846f91"
+    },
+    {
+      "path": "docs/json/draft_deck.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0d90eaff7219367ff8487b8079e18a4d6da679c3",
+      "size": 13375,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/0d90eaff7219367ff8487b8079e18a4d6da679c3"
+    },
+    {
+      "path": "docs/json/emote_text.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "663cad956520ca84e9d740e2bc0b14440b75f351",
+      "size": 4050,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/663cad956520ca84e9d740e2bc0b14440b75f351"
+    },
+    {
+      "path": "docs/json/emotes.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fb0b76f3acc042c0a599c97551fca51685824ddd",
+      "size": 91213,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/fb0b76f3acc042c0a599c97551fca51685824ddd"
+    },
+    {
+      "path": "docs/json/exp_levels.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d6ca8651fea2de5bfe418e6fead4bdf0bc50009f",
+      "size": 18635,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/d6ca8651fea2de5bfe418e6fead4bdf0bc50009f"
+    },
+    {
+      "path": "docs/json/game_modes.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "81b39082c185c3974a4829568494084e18aedbaa",
+      "size": 1754660,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/81b39082c185c3974a4829568494084e18aedbaa"
+    },
+    {
+      "path": "docs/json/predefined_decks.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a1ae4c784fd0c8371250f08e7aea2a6db445e106",
+      "size": 224817,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/a1ae4c784fd0c8371250f08e7aea2a6db445e106"
+    },
+    {
+      "path": "docs/json/projectiles_evo.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f7e43369f57a48f132ced115746c8bfb5daf3518",
+      "size": 3189,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/f7e43369f57a48f132ced115746c8bfb5daf3518"
+    },
+    {
+      "path": "docs/json/rarities.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f84901d569c605c9429e4a61bfb5c0a871fdd474",
+      "size": 18344,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/f84901d569c605c9429e4a61bfb5c0a871fdd474"
+    },
+    {
+      "path": "docs/json/regions.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "29c8eab75ea52c4725cc9928aebd91c618c31870",
+      "size": 29688,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/29c8eab75ea52c4725cc9928aebd91c618c31870"
+    },
+    {
+      "path": "docs/json/season_pass_pro.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3aafe10935db0faed1bf2a5e10ad9bebf7b9bf7b",
+      "size": 1640038,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/3aafe10935db0faed1bf2a5e10ad9bebf7b9bf7b"
+    },
+    {
+      "path": "docs/json/season_pass_pro_summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e5de35b64ef6be2f739a89e086e065bf80164880",
+      "size": 37505,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/e5de35b64ef6be2f739a89e086e065bf80164880"
+    },
+    {
+      "path": "docs/json/season_pass_rookie.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3171728427a8ebc5c5c56fc544a1940bb428658",
+      "size": 1426915,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/a3171728427a8ebc5c5c56fc544a1940bb428658"
+    },
+    {
+      "path": "docs/json/season_pass_rookie_summary.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "67ec6d9369b7e70c064d7fe31f282ad47813de45",
+      "size": 25377,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/67ec6d9369b7e70c064d7fe31f282ad47813de45"
+    },
+    {
+      "path": "docs/json/spell_sets.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "33eecb7af69772e376eecbd5c89873d3342c593e",
+      "size": 270450,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/33eecb7af69772e376eecbd5c89873d3342c593e"
+    },
+    {
+      "path": "docs/json/texts.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7c0cc1c1e0cedea7cf0d52e07e96bcb48c4db3f0",
+      "size": 9476574,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/7c0cc1c1e0cedea7cf0d52e07e96bcb48c4db3f0"
+    },
+    {
+      "path": "docs/json/tournaments.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "18032ca38c61b3066121803704380036f1ff0b78",
+      "size": 28765,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/18032ca38c61b3066121803704380036f1ff0b78"
+    },
+    {
+      "path": "docs/json/trophy_road.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "080cd4ec3fab1e0138ade96d563c8d6426fe0802",
+      "size": 60036,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/080cd4ec3fab1e0138ade96d563c8d6426fe0802"
+    },
+    {
+      "path": "docs/json/trophy_road_season.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f2c3349ed5c29b40f12a0aefb566d5331cfb114d",
+      "size": 72658,
+      "url": "https://api.github.com/repos/RoyaleAPI/cr-api-data/git/blobs/f2c3349ed5c29b40f12a0aefb566d5331cfb114d"
+    }
+  ],
+  "truncated": false
+}

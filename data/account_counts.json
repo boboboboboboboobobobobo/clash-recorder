@@ -1,0 +1,10 @@
+{
+  "source": "notes/account_state.md (the user's screenshots of 2026-11-25 ~22:00: card counts 'have/need') and state/menu.png / state/menu_after.png (gold in the header, Goblin Cage popup). Everything marked derived is arithmetic on those numbers, not a reading.",
+  "have": {"Knight": 17, "Archers": 10, "Minions": 1, "Arrows": 1, "Spear Goblins": 6, "Giant": 1, "Musketeer": 1,
+           "Mini P.E.K.K.A": 6, "Skeletons": 50, "Fireball": 1, "Goblin Cage": 0},
+  "have_note": "Goblin Cage 0 is DERIVED: 6 cards at level 3 (screenshot '6/2'), then two upgrades spent 2 and 4 cards (rarity table) -> level 5 with 0/10. Fireball was '1/?' (need not readable; the table says 2 at level 3). Counts are 2026-11-25 22:00 and have probably changed since (chests, donations).",
+  "gold": 4171,
+  "gold_note": "menu_after.png header read by eye after the two cage upgrades (menu.png showed 4 371; 50 + 150 gold = 200 spent). Stale unless re-read.",
+  "trophies": 30,
+  "trophies_note": "notes/clash_notes.md 'starter deck, 30 trophies on 2026-11-25'; later matches moved it (a 15-trophy loss is logged). Arena is derived from this with data/unlocks.json (2023 ladder)."
+}

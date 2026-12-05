@@ -1,0 +1,270 @@
+{
+ "engine": "shadow",
+ "_provenance": "All ROI numbers are pixels inside a reference window of 524x868 (the 'Clash Royale - <account>' Google Play Games window, captured 2026-11-25 at the app's default size). Elixir bar x-extent (184..508) comes from 8 labeled frames: the bar's right end sat at 32.4 px per elixir and the 10-elixir end at x=511-403. Empty-slot threshold comes from 9 frames: empty slots had gray std <= 6.9, occupied slots >= 38.8. NOT verified: other window sizes (ROIs scale linearly, which is untested), other Google Play Games versions, dark/themed cards, and any game update that moves the HUD.",
+ "window_title_contains": "Clash Royale",
+ "window_title_excludes": [
+  "Google Play Games"
+ ],
+ "ref_size": [
+  524,
+  868
+ ],
+ "elixir_bar": {
+  "roi": [
+   184,
+   838,
+   508,
+   858
+  ],
+  "max_elixir": 10,
+  "gap_px": 3,
+  "lead_gap_fraction": 0.2,
+  "hsv_lo": [
+   135,
+   90,
+   130
+  ],
+  "hsv_hi": [
+   170,
+   255,
+   255
+  ]
+ },
+ "battle_hud_icon": {
+  "roi": [
+   153,
+   832,
+   187,
+   864
+  ],
+  "min_magenta_fraction": 0.3
+ },
+ "slots": [
+  [
+   165,
+   728,
+   244,
+   828
+  ],
+  [
+   253,
+   728,
+   332,
+   828
+  ],
+  [
+   340,
+   728,
+   419,
+   828
+  ],
+  [
+   428,
+   728,
+   507,
+   828
+  ]
+ ],
+ "slot_inner_margin": 0.12,
+ "empty_slot_max_gray_std": 20,
+ "hash_match_max_distance": 10,
+ "stable_frames": 2,
+ "elixir_median_frames": 3,
+ "timeline_interval_s": 0.25,
+ "last_frame_interval_s": 1.0,
+ "match_end_grace_s": 5.0,
+ "units": {
+  "_provenance": "Badge colours and sizes measured on frames from 2026-11-25 (enemy badge crimson square ~13 px in the 524x868 reference window, white digit inside). river_y 395 read from two frames. Not verified: friendly badge colours (only seen on damaged units), other arenas/skins, evolved or hero units, badge size at other window sizes. Exclusion zones cover the red banner on top of the enemy princess towers: the left one was a measured false hit at (185,187); the right one is mirrored (+245 px) and unverified. Our own towers have no zones (unverified). Troop health bar: measured on ONE damaged friendly unit (white fill 7 px, navy remainder 11 px, 18 px in all, read 0.33 against a by-eye 0.39). The enemy bar's colours are assumed, never seen; no enemy unit was falsely read as damaged in 11 undamaged cases. 2026-11-25: second, looser enemy colour profile added after the sand-coloured Builder's Workshop arena (darker crimson badges) was almost invisible to the first; its hue upper bound is held at 3 because orange sand reaches hue 5-8 and merges with badges.",
+  "arena_roi": [
+   58,
+   40,
+   524,
+   705
+  ],
+  "river_y": 395,
+  "enemy_badge": [
+   {
+    "hsv_lo": [
+     165,
+     120,
+     140
+    ],
+    "hsv_hi": [
+     180,
+     255,
+     255
+    ],
+    "hsv_lo2": [
+     0,
+     120,
+     140
+    ],
+    "hsv_hi2": [
+     4,
+     255,
+     255
+    ]
+   },
+   {
+    "hsv_lo": [
+     163,
+     70,
+     90
+    ],
+    "hsv_hi": [
+     180,
+     255,
+     255
+    ],
+    "hsv_lo2": [
+     0,
+     70,
+     90
+    ],
+    "hsv_hi2": [
+     3,
+     255,
+     255
+    ]
+   }
+  ],
+  "friendly_badge": {
+   "hsv_lo": [
+    100,
+    130,
+    120
+   ],
+   "hsv_hi": [
+    118,
+    255,
+    255
+   ]
+  },
+  "min_px": 8,
+  "max_px": 20,
+  "min_fill": 0.45,
+  "min_white": 0.05,
+  "max_white": 0.5,
+  "exclude_zones": [
+   [
+    176,
+    180,
+    196,
+    196
+   ],
+   [
+    421,
+    180,
+    441,
+    196
+   ]
+  ],
+  "bar_dx": 8,
+  "bar_len": 24,
+  "bar_min_len": 12,
+  "bar_max_len": 24
+ },
+ "units_log_interval_s": 0.25,
+ "towers": {
+  "_provenance": "Bar positions measured on 5 frames from 2026-11-25 (princess towers only): fill starts at x 150 (left) / 397 (right), full length ~52 px in the 524x868 reference window; enemy bars sit at y 148-154 and ours at y 550-560, so each has a search band. King towers are not read (unverified). Not verified: other arenas, other window sizes, towers at other levels. enemy_king added 2026-11-25 from two end-of-match frames: bar starts x 265, ~70 px long, y 41-53; its fill read 3 px for 109 of 2400 HP in one frame. Your own king tower is not read (never seen damaged). enemy_king is found by its gold frame (plate seen at y 41-53 in one match and y 55-71 in another, so no fixed row); verified on two frames (109 HP and 28 HP of 2400). Princess search bands were widened after bar rows moved 137-156 between matches.",
+  "full_len": 52,
+  "digits": {
+   "digit_every": 2,
+   "king_every": 3,
+   "hold_s": 1.5,
+   "_note": "towers.py v2 (2026-11-26): crown+bar reader for all six towers, printed HP digits read with templates in exemplars_digits/ (tools/build_digit_templates.py); thresholds are in towers.py, not here"
+  },
+  "left_tolerance": 5,
+  "bars": {
+   "enemy_left": {
+    "team": "enemy",
+    "search": [
+     144,
+     126,
+     212,
+     182
+    ],
+    "bar_left": 150
+   },
+   "enemy_right": {
+    "team": "enemy",
+    "search": [
+     390,
+     126,
+     458,
+     182
+    ],
+    "bar_left": 397
+   },
+   "your_left": {
+    "team": "friendly",
+    "search": [
+     144,
+     534,
+     212,
+     588
+    ],
+    "bar_left": 151
+   },
+   "your_right": {
+    "team": "friendly",
+    "search": [
+     390,
+     534,
+     458,
+     588
+    ],
+    "bar_left": 398
+   }
+  },
+  "king": {
+   "search": [
+    258,
+    28,
+    350,
+    92
+   ],
+   "min_row_px": 45,
+   "min_span": 8,
+   "max_span": 26,
+   "bar_left": 266,
+   "full_len": 68
+  }
+ },
+ "result": {
+  "_provenance": "Crown slots measured on two end-of-match frames from 2026-11-25 (both were 3-crown wins): lit crowns at x 230/283/335, y 477 in the 524x868 reference window, ~90-120 gold px each. NOT verified: matches with 0-2 crowns, losses, draws, or other result layouts. min_blue_px added because the sand-colored Builder's Workshop arena read as three gold crowns during a battle.",
+  "slots": [
+   [
+    208,
+    455,
+    252,
+    500
+   ],
+   [
+    261,
+    455,
+    305,
+    500
+   ],
+   [
+    313,
+    455,
+    357,
+    500
+   ]
+  ],
+  "min_gold_px": 50,
+  "min_blue_px": 25
+ },
+ "static_learn_s": 1.5,
+ "deploy": {
+  "clock_detect": true,
+  "use_clocks": false,
+  "clock_every_n": 3,
+  "clock_hold_s": 1.5,
+  "capture_dataset": false,
+  "dataset_max_files": 400,
+  "dataset_max_mb": 40,
+  "dataset_later_s": 3
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "deck": [
+  {
+   "card": "Archers",
+   "level": 5,
+   "cost": 3
+  },
+  {
+   "card": "Arrows",
+   "level": 1,
+   "cost": 3
+  },
+  {
+   "card": "Giant",
+   "level": 3,
+   "cost": 5
+  },
+  {
+   "card": "Goblin Cage",
+   "level": 5,
+   "cost": 4
+  },
+  {
+   "card": "Mini P.E.K.K.A",
+   "level": 5,
+   "cost": 4
+  },
+  {
+   "card": "Musketeer",
+   "level": 4,
+   "cost": 4
+  },
+  {
+   "card": "Skeletons",
+   "level": 1,
+   "cost": 1
+  },
+  {
+   "card": "Spear Goblins",
+   "level": 4,
+   "cost": 2
+  }
+ ],
+ "avg_elixir": 3.25,
+ "score": 28.2,
+ "runners_up": [
+  {
+   "deck": [
+    "Archers",
+    "Arrows",
+    "Giant",
+    "Goblin Cage",
+    "Knight",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Spear Goblins"
+   ],
+   "score": 28.16
+  },
+  {
+   "deck": [
+    "Archers",
+    "Arrows",
+    "Fireball",
+    "Giant",
+    "Goblin Cage",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Spear Goblins"
+   ],
+   "score": 28.08
+  }
+ ],
+ "why": [
+  "win condition: Giant (one only)",
+  "air answer: Archers, Musketeer, Spear Goblins",
+  "spell: Arrows",
+  "splash/swarm answer: Arrows",
+  "cheap cycle: Skeletons, Spear Goblins",
+  "score 28.20 vs current 25.98 (level-weighted strength + role bonuses; formula in deckbuilder.py)"
+ ],
+ "swaps_vs_current": {
+  "out": [
+   "Knight",
+   "Minions"
+  ],
+  "in": [
+   "Goblin Cage",
+   "Skeletons"
+  ]
+ },
+ "next_upgrade": {
+  "card": "Skeletons",
+  "from": 1,
+  "to": 2,
+  "gold": 5,
+  "need": 2
+ },
+ "upgrade_order": [
+  {
+   "rank": 1,
+   "card": "Skeletons",
+   "from": 1,
+   "to": 2,
+   "gold": 5,
+   "need": 2,
+   "have": 50,
+   "status": "ready"
+  },
+  {
+   "rank": 2,
+   "card": "Arrows",
+   "from": 1,
+   "to": 2,
+   "gold": 5,
+   "need": 2,
+   "have": 1,
+   "status": "need_cards"
+  },
+  {
+   "rank": 3,
+   "card": "Giant",
+   "from": 3,
+   "to": 4,
+   "gold": 50,
+   "need": 2,
+   "have": 1,
+   "status": "need_cards"
+  },
+  {
+   "rank": 4,
+   "card": "Musketeer",
+   "from": 4,
+   "to": 5,
+   "gold": 150,
+   "need": 4,
+   "have": 1,
+   "status": "need_cards"
+  },
+  {
+   "rank": 5,
+   "card": "Spear Goblins",
+   "from": 4,
+   "to": 5,
+   "gold": 150,
+   "need": 20,
+   "have": 6,
+   "status": "need_cards"
+  },
+  {
+   "rank": 6,
+   "card": "Archers",
+   "from": 5,
+   "to": 6,
+   "gold": 400,
+   "need": 50,
+   "have": 10,
+   "status": "need_cards"
+  },
+  {
+   "rank": 7,
+   "card": "Mini P.E.K.K.A",
+   "from": 5,
+   "to": 6,
+   "gold": 400,
+   "need": 10,
+   "have": 6,
+   "status": "need_cards"
+  },
+  {
+   "rank": 8,
+   "card": "Goblin Cage",
+   "from": 5,
+   "to": 6,
+   "gold": 400,
+   "need": 10,
+   "have": 0,
+   "status": "need_cards"
+  }
+ ],
+ "caveats": [
+  "Valkyrie is owned but its level is unknown: assumed level 3 (re-read the Cards tab)",
+  "enemy level assumed 4; card roles from memory; scores are heuristics, never tested in a match",
+  "the top decks are within 0.03 points (near tie); runner-up: Archers, Arrows, Giant, Goblin Cage, Knight, Mini P.E.K.K.A, Musketeer, Spear Goblins",
+  "arena 1 derived from trophies with the 2023 table"
+ ]
+}

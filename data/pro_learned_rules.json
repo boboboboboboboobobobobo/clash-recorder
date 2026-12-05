@@ -1,0 +1,2531 @@
+{
+ "meta": {
+  "created": "2026-11-26",
+  "owner": "pro_learner",
+  "schema": "same as data/pro_gameplay_rules.json (id prefix PL-); video ids PVnn registered in video_registry",
+  "method": "YouTube auto-generated English transcripts read in the built-in browser transcript panel; no audio or picture. Tiles per clash_recorder/tiles.py (18x32, bridges cols 3 and 14, centre between cols 8 and 9, own half rows 17-31, from_river=row-16). Tile numbers marked 'ours' are our conversion of a spoken position, not a number said in the video. Nothing tested in a match of ours.",
+  "limitations": [
+   "Captions garble card names (Scarmmy=Skeletons/Evo Skeletons? context decides, evil = evo, lock = log, Mimmar = Mighty Miner, bell/barbell = Barbarian Barrel).",
+   "Dates from YouTube relative ages ('2w ago') are approximate to the month."
+  ]
+ },
+ "video_registry": [
+  {
+   "id": "PV01",
+   "url": "https://www.youtube.com/watch?v=RaSu3QUpifA",
+   "title": "CRL 2026 World Finals: Round 1 - Ryley vs Vitor75",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-10:26 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV02",
+   "url": "https://www.youtube.com/watch?v=Xikau6Jrh1U",
+   "title": "CRL 2026 World Finals: Round 1 - Adriel vs Guriko",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-10:20 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV03",
+   "url": "https://www.youtube.com/watch?v=FGPpJfGwS4s",
+   "title": "*BEST* MATCHUP GUIDE For PEKKA BRIDGE SPAM (2026)",
+   "channel": "NemesisFTW - Clash Royale",
+   "date": "approx 2026-07 (4 months ago)",
+   "kind": "creator matchup guide over replays",
+   "what_read": "full transcript 0:01-24:47 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV04",
+   "url": "https://www.youtube.com/watch?v=lPJ6cAgLPXI",
+   "title": "ULTIMATE LOG BAIT GUIDE! HOW TO WIN EVERY MATCH",
+   "channel": "Surgical Goblin [ENG]",
+   "date": "approx 2026-06 (5 months ago)",
+   "kind": "creator guide with live commentary",
+   "what_read": "transcript 0:07-13:20 of 31:15 (first 43 percent)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV05",
+   "url": "https://www.youtube.com/watch?v=8FbDhL0EMG8",
+   "title": "I Let a Log Bait GENIUS Fix My Gameplay...",
+   "channel": "Innvader and Hypno Cr",
+   "date": "approx 2026-11 (2 weeks ago)",
+   "kind": "coaching of a player by the log bait inventor, live play-by-play",
+   "what_read": "transcript 0:00-16:28 of 27:20 (first 60 percent)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV00",
+   "url": "https://www.youtube.com/watch?v=BHRMcJQgSAs",
+   "title": "top ladder push! (stream, 3:28:23)",
+   "channel": "Mohamed Light",
+   "date": "approx 2026-10 (1 month ago)",
+   "kind": "ladder stream, mostly chat",
+   "what_read": "keyword-filtered lines 0:00-1:19:00 only; almost no reasoning, no rule taken (low yield, do not re-read)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV06",
+   "url": "https://www.youtube.com/watch?v=akbMkrNhAyM",
+   "title": "The Most Common Mistakes You Are Making With Hog EQ *EXPLAINED*",
+   "channel": "Leviathan CR",
+   "date": "approx 2026-10 (1 month ago)",
+   "kind": "creator reviews viewers' lost games (Hog EQ), step-by-step",
+   "what_read": "full transcript 0:00-15:02 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV07",
+   "url": "https://www.youtube.com/watch?v=W70ZuUBul_E",
+   "title": "MASTER GOLEM IN 14 MINUTES (Golem guide)",
+   "channel": "Specter - Clash Royale",
+   "date": "approx 2026-09 (2 months ago)",
+   "kind": "creator guide over replays; captions are machine-garbled and the tone is self-promotional",
+   "what_read": "full transcript 0:00-14:28 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV08",
+   "url": "https://www.youtube.com/watch?v=7ZOEt_s38YQ",
+   "title": "The Genius Behind Mo Light's 98% Winrate Goblinstein Pigs Deck!",
+   "channel": "Sweaty Clash",
+   "date": "approx 2026-09 (2 months ago)",
+   "kind": "creator ladder play with commentary, mostly banter",
+   "what_read": "transcript 0:00-20:45 of 32:34",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV09",
+   "url": "https://www.youtube.com/watch?v=lAFW1U_yjuQ",
+   "title": "THE ULTIMATE MORTAR GUIDE | How To Play Mortar",
+   "channel": "Benny",
+   "date": "approx 2026-06 (5 months ago)",
+   "kind": "creator guide with replay clips",
+   "what_read": "transcript 0:00-14:08 of 14:48",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV10",
+   "url": "https://www.youtube.com/watch?v=M4aNSu3CU2I",
+   "title": "The EASIEST Golem Deck Just Got a HUGE BUFF!!",
+   "channel": "Ian77 - Clash Royale",
+   "date": "approx 2026-10 (1 month ago)",
+   "kind": "creator noob-to-pro ladder play with commentary",
+   "what_read": "transcript 0:00-15:00 of 23:49",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV11",
+   "url": "https://www.youtube.com/watch?v=WOg2GUP0ezA",
+   "title": "How to Play Miner LIKE A PRO",
+   "channel": "Mohamed Light",
+   "date": "approx 2026-06 (5 months ago)",
+   "kind": "ladder play, almost no explanation",
+   "what_read": "full transcript 0:00-20:41; no rule taken (lines 8:22 'usually I would log it and then go for the bats', 9:03 opponent had no Zap so the tower was not abandoned)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV12",
+   "url": "https://www.youtube.com/watch?v=MTSOQGlBs1M",
+   "title": "CRL26 World Finals - Upper Bracket Finals: Mohamed Light vs CAL Pedro",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-08",
+   "kind": "official CRL commentary, best of 5",
+   "what_read": "transcript 0:05-19:47 of 25:38 (games 1-4 and the start of game 5)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV13",
+   "url": "https://www.youtube.com/watch?v=_5pOB9v8fSo",
+   "title": "CRL26 World Finals - Lower Bracket Finals: Mohamed Light vs CAL Sub",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-09",
+   "kind": "official CRL commentary, best of 5",
+   "what_read": "transcript 0:12-18:41 of 18:51, lines over 70 characters only (113 of 151 segments)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV14",
+   "url": "https://www.youtube.com/watch?v=4v_Ap_aL0eM",
+   "title": "CRL 2026 World Finals - Upper Semifinals: Sandbox vs CAL Pedro",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-08",
+   "kind": "official CRL commentary",
+   "what_read": "transcript 0:14-9:56 (whole video), lines over 70 characters only",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV15",
+   "url": "https://www.youtube.com/watch?v=WAl73rXGvfo",
+   "title": "CRL 2026 World Finals - Lower Bracket Round 4: Guriko vs SK Morten",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-08",
+   "kind": "official CRL commentary",
+   "what_read": "transcript 0:23-10:43 (whole video), lines over 75 characters only",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV16",
+   "url": "https://www.youtube.com/watch?v=kA1_06F7Ov4",
+   "title": "How To (Properly) Defend Against Every Win Condition in Clash Royale",
+   "channel": "Bowler Explains",
+   "date": "approx 2026-01 (10 months ago)",
+   "kind": "creator explainer (generic, level-15 numbers)",
+   "what_read": "full transcript 0:00-10:01 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV17",
+   "url": "https://www.youtube.com/watch?v=S5CVBFGtHv4",
+   "title": "Coaching a Royal Champion Player to Ultimate Champion!",
+   "channel": "Leviathan CR",
+   "date": "approx 2026-07 (4 months ago)",
+   "kind": "coaching: three of the student's games reviewed move by move (Hog EQ)",
+   "what_read": "transcript 0:00-12:00 of 13:09",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV18",
+   "url": "https://www.youtube.com/watch?v=iz9OF3gLLg0",
+   "title": "Master ELIXIR Counting in 2026 - Clash Royale Strategy Guide",
+   "channel": "Fuego - Clash Royale",
+   "date": "approx 2026-07 (4 months ago)",
+   "kind": "creator guide with live ladder games",
+   "what_read": "transcript 0:00-10:58 of 17:00",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV19",
+   "url": "https://www.youtube.com/watch?v=QlX76lxMXdo",
+   "title": "How to Counter EVERY Card in Clash Royale",
+   "channel": "Abdod",
+   "date": "approx 2026-09 (2 months ago)",
+   "kind": "creator analysis, one best counter per card (opinion)",
+   "what_read": "segments 0:00-7:44 in full, then keyword-filtered lines to 26:03 of 37:29",
+   "counted_as_independent": true
+  },
+  {
+   "id": "PV20",
+   "url": "https://www.youtube.com/watch?v=RzhYW0YbRbg",
+   "title": "19 UNWRITTEN Rules To INSTANTLY Make You Better! (May 2026)",
+   "channel": "Not Satoshi",
+   "date": "2026-05",
+   "kind": "creator list of rules (generic)",
+   "what_read": "transcript 0:00-13:45 of 19:39",
+   "counted_as_independent": true
+  }
+ ],
+ "rules": [
+  {
+   "id": "PL-001",
+   "name": "Graveyard one tile lower (and slightly sideways) for a third skeleton tick on the tower vs Poison",
+   "category": "placement",
+   "situation_conditions": [
+    "we cast Graveyard on the tower",
+    "opponent has Poison in hand or cycle"
+   ],
+   "action": "place the Graveyard one tile lower than the usual spot (and one tile to the side) so that, if the opponent answers with Poison only, three skeleton ticks land on the tower instead of two",
+   "card": "Graveyard (pro); no equivalent at our level",
+   "placement": "one tile off the usual tower-centre spot; direction relative to the tower is NOT stated in the captions (unsourced tile)",
+   "timing": "at cast time",
+   "reason": "commentator: against Poison you get three skeleton ticks instead of two on the tower if nothing else defends it",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV01"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "no",
+   "low_level_adaptation": "Principle only: choose spell-radius placement against the specific counter-spell. When we bait with Arrows/Fireball offset the support one tile from the tower line (see R20/R30).",
+   "evidence": [
+    [
+     "PV01",
+     "8:21-8:38",
+     "Vitor75 placed graveyards one tile lower than normal; reason: three skeleton ticks against poison instead of two"
+    ]
+   ]
+  },
+  {
+   "id": "PL-002",
+   "name": "Area spell offensively on the support, not defensively, unless forced",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "mirror or Graveyard-style matchup",
+    "we hold Poison/area spell",
+    "enemy support (Ice Wizard, bats) is behind a tank or at the tower"
+   ],
+   "action": "spend the area spell on the enemy support when attacking; use it on defence only when forced (the damage otherwise adds up: 150 HP per hit matters in graveyard decks)",
+   "card": "Poison (pro) -> Fireball/Arrows (us)",
+   "placement": "on the support troops, not on the tower",
+   "timing": "during our own push when the support steps into range",
+   "reason": "commentators: you usually want to opt not to use it defensively; 150 HP adds up very quickly",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV01"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Fireball/Arrows: fire when two or more supports are bunched behind our Giant, or when they hit a unit that would tank our damage; not on a single cheap defender unless tower HP < about 70 percent (our threshold, unsourced).",
+   "evidence": [
+    [
+     "PV01",
+     "7:34-7:52",
+     "use that poison offensively on the ice wizard / bats"
+    ],
+    [
+     "PV01",
+     "9:00-9:29",
+     "poison on defence, which usually you want to opt not to do, but every now and then you have to"
+    ]
+   ]
+  },
+  {
+   "id": "PL-003",
+   "name": "Match the big spell to the matchup: Lightning catches building plus support, Fireball cannot",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "both decks run Minion Giant with tower support (Furnace, Bomb Tower)",
+    "we choose the big spell"
+   ],
+   "action": "a Lightning player gets value hitting the Bomb Tower/Furnace and the support together; do not copy a Fireball slot into that matchup",
+   "card": "Lightning vs Fireball",
+   "placement": "on the building and the support together",
+   "timing": "when both stand inside the radius",
+   "reason": "commentator: Lightning is just so strong in this matchup, you catch the tower and something else",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV02"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "We own Fireball, not Lightning. Equivalent: hold Fireball for a building plus a troop in the same radius rather than for one troop.",
+   "evidence": [
+    [
+     "PV02",
+     "6:56-7:17",
+     "one player has Fireball and the other Lightning; Lightning gets value catching the tower and something else (the Furnace)"
+    ]
+   ]
+  },
+  {
+   "id": "PL-004",
+   "name": "Ability after the tank has absorbed two hits",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "a tanky hero with an ability faces a cheap-hit defender",
+    "opponent push relies on one big unit"
+   ],
+   "action": "let the tank take two shots, then activate the ability at that moment",
+   "card": "Mighty Miner (pro)",
+   "placement": "no new placement",
+   "timing": "after two enemy attacks have landed",
+   "reason": "ability cuts through the Minion Giant after giving up only two shots",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV02"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "no",
+   "low_level_adaptation": "We own no ability card. Analogue only: a Knight or Giant that already absorbs hits should have Archers/Musketeer placed behind so DPS starts when the second hit lands.",
+   "evidence": [
+    [
+     "PV02",
+     "7:28-7:46",
+     "give up two shots to the Mighty Miner and then activate the ability; picture-perfect timing"
+    ]
+   ]
+  },
+  {
+   "id": "PL-005",
+   "name": "Single-lane pressure with a big tank vs swarm decks (Recruits/Zappies); never dual-lane",
+   "category": "lane",
+   "situation_conditions": [
+    "opponent swarm deck (Royal Recruits, Zappies, Flying Machine, goblins)",
+    "we have a tank available"
+   ],
+   "action": "pressure only one lane per push; the tank must be on the board or the swarm shreds every other unit. Build: tank deep at the back, support behind, spell on the swarm",
+   "card": "Pekka (pro) -> Giant (us)",
+   "placement": "tank deep at the back of the lane (ours: Giant col 1 or 16, row 29)",
+   "timing": "start the push at 7+ elixir, add support after the tank crosses",
+   "reason": "'you need a big tank to block for all your smaller units; the recruits go crazy if you do not have a Pekka on the field'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant first, Archers/Musketeer two tiles behind it, Arrows ready for the swarm; no second push at once.",
+   "evidence": [
+    [
+     "PV03",
+     "14:40-15:16",
+     "single lane pressure; do not dual lane attack in this matchup; you need a big tank"
+    ],
+    [
+     "PV03",
+     "17:04-17:30",
+     "ghost plus Pekka, bandit, battle ram, fireball for the recruits"
+    ]
+   ]
+  },
+  {
+   "id": "PL-006",
+   "name": "Keep 7+ elixir in single elixir vs Hog 2.6 so a two-card counter is affordable",
+   "category": "counting",
+   "situation_conditions": [
+    "opponent is a Hog cycle deck (2.6)",
+    "before 2:00 (single elixir)"
+   ],
+   "action": "do not drop below 7 elixir before his Hog arrives; with 7+ you can play counter A plus counter B (Royal Ghost + Electro Wizard, Bandit + Electro Wizard, or Pekka) and fully counter a Hog unless paired with Ice Golem",
+   "card": "pro: Ghost/Bandit/E-Wiz; ours: Mini P.E.K.K.A + Knight",
+   "placement": "defence at the pull spot (ours: col 8/9, row 20)",
+   "timing": "from 0:00 to 2:00",
+   "reason": "less tower damage in single elixir leaves chances for Pekka pushes in double",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our two-card counters: Mini P.E.K.K.A (4) + Knight (3) = 7, Knight (3) + Archers (3) = 6. Hold >= 7, not 5.",
+   "evidence": [
+    [
+     "PV03",
+     "21:10-22:08",
+     "in single elixir minimise princess tower damage; have at least 7 elixir to ghost + e-wiz or bandit + e-wiz which fully counters a hog unless paired with ice golem"
+    ]
+   ]
+  },
+  {
+   "id": "PL-007",
+   "name": "Build the big push on the side of the weaker tower to make the Hog player hesitant",
+   "category": "lane",
+   "situation_conditions": [
+    "double elixir",
+    "opponent cycles Hog, our towers differ in HP"
+   ],
+   "action": "roll the tank push on the side of our weaker tower: the opponent becomes reluctant to Hog that side; if he does he plays 6 elixir into the tank",
+   "card": "Pekka (pro) -> Giant (us)",
+   "placement": "back of the lane on the weaker tower's side",
+   "timing": "from 2:00",
+   "reason": "creator: it makes him more hesitant (one example where he still Hogged and lost)",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Contrast PL-016 (Log bait builds toward the healthier tower because the opponent spells the weaker lane). Matchup dependent; test first.",
+   "evidence": [
+    [
+     "PV03",
+     "23:50-24:31",
+     "play Pekka push on your weaker side tower; it makes him hesitant to hog on that side; he still hogged and played 6 elixir into the Pekka"
+    ]
+   ]
+  },
+  {
+   "id": "PL-008",
+   "name": "Keep the defensive trio in hand vs Golem; pre-cycle the air-removal card",
+   "category": "cycle",
+   "situation_conditions": [
+    "opponent plays Golem with Electro Dragon/Battle Healer/Pump",
+    "we decide what to cycle"
+   ],
+   "action": "do not cycle away the defensive combo: hold Fireball + Zap + Electro Wizard together, keep Magic Archer and Pekka in cycle; pre-cycle a Magic Archer to return to air removal",
+   "card": "Magic Archer, Pekka, Fireball, Zap, E-Wiz (pro)",
+   "placement": "archer middle behind the tower",
+   "timing": "check hand each cycle",
+   "reason": "'your cycle needs to be absolutely perfect when defending against this'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our trio versus Giant: Arrows + Archers + Knight/Mini P.E.K.K.A; keep at least two of the three in hand.",
+   "evidence": [
+    [
+     "PV03",
+     "7:52-10:32",
+     "defending Golem: magic archer and Pekka in cycle; fireball zap electro wizard in hand"
+    ],
+    [
+     "PV03",
+     "3:54-4:12",
+     "pre-cycle the magic archer to quick-cycle back to air removal"
+    ]
+   ]
+  },
+  {
+   "id": "PL-009",
+   "name": "Spell the enemy Pump early in single elixir, not near double",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "opponent has a Pump with a Golem behind it"
+   ],
+   "action": "Fireball the Pump early in single elixir; near double do not, because the Fireball is then missing when the Golem arrives",
+   "card": "Fireball",
+   "placement": "on the building",
+   "timing": "before double elixir (the caption says 'a minute and 12 seconds or less on the clock': ambiguous, treat as uncertain)",
+   "reason": "'if you fireball the pump too late they go for the golem and you cannot defend'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Same logic for our buildings targets (Goblin Cage-like): spell a low-value building only if no tank is likely in the next 20-30 s (our number, unsourced).",
+   "evidence": [
+    [
+     "PV03",
+     "8:34-9:15",
+     "fireball the pumps early in single; when about to approach double I don't, I'm not going to fall for the bait"
+    ]
+   ]
+  },
+  {
+   "id": "PL-010",
+   "name": "Mirror the opponent's pace: attack when he is on the back foot, defend when he pressures; never only defend",
+   "category": "counting",
+   "situation_conditions": [
+    "we cannot tell who has the front end"
+   ],
+   "action": "if the opponent is constantly defending you are on the front end; if he is always pressuring you, play defensive units and cycle; defending all the time just loses",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "every 15-20 s",
+   "reason": "creator rule of thumb, repeated in two videos",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV03",
+    "PV04"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Use his last 3 plays: 2 or more defensive replies -> push; 2 or more offensive -> keep Knight/Archers back and spend only on counters (our heuristic).",
+   "evidence": [
+    [
+     "PV03",
+     "1:40-3:22",
+     "be aggressive when they are aggressive; if you play defence all the time you just lose"
+    ],
+    [
+     "PV03",
+     "6:47-7:12",
+     "you are on the front end if he is constantly defending"
+    ],
+    [
+     "PV04",
+     "3:36-4:15",
+     "prioritise defence over offence; vs an off-meta deck play more aggressively"
+    ]
+   ]
+  },
+  {
+   "id": "PL-011",
+   "name": "Same lane as the enemy push when his tower is already weak; opposite lane when it is full",
+   "category": "lane",
+   "situation_conditions": [
+    "opponent spent a win condition in lane X",
+    "his tower in lane X is low"
+   ],
+   "action": "when his tower is already weak drop the pressure card in the same lane to finish it; with a full tower the opposite lane is the default",
+   "card": "Bandit/E-Wiz (pro)",
+   "placement": "same lane",
+   "timing": "right after he spends",
+   "reason": "'I'd rather try to take his tower right here'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "If an enemy tower is below about 1000 HP (our threshold, unsourced), send Knight/Archers/Giant to it even into his pushed lane.",
+   "evidence": [
+    [
+     "PV03",
+     "2:08-2:50",
+     "bandit same lane because I have so much damage already; with full health I would go opposite lane"
+    ]
+   ]
+  },
+  {
+   "id": "PL-012",
+   "name": "Force the single answer out, then send the win condition the same second",
+   "category": "punish",
+   "situation_conditions": [
+    "we know his last 4 plays",
+    "his tank answer (Ice Golem/Cannon/Ice Spirit) is spent"
+   ],
+   "action": "overwhelm the one answer he has (Bandit vs Ice Golem), forcing cards out; once no Cannon and no reset card is in hand, play the Battle Ram instantly",
+   "card": "Bandit then Battle Ram (pro)",
+   "placement": "bridge, opposite lane to his remaining defence",
+   "timing": "immediately after he spends the answer",
+   "reason": "'if you know your opponent's elixir you can make heads-up plays that put him on the back end'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "After he spends his only tank-killer (Mini P.E.K.K.A/Cannon-like) send the Giant at once; support follows after the Giant crosses.",
+   "evidence": [
+    [
+     "PV03",
+     "22:15-23:50",
+     "bandit to overwhelm the ice golem and force the cannon out; ice spirit used so no reset, so battle ram instantly"
+    ]
+   ]
+  },
+  {
+   "id": "PL-013",
+   "name": "Do not blind-play the win condition into a full hand; play it when the answer is out",
+   "category": "bait",
+   "situation_conditions": [
+    "we hold Battle Ram/Hog/Giant",
+    "opponent hand still has his answers"
+   ],
+   "action": "keep the win condition until his answer is out of cycle; blind-playing only burns it",
+   "card": "Battle Ram (pro) -> Giant (us)",
+   "placement": "n/a",
+   "timing": "when we count his answer card as out of his next four cards",
+   "reason": "'don't just blind battle ram and burn it, you need them to win matchups'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV03"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant is 5 elixir: never play it into a visibly full hand of answers.",
+   "evidence": [
+    [
+     "PV03",
+     "18:09-19:45",
+     "rely on the battle ram but only when the time is right; he burned his Fireball and I had a 4 elixir advantage"
+    ]
+   ]
+  },
+  {
+   "id": "PL-014",
+   "name": "Barrel placement: not the default centre tile vs Barbarian Barrel; shift one tile and vary every time",
+   "category": "placement",
+   "situation_conditions": [
+    "we cast a spell-dropped swarm (Goblin Barrel)",
+    "opponent holds Barbarian Barrel/Log"
+   ],
+   "action": "avoid the exact default tile; use one tile left or right, and change it every use",
+   "card": "Goblin Barrel (pro)",
+   "placement": "one tile left or right of the default (ours: if default col 3, use col 2 or 4)",
+   "timing": "at cast",
+   "reason": "'if they don't notice you placed it a bit to the left or right they mess up the barrel'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV04"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "No Goblin Barrel at our level; Spear Goblins/Skeletons offensive drops should alternate column by +-1 so a static Arrows reply does not always catch them.",
+   "evidence": [
+    [
+     "PV04",
+     "4:44-5:09",
+     "not in the middle; always go to the left or to the right"
+    ],
+    [
+     "PV04",
+     "6:16-6:55",
+     "always switch up the placement"
+    ]
+   ]
+  },
+  {
+   "id": "PL-015",
+   "name": "Predict a spell only at 90-99 percent certainty; derive it from cycle count",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we want to pre-fire Log/Arrows/Fireball"
+   ],
+   "action": "pre-fire only when his blocking card is out of cycle (a card returns after four other plays, so count): 'no arrows in cycle, skeleton army in hand, so he goes skeletons on the right'",
+   "card": "Log (pro) -> Arrows (us)",
+   "placement": "where his only reply spot is",
+   "timing": "after counting four plays since his last use",
+   "reason": "'go with predictions only when you are 90, 99 percent sure'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV04"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Pre-fire Arrows only when two other cards were played after his last Archers/Minions card; otherwise hold.",
+   "evidence": [
+    [
+     "PV04",
+     "1:46-2:18",
+     "predictions only at 90/99 percent; four cards must be played to be back to a card"
+    ]
+   ]
+  },
+  {
+   "id": "PL-016",
+   "name": "Build toward the tower with the most HP when the opponent spells the weaker lane",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "his tower HPs differ",
+    "he habitually logs/arrows the lane with least HP"
+   ],
+   "action": "attack toward the healthier tower so his spell hits nothing",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "every push",
+   "reason": "'lock the lane which has the least amount of HP; try to go with the normal build toward the tower with most HP'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV04"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "The advisor cannot know his habit; record which tower his spells hit, and after two spells on the weaker tower push the healthier one.",
+   "evidence": [
+    [
+     "PV04",
+     "12:01-12:19",
+     "he locks the lane with least HP; build toward the tower with most HP"
+    ]
+   ]
+  },
+  {
+   "id": "PL-017",
+   "name": "Rocket cycle only vs decks that cannot punish",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we consider cycling the big spell at the tower",
+    "opponent has a high-pressure deck"
+   ],
+   "action": "not against a pressure deck; in triple elixir it becomes an option but still not quickly",
+   "card": "Rocket (pro)",
+   "placement": "tower",
+   "timing": "after 1:00 left or in triple elixir",
+   "reason": "'only go for rocket cycle if your opponent can't really punish it'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV04"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Same for Fireball on the tower: only when he has nothing in range to punish the empty spell slot.",
+   "evidence": [
+    [
+     "PV04",
+     "7:17-7:49",
+     "rocket cycle only if the opponent cannot punish; high-pressure deck so not recommended"
+    ]
+   ]
+  },
+  {
+   "id": "PL-018",
+   "name": "Valkyrie/Knight next to the ranged troop but one row in front so they cross together",
+   "category": "placement",
+   "situation_conditions": [
+    "we push with a tank-ish melee unit and a ranged unit"
+   ],
+   "action": "place the melee unit in front, level with its ranged partner, in the same moment; not the melee first and the ranged partner later",
+   "card": "Valkyrie + Dart Goblin (pro) -> Knight + Archers (us)",
+   "placement": "partner at (c, 18), melee at (c, 17) (ours)",
+   "timing": "same second",
+   "reason": "'Valk lower because you want the Valk to cross the bridge with the dart goblin and not the Valk early and the dart afterwards'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Knight in front of Archers placed in the same tick; Giant + Musketeer: support one tile behind Giant.",
+   "evidence": [
+    [
+     "PV05",
+     "8:45-9:16",
+     "valk lower, next to your dart goblin but in front so they cross the bridge together"
+    ]
+   ]
+  },
+  {
+   "id": "PL-019",
+   "name": "Kite the ranged support back with a cheap fast unit so the tower finishes the tank blobs",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "enemy has small tanks/blobs and a ranged support (Empress, Witch)",
+    "we hold a cheap fast unit (Wall Breakers, Skeletons)"
+   ],
+   "action": "drag the ranged unit away from its tank by kiting it back; by the time it returns the tank blobs are dead and the tower kills the ranged unit",
+   "card": "Wall Breakers (pro) -> Skeletons or Spear Goblins (us)",
+   "placement": "two or more tiles from the river, off the tower line (ours: col 5 or 12, row 20)",
+   "timing": "as the ranged unit crosses into tower range",
+   "reason": "'the e-golem blobs die to the tower by the time the Empress comes back from the wall breaker kite'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Skeletons (1 elixir) or Spear Goblins as the kiter; target = Archers/Musketeer.",
+   "evidence": [
+    [
+     "PV05",
+     "9:54-10:17",
+     "wall breaker kite the empress backwards; the blobs die to the tower"
+    ],
+    [
+     "PV05",
+     "12:31-12:49",
+     "kite the empress back so the golem is dead when she returns"
+    ]
+   ]
+  },
+  {
+   "id": "PL-020",
+   "name": "Cannon/building pull: one tile higher and one tile off the middle; scale height to the target",
+   "category": "placement",
+   "situation_conditions": [
+    "enemy tank/Ram/Queen approaches",
+    "we hold a Cannon/Goblin Cage-type building"
+   ],
+   "action": "put the building one tile higher than the middle and shifted one tile toward the attacking lane; 'low' against a ranged unit you want near the tower, 'high' to pull a tank off its path",
+   "card": "Cannon (pro) -> Goblin Cage (us)",
+   "placement": "one row nearer the river than default col 8/9 row 20 and one col toward the push lane (ours: col 7-8, row 19; 'low' = row 21)",
+   "timing": "when the tank crosses the river",
+   "reason": "coach: 'cannon one tile higher to the left than the middle'; 'cannon high on the queen / cannon low'; 'cannon high, pull it'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage at col 7-8 row 19-20 (see pro_techniques A2).",
+   "evidence": [
+    [
+     "PV05",
+     "2:22-2:29",
+     "cannon one tile higher to the left than the middle"
+    ],
+    [
+     "PV05",
+     "5:24-5:31",
+     "cannon high on the queen; no, cannon low"
+    ],
+    [
+     "PV05",
+     "7:55",
+     "cannon high, pull it"
+    ]
+   ]
+  },
+  {
+   "id": "PL-021",
+   "name": "Skeletons vs Lumberjack: keep one skeleton on his side to pull him",
+   "category": "placement",
+   "situation_conditions": [
+    "enemy Lumberjack-type melee",
+    "we hold Skeletons"
+   ],
+   "action": "place the skeletons so at least one lands on the Lumberjack's side, which pulls him to the rest",
+   "card": "Skeleton Army (pro) -> Skeletons (us)",
+   "placement": "swarm centre on the tower side, nearest skeleton 1-2 tiles toward the attacker (ours)",
+   "timing": "as the unit crosses",
+   "reason": "'at least one skelly on the right side of the map to pull the lumberjack'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "We own Skeletons (3 spawns); apply to Knight or Mini P.E.K.K.A.",
+   "evidence": [
+    [
+     "PV05",
+     "6:08-6:35",
+     "skeletons middle a little to the left still pulls the lumberjack"
+    ],
+    [
+     "PV05",
+     "8:15-8:45",
+     "keep at least one skeleton on the lumberjack's side"
+    ]
+   ]
+  },
+  {
+   "id": "PL-022",
+   "name": "Big spell on defence only with 7+ elixir and the splash follow-up in cycle",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "opponent may have Curse/Zap/Rage",
+    "we hold the big spell"
+   ],
+   "action": "drop the big spell on defence only with 7+ elixir AND the splash unit (Valkyrie) in cycle; otherwise kite the ranged damage dealer back with cheap units",
+   "card": "Skeleton Army (pro)",
+   "placement": "defence",
+   "timing": "at the threat's arrival",
+   "reason": "'you can if you have seven and the Valk; without the Valk not even at 10, curse goblins spawn'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Fireball/Arrows only if Valkyrie/Knight is in hand for the leftovers and elixir >= 4 (our floor, unsourced).",
+   "evidence": [
+    [
+     "PV05",
+     "11:38-12:41",
+     "scar me on defence only with enough elixir and the valkyrie in cycle; low on elixir kite with wallies"
+    ]
+   ]
+  },
+  {
+   "id": "PL-023",
+   "name": "Opposite-lane bridge threat when the opponent's deck is expensive",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent plays a 4-5 elixir card at the back of one lane",
+    "his deck has few cheap cards"
+   ],
+   "action": "play a cheap threat at the bridge on the opposite lane; he cannot defend it and push",
+   "card": "Princess (pro) -> Spear Goblins/Archers (us)",
+   "placement": "bridge, opposite lane (ours: col 3 or 14, row 17)",
+   "timing": "immediately after his heavy back card",
+   "reason": "'broken because he only has very expensive units besides Scarmy'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Supports the opposite-lane logic already in advise.py (R03).",
+   "evidence": [
+    [
+     "PV05",
+     "10:24-10:47",
+     "princess at the bridge on the opposite lane of where he puts something at the back is broken against expensive units"
+    ]
+   ]
+  },
+  {
+   "id": "PL-024",
+   "name": "Outside tile for ranged bridge placements, not the middle",
+   "category": "placement",
+   "situation_conditions": [
+    "we place a ranged unit at the bridge",
+    "opponent may snipe the middle"
+   ],
+   "action": "use the outside tile of the bridge so a snipe card cannot hit as easily",
+   "card": "Princess (pro) -> Archers (us)",
+   "placement": "bridge outside tile (ours: col 2 or 15 instead of 3/14, row 17-18)",
+   "timing": "at cast",
+   "reason": "'outside tile next time in case he has something to snipe the middle'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Matches earlier V18/V26 'outside tile better'; the tile numbers are our conversion.",
+   "evidence": [
+    [
+     "PV05",
+     "9:22-9:35",
+     "princess on the left, outside tile of the bridge, not the middle"
+    ]
+   ]
+  },
+  {
+   "id": "PL-025",
+   "name": "Win condition first, tank half a second to a second later; a tank a second late loses the tower",
+   "category": "cycle",
+   "situation_conditions": [
+    "we send a win condition with a tank"
+   ],
+   "action": "play the win condition first and the tank after: the win condition returns in cycle sooner and the tank arrives when the damage dealer does; a tank placed too early hits before the damage arrives",
+   "card": "Goblin Barrel + Wall Breakers (pro)",
+   "placement": "n/a",
+   "timing": "win condition at t0, tank at t0 + 0.5-1 s (our reading)",
+   "reason": "'if you play the wallies early they tank before the barrel is there; barrel first'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV05"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Giant + Minions/Musketeer: Giant first, support 1-2 s later (already in the advisor).",
+   "evidence": [
+    [
+     "PV05",
+     "1:50-2:12",
+     "first barrel and then wallies to tank"
+    ],
+    [
+     "PV05",
+     "7:39-7:45",
+     "wallies a second too late would have lost the tower"
+    ]
+   ]
+  },
+  {
+   "id": "PL-026",
+   "name": "Pre-cycle a cheap card so the key defensive card returns on time",
+   "category": "cycle",
+   "situation_conditions": [
+    "we need card X in the next hand"
+   ],
+   "action": "play a cheap card to cycle so X returns when elixir allows; four plays return a card",
+   "card": "cheap cycle cards",
+   "placement": "n/a",
+   "timing": "before the opponent's next push",
+   "reason": "cycle arithmetic",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV03",
+    "PV04"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Skeletons (1) and Spear Goblins (2) are our cycle cards; use them to reach Archers/Arrows before an expected Giant.",
+   "evidence": [
+    [
+     "PV03",
+     "3:54-4:29",
+     "pre-cycle the magic archer"
+    ],
+    [
+     "PV04",
+     "9:07-9:14",
+     "four cards must be played to return to a card"
+    ]
+   ]
+  },
+  {
+   "id": "PL-027",
+   "name": "Defend with the cheapest sufficient card and keep the expensive pair for the counter-push",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "opponent plays a 5-elixir support building or push (Furnace, tank)",
+    "we hold a 2-elixir counter (Barbarian Barrel) and a 6-elixir pair (Mighty Miner + Firecracker)"
+   ],
+   "action": "answer with the cheapest card that fully counters (2 elixir) so the expensive pair survives to counter-push on the other lane",
+   "card": "Barbarian Barrel (pro) -> Spear Goblins/Skeletons (us)",
+   "placement": "at the spawn point of the threat (ours: 2 tiles from the river on the threat's column)",
+   "timing": "at the moment the threat crosses",
+   "reason": "'always think how you can defend in the cheapest way possible; the pair can counter-push in the other lane'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Against a lone small unit use Spear Goblins/Skeletons instead of Knight+Archers; keep the Giant/Musketeer for the next push.",
+   "evidence": [
+    [
+     "PV06",
+     "0:48-1:04",
+     "a two-elixir barrel is much more efficient than Mighty Miner and Firecracker, which could counter-push in the other lane"
+    ]
+   ]
+  },
+  {
+   "id": "PL-028",
+   "name": "Keep the exact counter to the opponent's win condition in hand; do not cycle it randomly",
+   "category": "cycle",
+   "situation_conditions": [
+    "opponent's known win condition is Graveyard (or any deck with one key threat)",
+    "we hold the counter set (Earthquake + Electro Spirit, 99 percent of the time)"
+   ],
+   "action": "hold the two counter cards in hand until the threat appears; a normal Tesla is a big no-no against Graveyard; an Evo Tesla only if the opponent cannot back the Graveyard with Freeze (9 elixir)",
+   "card": "Earthquake + E-Spirit (pro) -> for us: Arrows + Archers/Skeletons vs swarms, Mini P.E.K.K.A + Knight vs tanks",
+   "placement": "n/a",
+   "timing": "check hand each cycle",
+   "reason": "'99 percent you go earthquake plus e spirit, which means keep them in hand and don't just randomly cycle'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Name the enemy win condition from the recorded state and hold its counter pair; do not play Mini P.E.K.K.A or Arrows as cycle filler when a Giant/Hog is known to be in his deck and not yet seen in the last 4 plays.",
+   "evidence": [
+    [
+     "PV06",
+     "1:12-1:37",
+     "never normal Tesla vs graveyard; earthquake plus e spirit 99 percent; do not randomly cycle them"
+    ],
+    [
+     "PV06",
+     "3:57-4:09",
+     "Evo Tesla on graveyard only if he cannot support it with freeze (9 elixir)"
+    ]
+   ]
+  },
+  {
+   "id": "PL-029",
+   "name": "Control decks play reactively: counter efficiently, then counter-push; do not spam the win condition",
+   "category": "ahead",
+   "situation_conditions": [
+    "our deck has a slow or reactive win condition",
+    "opponent pushes at us"
+   ],
+   "action": "treat the deck as control, not cycle: answer what he plays in the most efficient way, then counter-push with the survivors",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "every defence",
+   "reason": "'treat it as a control deck and less as a cycle deck; you are not 2.6 who just chucks hogs all the time'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Giant deck is control/beatdown: confirms the existing 'defend then counter-push' flow (R02).",
+   "evidence": [
+    [
+     "PV06",
+     "1:37-1:52",
+     "treat Hog EQ more as a control deck and less as a cycle deck: counter in the most efficient way and then counter push"
+    ]
+   ]
+  },
+  {
+   "id": "PL-030",
+   "name": "Vs a push-building (Furnace/spawner): pressure the opposite lane or pre-place your own building so it dies on the bridge",
+   "category": "defense",
+   "situation_conditions": [
+    "enemy plays a Furnace/spawner or other building-style threat at the bridge",
+    "we hold a Tesla/Cannon/Cage-type building"
+   ],
+   "action": "choose one of two: (a) opposite-lane pressure and let the spawner go (its spirits no longer jump on the tower), then Barrel it later; (b) pre-place a building so that when the target crosses the bridge, the building handles it. Do not spend the damage dealer/support (Mighty Miner + Firecracker) on it",
+   "card": "Tesla (pro) -> Goblin Cage (us)",
+   "placement": "building at col 8/9, row 20-21 (ours, pull spot); opposite lane pressure at the bridge col 3 or 14, row 17",
+   "timing": "as soon as the building lands (b: before the first troop crosses)",
+   "reason": "'you either apply opposite-lane pressure, let the furnace go, or pre-place a Tesla; what you don't do is cycle your Mighty Miner and Firecracker onto it'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage pre-placed at col 8/9 row 20 (see pro_techniques A2) before the Giant/Hog commits; or ignore a spawner and send Knight at the opposite bridge.",
+   "evidence": [
+    [
+     "PV06",
+     "2:07-2:34",
+     "two options: opposite-lane pressure or pre-place a Tesla; do not use the Mighty Miner and Firecracker on it"
+    ]
+   ]
+  },
+  {
+   "id": "PL-031",
+   "name": "Never go same lane as a counter-push deck; opposite lane 85-90 percent of the time",
+   "category": "lane",
+   "situation_conditions": [
+    "opponent deck wins by defend-then-counter-push (Graveyard, Graveyard Freeze, Golem)",
+    "we are tempted to push the lane where we lead on damage"
+   ],
+   "action": "go opposite lane to his counter-push lane; attack when he attacks, so he must choose between a 9-elixir all-in and defending. Same lane is 'practically a death sentence' because he defends and freezes/counters while your elixir is spent",
+   "card": "any",
+   "placement": "opposite bridge of the lane he last committed to (ours: col 3 vs 14, row 17)",
+   "timing": "right after he commits (see PL-012)",
+   "reason": "'85 to 90 percent of the time you're going opposite lane with Hog EQ; if you find you are going same lane, you're probably doing something wrong'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already implemented as the opposite-lane rule; add: even if we lead on damage in a lane, do not push it again when he has a counter-push card in cycle.",
+   "evidence": [
+    [
+     "PV06",
+     "2:43-3:13",
+     "never same lane against any graveyard deck, doubly vs Graveyard Freeze; you want to be attacking when they are attacking"
+    ],
+    [
+     "PV06",
+     "4:32-4:59",
+     "you have to go opposite lane even with a damage lead; 85 to 90 percent of the time"
+    ]
+   ]
+  },
+  {
+   "id": "PL-032",
+   "name": "Ranged cycle unit in the middle of our half when he has no big spell; not up high in the corner",
+   "category": "placement",
+   "situation_conditions": [
+    "opponent has no Fireball/Arrows/big spell in cycle (known from his plays)",
+    "we hold a ranged cycle card (Firecracker, Archers, Musketeer)"
+   ],
+   "action": "place the ranged card low and central: in the middle between the two towers, halfway between the bridge and our towers, so it shoots anything that crosses; the corner or up-high placement hits nothing",
+   "card": "Firecracker (pro) -> Musketeer/Archers (us)",
+   "placement": "col 8 or 9, row 21-22 (ours: middle between towers, halfway between bridge row 17 and towers row 24-26)",
+   "timing": "as the unit crosses; cycle it every time while he has no spell",
+   "reason": "'literally in the middle of your side of the arena so they shoot anything that crosses the bridge'; 'cycle them low, they can't kill them'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Musketeer (range 6) at col 8/9 row 21-22 is consistent with existing advisor placements; Archers split one col each side of centre.",
+   "evidence": [
+    [
+     "PV06",
+     "3:18-3:31",
+     "he has no Fireball and no Arrows: cycle the Firecrackers low, they'll get loads of value"
+    ],
+    [
+     "PV06",
+     "4:17-4:32",
+     "play them in the middle between the two towers, halfway from the bridge to the tower"
+    ]
+   ]
+  },
+  {
+   "id": "PL-033",
+   "name": "Do not cast the counter spell too early; the interaction changes",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we have the exact counter spell (Earthquake / Arrows / Fireball)",
+    "enemy units still approaching"
+   ],
+   "action": "wait until all targets are inside the radius; casting early means it did not fully counter",
+   "card": "Earthquake (pro) -> Arrows/Fireball (us)",
+   "placement": "n/a",
+   "timing": "when the last unit has stepped in",
+   "reason": "'you went for the earthquake way too early so the interaction changed and it did not fully counter'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Same as R06; reinforces: Fireball at the moment Musketeer+Minions are both inside 2.5 tiles.",
+   "evidence": [
+    [
+     "PV06",
+     "7:56-8:13",
+     "earthquake too early, it did not fully counter"
+    ]
+   ]
+  },
+  {
+   "id": "PL-034",
+   "name": "Patience: do not force a Hog/win condition into his cannon or reset in hand; wait and cycle",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent has the Cannon/reset card back in his cycle",
+    "our attack does not have the spell to follow"
+   ],
+   "action": "when he has the answer back, wait and cycle; attack when the answer (Cannon, Nado/Tornado) is out of hand",
+   "card": "Hog Rider (pro) -> Giant/Knight (us)",
+   "placement": "n/a",
+   "timing": "after counting his last 4 plays",
+   "reason": "'the opponent already has his cannon back; you are just helping him cycle'; 'against a balloon deck the opponent does not have Nado in hand, so you get hog damage'",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV06",
+    "PV10"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Equivalent to PL-013: Giant push only when his Mini P.E.K.K.A/Cannon-like answer was played within the last 3 plays.",
+   "evidence": [
+    [
+     "PV06",
+     "6:54-7:41",
+     "he already has his cannon back; you're just helping him cycle; be patient and cycle your evos"
+    ],
+    [
+     "PV06",
+     "10:14-10:22",
+     "Mighty Miner in the back is the right first play; the opponent has no Nado in hand so you get lots of Hog damage"
+    ]
+   ]
+  },
+  {
+   "id": "PL-035",
+   "name": "Offset the support card toward the counter-push lane: same defence, better counter-push",
+   "category": "placement",
+   "situation_conditions": [
+    "we defend with a ranged support card",
+    "we want to counter-push on the other side"
+   ],
+   "action": "place the ranged card slightly toward the lane where we want to counter-push; the defence works equally, but the survivor then pushes the right lane",
+   "card": "Firecracker (pro) -> Musketeer/Archers (us)",
+   "placement": "one column toward the counter-push lane from the straight-in-front tile (ours)",
+   "timing": "at defence time",
+   "reason": "'a bit more to the right would do the same defence, but it would have counter-pushed in the right lane'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV06"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Archers/Musketeer defence one column toward the lane with more enemy tower damage.",
+   "evidence": [
+    [
+     "PV06",
+     "11:31-11:37",
+     "play the firecracker a bit more to the right, same defence but counter-push in the right lane"
+    ]
+   ]
+  },
+  {
+   "id": "PL-036",
+   "name": "Hold the big spell until last second so he commits his counter, then punish the support",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we play a cheap win condition/swarm",
+    "opponent answers with a Mother Witch/Wizard type"
+   ],
+   "action": "play the win condition and keep the Fireball in hand; let the opponent place his answer, then cast the spell on that card and tower",
+   "card": "Fireball (pro and us)",
+   "placement": "on the answer card, ideally in range of the tower",
+   "timing": "last second after his answer is placed",
+   "reason": "'you want your opponent to be comfortable thinking he has your barrel countered, then hit him with the Fireball'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Spear Goblins/Skeletons drop first, Fireball after he commits Musketeer/Archers.",
+   "evidence": [
+    [
+     "PV09",
+     "6:59-7:23",
+     "hold the fireball until last second; hit the mother witch for extra damage on the tower"
+    ]
+   ]
+  },
+  {
+   "id": "PL-037",
+   "name": "Counter-push the moment the opponent spends his spell",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent just used his spell/counter card (Snowball, Fireball, Earthquake, Barrel) to defend",
+    "we have win condition or support in hand"
+   ],
+   "action": "play the win condition and push immediately; he cannot defend it as well. Also works as a bait: sometimes the swarm card baits the spell, sometimes it is the card you play in response",
+   "card": "Skeleton Barrel + Rascals (pro) -> Spear Goblins + Knight, or Giant if elixir allows (us)",
+   "placement": "opposite lane or the lane just defended (ours: bridge col 3/14, row 17)",
+   "timing": "within 1-3 s of his spell",
+   "reason": "'there's literally nothing he can do because he had to use his snowball to defend and I'm able to spam my other cards onto the tower'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "State shows his recent plays; when Arrows/Fireball-class card appeared in his last play, send the next push (Spear Goblins/Minions then Giant) at once.",
+   "evidence": [
+    [
+     "PV09",
+     "8:15-8:39",
+     "skeleton barrel right after they use a spell; nothing he can do"
+    ],
+    [
+     "PV09",
+     "9:22-9:50",
+     "immediately counter-push after Fireball/Earthquake and barb barrel"
+    ]
+   ]
+  },
+  {
+   "id": "PL-038",
+   "name": "When his splash blocks one lane, put the second threat on the lane with fewer of our cards (split)",
+   "category": "lane",
+   "situation_conditions": [
+    "opponent has Evo Valkyrie/Poison/Fireball-style area control",
+    "we spam the same lane repeatedly"
+   ],
+   "action": "split the push: the second card goes on the weak side (the lane with less of our cards), so one counter card cannot answer everything",
+   "card": "Skeleton Barrel + Rascals (pro) -> Knight + Archers (us)",
+   "placement": "weak-side bridge (ours: col 3 or 14, row 17)",
+   "timing": "when the first lane has been blocked twice",
+   "reason": "'I split the rascals and play the barrel on the weak side, the side with fewer cards'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Archers one each side of centre; Giant on one side, Spear Goblins/Minions on the other.",
+   "evidence": [
+    [
+     "PV09",
+     "8:47-9:10",
+     "split the rascals; play the barrel on the weak side so it is harder for him to counter with one card"
+    ]
+   ]
+  },
+  {
+   "id": "PL-039",
+   "name": "Ranged unit supports the offense; tank only to stop a card walking onto the support",
+   "category": "placement",
+   "situation_conditions": [
+    "we hold a tank (Knight) and a ranged unit (Musketeer/Archers)",
+    "we want to build a counter-push"
+   ],
+   "action": "choose the ranged unit about 90 percent of the time to support the main card; it kills things and survives; use the tank passively to stop cards reaching the main card; place ranged cards up high in the middle to snipe across the bridge",
+   "card": "Cannon Cart / Musketeer (pro and us)",
+   "placement": "up high in the middle of our half (ours: col 8/9, row 18-19); against splash enemies (Wizard, Executioner) place to the opposite lane or up high",
+   "timing": "during counter-push construction",
+   "reason": "'the ranged card is what gives you the most offense; a tank is great at distracting but not at taking things out'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Musketeer behind the Giant, Archers as second ranged; Knight stays defensive.",
+   "evidence": [
+    [
+     "PV09",
+     "10:37-11:31",
+     "against splash cards play the ranged card on the opposite lane or up high; on offense up high in the middle to snipe things across the bridge"
+    ],
+    [
+     "PV09",
+     "12:21-13:00",
+     "choose the cannon cart 90 percent of the time over rascals; the ranged card gives the most offense"
+    ]
+   ]
+  },
+  {
+   "id": "PL-040",
+   "name": "Defensive building: slow building-targeter -> middle, fast one (Hog, Ram, Wall Breakers) -> up high; pointless vs Pekka-class",
+   "category": "defense",
+   "situation_conditions": [
+    "enemy approaches with a building-targeting card",
+    "we hold a building (Mortar, Cannon, Goblin Cage)"
+   ],
+   "action": "against a slow building-targeter (Giant, Golem, Royal Giant) place the building in the middle; against a fast one (Hog, Battle Ram, Wall Breakers) place it up high (toward the river) so it pulls early and you get offense from it; vs a unit that ignores buildings (Pekka) it is useless; 90 percent of the value comes against building targeters (and low-HP spam)",
+   "card": "Mortar/Cannon (pro) -> Goblin Cage (us)",
+   "placement": "slow targeter: col 8/9, row 20-21; fast targeter: col 8/9, row 18-19 (ours; spoken as 'middle' vs 'up high')",
+   "timing": "as the attacker crosses the river",
+   "reason": "Benny: 'if slow-moving building-targeting card, defensive mortar in the middle; fast-moving like Hog/Ram/Wall Breakers, up high'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage vs Giant (slow): col 8/9 row 20-21; vs Hog or Mini P.E.K.K.A (ignores buildings, so cage is useless): do not place it.",
+   "evidence": [
+    [
+     "PV09",
+     "2:48-3:30",
+     "defensive mortar in the middle or up high to pull a card"
+    ],
+    [
+     "PV09",
+     "3:38-4:10",
+     "useless against a Pekka; 90 percent of value is against building-targeting cards"
+    ],
+    [
+     "PV09",
+     "5:26-5:41",
+     "slow targeter: middle; fast targeter: up high"
+    ]
+   ]
+  },
+  {
+   "id": "PL-041",
+   "name": "First two minutes: one probing play, then defend the reply; counter-push with survivors",
+   "category": "opening",
+   "situation_conditions": [
+    "first 1-2 minutes"
+   ],
+   "action": "play one probing win-condition card alone and defend whatever comes back; chip damage is never worth exposing yourself",
+   "card": "Mortar (pro) -> Giant only after scouting (us)",
+   "placement": "n/a",
+   "timing": "0:00-2:00",
+   "reason": "'never at the expense of exposing yourself to too much damage'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Reinforces R01.",
+   "evidence": [
+    [
+     "PV09",
+     "4:17-4:45",
+     "the first mortars are just to see if you can get a little damage, never at the expense of exposing yourself"
+    ]
+   ]
+  },
+  {
+   "id": "PL-042",
+   "name": "Prefer reactionary play over prediction with a pulling building",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we consider pre-placing a building for a predicted win condition"
+   ],
+   "action": "predict only after letting him get comfortable playing buildings several times; usually be reactionary",
+   "card": "Mortar (pro) -> Goblin Cage (us)",
+   "placement": "n/a",
+   "timing": "after 2-3 samples of his behaviour",
+   "reason": "'I would be very careful about predicting with your mortar; usually it's better to be reactionary'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV09"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Place the Goblin Cage only after the enemy tank crosses; pre-place only after the same tank type has been seen twice.",
+   "evidence": [
+    [
+     "PV09",
+     "5:01-5:25",
+     "wait to feel your opponent out; usually better to be reactionary than predicting"
+    ]
+   ]
+  },
+  {
+   "id": "PL-043",
+   "name": "Golem/heavy deck: take chip damage and a bad cycle, accept the tower hit rather than overspend",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "heavy deck in a bad cycle",
+    "opponent bridge spam hits our tower"
+   ],
+   "action": "accept a little tower damage rather than overspending to defend fully; use the corner placement so the king can help",
+   "card": "Elixir Golem/E-Barbs (pro) -> Giant deck (us)",
+   "placement": "corner placement near own king for late units (ours: col 1 or 16, row 27-29)",
+   "timing": "when the cycle lacks the cheap answer",
+   "reason": "'since we're playing a heavy deck like Golem it's better to accept a little tower damage; I played E-Barbs way in the corner so my king can help'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV10"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant deck: R13 (let low-value chip go); extra detail: if a push must be defended late, place the defender in the corner so the king tower also fires (placement unverified).",
+   "evidence": [
+    [
+     "PV10",
+     "4:10-4:42",
+     "accept a little tower damage and take that connection because the cycle was not good; E-Barbs in the corner so the king can help"
+    ]
+   ]
+  },
+  {
+   "id": "PL-044",
+   "name": "Two 1-2 elixir cards in the deck allow defending even when almost out of elixir",
+   "category": "counting",
+   "situation_conditions": [
+    "we spent most elixir on a push",
+    "enemy pushes back"
+   ],
+   "action": "keep at least two very cheap defenders (2 elixir) in the cycle to survive after a big spend",
+   "card": "Barbarian Barrel + Berserker (pro) -> Skeletons (1) + Spear Goblins (2) (us)",
+   "placement": "at defence spot",
+   "timing": "when elixir < 3",
+   "reason": "'even if we are really low on elixir we have two cards we can play and defend really well'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV10"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Matches our deck; do not leave both cheap cards at the back of the cycle after a Giant push.",
+   "evidence": [
+    [
+     "PV10",
+     "7:20-7:44",
+     "two really cheap two-elixir cards let you defend even at low elixir"
+    ]
+   ]
+  },
+  {
+   "id": "PL-045",
+   "name": "Opposite-lane threat when the single-lane heavy push is stopped by a brick-wall unit",
+   "category": "lane",
+   "situation_conditions": [
+    "our Golem/Giant push is blocked by a Giant Skeleton-type wall",
+    "we hold a second threat"
+   ],
+   "action": "pressure the other lane with the second threat (E-Barbs) while the first push is stalled; the opponent often has nothing for both",
+   "card": "E-Barbs (pro) -> Spear Goblins/Knight (us)",
+   "placement": "opposite bridge",
+   "timing": "while the wall unit is walking in the first lane",
+   "reason": "'if they defend your one-lane push with a Giant Skeleton, you pressure with E-Barbs on the other lane'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV10"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Same as R03/R04.",
+   "evidence": [
+    [
+     "PV10",
+     "8:34-8:53",
+     "pressure opposite lane when the first lane is blocked by a giant skeleton"
+    ]
+   ]
+  },
+  {
+   "id": "PL-046",
+   "name": "Mini P.E.K.K.A as the opposite-lane punisher after the opponent commits to one lane (Golem deck, low confidence)",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent has spent elixir on a push in one lane",
+    "we hold a Mini P.E.K.K.A and the Golem/Giant is in the back"
+   ],
+   "action": "ignore a cheap small attacker in lane A if the tower can take it, play Mini P.E.K.K.A (healthy) opposite; wait for 10 elixir before the big tank at the back; timing: Mini P.E.K.K.A after the enemy Ice Golem crosses the bridge, support about 2 s later",
+   "card": "Mini P.E.K.K.A (pro and us)",
+   "placement": "opposite bridge, col 3 or 14, row 17 (ours)",
+   "timing": "about 2 s after the enemy frontline crosses (caption: 'after exactly two seconds')",
+   "reason": "caption-garbled; claim: opponent has to spend elixir in both lanes",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV07"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "We own Mini P.E.K.K.A (4 elixir); hold for the moment the enemy spends 5+ elixir in the opposite lane. Quality of source: low (garbled captions, self-promotional); treat as a hypothesis for the improver to test.",
+   "evidence": [
+    [
+     "PV07",
+     "0:51-1:18",
+     "ignore the giant skeleton at the bridge; one mini pekka when it connects the tower; opponent must spend elixir in both lanes"
+    ],
+    [
+     "PV07",
+     "10:01-10:22",
+     "mini pekka when the ice golem has passed the bridge, evo barbs exactly two seconds later"
+    ],
+    [
+     "PV07",
+     "12:11",
+     "do not kite the Pekka in a tower trade, you will use your king tower"
+    ]
+   ]
+  },
+  {
+   "id": "PL-047",
+   "name": "Defend first with the multi-role card, then roll it into counter-pushes (Goblinstein style)",
+   "category": "ahead",
+   "situation_conditions": [
+    "we hold a card that is both a defender and a win condition"
+   ],
+   "action": "use the multi-role card on defence first and then push with its survivor every opportunity; split Archers at the top of our own half to survive Zappies",
+   "card": "Goblinstein (pro) -> Mini P.E.K.K.A or Knight (us)",
+   "placement": "Archers split: one column each side of centre (ours)",
+   "timing": "after defence",
+   "reason": "creator says it works both sides; very banter-heavy source",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV08"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Mini P.E.K.K.A defends then walks to the tower; support with Archers 2 tiles behind. Low confidence: source is mostly banter.",
+   "evidence": [
+    [
+     "PV08",
+     "2:44-3:09",
+     "use the card on defence first and then roll it into counter-pushes at every opportunity"
+    ],
+    [
+     "PV08",
+     "1:19-1:34",
+     "split archers at the top of the key to survive the zappies"
+    ]
+   ]
+  },
+  {
+   "id": "PL-048",
+   "name": "Defensive Pump/cheap building in the middle with the king up fully counters an Electro Giant",
+   "category": "defense",
+   "situation_conditions": [
+    "opponent plays Electro Giant",
+    "king tower already active"
+   ],
+   "action": "a Pump (or any cheap tower-like building) in the middle plus the king and princess counters it",
+   "card": "Pump (pro)",
+   "placement": "middle (col 8/9, row 21)",
+   "timing": "as the Electro Giant crosses",
+   "reason": "'do not be afraid to go for a defensive pump, especially if you have your king up'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV10"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "no",
+   "low_level_adaptation": "No Pump in our pool; Goblin Cage in the middle gives the same pull effect against Giant. Source states it with uncertainty (caption: 'I don't know if it's going to full counter').",
+   "evidence": [
+    [
+     "PV10",
+     "11:09-11:31",
+     "defensive pump in the middle against the E Giant with king up should mostly counter"
+    ]
+   ]
+  },
+  {
+   "id": "PL-049",
+   "name": "Pre-fire a cheap spell on the card he must play when he is nearly out of elixir",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "opponent has about 2 elixir or less after a spend (counted)",
+    "his only affordable reply is a known cheap card (Skeletons)",
+    "we hold the cheap spell (Snowball/Log) in cycle"
+   ],
+   "action": "cast the cheap spell on the predicted placement of his reply: guaranteed chip because he is forced to play it; the same player lets the Dark Prince go on 2 elixir rather than overspend",
+   "card": "Snowball/Log (pro) -> Arrows (us)",
+   "placement": "on the bridge-side placement spot of his cheap reply (ours: col 3 or 14, row 19-20 in his half rows 12-13)",
+   "timing": "right after he spends, before elixir recovers (about 3-5 s)",
+   "reason": "'knowing his opponent is running on empty; great recognition of elixir; the best option is Skeletons then Log'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV12"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Only with a reliable elixir estimate from the recorder: Arrows pre-fire on the spot where Spear Goblins/Archers must be placed when his elixir estimate is below 3.",
+   "evidence": [
+    [
+     "PV12",
+     "8:28-8:48",
+     "Dark Prince at 2 elixir: guaranteed chip with a guaranteed snowball prediction; just great recognition of elixir"
+    ],
+    [
+     "PV12",
+     "9:40-9:56",
+     "prediction snowball on top of the skellies; recognising the opponent's cycle"
+    ]
+   ]
+  },
+  {
+   "id": "PL-050",
+   "name": "The leader waits; the trailing player must break through, and playing at the leader's pace is the trap",
+   "category": "ahead",
+   "situation_conditions": [
+    "we lead on tower damage",
+    "clock under 3:00 or sudden death"
+   ],
+   "action": "hold elixir (8-10) and react; do not give an opportunity to break through; a trailing player who rushes at the leader's pace gives less time to get damage against a good defender",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "from the first damage lead until the end",
+   "reason": "commentators: 'Mo only needs one good push, Pedro needs so many'; 'never give my opponent an opportunity to break through; holding elixir, waiting for the pigs to come down'",
+   "how_often_seen": 3,
+   "video_ids": [
+    "PV12",
+    "PV13",
+    "PV15"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our advisor: when towers ahead keep >= 7 elixir and only defend + counter-push; when behind do not let the clock run out before the last 60 s all-in.",
+   "evidence": [
+    [
+     "PV12",
+     "11:46-12:05",
+     "pressure to play at the leader's pace is not great; Mo is one of the best defensive players"
+    ],
+    [
+     "PV13",
+     "3:24-3:33",
+     "Mo knows Sub is down in damage, he has to break through first"
+    ],
+    [
+     "PV15",
+     "8:31-8:47",
+     "disciplined play: I have the damage advantage, never give my opponent an opportunity; holding elixir"
+    ]
+   ]
+  },
+  {
+   "id": "PL-051",
+   "name": "Do not pre-place a support building when a cheap unit can take the aggro",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "we hold a Furnace/Cage/Hut-type building",
+    "enemy attacker is a Dark Prince/Hog type that can be handled by a cheap unit"
+   ],
+   "action": "no need to drop the building early: the cheap unit takes the aggro and the building is saved for later; commentators call the early Furnace a mistake and watch the player waste his evo snowballs afterwards",
+   "card": "Furnace (pro) -> Goblin Cage (us)",
+   "placement": "n/a",
+   "timing": "do not play until the real target crosses",
+   "reason": "'it was placed way too early, there was no need, you still had the Dark Prince that was going to take the aggro'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV13"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage only after the Giant/Hog commits (see PL-042). A Knight alone can aggro a lone Dark-Prince-like unit.",
+   "evidence": [
+    [
+     "PV13",
+     "6:18-6:51",
+     "the furnace was placed way too early; no need; he then has to waste evo snowballs"
+    ]
+   ]
+  },
+  {
+   "id": "PL-052",
+   "name": "Win condition behind the own tower on the opposite lane, then the second one on the other side to outcycle the building/counter",
+   "category": "lane",
+   "situation_conditions": [
+    "we hold a tank win condition (Royal Giant)",
+    "opponent defends with a pulling building in one lane"
+   ],
+   "action": "play the first win condition behind the own tower in the opposite lane to start a slow push, then set up a second one on the other side; the aim is to outcycle his building and his counter",
+   "card": "Royal Giant (pro) -> Giant (us)",
+   "placement": "behind the own princess tower, opposite lane (ours: col 14 or 3, row 28-29)",
+   "timing": "at the start of a double-elixir push, second one 3-5 s later",
+   "reason": "'sandbox opts to go RG behind tower to the opposite lane; usually they do that to set up another one on the other side and outcycle the building or the counter'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV14"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant behind the tower on the lane opposite his last cage/Mini P.E.K.K.A play (matches the opposite-lane logic); no second Giant in our deck, use Knight + Archers on the other lane.",
+   "evidence": [
+    [
+     "PV14",
+     "4:02-4:12",
+     "RG behind tower to the opposite lane to set up another one on the other side and outcycle the building or the counter"
+    ]
+   ]
+  },
+  {
+   "id": "PL-053",
+   "name": "Last 45-55 seconds: stack everything at the bridge in one lane; he cannot stop it",
+   "category": "overtime",
+   "situation_conditions": [
+    "last 60 s or overtime",
+    "we hold 8-10 elixir",
+    "he is low on elixir or has just spent his counters"
+   ],
+   "action": "put all heavy cards at the bridge in one lane at the same moment (Evo Battle Ram + Evo Lumberjack in the video); the tower falls before he can answer",
+   "card": "Battle Ram + Lumberjack (pro) -> Giant + Knight + Minions (us)",
+   "placement": "bridge, one lane, col 3 or 14, row 17",
+   "timing": "with 55 s or 25 s left, when the opponent just spent",
+   "reason": "'beautiful recognition, put everything at the bridge; he can't stop you'",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV14",
+    "PV15"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Sudden-death rule for the advisor: at <= 60 s with >= 9 elixir and a tied/lower tower, commit Giant + Knight + Minions in the same lane.",
+   "evidence": [
+    [
+     "PV14",
+     "9:31-9:56",
+     "55 seconds left: put everything at the bridge; you can't stop it"
+    ],
+    [
+     "PV15",
+     "9:37-10:21",
+     "final 45 s Morten goes hyper-aggressive: Rune Giant at the bridge, poison, Miner, pigs"
+    ]
+   ]
+  },
+  {
+   "id": "PL-054",
+   "name": "Hold the win condition and play a defensive Cage-based game; push only in the last minute",
+   "category": "opening",
+   "situation_conditions": [
+    "opponent plays a cautious or counter-heavy deck",
+    "we have a persistent defender (Goblin Cage-type building)"
+   ],
+   "action": "play as if the deck had only seven cards until the final minute; defend, keep the building in the middle of the board, and sneak in a couple of win-condition shots",
+   "card": "Goblin Cage (both players' fixture) -> Goblin Cage (us)",
+   "placement": "building in the middle of our half (col 8/9, row 20-21 ours)",
+   "timing": "from 0:00 to the last minute; push in the last 60 s",
+   "reason": "'he loves to play Clash Royale as if he only has seven cards in his deck until the final minute'; 'a fixture in the middle of both battlefields'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV14"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Our Giant needs its elixir time; do not copy fully. Partial: if the opponent is also passive, cycle the Cage at the middle and wait for a one-card advantage.",
+   "evidence": [
+    [
+     "PV14",
+     "2:56-3:22",
+     "both players keep getting the cage on the board; Sandbox plays as if only seven cards until the final minute"
+    ]
+   ]
+  },
+  {
+   "id": "PL-055",
+   "name": "Spell value rule: cast it when the units it kills cost more than the spell (8 for 6)",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we hold a small area spell",
+    "enemy units are bunched"
+   ],
+   "action": "cast only if elixir value killed is greater than the spell's cost; example: Poison killing Dark Goblin + Princess (about 8 elixir for 6) plus tower damage; also: spell onto tower and a card when the card costs the same or more than the spell",
+   "card": "Poison (pro) -> Arrows/Fireball (us)",
+   "placement": "on the bunched units",
+   "timing": "when 2+ units are inside the radius",
+   "reason": "'basically an eight for six, and you no longer have to worry about the princess and goblin'; Benny: use your spell to get damage on both a tower and a card if the card is the same elixir or more than the spell",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV13",
+    "PV09"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Arrows (3): fire when killed value >= 4 elixir (our threshold, derived, not stated); Fireball (4): >= 6, or card + tower.",
+   "evidence": [
+    [
+     "PV13",
+     "5:20-5:34",
+     "poison takes out the dark goblin and princess: eight for six"
+    ],
+    [
+     "PV09",
+     "14:04-14:08",
+     "use your spell to get damage on both a tower and a card if that card is the same elixir or more"
+    ]
+   ]
+  },
+  {
+   "id": "PL-056",
+   "name": "Probe with the win condition at the back early rather than save it for a final all-in",
+   "category": "opening",
+   "situation_conditions": [
+    "we hold the tank win condition and it has not been shown",
+    "elixir is 8+"
+   ],
+   "action": "play it at the back early (about the 2:00-2:30 mark) to see how the opponent defends, instead of making it the last card of a single decisive push",
+   "card": "Royal Giant (pro) -> Giant (us)",
+   "placement": "back of the lane (col 1 or 16, row 29)",
+   "timing": "after he has shown two plays and we have 8+ elixir",
+   "reason": "commentator: 'you got to try Royal Giant in the back at least a little early instead of waiting for your final push'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV13"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Giant is already played after 2 enemy plays; this rule confirms that and also says: do not hold it back for 3+ minutes.",
+   "evidence": [
+    [
+     "PV13",
+     "12:24-12:42",
+     "try the Royal Giant in the back a little early to see how the opponent wants to defend"
+    ]
+   ]
+  },
+  {
+   "id": "PL-057",
+   "name": "Counter-push chain: after every defence follow with cheap ranged chip at the bridge",
+   "category": "punish",
+   "situation_conditions": [
+    "a defence just succeeded with a surviving unit or building",
+    "we hold a cheap chip card (Spear Goblins)"
+   ],
+   "action": "after each defence send the cheap chip card (Spear Goblins) behind the survivor so there is a counter-push every time; pros call it four for four",
+   "card": "Goblin Hut -> Spear Goblins (pro: 'four spear goblins every defence'; us: Spear Goblins)",
+   "placement": "bridge, lane of the survivor (col 3 or 14, row 17)",
+   "timing": "1-3 s after the defence is complete",
+   "reason": "'your defence sets up a counter push of about four spear goblins every single time'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV12"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Spear Goblins (2 elixir) at the bridge behind a surviving Knight/Mini P.E.K.K.A.",
+   "evidence": [
+    [
+     "PV12",
+     "7:12-7:21",
+     "a four for four defence, then a counter push of four spear goblins every time"
+    ]
+   ]
+  },
+  {
+   "id": "PL-058",
+   "name": "Place the pull unit where the enemy king cannot be activated (or where it is useful)",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "we play Miner/pull unit near the enemy king column",
+    "enemy king is inactive"
+   ],
+   "action": "choose the tile from which the enemy tower and king cannot be triggered; the pros move a Miner one tile to deny the activation, and conversely a Miner can be pulled to the king tower to wake it when we want the king active",
+   "card": "Miner (pro)",
+   "placement": "one tile away from the king-trigger line (ours: avoid col 8-9 sight line to the king; use col 6 or 11)",
+   "timing": "at cast",
+   "reason": "'a smart Miner placement in a spot where Morten cannot activate the King, even though the last placement was in a position where he could'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV15"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "For our units that the enemy might pull (Knight, Mini P.E.K.K.A): avoid crossing the centre line in front of the enemy king when we do not want it active.",
+   "evidence": [
+    [
+     "PV15",
+     "3:17-3:32",
+     "Guriko places the Miner where Morten cannot activate the King"
+    ],
+    [
+     "PV15",
+     "5:04-5:12",
+     "Miner pulled to the King tower for the activation"
+    ]
+   ]
+  },
+  {
+   "id": "PL-059",
+   "name": "Opposite-lane pressure when the opponent cycles a 4+ elixir card to the back; never cycle two cheap cards into that same lane",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent has just placed a 4+ elixir card at the back (Executioner, Golem)",
+    "we are playing a cycle/small-card deck"
+   ],
+   "action": "go to the other lane at once with the win condition so that he cannot support the back card; the student's mistake was cycling Spirit + Firecracker into the same lane",
+   "card": "Hog/Mighty Miner (pro) -> Knight/Giant, Spear Goblins (us)",
+   "placement": "opposite bridge (ours: col 3 vs 14, row 17)",
+   "timing": "immediately, within 2 s of his back card",
+   "reason": "'when they cycle a four plus elixir card in the back, usually you want to apply opposite lane pressure so they're not able to support that'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Threshold 4 elixir: Giant (5), Knight with 4+? If his last play cost >= 4 and he is in his back half, send the second threat opposite.",
+   "evidence": [
+    [
+     "PV17",
+     "0:33-1:09",
+     "cycling an espirit and a firecracker in the same lane was the mistake; pressure the opposite lane when they cycle a four plus elixir card in the back"
+    ]
+   ]
+  },
+  {
+   "id": "PL-060",
+   "name": "Do not support a defence that already fully counters; take the trade",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "his Battle Ram/Hog is fully countered by our building or unit alone",
+    "single elixir"
+   ],
+   "action": "let it go: playing Spirit and Skeletons next to the Tesla gave the wizard a free tower lock and killed the Firecracker; 1,300 unneeded damage often decides games",
+   "card": "Tesla (pro) -> Goblin Cage / Knight (us)",
+   "placement": "n/a",
+   "timing": "at the moment of the extra support temptation",
+   "reason": "'your Tesla can fully counter a battle ram, so you should have just let it go, taking the 4-4 trade'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage alone handles a Giant/Hog pull; do not add Knight and Archers unless a second threat appears. (R13)",
+   "evidence": [
+    [
+     "PV17",
+     "5:00-5:31",
+     "there's no need; your Tesla can fully counter a battle ram; unnecessary damage decides games at ultimate champion"
+    ]
+   ]
+  },
+  {
+   "id": "PL-061",
+   "name": "Track his two answers to your win condition; push before 10 elixir when both are missing and he is low",
+   "category": "counting",
+   "situation_conditions": [
+    "almost all meta decks run two counters to a given win condition (two Hog counters)",
+    "we know which two have appeared"
+   ],
+   "action": "note which two counters he has shown and where they are in his cycle; when neither is in his next four cards and his elixir is low, send the win condition even with less than 10 elixir",
+   "card": "Hog Rider (pro) -> Giant (us)",
+   "placement": "bridge, lane opposite to his last play",
+   "timing": "when both counters have been played within the last 4 plays",
+   "reason": "'almost all decks have two hog counters; he doesn't have zappies and he's low on elixir; you could have gone a couple of elixir earlier'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Giant: record the two answers he uses (Mini P.E.K.K.A/Inferno/Skeletons/Minions...) and attack once both were in the last 4 plays.",
+   "evidence": [
+    [
+     "PV17",
+     "5:47-6:19",
+     "almost all decks have two hog counters; had the guts to go before being at 10, knowing he doesn't have zappies and is low on elixir; excellent play"
+    ]
+   ]
+  },
+  {
+   "id": "PL-062",
+   "name": "Do not waste a key card into a lane he can ignore",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "he plays two cheap attackers (Zappies) in a lane where the damage is small",
+    "we hold our evolved/key support"
+   ],
+   "action": "let it go and keep the key card; both players should ignore a tiny push; the key card is wasted if the opponent can ignore it",
+   "card": "Evo Firecracker (pro) -> Archers/Musketeer/Fireball (us)",
+   "placement": "n/a",
+   "timing": "when a cheap push appears with no tower threat",
+   "reason": "'you should have just let the two zappies go; you wasted your Evo Firecracker into a lane the opponent can ignore'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Do not Fireball or Arrows for two Spear Goblins/Skeletons if the tower is above 70 percent.",
+   "evidence": [
+    [
+     "PV17",
+     "6:42-7:06",
+     "you should have just let the two zappies go; you've wasted your Evo Firecracker"
+    ]
+   ]
+  },
+  {
+   "id": "PL-063",
+   "name": "Anti-ram/anti-balloon building one tile inward (toward the attacker), because big troops push the ram out of building range",
+   "category": "placement",
+   "situation_conditions": [
+    "opponent bridge spam with heavy troops pushing a Battle Ram",
+    "we hold a Tesla/Cage/Cannon"
+   ],
+   "action": "place the building one tile inward toward the attacker: the opponent hopes a Lumberjack or other big card pushes the ram out of building range onto the tower",
+   "card": "Tesla in the anti-balloon position (pro) -> Goblin Cage (us)",
+   "placement": "one tile inward toward the attacking lane from the default col 8/9, row 20 (ours: col 7 or 10)",
+   "timing": "before the push crosses the bridge",
+   "reason": "'whenever you see an Evo battle ram, play your Tesla in the anti-balloon position, one tile inwards; that's the strategy of bridge spam players'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage at col 7 or 10, row 20 vs a Hog/Giant with a big troop next to it.",
+   "evidence": [
+    [
+     "PV17",
+     "7:14-7:41",
+     "play your Tesla one tile inwards; bridge spam players try to push the battle ram outside of building range"
+    ]
+   ]
+  },
+  {
+   "id": "PL-064",
+   "name": "Pair the win condition with a cheap swarm, not a ranged support, so a pull/Tornado cannot cancel it",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "opponent holds Tornado/pull (or a strong single-target answer)",
+    "we send a win condition"
+   ],
+   "action": "play Hog + Skeletons: if he pulls the Hog or Firecracker he must also deal with the skeletons, which hit the tower; the unit that is pulled is cheap",
+   "card": "Hog + Skeletons (pro) -> Giant + Skeletons or Knight + Skeletons (us)",
+   "placement": "skeletons at the bridge beside the win condition (col 3/14, row 17)",
+   "timing": "same second",
+   "reason": "'go hog plus skelly so that if he ever goes tornado, his skellies dump truck onto his tower' (the video's '1,500 damage' figure is doubtful: three skeletons do far less; do not use the number)",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Skeletons (1 elixir) beside Giant at the bridge as an extra threat.",
+   "evidence": [
+    [
+     "PV17",
+     "3:39-4:19",
+     "hog plus skelly so a Tornado cannot nullify it"
+    ]
+   ]
+  },
+  {
+   "id": "PL-065",
+   "name": "Place the ranged unit two tiles higher (nearer the river) to kite a Mini P.E.K.K.A fully",
+   "category": "placement",
+   "situation_conditions": [
+    "enemy Mini P.E.K.K.A (or a single-target melee) crosses",
+    "we hold Archers/Musketeer/Firecracker"
+   ],
+   "action": "place the ranged unit two tiles higher than a low default so that it kites the Mini P.E.K.K.A back and the tower shoots it; too low (next to the tower) gives no kite",
+   "card": "Firecracker (pro) -> Archers / Musketeer (us)",
+   "placement": "two rows nearer the river than the low default (ours: row 19-20 instead of 22-23, col 8/9)",
+   "timing": "when the Mini P.E.K.K.A crosses",
+   "reason": "'you played the firecracker too low; two tiles up higher would have fully kited and countered the mini pekka'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV17"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Directly relevant: our enemy Mini P.E.K.K.A counter; consistent with notes/learned_from_videos (kiting at least two tiles from the river).",
+   "evidence": [
+    [
+     "PV17",
+     "8:53-8:59",
+     "firecracker too low; two tiles up higher would have fully kited and countered the Mini Pekka"
+    ]
+   ]
+  },
+  {
+   "id": "PL-066",
+   "name": "Elixir count by reset points, not exact arithmetic",
+   "category": "counting",
+   "situation_conditions": [
+    "both players near 10 elixir after a quiet moment"
+   ],
+   "action": "at each reset point note who plays first and how long the other waits: a 4 s wait after both could have played means about four elixir difference; if he does not play at the reset he is at less than 10 or not using the advantage; adjust by the cost of what he plays vs ours at that time (he plays a pump when we have 7 means we are down about 3)",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "every quiet moment, roughly every 20-30 s",
+   "reason": "'elixir counting is roughly knowing how much your opponent has; it's not a science; the easiest way is reset points'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV18"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Directly feeds opponent.py's estimate: at a quiet moment when our elixir >= 9 and he has not played for >= 4 s, assume he is at 10 and not ahead; correct the estimator with his next play's timing.",
+   "evidence": [
+    [
+     "PV18",
+     "0:15-1:01",
+     "reset points: whoever plays first indicates who is up; a four-second wait means you are up about four; he plays pump while I'm at seven so I'm probably down three"
+    ],
+    [
+     "PV18",
+     "6:11-6:27",
+     "he doesn't play a card at the reset, either no advantage or not using it"
+    ]
+   ]
+  },
+  {
+   "id": "PL-067",
+   "name": "Beatdown goes in only with an advantage: his best counters out of cycle, our evos/key cards in hand, or up two to three elixir",
+   "category": "ahead",
+   "situation_conditions": [
+    "we play a beatdown/Giant deck",
+    "no clear advantage"
+   ],
+   "action": "wait for one of three advantages: his best counters out of cycle, our key support in hand, or a 2-3 elixir lead after his defence; then send the push; an example: 'he used Delivery, so we are up three elixir on this push'",
+   "card": "E-Giant + Lightning (pro) -> Giant + Fireball/Arrows (us)",
+   "placement": "bridge/back of lane",
+   "timing": "after his defence resolves",
+   "reason": "'you want to go in when you have some sort of advantage; his counters out of cycle, evos in hand, or up two or three elixir'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV18"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Combine with PL-061: Giant only after he has spent a counter and our hand contains support + spell.",
+   "evidence": [
+    [
+     "PV18",
+     "8:53-9:48",
+     "beatdown goes in when the opponent's best counters are out of cycle, our evos are in hand or we are up two or three elixir"
+    ]
+   ]
+  },
+  {
+   "id": "PL-068",
+   "name": "Distract a Giant-type with a building and kill the support; Mini P.E.K.K.A vs Electro/Royal Giant; send troops early vs Royal Giant",
+   "category": "defense",
+   "situation_conditions": [
+    "enemy Giant/Electro Giant/Royal Giant with support"
+   ],
+   "action": "Giant: building to distract, kill supports fast; Electro Giant: spawner buildings or Pekka/Mini Pekka, tanks for it with Royal Recruits/Barbarians; Royal Giant: Mini Pekka/Pekka/swarm and send troops early rather than waiting until he is inside our half; Goblin Giant: target supports, swarms; punish opposite lane",
+   "card": "Cannon / Mini P.E.K.K.A (pro and us)",
+   "placement": "building at col 8/9 row 20; troops early at the bridge vs Royal Giant (ours)",
+   "timing": "as the tank crosses",
+   "reason": "creator rule set (level-15 numbers, secondary source)",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV16",
+    "PV19"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Goblin Cage vs Giant, Mini P.E.K.K.A + Arrows vs support; Mini P.E.K.K.A is the direct counter to Royal Giant because 4 elixir leaves room to block (Abdod 9:32-9:50).",
+   "evidence": [
+    [
+     "PV16",
+     "2:05-2:51",
+     "building to distract the giant; Pekka/Mini Pekka for E-Giant; send troops early vs Royal Giant"
+    ],
+    [
+     "PV19",
+     "9:32-9:50",
+     "Mini Pekka directly counters Royal Giant; at 4 elixir you can afford to block"
+    ]
+   ]
+  },
+  {
+   "id": "PL-069",
+   "name": "Ignore the Lava Hound; destroy the support with splash and Arrows the pups the moment it dies",
+   "category": "defense",
+   "situation_conditions": [
+    "Lava Hound + Balloon/support"
+   ],
+   "action": "let the Hound hit the princess tower (60 dps at level 15 vs the Balloon's 465 per hit), use splash/Wizard-type cards on the support, and Arrows the Lava Pups right when the Hound dies",
+   "card": "Wizard/Firecracker/Executioner (pro) -> Archers/Musketeer + Arrows (us)",
+   "placement": "splash/ranged units behind the tower",
+   "timing": "when the Hound dies",
+   "reason": "'completely ignore the lava hound; Arrows on the pups right when it dies'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV16"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Musketeer/Archers behind the tower target the Balloon/support; Arrows on pups.",
+   "evidence": [
+    [
+     "PV16",
+     "3:54-4:52",
+     "ignore the lava hound; arrow the pups right when it dies"
+    ]
+   ]
+  },
+  {
+   "id": "PL-070",
+   "name": "Against bridge spam: patience, defend, small elixir lead, push only when they cannot punish",
+   "category": "defense",
+   "situation_conditions": [
+    "opponent plays Battle Ram/Hog/Ram Rider (bridge spam)"
+   ],
+   "action": "do not play strong cards immediately; wait for his attack, defend well, take a small lead; push when his win conditions are in the last 4 plays and he is weak",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "from 0:00",
+   "reason": "'the best way is patience; only push them when you know they can't punish you easily'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV16"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Matches R01/R05; reinforce with the 'wait for him to attack first' rule.",
+   "evidence": [
+    [
+     "PV16",
+     "8:19-8:56",
+     "don't put your strong cards down immediately; wait for them to attack, defend well and get a small elixir lead"
+    ]
+   ]
+  },
+  {
+   "id": "PL-071",
+   "name": "Spell choice per enemy card: Arrows for Minions/Skeletons/Spear Goblin groups, never Fireball the Goblin Cage, Snowball+troop for Royal Hogs",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we choose between Arrows and Fireball against a specific enemy card"
+   ],
+   "action": "Spear Goblins: slow/snowball beats rage or zap because they stand far from their troop; Skeletons: Zap/Arrows; Archers: Arrows (Vines is better but we do not own it); Minions: Arrows; Minion Horde: Fireball/Delivery (Arrows no longer fully kills the evo); Cannon: Fireball not Earthquake (ticks are too slow); Goblin Cage: do not Fireball it (free Brawler)",
+   "card": "Arrows/Fireball (us)",
+   "placement": "on the target",
+   "timing": "when it is placed",
+   "reason": "Abdod's 'best counter per card' list (opinion video)",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV19"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Arrows (3) for Spear Goblin pairs, Minions, Skeletons, Goblin groups; Fireball (4) for Musketeer, Archers behind a tank, Cannon; no spell on a Goblin Cage; against Royal Hogs prefer a cheap troop plus a small spell over Fireball (keeps the counter-push).",
+   "evidence": [
+    [
+     "PV19",
+     "2:49-3:09",
+     "Spear Goblins: snowball slow is better than rage or zap"
+    ],
+    [
+     "PV19",
+     "5:20-5:41",
+     "Cannon: Fireball better than Earthquake"
+    ],
+    [
+     "PV19",
+     "14:41-14:58",
+     "Goblin Cage: fireballing it is a terrible idea, free brawler"
+    ],
+    [
+     "PV19",
+     "19:33-20:07",
+     "Royal Hogs: snowball plus a troop; Fireball robs you of a counter push"
+    ]
+   ]
+  },
+  {
+   "id": "PL-072",
+   "name": "The 10-elixir trap: hover and wait; a card placed at the back after a long wait means he is at 10",
+   "category": "counting",
+   "situation_conditions": [
+    "we are at 10 elixir and nothing is happening",
+    "we do not play a cycle deck with an obvious first play"
+   ],
+   "action": "do not play a card just because elixir is full: hover and let him move first; when he places a card at the back after a long wait, assume he was at 10 elixir (elixir-count anchor), then punish the opposite lane or defend with the lead",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "every time we reach 10",
+   "reason": "'hitting 10 elixir isn't a green light, it's a test; most players play cards at the back at 10, so the moment they play after a long wait you know they're at 10'",
+   "how_often_seen": 2,
+   "video_ids": [
+    "PV20",
+    "PV18"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Advisor: if our elixir >= 9.5 and he has not moved for >= 3 s, wait up to about 4 s before the first play (unless we know the matchup); when he then plays a back card, set his estimate to 10 minus its cost.",
+   "evidence": [
+    [
+     "PV20",
+     "12:01-12:59",
+     "the 10 elixir trap: hover, wait; a card played at the back after a long wait means he is at 10"
+    ],
+    [
+     "PV18",
+     "0:34-0:52",
+     "who plays first at a reset point is an indicator of who is up"
+    ]
+   ]
+  },
+  {
+   "id": "PL-073",
+   "name": "First big defence sets the tone: use fewer troops, aim for king activation or a counter-push, not a dump of all elixir",
+   "category": "defense",
+   "situation_conditions": [
+    "his first major push arrives (Giant, Royal Hogs)"
+   ],
+   "action": "do not dump everything at the bridge; ask: can the king activate, can I defend with fewer troops and counter-push, can I trade some damage for an elixir lead",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "first major push, usually 1:00-2:30",
+   "reason": "'panic here and you'll be reacting the rest of the match; great defence isn't flashy, it's efficient'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV20"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Matches R02/R13; adds the three-question check to the advisor's first big defence.",
+   "evidence": [
+    [
+     "PV20",
+     "5:37-6:21",
+     "your first big defence sets the tone; defend with fewer troops and build a counterattack"
+    ]
+   ]
+  },
+  {
+   "id": "PL-074",
+   "name": "Every deck has a timing window: heavy decks go in double elixir, cycle decks early",
+   "category": "opening",
+   "situation_conditions": [
+    "we choose when to commit our main push"
+   ],
+   "action": "a heavy tank deck (Golem, Lavaloon, E-Giant) thrives in double elixir where support can be stacked; a Golem at the back in single elixir gets punished by a fast cycle push; chip decks shine early",
+   "card": "any",
+   "placement": "n/a",
+   "timing": "heavy: from 2:00; cycle: from 0:00",
+   "reason": "'don't play based on emotion, play based on rhythm; know your timing'",
+   "how_often_seen": 1,
+   "video_ids": [
+    "PV20"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Giant (5 elixir) belongs in double elixir after he has shown 2 plays; consistent with the existing advisor.",
+   "evidence": [
+    [
+     "PV20",
+     "8:42-9:35",
+     "golem in single elixir at the back asks to be punished; hog cycle shines early"
+    ]
+   ]
+  }
+ ],
+ "micro_tricks": [
+  {
+   "trick": "Hold a card in the preview to see where each skeleton lands, then keep one on the enemy side",
+   "video": "PV05",
+   "t": "8:15-8:45",
+   "note": "Hypno; our client has no preview, so placement must be deduced (unsourced)"
+  },
+  {
+   "trick": "Skeleton-barrel-style swarm dropped in the corner bypasses a pulling building",
+   "video": "PV09",
+   "t": "5:57-6:19",
+   "note": "offensive swarm placed at the bridge corner side avoids being pulled by the middle Cannon; for us: Spear Goblins/Skeletons offensive placement at col 0-1/16-17 (ours)"
+  },
+  {
+   "trick": "Bait the spell with the cheap swarm, then play the real push the second he spends it",
+   "video": "PV09",
+   "t": "9:22-9:50",
+   "note": "see PL-037"
+  },
+  {
+   "trick": "Minions/swarm card can defend a Minion Horde when no counter is in hand: death damage and surrounding distracts",
+   "video": "PV09",
+   "t": "7:28-7:37",
+   "note": "Skeleton Barrel used defensively vs Minion Horde; for us Skeletons vs Minions: low confidence"
+  },
+  {
+   "trick": "Place the Monk/pusher high to push the Giant back and the Tesla low to stop the skeletons",
+   "video": "PV12",
+   "t": "17:50-17:58",
+   "note": "high vs low depends on the target: pusher high, splash/ranged killer low; consistent with PL-040"
+  },
+  {
+   "trick": "Defensive drill/cannon each time: building cycle gives a 'cheap defence' plus offence",
+   "video": "PV12",
+   "t": "10:06-10:22",
+   "note": "defensive Drill came out regardless of the Lightning; conversion of defence to offence"
+  },
+  {
+   "trick": "Barrel did not pull the Giant Skeleton back, so the Electro Wizard has to come out",
+   "video": "PV14",
+   "t": "7:21",
+   "note": "a heavy bomb carrier cannot be pulled by small cards"
+  },
+  {
+   "trick": "Mighty Miner placed directly on top of the hero wizard so that if he pops his ability you can pop yours",
+   "video": "PV17",
+   "t": "6:19-6:28",
+   "note": "for us: put the tank-killer directly on the enemy ranged threat, no tile given"
+  },
+  {
+   "trick": "Let the tank take hits for the tower before sending the Hog",
+   "video": "PV17",
+   "t": "11:44-11:52",
+   "note": "tank first, win condition second (see PL-025)"
+  },
+  {
+   "trick": "Pre-place Teslas in matchups where he has hard counters instead of randomly cycling Hogs",
+   "video": "PV17",
+   "t": "11:14-11:22",
+   "note": "building pre-placement is a defence plan, not a reaction"
+  }
+ ]
+}

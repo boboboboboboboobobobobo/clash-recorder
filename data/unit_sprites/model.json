@@ -1,0 +1,1222 @@
+{
+ "params": {
+  "beta": 40.0,
+  "w_hog": 1.0,
+  "gamma_art": 2.0,
+  "art_cap": 0.1,
+  "a_unseen": 0.5,
+  "speed_bias": 1.17,
+  "speed_sigma": 0.25,
+  "p_still": 0.1,
+  "q_detect": 0.6,
+  "g_extra": 0.4,
+  "p_off_fly": 0.24,
+  "p_off_ground": 0.023,
+  "tau": 1.0,
+  "prior_mix": 0.5,
+  "p_not_unit_prior": 0.1,
+  "abstain_p": 0.5,
+  "cost_sigma": 1.0,
+  "ceiling_slack": 1.0,
+  "eps_count": 0.2
+ },
+ "validation": {
+  "n_gold": 511,
+  "n_with_track": 392,
+  "grid_best10": [
+   {
+    "w_hog": 1.0,
+    "beta": 40.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.5,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.303,
+    "main_log_loss": 0.688,
+    "main_top1": 0.829,
+    "art_top5": 0.519,
+    "art_p_truth": 0.027
+   },
+   {
+    "w_hog": 0.5,
+    "beta": 30.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.317,
+    "main_log_loss": 0.582,
+    "main_top1": 0.849,
+    "art_top5": 0.434,
+    "art_p_truth": 0.024
+   },
+   {
+    "w_hog": 1.0,
+    "beta": 30.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.5,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.343,
+    "main_log_loss": 0.699,
+    "main_top1": 0.838,
+    "art_top5": 0.519,
+    "art_p_truth": 0.026
+   },
+   {
+    "w_hog": 0.5,
+    "beta": 40.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.35,
+    "main_log_loss": 0.599,
+    "main_top1": 0.852,
+    "art_top5": 0.434,
+    "art_p_truth": 0.024
+   },
+   {
+    "w_hog": 0.5,
+    "beta": 30.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.5,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.385,
+    "main_log_loss": 0.796,
+    "main_top1": 0.841,
+    "art_top5": 0.554,
+    "art_p_truth": 0.028
+   },
+   {
+    "w_hog": 0.5,
+    "beta": 40.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.5,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.393,
+    "main_log_loss": 0.843,
+    "main_top1": 0.832,
+    "art_top5": 0.554,
+    "art_p_truth": 0.029
+   },
+   {
+    "w_hog": 1.0,
+    "beta": 40.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 5.0,
+    "art_cap": 0.15,
+    "objective": 4.395,
+    "main_log_loss": 0.707,
+    "main_top1": 0.829,
+    "art_top5": 0.548,
+    "art_p_truth": 0.025
+   },
+   {
+    "w_hog": 1.0,
+    "beta": 30.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 5.0,
+    "art_cap": 0.15,
+    "objective": 4.4,
+    "main_log_loss": 0.713,
+    "main_top1": 0.838,
+    "art_top5": 0.548,
+    "art_p_truth": 0.025
+   },
+   {
+    "w_hog": 0.5,
+    "beta": 22.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.406,
+    "main_log_loss": 0.644,
+    "main_top1": 0.855,
+    "art_top5": 0.434,
+    "art_p_truth": 0.023
+   },
+   {
+    "w_hog": 1.0,
+    "beta": 30.0,
+    "prior_mix": 0.5,
+    "a_unseen": 0.45,
+    "gamma_art": 2.0,
+    "art_cap": 0.1,
+    "objective": 4.438,
+    "main_log_loss": 0.542,
+    "main_top1": 0.841,
+    "art_top5": 0.296,
+    "art_p_truth": 0.02
+   }
+  ],
+  "chosen": {
+   "w_hog": 1.0,
+   "beta": 40.0,
+   "prior_mix": 0.5,
+   "a_unseen": 0.5,
+   "gamma_art": 2.0,
+   "art_cap": 0.1,
+   "criterion": "lowest [log loss with all real crops visible + log loss of the art fallback with the class hidden], leave-one-group-out"
+  },
+  "art_fallback": {
+   "Archers": {
+    "n": 56,
+    "top1": 0.0,
+    "top5": 0.5178571428571429,
+    "top10": 0.6785714285714286,
+    "median_rank": 3,
+    "mean_p_truth": 0.015132142857142856
+   },
+   "Bomber": {
+    "n": 29,
+    "top1": 0.0,
+    "top5": 0.5517241379310345,
+    "top10": 0.6206896551724138,
+    "median_rank": 4,
+    "mean_p_truth": 0.01722758620689655
+   },
+   "Giant": {
+    "n": 47,
+    "top1": 0.0425531914893617,
+    "top5": 0.3829787234042553,
+    "top10": 0.40425531914893614,
+    "median_rank": 33,
+    "mean_p_truth": 0.012180851063829785
+   },
+   "Goblins": {
+    "n": 53,
+    "top1": 0.5660377358490566,
+    "top5": 0.6792452830188679,
+    "top10": 0.9056603773584906,
+    "median_rank": 0,
+    "mean_p_truth": 0.08011698113207551
+   },
+   "Mini P.E.K.K.A": {
+    "n": 27,
+    "top1": 0.0,
+    "top5": 0.5185185185185185,
+    "top10": 0.8518518518518519,
+    "median_rank": 4,
+    "mean_p_truth": 0.031903703703703705
+   },
+   "Minions": {
+    "n": 53,
+    "top1": 0.018867924528301886,
+    "top5": 0.49056603773584906,
+    "top10": 0.7547169811320755,
+    "median_rank": 5,
+    "mean_p_truth": 0.030071698113207545
+   },
+   "Musketeer": {
+    "n": 31,
+    "top1": 0.12903225806451613,
+    "top5": 0.6451612903225806,
+    "top10": 0.6451612903225806,
+    "median_rank": 2,
+    "mean_p_truth": 0.02062903225806452
+   },
+   "Skeletons": {
+    "n": 34,
+    "top1": 0.029411764705882353,
+    "top5": 0.38235294117647056,
+    "top10": 0.5294117647058824,
+    "median_rank": 6,
+    "mean_p_truth": 0.021338235294117644
+   },
+   "Valkyrie": {
+    "n": 11,
+    "top1": 0.0,
+    "top5": 0.45454545454545453,
+    "top10": 0.6363636363636364,
+    "median_rank": 5,
+    "mean_p_truth": 0.01361818181818182
+   },
+   "_all": {
+    "n": 341,
+    "top1": 0.11143695014662756,
+    "top5": 0.5190615835777126,
+    "top10": 0.6774193548387096,
+    "chance_top1": 0.009009009009009009,
+    "mean_p_truth": 0.026913156938579992
+   }
+  },
+  "track_params_fit": {
+   "speed_bias": 1.17,
+   "speed_sigma": 0.25,
+   "p_still": 0.1,
+   "p_off_fly": 0.24,
+   "p_off_ground": 0.023,
+   "q_detect": 0.6,
+   "g_extra": 0.4,
+   "_fit": {
+    "speed_ratio_tracks": 171,
+    "troop_tracks": 190,
+    "crossings_fly": 23,
+    "crossings_ground": 42,
+    "count_rows": 282
+   }
+  },
+  "motion_and_count_measured": {
+   "Archers": {
+    "n_tracks_speed": 31,
+    "cruise_median": 1.15,
+    "cruise_p25_p75": [
+     0.81,
+     1.2
+    ],
+    "catalog_speed": 1.0,
+    "river_crossings_off_bridge": "0/6",
+    "cluster_n_at_birth": {
+     "1": 8,
+     "2": 12,
+     "3": 11,
+     "4": 8,
+     "6": 2
+    },
+    "catalog_count": 2
+   },
+   "Bomber": {
+    "n_tracks_speed": 14,
+    "cruise_median": 1.2,
+    "cruise_p25_p75": [
+     0.5,
+     1.24
+    ],
+    "catalog_speed": 1.0,
+    "river_crossings_off_bridge": "0/2",
+    "cluster_n_at_birth": {
+     "1": 12,
+     "2": 5,
+     "3": 2,
+     "4": 2
+    },
+    "catalog_count": 1
+   },
+   "Giant": {
+    "n_tracks_speed": 26,
+    "cruise_median": 0.9,
+    "cruise_p25_p75": [
+     0.89,
+     0.96
+    ],
+    "catalog_speed": 0.75,
+    "river_crossings_off_bridge": "0/2",
+    "cluster_n_at_birth": {
+     "1": 19,
+     "2": 10,
+     "3": 4,
+     "4": 4,
+     "6": 2
+    },
+    "catalog_count": 1
+   },
+   "Goblins": {
+    "n_tracks_speed": 22,
+    "cruise_median": 1.73,
+    "cruise_p25_p75": [
+     0.99,
+     2.04
+    ],
+    "catalog_speed": 2.0,
+    "river_crossings_off_bridge": "0/7",
+    "cluster_n_at_birth": {
+     "1": 13,
+     "2": 15,
+     "3": 8,
+     "4": 8,
+     "5": 3
+    },
+    "catalog_count": 3
+   },
+   "Mini P.E.K.K.A": {
+    "n_tracks_speed": 18,
+    "cruise_median": 1.79,
+    "cruise_p25_p75": [
+     1.74,
+     1.79
+    ],
+    "catalog_speed": 1.5,
+    "river_crossings_off_bridge": "0/10",
+    "cluster_n_at_birth": {
+     "1": 23,
+     "4": 1
+    },
+    "catalog_count": 1
+   },
+   "Minions": {
+    "n_tracks_speed": 39,
+    "cruise_median": 1.73,
+    "cruise_p25_p75": [
+     1.1,
+     1.77
+    ],
+    "catalog_speed": 1.5,
+    "river_crossings_off_bridge": "5/23",
+    "cluster_n_at_birth": {
+     "1": 5,
+     "2": 7,
+     "3": 31,
+     "4": 3,
+     "5": 3
+    },
+    "catalog_count": 3
+   },
+   "Musketeer": {
+    "n_tracks_speed": 17,
+    "cruise_median": 1.18,
+    "cruise_p25_p75": [
+     1.16,
+     1.18
+    ],
+    "catalog_speed": 1.0,
+    "river_crossings_off_bridge": "0/6",
+    "cluster_n_at_birth": {
+     "1": 19,
+     "2": 1
+    },
+    "catalog_count": 1
+   },
+   "Skeletons": {
+    "n_tracks_speed": 20,
+    "cruise_median": 1.73,
+    "cruise_p25_p75": [
+     1.19,
+     1.85
+    ],
+    "catalog_speed": 1.5,
+    "river_crossings_off_bridge": "0/5",
+    "cluster_n_at_birth": {
+     "1": 14,
+     "2": 12,
+     "3": 3,
+     "4": 2,
+     "6": 1
+    },
+    "catalog_count": 3
+   },
+   "Tombstone": {
+    "n_tracks_speed": 3,
+    "cruise_median": 1.91,
+    "cruise_p25_p75": [
+     1.91,
+     1.93
+    ],
+    "catalog_speed": null,
+    "river_crossings_off_bridge": "0/1",
+    "cluster_n_at_birth": {
+     "1": 2,
+     "3": 2
+    },
+    "catalog_count": 1
+   },
+   "Valkyrie": {
+    "n_tracks_speed": 3,
+    "cruise_median": 1.19,
+    "cruise_p25_p75": [
+     1.19,
+     1.19
+    ],
+    "catalog_speed": 1.0,
+    "river_crossings_off_bridge": "0/3",
+    "cluster_n_at_birth": {
+     "1": 5
+    },
+    "catalog_count": 1
+   }
+  },
+  "eval_app": {
+   "n": 345,
+   "top1": 0.8289855072463768,
+   "top3": 0.9130434782608695,
+   "log_loss": 0.6878717454923815,
+   "ece": 0.07000724637681212,
+   "abstain_rate": 0.1826086956521739,
+   "precision_when_named": 0.9361702127659575,
+   "per_class": {
+    "Archers": {
+     "top1": "50/56",
+     "named_right": 49,
+     "named_wrong": 1,
+     "abstained": 6
+    },
+    "Bomber": {
+     "top1": "23/29",
+     "named_right": 21,
+     "named_wrong": 2,
+     "abstained": 6
+    },
+    "Giant": {
+     "top1": "33/47",
+     "named_right": 26,
+     "named_wrong": 3,
+     "abstained": 18
+    },
+    "Goblins": {
+     "top1": "45/53",
+     "named_right": 42,
+     "named_wrong": 2,
+     "abstained": 9
+    },
+    "Mini P.E.K.K.A": {
+     "top1": "23/27",
+     "named_right": 21,
+     "named_wrong": 2,
+     "abstained": 4
+    },
+    "Minions": {
+     "top1": "51/53",
+     "named_right": 49,
+     "named_wrong": 1,
+     "abstained": 3
+    },
+    "Musketeer": {
+     "top1": "27/31",
+     "named_right": 25,
+     "named_wrong": 1,
+     "abstained": 5
+    },
+    "Skeletons": {
+     "top1": "23/34",
+     "named_right": 22,
+     "named_wrong": 5,
+     "abstained": 7
+    },
+    "Tombstone": {
+     "top1": "4/4",
+     "named_right": 4,
+     "named_wrong": 0,
+     "abstained": 0
+    },
+    "Valkyrie": {
+     "top1": "7/11",
+     "named_right": 5,
+     "named_wrong": 1,
+     "abstained": 5
+    }
+   },
+   "confusions": [
+    [
+     "Goblins",
+     "Archers",
+     6
+    ],
+    [
+     "Giant",
+     "Archers",
+     5
+    ],
+    [
+     "Archers",
+     "Giant",
+     3
+    ],
+    [
+     "Skeletons",
+     "Bomber",
+     3
+    ],
+    [
+     "Skeletons",
+     "Archers",
+     3
+    ],
+    [
+     "Bomber",
+     "Skeleton Army",
+     2
+    ],
+    [
+     "Giant",
+     "Witch",
+     2
+    ],
+    [
+     "Mini P.E.K.K.A",
+     "Minions",
+     2
+    ],
+    [
+     "Mini P.E.K.K.A",
+     "Bomber",
+     2
+    ],
+    [
+     "Musketeer",
+     "Archers",
+     2
+    ],
+    [
+     "Skeletons",
+     "Valkyrie",
+     2
+    ],
+    [
+     "Valkyrie",
+     "Giant",
+     2
+    ]
+   ],
+   "reliability": {
+    "0.0-0.1": {
+     "n": 12,
+     "mean_p": 0.051,
+     "acc": 0.167
+    },
+    "0.1-0.2": {
+     "n": 11,
+     "mean_p": 0.16,
+     "acc": 0.545
+    },
+    "0.2-0.3": {
+     "n": 17,
+     "mean_p": 0.242,
+     "acc": 0.471
+    },
+    "0.3-0.4": {
+     "n": 14,
+     "mean_p": 0.35,
+     "acc": 0.357
+    },
+    "0.4-0.5": {
+     "n": 8,
+     "mean_p": 0.448,
+     "acc": 0.125
+    },
+    "0.5-0.6": {
+     "n": 18,
+     "mean_p": 0.547,
+     "acc": 0.444
+    },
+    "0.6-0.7": {
+     "n": 21,
+     "mean_p": 0.661,
+     "acc": 0.81
+    },
+    "0.7-0.8": {
+     "n": 20,
+     "mean_p": 0.753,
+     "acc": 0.95
+    },
+    "0.8-0.9": {
+     "n": 23,
+     "mean_p": 0.857,
+     "acc": 0.87
+    },
+    "0.9-1.0": {
+     "n": 201,
+     "mean_p": 0.981,
+     "acc": 0.995
+    }
+   },
+   "junk_rejected": "67/67"
+  },
+  "eval_birth": {
+   "n": 345,
+   "top1": 0.8318840579710145,
+   "top3": 0.9043478260869565,
+   "log_loss": 0.7386467372111303,
+   "ece": 0.05014376811594267,
+   "abstain_rate": 0.19710144927536233,
+   "precision_when_named": 0.9386281588447654,
+   "per_class": {
+    "Archers": {
+     "top1": "50/56",
+     "named_right": 48,
+     "named_wrong": 2,
+     "abstained": 6
+    },
+    "Bomber": {
+     "top1": "22/29",
+     "named_right": 20,
+     "named_wrong": 2,
+     "abstained": 7
+    },
+    "Giant": {
+     "top1": "33/47",
+     "named_right": 26,
+     "named_wrong": 3,
+     "abstained": 18
+    },
+    "Goblins": {
+     "top1": "44/53",
+     "named_right": 42,
+     "named_wrong": 4,
+     "abstained": 7
+    },
+    "Mini P.E.K.K.A": {
+     "top1": "24/27",
+     "named_right": 23,
+     "named_wrong": 0,
+     "abstained": 4
+    },
+    "Minions": {
+     "top1": "51/53",
+     "named_right": 49,
+     "named_wrong": 0,
+     "abstained": 4
+    },
+    "Musketeer": {
+     "top1": "26/31",
+     "named_right": 25,
+     "named_wrong": 1,
+     "abstained": 5
+    },
+    "Skeletons": {
+     "top1": "24/34",
+     "named_right": 18,
+     "named_wrong": 4,
+     "abstained": 12
+    },
+    "Tombstone": {
+     "top1": "4/4",
+     "named_right": 4,
+     "named_wrong": 0,
+     "abstained": 0
+    },
+    "Valkyrie": {
+     "top1": "9/11",
+     "named_right": 5,
+     "named_wrong": 1,
+     "abstained": 5
+    }
+   },
+   "confusions": [
+    [
+     "Goblins",
+     "Archers",
+     6
+    ],
+    [
+     "Giant",
+     "Archers",
+     5
+    ],
+    [
+     "Skeletons",
+     "Bomber",
+     4
+    ],
+    [
+     "Archers",
+     "Giant",
+     3
+    ],
+    [
+     "Bomber",
+     "Goblins",
+     2
+    ],
+    [
+     "Giant",
+     "Three Musketeers",
+     2
+    ],
+    [
+     "Mini P.E.K.K.A",
+     "Bomber",
+     2
+    ],
+    [
+     "Musketeer",
+     "Archers",
+     2
+    ],
+    [
+     "Skeletons",
+     "Valkyrie",
+     2
+    ],
+    [
+     "Skeletons",
+     "Archers",
+     2
+    ],
+    [
+     "Archers",
+     "Goblins",
+     1
+    ],
+    [
+     "Archers",
+     "Skeleton Army",
+     1
+    ]
+   ],
+   "reliability": {
+    "0.0-0.1": {
+     "n": 11,
+     "mean_p": 0.063,
+     "acc": 0.182
+    },
+    "0.1-0.2": {
+     "n": 13,
+     "mean_p": 0.14,
+     "acc": 0.385
+    },
+    "0.2-0.3": {
+     "n": 15,
+     "mean_p": 0.242,
+     "acc": 0.467
+    },
+    "0.3-0.4": {
+     "n": 12,
+     "mean_p": 0.337,
+     "acc": 0.333
+    },
+    "0.4-0.5": {
+     "n": 16,
+     "mean_p": 0.45,
+     "acc": 0.5
+    },
+    "0.5-0.6": {
+     "n": 14,
+     "mean_p": 0.541,
+     "acc": 0.643
+    },
+    "0.6-0.7": {
+     "n": 19,
+     "mean_p": 0.643,
+     "acc": 0.737
+    },
+    "0.7-0.8": {
+     "n": 16,
+     "mean_p": 0.76,
+     "acc": 0.875
+    },
+    "0.8-0.9": {
+     "n": 23,
+     "mean_p": 0.862,
+     "acc": 0.826
+    },
+    "0.9-1.0": {
+     "n": 206,
+     "mean_p": 0.982,
+     "acc": 0.995
+    }
+   },
+   "junk_rejected": "67/67"
+  },
+  "eval_track": {
+   "n": 345,
+   "top1": 0.8434782608695652,
+   "top3": 0.9072463768115943,
+   "log_loss": 0.7483045930598132,
+   "ece": 0.06718869565217438,
+   "abstain_rate": 0.19710144927536233,
+   "precision_when_named": 0.9494584837545126,
+   "per_class": {
+    "Archers": {
+     "top1": "52/56",
+     "named_right": 50,
+     "named_wrong": 0,
+     "abstained": 6
+    },
+    "Bomber": {
+     "top1": "23/29",
+     "named_right": 20,
+     "named_wrong": 3,
+     "abstained": 6
+    },
+    "Giant": {
+     "top1": "32/47",
+     "named_right": 26,
+     "named_wrong": 4,
+     "abstained": 17
+    },
+    "Goblins": {
+     "top1": "44/53",
+     "named_right": 43,
+     "named_wrong": 3,
+     "abstained": 7
+    },
+    "Mini P.E.K.K.A": {
+     "top1": "25/27",
+     "named_right": 24,
+     "named_wrong": 0,
+     "abstained": 3
+    },
+    "Minions": {
+     "top1": "51/53",
+     "named_right": 49,
+     "named_wrong": 0,
+     "abstained": 4
+    },
+    "Musketeer": {
+     "top1": "28/31",
+     "named_right": 24,
+     "named_wrong": 1,
+     "abstained": 6
+    },
+    "Skeletons": {
+     "top1": "23/34",
+     "named_right": 18,
+     "named_wrong": 3,
+     "abstained": 13
+    },
+    "Tombstone": {
+     "top1": "4/4",
+     "named_right": 4,
+     "named_wrong": 0,
+     "abstained": 0
+    },
+    "Valkyrie": {
+     "top1": "9/11",
+     "named_right": 5,
+     "named_wrong": 0,
+     "abstained": 6
+    }
+   },
+   "confusions": [
+    [
+     "Goblins",
+     "Archers",
+     6
+    ],
+    [
+     "Giant",
+     "Archers",
+     5
+    ],
+    [
+     "Skeletons",
+     "Archers",
+     3
+    ],
+    [
+     "Giant",
+     "Bats",
+     2
+    ],
+    [
+     "Musketeer",
+     "Archers",
+     2
+    ],
+    [
+     "Skeletons",
+     "Bomber",
+     2
+    ],
+    [
+     "Skeletons",
+     "Valkyrie",
+     2
+    ],
+    [
+     "Skeletons",
+     "Musketeer",
+     2
+    ],
+    [
+     "Archers",
+     "Goblins",
+     1
+    ],
+    [
+     "Archers",
+     "Skeleton Army",
+     1
+    ],
+    [
+     "Archers",
+     "Mortar",
+     1
+    ],
+    [
+     "Archers",
+     "Giant",
+     1
+    ]
+   ],
+   "reliability": {
+    "0.0-0.1": {
+     "n": 10,
+     "mean_p": 0.061,
+     "acc": 0.3
+    },
+    "0.1-0.2": {
+     "n": 14,
+     "mean_p": 0.139,
+     "acc": 0.286
+    },
+    "0.2-0.3": {
+     "n": 14,
+     "mean_p": 0.243,
+     "acc": 0.643
+    },
+    "0.3-0.4": {
+     "n": 17,
+     "mean_p": 0.343,
+     "acc": 0.235
+    },
+    "0.4-0.5": {
+     "n": 12,
+     "mean_p": 0.461,
+     "acc": 0.583
+    },
+    "0.5-0.6": {
+     "n": 12,
+     "mean_p": 0.559,
+     "acc": 0.75
+    },
+    "0.6-0.7": {
+     "n": 20,
+     "mean_p": 0.644,
+     "acc": 0.75
+    },
+    "0.7-0.8": {
+     "n": 18,
+     "mean_p": 0.761,
+     "acc": 0.889
+    },
+    "0.8-0.9": {
+     "n": 25,
+     "mean_p": 0.86,
+     "acc": 0.88
+    },
+    "0.9-1.0": {
+     "n": 203,
+     "mean_p": 0.982,
+     "acc": 0.995
+    }
+   },
+   "junk_rejected": "67/67"
+  },
+  "eval_track_uniform_prior": {
+   "n": 345,
+   "top1": 0.7855072463768116,
+   "top3": 0.8260869565217391,
+   "log_loss": 1.2716917967789334,
+   "ece": 0.12771391304347857,
+   "abstain_rate": 0.33043478260869563,
+   "precision_when_named": 0.9696969696969697,
+   "per_class": {
+    "Archers": {
+     "top1": "50/56",
+     "named_right": 37,
+     "named_wrong": 0,
+     "abstained": 19
+    },
+    "Bomber": {
+     "top1": "22/29",
+     "named_right": 18,
+     "named_wrong": 0,
+     "abstained": 11
+    },
+    "Giant": {
+     "top1": "26/47",
+     "named_right": 24,
+     "named_wrong": 3,
+     "abstained": 20
+    },
+    "Goblins": {
+     "top1": "40/53",
+     "named_right": 35,
+     "named_wrong": 1,
+     "abstained": 17
+    },
+    "Mini P.E.K.K.A": {
+     "top1": "24/27",
+     "named_right": 22,
+     "named_wrong": 0,
+     "abstained": 5
+    },
+    "Minions": {
+     "top1": "49/53",
+     "named_right": 45,
+     "named_wrong": 0,
+     "abstained": 8
+    },
+    "Musketeer": {
+     "top1": "26/31",
+     "named_right": 20,
+     "named_wrong": 0,
+     "abstained": 11
+    },
+    "Skeletons": {
+     "top1": "20/34",
+     "named_right": 13,
+     "named_wrong": 3,
+     "abstained": 18
+    },
+    "Tombstone": {
+     "top1": "4/4",
+     "named_right": 4,
+     "named_wrong": 0,
+     "abstained": 0
+    },
+    "Valkyrie": {
+     "top1": "10/11",
+     "named_right": 6,
+     "named_wrong": 0,
+     "abstained": 5
+    }
+   },
+   "confusions": [
+    [
+     "Giant",
+     "Balloon",
+     4
+    ],
+    [
+     "Giant",
+     "Archers",
+     3
+    ],
+    [
+     "Goblins",
+     "Archers",
+     3
+    ],
+    [
+     "Giant",
+     "Witch",
+     2
+    ],
+    [
+     "Giant",
+     "Knight",
+     2
+    ],
+    [
+     "Giant",
+     "Bats",
+     2
+    ],
+    [
+     "Giant",
+     "Three Musketeers",
+     2
+    ],
+    [
+     "Goblins",
+     "Knight",
+     2
+    ],
+    [
+     "Minions",
+     "Balloon",
+     2
+    ],
+    [
+     "Skeletons",
+     "Goblins",
+     2
+    ],
+    [
+     "Skeletons",
+     "Valkyrie",
+     2
+    ],
+    [
+     "Skeletons",
+     "Barbarians",
+     2
+    ]
+   ],
+   "reliability": {
+    "0.0-0.1": {
+     "n": 35,
+     "mean_p": 0.066,
+     "acc": 0.057
+    },
+    "0.1-0.2": {
+     "n": 36,
+     "mean_p": 0.142,
+     "acc": 0.361
+    },
+    "0.2-0.3": {
+     "n": 18,
+     "mean_p": 0.254,
+     "acc": 0.611
+    },
+    "0.3-0.4": {
+     "n": 10,
+     "mean_p": 0.339,
+     "acc": 0.8
+    },
+    "0.4-0.5": {
+     "n": 15,
+     "mean_p": 0.455,
+     "acc": 0.867
+    },
+    "0.5-0.6": {
+     "n": 17,
+     "mean_p": 0.552,
+     "acc": 0.824
+    },
+    "0.6-0.7": {
+     "n": 16,
+     "mean_p": 0.644,
+     "acc": 0.875
+    },
+    "0.7-0.8": {
+     "n": 18,
+     "mean_p": 0.745,
+     "acc": 0.944
+    },
+    "0.8-0.9": {
+     "n": 32,
+     "mean_p": 0.849,
+     "acc": 1.0
+    },
+    "0.9-1.0": {
+     "n": 148,
+     "mean_p": 0.98,
+     "acc": 0.993
+    }
+   },
+   "junk_rejected": "67/67"
+  },
+  "abstain_curve_track": [
+   {
+    "floor": 0.3,
+    "coverage": 0.89,
+    "precision": 0.896
+   },
+   {
+    "floor": 0.4,
+    "coverage": 0.841,
+    "precision": 0.934
+   },
+   {
+    "floor": 0.5,
+    "coverage": 0.806,
+    "precision": 0.95
+   },
+   {
+    "floor": 0.6,
+    "coverage": 0.771,
+    "precision": 0.959
+   },
+   {
+    "floor": 0.7,
+    "coverage": 0.713,
+    "precision": 0.976
+   },
+   {
+    "floor": 0.8,
+    "coverage": 0.661,
+    "precision": 0.982
+   },
+   {
+    "floor": 0.9,
+    "coverage": 0.588,
+    "precision": 0.995
+   }
+  ],
+  "ambiguous_crops_abstained": "54/99",
+  "old_colour_typer_same_crops": {
+   "right": 232,
+   "wrong": 23,
+   "unnamed": 90,
+   "note": "old typer sees only 8 classes, so Valkyrie/Musketeer crops can never be right"
+  }
+ }
+}

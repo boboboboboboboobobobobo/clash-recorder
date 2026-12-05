@@ -1,0 +1,5261 @@
+{
+ "meta": {
+  "schema_version": 1,
+  "generated": "2026-11-26",
+  "owner": "card playbooks agent",
+  "how_to_load": "json.load -> d['cards'][name]['use_when'|'never_when'|'vs'|...]; d['opponent_cheatsheet'][enemy] lists our cards that win vs it. Conditions are English; the implementer maps them to state keys (see data/counterattacks.json 'when_keys' for the vocabulary the advisor uses).",
+  "provenance": "Written 2026-11-26 from: (a) web pages fetched this session (TrophyCoach Giant and beatdown guides, OneChilledGamer Mini P.E.K.K.A, PocketGamer 2016 counters; search summaries of GamingProMax/Sportskeeda/Dexerto); (b) transcript findings that EARLIER agents read from YouTube (notes/research_round2.md, learned_from_videos.md); (c) data/placements.json, data/synergies.json; (d) the RoyaleAPI 2023 stats dataset (data/cards_all.json); (e) Claude game knowledge (source id K, low confidence). Nothing was tested in a match.",
+  "not_done": [
+   "No YouTube transcript was freshly read this session: the built-in browser pane was hidden and shared with other agents, the transcript panel never rendered, and an attempt to fetch the transcript through YouTube's internal API from the page was blocked by the permission classifier (not worked around). Transcript-derived items are SECONDHAND from earlier agents.",
+   "No fresh RoyaleAPI/StatsRoyale/fandom page was read (royaleapi.com returned a Cloudflare 403 in the shared browser, Sportskeeda returned HTTP 405, TrophyCoach card-specific URLs returned 404).",
+   "Matchup tables (vs) are mostly Claude mechanics + arithmetic on 2023 stats: confidence 'low' unless a source id is given in the note's card section.",
+   "Tests were not added: this task owned only data/card_playbooks.json and notes/card_playbooks.md. The validation done here is the build script's asserts (all 17 cards, 19 matchups each, source ids resolve)."
+  ],
+  "grid": {
+   "source": "clash_recorder/tiles.py, notes/tiles.md",
+   "cols": "0..17; bridges at cols 3 and 14; centre line between cols 8 and 9; left lane = col 3, right lane = col 14",
+   "rows": "own half rows 17..31 in tiles.py (river rows 15-16 there, ASSUMED numbering). The lead's brief says river rows 16-17: every tile here also carries from_river = rows below the lower river bank (row - 16 in tiles.py) so an implementer can re-derive the row if the numbering shifts by one",
+   "mirror": "tile.mirror_col_for_right_lane = 17 - col (use for the opposite lane)",
+   "conversion": "tiles.tile_to_ref(col, row) -> reference px (524x868 window)",
+   "dynamic": "{'dynamic': ...} tiles mean 'use the live position of the unit/cluster in the rule text'",
+   "note_on_assumption": "all tile numbers are interpretations on the measured grid; most come from the 4-3 / 4 rows from river convention (data/placements.json), not from a video giving pixels"
+  },
+  "scales": {
+   "result": "W = our card wins or trades well (alone or with the tower); E = even, depends on support/tower/levels; L = we lose the exchange; X = cannot target / is ignored (no interaction)",
+   "confidence": "high = 2+ independent sources agree; medium = one source or several repeating one origin; low = Claude knowledge/arithmetic only (source K)"
+  },
+  "account": {
+   "deck": [
+    "Giant",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Knight",
+    "Archers",
+    "Arrows",
+    "Minions",
+    "Spear Goblins"
+   ],
+   "levels": {
+    "Knight": 4,
+    "Archers": 5,
+    "Minions": 3,
+    "Arrows": 1,
+    "Spear Goblins": 4,
+    "Giant": 3,
+    "Musketeer": 4,
+    "Mini P.E.K.K.A": 5,
+    "Skeletons": 1,
+    "Fireball": 3,
+    "Goblin Cage": 5
+   },
+   "arena_note": "low-level account at ~30 trophies; opponents are Training Camp/friendly/bots in the notes (Ian77: the weakest bot opens with Elite Barbarians at the bridge and goes all in)"
+  }
+ },
+ "sources": {
+  "TC_GIANT": {
+   "name": "TrophyCoach, Giant guide",
+   "url": "https://trophycoach.com/guides/giant-guide",
+   "date": "2026 (stats Feb 2 2026 patch; mentions Season 89, Nov 2026); fetched 2026-11-26",
+   "type": "article"
+  },
+  "TC_BEAT": {
+   "name": "TrophyCoach, How to play beatdown decks",
+   "url": "https://trophycoach.com/guides/how-to-play-beatdown-decks",
+   "date": "2026 undated; fetched 2026-11-26",
+   "type": "article"
+  },
+  "OCG_MP": {
+   "name": "OneChilledGamer, Mini P.E.K.K.A guide",
+   "url": "https://onechilledgamer.com/clash-royale-mini-p-e-k-k-a-guide",
+   "date": "published 2023-06-19, updated 2024-04-29; fetched 2026-11-26",
+   "type": "article"
+  },
+  "PG16": {
+   "name": "PocketGamer, how to counter every rare and epic card, arenas 1 to 4",
+   "url": "https://www.pocketgamer.com/clash-royale/how-to-counter-every-single-rare-and-epic-card-from-arenas-1-to-4-in-clash-royal",
+   "date": "2016-04-08; fetched 2026-11-26 (very old, only for card-role logic that has not changed)",
+   "type": "article"
+  },
+  "GPM": {
+   "name": "GamingProMax beginner / starter guides (read via search summary only)",
+   "url": "https://gamingpromax.com/clash-royale-beginner-complete-guide/",
+   "date": "2026; search 2026-11-26",
+   "type": "search summary"
+  },
+  "SKD": {
+   "name": "Sportskeeda / Dexerto / PocketGamer card counter pages (search summaries only; pages themselves returned HTTP 405)",
+   "url": "https://www.sportskeeda.com/esports/how-counter-troop-cards-clash-royale",
+   "date": "2016 to 2026 mixed; search 2026-11-26",
+   "type": "search summary"
+  },
+  "API": {
+   "name": "RoyaleAPI cr-api-data (data/cards_all.json): hp, damage, hit speed, range, speed",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "last upstream commit 2023-10-18; STALE for balance changes after that",
+   "type": "dataset"
+  },
+  "PLC": {
+   "name": "data/placements.json (earlier agent, S1..S17 registry: TrophyCoach arena simulator, Theria, ClashDecks, Hypo, Pixen)",
+   "url": "data/placements.json",
+   "date": "2026-11-26",
+   "type": "internal"
+  },
+  "SYN": {
+   "name": "data/synergies.json (earlier agent)",
+   "url": "data/synergies.json",
+   "date": "2026-11-26",
+   "type": "internal"
+  },
+  "V_Hypo22": {
+   "name": "Hypo Gaming, How to PROPERLY Counter All 22 Win Conditions (YouTube transcript; read by an earlier agent)",
+   "url": "notes/research_round2.md item 5",
+   "date": "about 2026-11-15",
+   "type": "transcript (secondhand)"
+  },
+  "V_Hypo2": {
+   "name": "Hypo Gaming, How to COUNTER Every Win Condition part 2 (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 4",
+   "date": "about 2026-10",
+   "type": "transcript (secondhand)"
+  },
+  "V_Hypo50": {
+   "name": "Hypo Gaming, 50 Clash Royale Tips (transcript, earlier agent)",
+   "url": "notes/learned_from_videos.md round 4b",
+   "date": "2026-09-08",
+   "type": "transcript (secondhand)"
+  },
+  "V_Sweep": {
+   "name": "Sweep, Learn Giant In Under 13 Minutes (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 6",
+   "date": "about late 2025",
+   "type": "transcript (secondhand)"
+  },
+  "V_OJSweep": {
+   "name": "Orange Juice and Sweep, Pro Player Coaches Me (Beatdown) (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 7",
+   "date": "about late 2025",
+   "type": "transcript (secondhand)"
+  },
+  "V_BDWC": {
+   "name": "BrainDead, How To (Properly) Use Every Win Condition (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 11",
+   "date": "about 2026-01",
+   "type": "transcript (secondhand)"
+  },
+  "V_BD100": {
+   "name": "BrainDead, 100 Clash Royale Tips (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 14",
+   "date": "about 2025-10",
+   "type": "transcript (secondhand)"
+  },
+  "V_BD13": {
+   "name": "BrainDead, 13 Things You're Doing Wrong (transcript, earlier agent)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2024-08-30",
+   "type": "transcript (secondhand)"
+  },
+  "V_NSover": {
+   "name": "Not Satoshi, How To ACTUALLY Beat Overleveled Players (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 12",
+   "date": "about 2025-10",
+   "type": "transcript (secondhand)"
+  },
+  "V_NS": {
+   "name": "Not Satoshi: 24 PROVEN Rules (2026-09-26), ONLY Video YOU NEED (2025-12-10), 21 Unwritten Rules (2025-12-28), Secret to never lose (2025-10-17) (transcripts, earlier agents)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2025-10 to 2026-09",
+   "type": "transcript (secondhand)"
+  },
+  "V_Miyagi": {
+   "name": "MiyagiCR, Cycle Masterclass: Skeletons (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 9",
+   "date": "about 2026-09",
+   "type": "transcript (secondhand)"
+  },
+  "V_ARCTO": {
+   "name": "ARCTO, How to Counter 57 Cards with ONLY Skeletons (transcript, earlier agent)",
+   "url": "notes/research_round2.md ARCTO section",
+   "date": "2025-10-01",
+   "type": "transcript (secondhand)"
+  },
+  "V_Sleepy": {
+   "name": "Sleepy, How to Defend MEGA KNIGHT (transcript, earlier agent)",
+   "url": "notes/research_round2.md item 10",
+   "date": "about late 2025",
+   "type": "transcript (secondhand)"
+  },
+  "V_Pixen": {
+   "name": "Pixen Lab, 20 Clash Royale Card Placements Everyone Should Know (transcript, earlier agent; commenters say some on-screen examples do not match narration)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2026-02-06",
+   "type": "transcript (secondhand)"
+  },
+  "V_Abdod": {
+   "name": "Abdod, How to Counter EVERY Card + Buildings + Placement videos (transcripts, earlier agents)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2025-02 to 2026",
+   "type": "transcript (secondhand)"
+  },
+  "V_Innvader": {
+   "name": "Innvader, 8 MUST KNOW Tips (2025-10-04) and 8 tips to beat any player (2025-05-30) (transcripts, earlier agents)",
+   "url": "notes/learned_from_videos.md round 4b/5",
+   "date": "2025",
+   "type": "transcript (secondhand)"
+  },
+  "V_Vlakx": {
+   "name": "Vlakx: How Long Does It Take to Beat EVERY Arena (2026-11-20), How to COUNTER Every Deck Strategy (2026-04-14), 5 PRO Tips (2025-09-27) (transcripts, earlier agents)",
+   "url": "notes/research_round2.md item 8, notes/learned_from_videos.md",
+   "date": "2025-09 to 2026-11",
+   "type": "transcript (secondhand)"
+  },
+  "V_Ian": {
+   "name": "Ian77: How to COUNT Elixir (2024), Electro Giant deck (2026-11-21), Most DEFENSIVE deck (2026-11-23) (transcripts, earlier agents)",
+   "url": "notes/learned_from_videos.md, notes/research_round2.md",
+   "date": "2024 to 2026-11",
+   "type": "transcript (secondhand)"
+  },
+  "K": {
+   "name": "Claude's general game knowledge plus arithmetic on the API dataset. NOT verified in this session and NOT verified in a match. Treat as LOW confidence unless another source is listed beside it.",
+   "url": "",
+   "date": "knowledge cutoff mid 2026",
+   "type": "assumption"
+  }
+ },
+ "global_rules": [
+  {
+   "id": "g1_first_45s",
+   "rule": "First ~30 to 45 s: play nothing or one 1 to 2-elixir card to read their first card; no Giant.",
+   "source": "V_Sweep; V_OJSweep; V_Innvader",
+   "confidence": "high"
+  },
+  {
+   "id": "g2_punish_overspend",
+   "rule": "When they spend 4+ elixir in one lane (estimate <= 4), send Giant (with 8+ elixir) or a cheap card in the OPPOSITE lane at once.",
+   "source": "V_NS; V_Sweep; V_Vlakx; V_Ian; TC_GIANT",
+   "confidence": "high"
+  },
+  {
+   "id": "g3_answer_choice",
+   "rule": "Answer with the cheapest sufficient card: Skeletons (Mini P.E.K.K.A/Musketeer/Wizard, no spell seen) < Knight (melee single target, in the middle) < Musketeer/Archers (air) < Arrows (swarm) < Mini P.E.K.K.A (tank) < Valkyrie (ground swarm).",
+   "source": "V_ARCTO; V_Pixen; V_NS; V_Abdod",
+   "confidence": "high"
+  },
+  {
+   "id": "g4_keep_mp",
+   "rule": "Keep Mini P.E.K.K.A for a tank (Giant, Hog, Ram, Prince); do not use her on swarms or air.",
+   "source": "V_NS; V_Innvader; V_Abdod",
+   "confidence": "high"
+  },
+  {
+   "id": "g5_keep_arrows",
+   "rule": "Keep Arrows in hand while the Giant pushes; fire the moment a swarm lands on the push.",
+   "source": "V_BDWC; TC_BEAT",
+   "confidence": "medium"
+  },
+  {
+   "id": "g6_middle_pull",
+   "rule": "Melee single-target attackers are pulled by a cheap troop in the middle (cols 8/9, row 20) so both princess towers shoot; ranged units and building-targeters are not pulled by troops.",
+   "source": "V_Pixen; V_Sleepy; V_Hypo22",
+   "confidence": "high"
+  },
+  {
+   "id": "g7_building_pull",
+   "rule": "Giant: Cage at 4-3 (col 7/10, row 20). Hog: Cage in line (col 3/14, row 20). Never a building pull on a ranged Royal Giant.",
+   "source": "PLC; V_Hypo22; V_BD100",
+   "confidence": "medium"
+  },
+  {
+   "id": "g8_spell_timing",
+   "rule": "Fireball/Arrows: wait for the second unit to step into the radius; never on one cheap unit; never on the king tower.",
+   "source": "V_BD13; V_BD100; GPM",
+   "confidence": "high"
+  },
+  {
+   "id": "g9_stagger",
+   "rule": "Do not place two fragile ranged cards within 2.5 tiles (Fireball radius) or Archers within 3.5 (Arrows) of each other when they have shown a spell.",
+   "source": "PLC; V_NS",
+   "confidence": "medium"
+  },
+  {
+   "id": "g10_low_level_caveat",
+   "rule": "This account is level 1 to 5 on most cards (Arrows 1, Skeletons 1, Fireball 3, Minions 3, Giant 3): spell kill checks must use the real levels (cards_all.json), not guide numbers for level 11. Enemy level is assumed 4.",
+   "source": "API; data/account_levels.json",
+   "confidence": "medium"
+  }
+ ],
+ "opponent_cheatsheet": {
+  "barbarians": {
+   "even_needs_tower_or_support_owned": [
+    "Fireball"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "medium",
+     "note": "splash; good with tower",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air; slow to kill",
+     "owned": false
+    },
+    {
+     "card": "Wizard",
+     "confidence": "low",
+     "note": "splash with tower",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows",
+    "Knight"
+   ]
+  },
+  "elite_barbarians": {
+   "even_needs_tower_or_support_owned": [
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Minions",
+     "confidence": "low",
+     "note": "cannot hit air; 696 HP each, takes a while",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows",
+    "Knight",
+    "Fireball"
+   ]
+  },
+  "goblins": {
+   "even_needs_tower_or_support_owned": [
+    "Archers",
+    "Skeletons",
+    "Arrows"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Fireball",
+     "confidence": "medium",
+     "note": "kills them",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "melee cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "medium",
+     "note": "splash",
+     "owned": true
+    },
+    {
+     "card": "Wizard",
+     "confidence": "medium",
+     "note": "splash",
+     "owned": false
+    },
+    {
+     "card": "Knight",
+     "confidence": "low",
+     "note": "good with tower",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Spear Goblins",
+    "Goblin Cage"
+   ]
+  },
+  "skeleton_army": {
+   "even_needs_tower_or_support_owned": [],
+   "answers_by_confidence": [
+    {
+     "card": "Arrows",
+     "confidence": "high",
+     "note": "kills them if the level allows; best use",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "high",
+     "note": "splash",
+     "owned": true
+    },
+    {
+     "card": "Fireball",
+     "confidence": "medium",
+     "note": "kills them",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "cannot hit air; slow kill",
+     "owned": true
+    },
+    {
+     "card": "Wizard",
+     "confidence": "medium",
+     "note": "splash",
+     "owned": false
+    },
+    {
+     "card": "Zap",
+     "confidence": "medium",
+     "note": "kills",
+     "owned": false
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air; slow",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Knight"
+   ]
+  },
+  "minions": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Arrows",
+    "Minions"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Fireball",
+     "confidence": "medium",
+     "note": "kills three",
+     "owned": true
+    },
+    {
+     "card": "Wizard",
+     "confidence": "medium",
+     "note": "splash air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Mini P.E.K.K.A",
+    "Goblin Cage",
+    "Skeletons",
+    "Knight",
+    "Valkyrie"
+   ]
+  },
+  "knight": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Skeletons",
+    "Knight",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "medium",
+     "note": "kills it in ~3 hits, ends with most HP; add tower",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Cannon",
+     "confidence": "low",
+     "note": "ok",
+     "owned": false
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Goblin Cage",
+    "Arrows",
+    "Fireball"
+   ]
+  },
+  "archers": {
+   "even_needs_tower_or_support_owned": [
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Knight"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Fireball",
+     "confidence": "medium",
+     "note": "kills both",
+     "owned": true
+    },
+    {
+     "card": "Skeletons",
+     "confidence": "medium",
+     "note": "surround; swarm reaches them",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "low",
+     "note": "if reached",
+     "owned": true
+    },
+    {
+     "card": "Wizard",
+     "confidence": "low",
+     "note": "splash kills both",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Goblin Cage",
+    "Arrows",
+    "Minions"
+   ]
+  },
+  "giant": {
+   "even_needs_tower_or_support_owned": [
+    "Spear Goblins",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Goblin Cage",
+     "confidence": "high",
+     "note": "pull at 4-3; he locks on the Cage",
+     "owned": true
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "high",
+     "note": "the named answer, 4 elixir kills a 5-elixir tank",
+     "owned": true
+    },
+    {
+     "card": "Cannon",
+     "confidence": "high",
+     "note": "pull",
+     "owned": false
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "free DPS on a Giant",
+     "owned": true
+    },
+    {
+     "card": "Archers",
+     "confidence": "low",
+     "note": "shoot the supports; do not target him",
+     "owned": true
+    },
+    {
+     "card": "Musketeer",
+     "confidence": "low",
+     "note": "she shoots the supports; he ignores her; Mini P.E.K.K.A kills him",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "free DPS",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Skeletons",
+    "Arrows",
+    "Knight",
+    "Fireball"
+   ]
+  },
+  "bomber": {
+   "even_needs_tower_or_support_owned": [
+    "Mini P.E.K.K.A",
+    "Arrows"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Fireball",
+     "confidence": "medium",
+     "note": "kills",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "ground-only",
+     "owned": true
+    },
+    {
+     "card": "Musketeer",
+     "confidence": "medium",
+     "note": "range 6 vs 4.5, kills it before it throws",
+     "owned": true
+    },
+    {
+     "card": "Archers",
+     "confidence": "low",
+     "note": "outrange 5 vs 4.5",
+     "owned": true
+    },
+    {
+     "card": "Knight",
+     "confidence": "low",
+     "note": "bomber is slow and fragile",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "low",
+     "note": "kills",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "ground-only",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons"
+   ]
+  },
+  "cannon": {
+   "even_needs_tower_or_support_owned": [
+    "Mini P.E.K.K.A",
+    "Fireball",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Minions",
+     "confidence": "high",
+     "note": "ground-only",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "medium",
+     "note": "ground-only",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows",
+    "Knight"
+   ]
+  },
+  "tombstone": {
+   "even_needs_tower_or_support_owned": [
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Fireball"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Knight",
+     "confidence": "low",
+     "note": "kills tombstone slowly; cheap",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "low",
+     "note": "can hit building skeleton spawn ground-only",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "low",
+     "note": "kills skeletons around",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "ground-only skeletons",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows"
+   ]
+  },
+  "baby_dragon": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Archers",
+    "Fireball"
+   ],
+   "answers_by_confidence": [],
+   "poor_or_no_interaction_owned_cards": [
+    "Mini P.E.K.K.A",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows",
+    "Knight",
+    "Valkyrie",
+    "Minions"
+   ]
+  },
+  "valkyrie": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Knight",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Minions",
+     "confidence": "high",
+     "note": "cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "medium",
+     "note": "cannot hit air",
+     "owned": false
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "low",
+     "note": "three hits kill her; she ends below half HP",
+     "owned": true
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Arrows",
+    "Fireball"
+   ]
+  },
+  "mini_pekka": {
+   "even_needs_tower_or_support_owned": [
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Knight"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Minions",
+     "confidence": "high",
+     "note": "cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Skeletons",
+     "confidence": "high",
+     "note": "full counter if no spell",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "medium",
+     "note": "cannot hit air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Goblin Cage",
+    "Arrows",
+    "Fireball",
+    "Valkyrie"
+   ]
+  },
+  "musketeer": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Fireball"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Skeletons",
+     "confidence": "medium",
+     "note": "hard counter +3",
+     "owned": true
+    },
+    {
+     "card": "Knight",
+     "confidence": "low",
+     "note": "decoy in the middle then reach her",
+     "owned": true
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "low",
+     "note": "if she reaches her; decoy first to bait the shots",
+     "owned": true
+    },
+    {
+     "card": "Valkyrie",
+     "confidence": "low",
+     "note": "reach",
+     "owned": true
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Arrows",
+    "Minions"
+   ]
+  },
+  "wizard": {
+   "even_needs_tower_or_support_owned": [
+    "Knight",
+    "Fireball",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Skeletons",
+     "confidence": "medium",
+     "note": "+4 if perfectly placed but splash risk",
+     "owned": true
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "low",
+     "note": "reaches and one-two hits; keep away from Fireball cover",
+     "owned": true
+    },
+    {
+     "card": "Musketeer",
+     "confidence": "low",
+     "note": "outranges (6 vs 5.5), kills it with tower, avoid Fireball cover",
+     "owned": true
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Arrows",
+    "Minions"
+   ]
+  },
+  "hog_rider": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Goblin Cage",
+     "confidence": "high",
+     "note": "in the Hog's path, 4 rows from the river",
+     "owned": true
+    },
+    {
+     "card": "Cannon",
+     "confidence": "high",
+     "note": "pull",
+     "owned": false
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "medium",
+     "note": "must land quickly to get two hits",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "chase and kill with tower",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "chase with tower",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Giant",
+    "Skeletons",
+    "Arrows",
+    "Knight",
+    "Fireball"
+   ]
+  },
+  "prince": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Valkyrie"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Knight",
+     "confidence": "medium",
+     "note": "with both towers the Knight is fine",
+     "owned": true
+    },
+    {
+     "card": "Minions",
+     "confidence": "medium",
+     "note": "cannot hit air",
+     "owned": true
+    },
+    {
+     "card": "Skeletons",
+     "confidence": "medium",
+     "note": "needs three hits at once to kill the decoys; keep in the middle",
+     "owned": true
+    },
+    {
+     "card": "Mini P.E.K.K.A",
+     "confidence": "low",
+     "note": "kills Prince in ~3 hits with the tower; his charge hits first, keep her in the middle",
+     "owned": true
+    },
+    {
+     "card": "Mega Minion",
+     "confidence": "low",
+     "note": "cannot hit air",
+     "owned": false
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Goblin Cage",
+    "Arrows",
+    "Fireball"
+   ]
+  },
+  "witch": {
+   "even_needs_tower_or_support_owned": [
+    "Musketeer",
+    "Arrows",
+    "Fireball"
+   ],
+   "answers_by_confidence": [
+    {
+     "card": "Valkyrie",
+     "confidence": "medium",
+     "note": "kills skeletons, then Witch",
+     "owned": true
+    }
+   ],
+   "poor_or_no_interaction_owned_cards": [
+    "Mini P.E.K.K.A",
+    "Archers",
+    "Spear Goblins",
+    "Goblin Cage",
+    "Skeletons",
+    "Knight",
+    "Minions"
+   ]
+  }
+ },
+ "cards": {
+  "Giant": {
+   "elixir": 5,
+   "owned_level": 3,
+   "role": "tank / win condition (beatdown)",
+   "targets": "buildings only (ignores troops, cannot hit air)",
+   "stats": {
+    "speed": "slow (45 in dataset; Musketeer 60)",
+    "hit_speed_s": 1.5,
+    "range_tiles": 1.2,
+    "hp_L3": 1930,
+    "hp_L5": 2335,
+    "dmg_L3": 120,
+    "source": "API"
+   },
+   "summary": "Soaks tower fire so the troops behind him kill the defenders. Alone he costs 5 and is answered by 4 (Mini P.E.K.K.A) or 3 (Cannon), so the value is only in the push behind him and in punishing an over-spend. He cannot defend.",
+   "use_when": [
+    {
+     "id": "giant_punish_overspend",
+     "condition": "Opponent just placed 4+ elixir (estimated now 4 or less), no counter in their lane seen alive, own elixir >= 9 (>= 8 after 2:00), Musketeer or Mini P.E.K.K.A in hand",
+     "action": "Giant at the bridge in the lane OPPOSITE their last play, then Mini P.E.K.K.A or Musketeer 2 rows behind within 1 to 2 s (keep >= 3 elixir for support)",
+     "why": "Undefended he lands 3 to 4 hits (about 1,000 tower damage at level 11) before a counter arrives; eight sources say punish a big spend at once",
+     "source": "TC_GIANT; V_Sweep; V_Vlakx; V_Ian; V_NS; V_BDWC",
+     "confidence": "high",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 14,
+      "desc": "bridge entrance, own side; mirror 14 for the right lane"
+     }
+    },
+    {
+     "id": "giant_default_push",
+     "condition": "Single elixir (before 2:00), own elixir 10 and nothing on the board, opponent has shown >= 2 plays and no overspend to punish",
+     "action": "Giant in the back corner of the lane away from their last strong defence (tile col 1 or 16, row 29, not behind the king tower), then follow with Musketeer / Mini P.E.K.K.A once he passes the river",
+     "why": "TrophyCoach: 'never start Giant at the bridge'; Sweep: number-one mistake is a bridge Giant after every defence. A corner start also stops the opponent kiting him with a far building",
+     "source": "TC_BEAT; V_Sweep; V_Pixen",
+     "confidence": "medium",
+     "tile": {
+      "col": 1,
+      "row": 29,
+      "from_river": 13,
+      "mirror_col_for_right_lane": 16,
+      "desc": "back corner; mirror 16"
+     }
+    },
+    {
+     "id": "giant_after_defence",
+     "condition": "Own defender survived near the bridge (hp > 50 %), opponent estimate <= 4, own elixir >= 8",
+     "action": "Support card (Musketeer, Mini P.E.K.K.A or Archers) directly behind the survivor first; add the Giant behind or in front only if elixir after it is still >= 3",
+     "why": "3-elixir defence becomes a 6-elixir attack; Ian77: counter-push first, tank after. Giant in front only when they cannot pressure back",
+     "source": "V_NS; V_Ian; V_Sweep; V_OJSweep",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "survivor's column, 2 rows behind it"
+     }
+    },
+    {
+     "id": "giant_double_elixir",
+     "condition": "Double elixir (from 2:00), own elixir >= 8, enemy side clear of buildings",
+     "action": "Commit Giant + Musketeer (+ Mini P.E.K.K.A when at 10) in one lane; Arrows held for a swarm; do not split the push",
+     "why": "TrophyCoach beatdown: 2:00 to 3:00 build, 3:00+ commit; one double-elixir push can win a game behind on tower HP",
+     "source": "TC_BEAT; V_NS",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 14,
+      "desc": "or corner start when time allows; mirror 14"
+     }
+    },
+    {
+     "id": "giant_follow_rule",
+     "condition": "Giant has been placed and crossed (or is about to cross) the river",
+     "action": "Slower or equal-speed support goes directly behind in the SAME column; Musketeer (faster than the Giant) is placed 2 to 3 s after him, not at the same time, or she overtakes him",
+     "why": "BrainDead: a faster troop must be lined up exactly or it passes the tank; dataset speeds Giant 45 vs Musketeer 60 vs Mini P.E.K.K.A 90",
+     "source": "V_BD13; V_BD100; API",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "giant column, 2 rows behind"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "giant_not_defender",
+     "condition": "Holding the Giant to defend an enemy push",
+     "why": "He only attacks buildings, deals no defensive damage to troops",
+     "source": "TC_GIANT",
+     "confidence": "high"
+    },
+    {
+     "id": "giant_not_into_building_lane",
+     "condition": "Their lane has a live Cannon/Tombstone/Inferno, or Mini P.E.K.K.A is believed in their hand",
+     "why": "A building kites him to the middle and wastes HP; one 4-elixir tank killer ends the push. Play the other lane or cycle",
+     "source": "V_BDWC; V_Abdod; V_Hypo22; TC_GIANT",
+     "confidence": "high"
+    },
+    {
+     "id": "giant_not_first_card_full",
+     "condition": "Opening (first ~45 s) with the Giant when the opponent has shown nothing",
+     "why": "First minute is for information; a Giant at 10 elixir with no information is a free opposite-lane punish (advise.py already waits 45 s)",
+     "source": "V_Sweep; V_OJSweep; V_Innvader",
+     "confidence": "high"
+    },
+    {
+     "id": "giant_not_stack_8",
+     "condition": "Stacking 8+ elixir of troops behind one Giant against a Fireball/Arrows deck",
+     "why": "One Fireball erases the support; cap early support near 3 to 4 elixir until he crosses the bridge",
+     "source": "TC_GIANT",
+     "confidence": "medium"
+    },
+    {
+     "id": "giant_not_vs_swarm_unready",
+     "condition": "Opponent holds a swarm (Skeleton Army, Goblins, Barbarians) and our Arrows or Valkyrie/Knight are not in hand",
+     "why": "Swarms shred a Giant that ignores them; keep Arrows ready while he pushes",
+     "source": "V_BDWC; V_Hypo22",
+     "confidence": "medium"
+    },
+    {
+     "id": "giant_not_lone_bridge_vs_good",
+     "condition": "Lone Giant at the bridge in single elixir against a player who just defended cheaply",
+     "why": "Only acceptable at low arenas / vs passive bots; competent players answer for 4 elixir",
+     "source": "V_BDWC; TC_BEAT",
+     "confidence": "medium"
+    },
+    {
+     "id": "giant_not_same_lane_after_cheap_defence",
+     "condition": "Their last defence of the Giant lane cost them little",
+     "why": "Do not follow with more troops into a lane they just defended cheaply; switch lanes",
+     "source": "V_Sweep; V_NSover",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Archers / Musketeer / Wizard / Bomber / Cannon-less ranged units",
+     "how": "They cannot stop him alone; he walks to the tower while the tower and support kill them",
+     "confidence": "medium",
+     "source": "K; TC_GIANT"
+    },
+    {
+     "enemy": "any tower-only defence (nothing in hand)",
+     "how": "3 to 4 tower hits for 5 elixir",
+     "confidence": "high",
+     "source": "TC_GIANT"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Inferno Tower / Inferno Dragon",
+     "how": "melts him in about 4 s; reset with Zap (when we own it)",
+     "confidence": "high",
+     "source": "TC_GIANT; V_Abdod"
+    },
+    {
+     "enemy": "Mini P.E.K.K.A / P.E.K.K.A / Elite Barbarians",
+     "how": "high single-target DPS kills him and the survivor counter-pushes",
+     "confidence": "high",
+     "source": "TC_GIANT; V_Hypo22"
+    },
+    {
+     "enemy": "Cannon / Tombstone / any building",
+     "how": "pulls him to the middle; the skeletons or tower finish",
+     "confidence": "high",
+     "source": "V_BDWC; V_Hypo22"
+    },
+    {
+     "enemy": "Skeleton Army / Goblins / Barbarians",
+     "how": "swarm DPS while he ignores them",
+     "confidence": "medium",
+     "source": "V_BDWC; V_Hypo22"
+    },
+    {
+     "enemy": "Minions / Baby Dragon",
+     "how": "air DPS he cannot answer; our Musketeer/Archers must",
+     "confidence": "medium",
+     "source": "V_Hypo22; K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Mini P.E.K.K.A",
+     "weight": 0.95,
+     "how": "behind him 2 rows (3,19 with Giant at 3,17); kills defenders; same card answers their Giant",
+     "source": "SYN; V_Sweep",
+     "confidence": "high"
+    },
+    {
+     "with": "Musketeer",
+     "weight": 0.9,
+     "how": "range 6 shoots over him, hits air; placed after he crosses",
+     "source": "SYN; V_BDWC; TC_GIANT",
+     "confidence": "high"
+    },
+    {
+     "with": "Spear Goblins / Knight",
+     "weight": 0.5,
+     "how": "cheap second card right behind him at the bridge; Knight absorbs melee",
+     "source": "V_BD13; K",
+     "confidence": "low"
+    },
+    {
+     "with": "Arrows (held)",
+     "weight": 0.6,
+     "how": "answer to Skeleton Army / Goblins that jump the Giant",
+     "source": "V_BDWC",
+     "confidence": "medium"
+    },
+    {
+     "with": "Valkyrie / Wizard (unlock soon)",
+     "weight": 0.6,
+     "how": "splash answer behind him vs swarms (TrophyCoach: Giant needs a splash answer + a single-target ranged card)",
+     "source": "TC_GIANT",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "Giant 5 vs their answer: Mini P.E.K.K.A 4 (we are -1 and survive nothing), Cannon 3 plus Skeletons (we lose ~3). Positive only when their answer costs >= 7 or when the push behind him finishes the tower. Giant + Musketeer = 9 elixir. Defending a push for less than they spent is the hidden win, the Giant is never that.",
+    "source": "TC_GIANT; V_NS",
+    "confidence": "medium"
+   },
+   "tower_king": {
+    "note": "He attacks the first building in his lane (princess tower), then the king tower once a princess falls. Once an enemy princess is down the king tower can shoot him if he walks into its range. Giant does not activate our own king tower; our king activates only when our towers/king take damage. Never use the Giant to 'activate' anything.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Throwing him at the bridge after every defence (Sweep, number-one mistake).",
+    "Sending Giant plus Musketeer plus Mini P.E.K.K.A in one clump into a Fireball deck.",
+    "Playing support at the same time as the Giant so the faster Musketeer walks past him.",
+    "Dropping everything into one lane and leaving no elixir for the other lane counter-push.",
+    "Ignoring an Inferno Tower or Cannon already placed in that lane.",
+    "Using the Giant to 'defend': he does not attack troops."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "four to five melee bodies kill him; he ignores them. Needs Valkyrie/Arrows-class cleanup",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "two very fast hard hitters delete him; do not push into them",
+     "confidence": "medium"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "three fast chippers; Musketeer/Archers/Arrows behind him clear them",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "15 skeletons chew him; hold Arrows (or Knight) to clear",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "E",
+     "note": "air DPS on him; Musketeer/Archers must be behind him",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "E",
+     "note": "Knight hits him but is killed by support; cheap for them, tank-killer only with Mini P.E.K.K.A",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "W",
+     "note": "cannot stop him; kill them with support or tower after",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "E",
+     "note": "ignores each other, race of tower damage; defend theirs with Mini P.E.K.K.A first",
+     "confidence": "medium"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "splash on him and support; Musketeer/Archers outrange it (4.5)",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "kites him to the middle; pick the other lane",
+     "confidence": "high"
+    },
+    "tombstone": {
+     "result": "L",
+     "note": "pulls him; four skeletons chew; other lane",
+     "confidence": "medium"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "splash air DPS; Musketeer is the answer, tower helps",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "E",
+     "note": "she hits him for decent damage; support kills her; do not stack",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "the cheapest reliable answer to a Giant (4 elixir)",
+     "confidence": "high"
+    },
+    "musketeer": {
+     "result": "W",
+     "note": "low DPS on a tanky Giant; support kills her",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "splash on the whole push; Fireball/Arrows or stagger troops",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "X",
+     "note": "ignores each other; race, defend the Hog separately",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "charge hits him for double damage; Mini P.E.K.K.A kills the Prince",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "skeleton chip plus splash on support; kill her first",
+     "confidence": "low"
+    }
+   },
+   "sources_note": "Level 3 on this account: his HP/damage are low, so he dies faster than guides based on level 11. TrophyCoach numbers (level 11: 3,968 HP, 253 dmg) are for max tournament level, not this account.",
+   "name": "Giant",
+   "status": "owned"
+  },
+  "Mini P.E.K.K.A": {
+   "elixir": 4,
+   "owned_level": 5,
+   "role": "single-target tank killer / counter-push",
+   "targets": "ground only (cannot hit air)",
+   "stats": {
+    "speed": "fast (90)",
+    "hit_speed_s": 1.6,
+    "range_tiles": 0.8,
+    "hp_L5": 776,
+    "dmg_L5": 411,
+    "source": "API"
+   },
+   "summary": "Highest damage per hit in the deck and the named answer to the enemy Giant, Hog, Royal Giant, Battle Ram. Fully countered by swarms (one target at a time) and air (cannot target it). Keep her for tanks; do not spend her on swarms.",
+   "use_when": [
+    {
+     "id": "mp_vs_giant",
+     "condition": "Enemy Giant (or Golem, Prince, Knight, Hog-class single heavy) has crossed the river or is at the bridge",
+     "action": "Mini P.E.K.K.A in that lane 2 to 3 tiles in front of our princess tower, between tower and centre (col 4, row 21 on the left; mirror col 13), so the tank is inside both the tower's and her reach",
+     "why": "Six or more sources name her as the Giant answer; she kills a Giant in ~4 hits while the tower also shoots it, and the survivor counter-pushes",
+     "source": "TC_GIANT; V_Hypo22; V_NS; V_Abdod; V_Innvader; PG16; PLC",
+     "confidence": "high",
+     "tile": {
+      "col": 4,
+      "row": 21,
+      "from_river": 5,
+      "mirror_col_for_right_lane": 13,
+      "desc": "5 rows below river, 2 tiles in front of the tower; interpretation from data/placements.json"
+     }
+    },
+    {
+     "id": "mp_vs_hog_ram",
+     "condition": "Enemy Hog Rider or Battle Ram approaching our lane, no Cage/Cannon available",
+     "action": "Mini P.E.K.K.A in the Hog's lane 4 rows from the river (col 3, row 20) the moment it reaches the river; must land 'quick enough' for two hits",
+     "why": "Hypo: if placed late the Hog connects first; spelling a Ram is wasteful, she kills the ram and its Barbarians",
+     "source": "V_Hypo22; V_Hypo2; PLC",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 14,
+      "desc": "4 rows below the river in the lane"
+     }
+    },
+    {
+     "id": "mp_counter_push",
+     "condition": "After a defence with the opponent drained (estimate <= 3) or they just lost a big card, own elixir >= 6",
+     "action": "Send a surviving Mini P.E.K.K.A across alone as the tank, or add Giant/Musketeer behind if elixir >= 8",
+     "why": "OneChilledGamer: use as the tank for a counterattack once they are low; Sweep/Ian77: surviving defender is free pressure",
+     "source": "OCG_MP; V_Sweep; V_Ian",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "survivor lane; bridge column"
+     }
+    },
+    {
+     "id": "mp_behind_giant",
+     "condition": "Our Giant has crossed the river in column c",
+     "action": "Mini P.E.K.K.A in column c two rows behind him (col 3, row 19 when the Giant is at row 17); she then rushes past to kill defenders",
+     "why": "Giant + Mini P.E.K.K.A is the headline low-arena beatdown pair (RoyaleTracker arenas 1,2,3,5)",
+     "source": "SYN; PLC; V_Sweep",
+     "confidence": "high",
+     "tile": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 14,
+      "desc": "two rows behind a bridge Giant"
+     }
+    },
+    {
+     "id": "mp_save_for_tank",
+     "condition": "Hand has Mini P.E.K.K.A and the opponent has not yet shown a tank/win condition",
+     "action": "Keep her as the single tank killer; answer swarms and small units with Knight, Archers, Arrows, Skeletons instead",
+     "why": "Not Satoshi: keep the single tank-killer for the tank; Abdod: she is 'fully screwed by swarms'",
+     "source": "V_NS; V_Abdod; V_Innvader",
+     "confidence": "high"
+    }
+   ],
+   "never_when": [
+    {
+     "id": "mp_not_vs_swarm",
+     "condition": "Enemy has Skeleton Army, Goblins, Barbarians, Elite Barbarians, Witch, Minions in the lane",
+     "why": "She hits one unit per 1.6 s; a swarm kills her first. Use Arrows/Valkyrie/Knight/Archers",
+     "source": "OCG_MP; PG16; V_Abdod; V_ARCTO",
+     "confidence": "high"
+    },
+    {
+     "id": "mp_not_vs_air",
+     "condition": "Enemy Minions or Baby Dragon",
+     "why": "She cannot target air at all; Musketeer/Archers/Arrows are the answer",
+     "source": "OCG_MP; K",
+     "confidence": "high"
+    },
+    {
+     "id": "mp_not_lone_push_into_swarm",
+     "condition": "Sending her alone across when the opponent holds a swarm/Valkyrie/Fireball answer",
+     "why": "Cheap card (Skeletons, Goblins) answers her; trade is -3 for us",
+     "source": "V_ARCTO; V_BD100; V_Hypo2",
+     "confidence": "medium"
+    },
+    {
+     "id": "mp_not_on_top_of_decoy",
+     "condition": "Placing her right next to the enemy tank at the river",
+     "why": "Place her on our side, inside tower range, so the tank walks into her; late placement lets the tank hit the tower first",
+     "source": "V_Hypo22; V_Pixen",
+     "confidence": "medium"
+    },
+    {
+     "id": "mp_not_as_first_card",
+     "condition": "First play of the match",
+     "why": "Her value is reactive; nothing to kill yet",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Giant / Golem / Royal Giant / Hog / Battle Ram / Prince / Knight / Valkyrie",
+     "how": "kill the big single target in 3 to 5 hits and keep most of her HP",
+     "confidence": "high",
+     "source": "TC_GIANT; V_Hypo22; OCG_MP"
+    },
+    {
+     "enemy": "Musketeer / Wizard / Archers (if she reaches)",
+     "how": "one-two hits kill them; she must survive the walk",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Skeleton Army, Goblins, Bats, Barbarians, Witch",
+     "how": "swarm: she only kills one at a time",
+     "confidence": "high",
+     "source": "OCG_MP; PG16"
+    },
+    {
+     "enemy": "Minions / Baby Dragon",
+     "how": "air: she cannot hit them",
+     "confidence": "high",
+     "source": "OCG_MP"
+    },
+    {
+     "enemy": "Skeletons (they have 1-elixir cards)",
+     "how": "fully counter her unless she is Zapped/Logged",
+     "confidence": "high",
+     "source": "V_ARCTO; V_BD100; V_Hypo2"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.95,
+     "how": "behind him",
+     "source": "SYN",
+     "confidence": "high"
+    },
+    {
+     "with": "Valkyrie / Arrows / Zap",
+     "weight": 0.6,
+     "how": "splash or small spell clears swarms that would kill her (OneChilledGamer lists Valkyrie/Baby Dragon splash and Zap)",
+     "source": "OCG_MP; SKD",
+     "confidence": "medium"
+    },
+    {
+     "with": "Musketeer / Archers",
+     "weight": 0.5,
+     "how": "ranged support kills the air she cannot hit",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "4 for a 5-elixir Giant, 5-6 for a Golem/Royal Giant: positive and she usually survives. 4 for a 3-elixir Skeleton Army or 2-elixir Goblins: negative. Her damage is lost in a swarm.",
+    "source": "OCG_MP; K",
+    "confidence": "medium"
+   },
+   "tower_king": {
+    "note": "Pulling a Mini P.E.K.K.A (she targets the nearest troop/building) with a 1-elixir decoy in the middle (col 8/9, row 20) makes both princess towers shoot her; she hits a tower for ~411 per swing if unopposed.",
+    "source": "V_Pixen; V_BD13; OCG_MP",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "Using her on the first Barbarians/Goblins that appear.",
+    "Dropping her adjacent to the enemy tank so it hits first.",
+    "Putting her on the enemy lane with no Giant to tank (she dies to a Skeleton drop).",
+    "Forgetting she cannot hit Minions."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "four/five bodies surround and kill her; use Valkyrie/Arrows/Knight+tower",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "two fast heavy hitters beat her 1v2; Knight in the middle + tower instead",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "L",
+     "note": "one target at a time vs three fast bodies",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "full counter to her",
+     "confidence": "high"
+    },
+    "minions": {
+     "result": "X",
+     "note": "cannot hit air; Musketeer/Archers/Arrows",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "W",
+     "note": "kills it in ~3 hits, ends with most HP; add tower",
+     "confidence": "medium"
+    },
+    "archers": {
+     "result": "E",
+     "note": "wins only if she reaches them; they kite to the tower",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "W",
+     "note": "the named answer, 4 elixir kills a 5-elixir tank",
+     "confidence": "high"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "one hit kills it but splash hurts; fast speed closes quickly",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "E",
+     "note": "walks into it and it hits her; pick Knight/Cage tank instead",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "kills it; skeleton spawn pops on her; poor value",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "X",
+     "note": "air, she cannot hit it",
+     "confidence": "high"
+    },
+    "valkyrie": {
+     "result": "W",
+     "note": "three hits kill her; she ends below half HP",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "mirror; whoever attacks first wins; use a 1-elixir decoy and tower",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "W",
+     "note": "if she reaches her; decoy first to bait the shots",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "W",
+     "note": "reaches and one-two hits; keep away from Fireball cover",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "W",
+     "note": "must land quickly to get two hits",
+     "confidence": "medium"
+    },
+    "prince": {
+     "result": "W",
+     "note": "kills Prince in ~3 hits with the tower; his charge hits first, keep her in the middle",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "skeletons swarm her; kill the Witch with ranged or a spell instead",
+     "confidence": "low"
+    }
+   },
+   "name": "Mini P.E.K.K.A",
+   "status": "owned"
+  },
+  "Musketeer": {
+   "elixir": 4,
+   "owned_level": 4,
+   "role": "ranged support / main damage dealer / anti-air",
+   "targets": "air and ground, single target",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 1.0,
+    "range_tiles": 6.0,
+    "hp_L4": 374,
+    "dmg_L4": 113,
+    "source": "API"
+   },
+   "summary": "The deck's main DPS and its anti-air. Fragile (374 HP at L4): she fights from behind, so her value is entirely in placement and in not being the first card forward.",
+   "use_when": [
+    {
+     "id": "musk_behind_giant",
+     "condition": "Our Giant has crossed the river in column c (or is at the bridge)",
+     "action": "Musketeer 2 to 3 rows behind him in column c (col 3, row 19), placed 2 to 3 s after the Giant",
+     "why": "Range 6 lets her shoot defenders over the Giant; Giant+Musketeer is the main synergy of the deck",
+     "source": "SYN; V_BDWC; TC_GIANT; V_Sweep",
+     "confidence": "high",
+     "tile": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 14,
+      "desc": "behind a bridge Giant"
+     }
+    },
+    {
+     "id": "musk_defend_low",
+     "condition": "Enemy push (air or ground) crossing to our side; used as a reactive defender",
+     "action": "Musketeer low next to our princess tower, on the tower's inner side or just behind it (col 3 or 4, row 25 to 27; mirror 14/13) so the tower shoots with her",
+     "why": "A Musketeer played high is hit before she fights; she is a reactive defender next to the tower",
+     "source": "V_Innvader; V_Abdod; PLC",
+     "confidence": "medium",
+     "tile": {
+      "col": 4,
+      "row": 26,
+      "from_river": 10,
+      "mirror_col_for_right_lane": 13,
+      "desc": "just behind/inside the princess tower; mirror 13"
+     }
+    },
+    {
+     "id": "musk_vs_air",
+     "condition": "Enemy Minions, Baby Dragon, Balloon (any air unit) approaching",
+     "action": "Musketeer near the tower (col 3/4, rows 24 to 27) so the tower helps; air units cannot be answered by Giant/Mini P.E.K.K.A/Knight",
+     "why": "She and Archers are our only reliable anti-air besides Minions/Arrows",
+     "source": "V_Hypo22; V_BDWC; SKD",
+     "confidence": "medium",
+     "tile": {
+      "col": 4,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 13,
+      "desc": "mirror 13"
+     }
+    },
+    {
+     "id": "musk_survivor_support",
+     "condition": "A friendly Knight/Mini P.E.K.K.A/Giant survived near the bridge and opponent estimate <= 4",
+     "action": "Musketeer directly behind the survivor",
+     "why": "Surviving defender plus support is the standard counter-push",
+     "source": "V_NS; V_Ian",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "survivor column, 2 rows behind"
+     }
+    },
+    {
+     "id": "musk_ignore_lone_bridge",
+     "condition": "A lone enemy Musketeer/Archers at the bridge, our tower healthy",
+     "action": "Do not answer; use the elixir for the opposite lane",
+     "why": "Ian77: an opponent Musketeer at the bridge is a free spell target, not an emergency",
+     "source": "V_Ian; V_NS",
+     "confidence": "medium"
+    }
+   ],
+   "never_when": [
+    {
+     "id": "musk_not_front",
+     "condition": "Placing her ahead of the tank or at the river as a lone attacker",
+     "why": "She dies to any melee/air that reaches her; 4 elixir for ~110 damage per second then nothing",
+     "source": "V_Innvader; K",
+     "confidence": "high"
+    },
+    {
+     "id": "musk_not_vs_swarm_alone",
+     "condition": "Skeleton Army, Goblins, Barbarians, Minions at her",
+     "why": "Skeletons hard-counter her (+3 elixir); use Arrows/Valkyrie/Knight and tower",
+     "source": "V_ARCTO; PG16; SKD",
+     "confidence": "high"
+    },
+    {
+     "id": "musk_not_late_on_dying",
+     "condition": "Against a Valkyrie/Knight already at ~30 % health",
+     "why": "Take the tower damage; a late card is wasted",
+     "source": "V_Innvader",
+     "confidence": "medium"
+    },
+    {
+     "id": "musk_not_stacked_spell",
+     "condition": "Within 2.5 tiles of Archers/Spear Goblins (Fireball radius 2.5) when they have shown Fireball/Arrows",
+     "why": "One spell kills both; stagger >= 5 tiles apart",
+     "source": "PLC; V_Pixen",
+     "confidence": "medium"
+    },
+    {
+     "id": "musk_not_with_ranged_walk",
+     "condition": "Behind a Giant at the same moment he is placed",
+     "why": "She is faster than the Giant and overtakes; place 2 to 3 s later",
+     "source": "API; V_BD13",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Minions, Baby Dragon, Balloon, Bats",
+     "how": "air DPS from range, with tower",
+     "confidence": "medium",
+     "source": "V_Hypo22; K"
+    },
+    {
+     "enemy": "Giant support (Archers, Wizard, Bomber), Hog Rider with tower",
+     "how": "outranges Wizard (5.5) and Bomber (4.5); kills Hog with tower if it is delayed",
+     "confidence": "low",
+     "source": "API; K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Skeleton Army, Goblins, Barbarians",
+     "how": "swarm reaches her",
+     "confidence": "high",
+     "source": "V_ARCTO; PG16"
+    },
+    {
+     "enemy": "Fireball / Valkyrie / Prince / Hog charge",
+     "how": "burst or melee reach",
+     "confidence": "medium",
+     "source": "K"
+    },
+    {
+     "enemy": "Minions (3 of them)",
+     "how": "she loses 1v3 without tower help",
+     "confidence": "low",
+     "source": "SKD"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.9,
+     "how": "behind him",
+     "source": "SYN",
+     "confidence": "high"
+    },
+    {
+     "with": "Knight / Valkyrie / Spear Goblins",
+     "weight": 0.6,
+     "how": "melee shield in front; Valkyrie protects her from swarms (the Hog/Musketeer/Valkyrie trifecta)",
+     "source": "SKD; K",
+     "confidence": "medium"
+    },
+    {
+     "with": "Arrows",
+     "weight": 0.5,
+     "how": "Arrows clear the swarm that threatens her",
+     "source": "TC_BEAT",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "4 vs 3-elixir air (Minions) is -1 to even; vs Skeleton Army she loses 4 for 3; behind a Giant she gives the most damage per elixir of any card here.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Range 6 reaches over the river from tile row 20 into the enemy bridge zone but not their tower; low next to our tower she and the tower focus the same target.",
+    "source": "API; K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Playing her at the bridge in front of everything.",
+    "Placing her within one Fireball of Archers.",
+    "Using her against a swarm without Arrows backup.",
+    "Playing her at the same instant as the Giant."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "they reach her fast; Knight/Valkyrie first, she shoots from behind",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "fast; she gets 2 to 3 shots only; decoy Knight in the middle",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "L",
+     "note": "fast melee swarm; Arrows or Knight",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "hard counter; Arrows",
+     "confidence": "high"
+    },
+    "minions": {
+     "result": "E",
+     "note": "loses alone, wins with tower; kill them with Archers+tower too",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "E",
+     "note": "decoy it with a cheap troop in the middle, then shoot",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "E",
+     "note": "outranges them by 1 tile; target them before they spread",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "W",
+     "note": "she shoots the supports; he ignores her; Mini P.E.K.K.A kills him",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "range 6 vs 4.5, kills it before it throws",
+     "confidence": "medium"
+    },
+    "cannon": {
+     "result": "X",
+     "note": "not her job; Giant/Cage/Knight absorb it, ignore it",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "she shoots it from behind the tank; low value",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "she and tower kill it; splash hits clumped troops",
+     "confidence": "medium"
+    },
+    "valkyrie": {
+     "result": "E",
+     "note": "Valkyrie reaches her quickly; Minions/Skeletons-class distraction first",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "kite with a 1-elixir decoy, shoot while it chases",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "E",
+     "note": "mirror; whoever shoots first/has tower support",
+     "confidence": "medium"
+    },
+    "wizard": {
+     "result": "W",
+     "note": "outranges (6 vs 5.5), kills it with tower, avoid Fireball cover",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "E",
+     "note": "can kill it only with tower and a delay (building); do not rely on her",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "decoy then shoot; Prince reaches her quickly",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "outranges (6 vs 5.5); kill Witch before skeletons accumulate",
+     "confidence": "low"
+    }
+   },
+   "name": "Musketeer",
+   "status": "owned"
+  },
+  "Archers": {
+   "elixir": 3,
+   "owned_level": 5,
+   "role": "ranged support / anti-air / split defence",
+   "targets": "air and ground",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 0.9,
+    "range_tiles": 5.0,
+    "units": 2,
+    "hp_L5_each": 173,
+    "dmg_L5_each": 61,
+    "source": "API"
+   },
+   "summary": "Two 5-range bodies for 3: good with the tower against air (Minions, Baby Dragon) and lone ground attackers; very weak to Arrows/Fireball/Valkyrie/Skeleton Army if clumped. Split them.",
+   "use_when": [
+    {
+     "id": "arch_split_back",
+     "condition": "Defending vs a push or placing as a quiet threat, no Arrows/Log seen recently",
+     "action": "Archers split: one at (col 2/3, row 25) and one at (col 6, row 25), or back-middle; never both on one tile",
+     "why": "BrainDead (2024 and 2025): split Archers so one Arrows/Log cannot kill both; forces answers in two lanes",
+     "source": "V_BD13; V_BD100",
+     "confidence": "high",
+     "tile": {
+      "col": 3,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 14,
+      "desc": "split with a second at col 6 or the mirror lane"
+     }
+    },
+    {
+     "id": "arch_vs_air",
+     "condition": "Enemy Minions or Baby Dragon on our side",
+     "action": "Archers next to our tower so the tower and Archers focus the air unit",
+     "why": "Minions are 'air archers' with the same counters; Archers + tower is the cheap answer",
+     "source": "V_Abdod; SKD",
+     "confidence": "medium",
+     "tile": {
+      "col": 4,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 13,
+      "desc": "mirror 13"
+     }
+    },
+    {
+     "id": "arch_support_giant",
+     "condition": "Giant already at/over the river and elixir is the limit (Musketeer not in hand)",
+     "action": "Archers 2 rows behind the Giant",
+     "why": "Cheaper ranged support; target the defenders from over the tank",
+     "source": "V_BDWC; K",
+     "confidence": "low",
+     "tile": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "arch_after_decoy",
+     "condition": "Enemy melee single-target (Knight, Mini P.E.K.K.A, Prince) heading to the tower",
+     "action": "First a 1-elixir decoy in the middle, then Archers behind the tower",
+     "why": "Archers do the damage while the melee unit chases the decoy",
+     "source": "V_Pixen; V_Miyagi",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "arch_opposite_pressure",
+     "condition": "Opponent drained (estimate <= 3) and no spell seen",
+     "action": "Archers at the bridge opposite lane as cheap pressure, split if possible",
+     "why": "Cheap pressure forces a split without dumping elixir",
+     "source": "V_NS; V_Vlakx",
+     "confidence": "medium",
+     "tile": {
+      "col": 14,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 3,
+      "desc": "mirror 3"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "arch_not_clumped_vs_spell",
+     "condition": "Opponent has shown Arrows/Fireball and Archers would be placed within 3.5 tiles of another troop",
+     "why": "One Arrows kills both (Arrows 3.5 tile radius)",
+     "source": "PLC; V_BD13",
+     "confidence": "high"
+    },
+    {
+     "id": "arch_not_vs_valkyrie",
+     "condition": "Enemy Valkyrie, Knight or Prince reaches them with no distraction",
+     "why": "Valkyrie splash kills both; melee reach",
+     "source": "SKD; K",
+     "confidence": "medium"
+    },
+    {
+     "id": "arch_not_front",
+     "condition": "Placing them at the river as the only unit",
+     "why": "Easy prey for any unit; 3 elixir for little",
+     "source": "V_Innvader",
+     "confidence": "medium"
+    },
+    {
+     "id": "arch_not_vs_skeleton_army_alone",
+     "condition": "Skeleton Army/Goblins arriving",
+     "why": "Use Arrows/Valkyrie/Knight; Archers die",
+     "source": "PG16; V_ARCTO",
+     "confidence": "high"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Minions, Baby Dragon, Balloon (with tower)",
+     "how": "5-range air hits",
+     "confidence": "medium",
+     "source": "V_Abdod; SKD"
+    },
+    {
+     "enemy": "Goblins at range",
+     "how": "kite with decoy",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Arrows / Fireball",
+     "how": "both bodies die",
+     "confidence": "high",
+     "source": "V_BD13; K"
+    },
+    {
+     "enemy": "Valkyrie / Knight / Prince / Skeleton Army / Barbarians",
+     "how": "reach",
+     "confidence": "medium",
+     "source": "SKD; K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Knight / Valkyrie",
+     "weight": 0.6,
+     "how": "melee shield, Archers behind the tower",
+     "source": "K",
+     "confidence": "low"
+    },
+    {
+     "with": "Giant",
+     "weight": 0.5,
+     "how": "cheaper ranged support behind him",
+     "source": "K",
+     "confidence": "low"
+    },
+    {
+     "with": "Skeletons / Spear Goblins",
+     "weight": 0.5,
+     "how": "decoy plus ranged DPS",
+     "source": "V_Miyagi",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "3 for 3 Minions (even, tower makes it positive); 3 for Balloon (positive); lose 3 for 3 to Arrows if clumped.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Range 5 from the tower area reaches over about 5 tiles; staying beside the princess tower puts them in the tower's cover.",
+    "source": "API; K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Both Archers on the same tile.",
+    "Playing them against Valkyrie without a decoy.",
+    "Putting them ahead of the Giant."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "reach fast; Knight/Valkyrie first",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "too fast; do not use",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "decoy first then they shoot; Arrows better",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "swarm kills both",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "E",
+     "note": "with tower wins; alone loses",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "E",
+     "note": "need decoy; tower helps",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "E",
+     "note": "mirror; place first with tower in range",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "W",
+     "note": "shoot the supports; do not target him",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "outrange 5 vs 4.5",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "Cannon (range 5.5) outranges them; avoid",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "poor use; ignore",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "with tower; air splash hits both Archers",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "splash kills both",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "decoy then Archers",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "she outranges (6 vs 5) and out-DPSes",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "splash kills both",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "E",
+     "note": "only with a delay and tower",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "decoy then Archers",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "splash and skeletons",
+     "confidence": "low"
+    }
+   },
+   "name": "Archers",
+   "status": "owned"
+  },
+  "Spear Goblins": {
+   "elixir": 2,
+   "owned_level": 4,
+   "role": "cheap ranged cycle / decoy / opposite-lane pressure",
+   "targets": "air and ground",
+   "stats": {
+    "speed": "very fast (120)",
+    "hit_speed_s": 1.7,
+    "range_tiles": 5.5,
+    "units": 3,
+    "hp_L4_each": 69,
+    "dmg_L4_each": 42,
+    "source": "API"
+   },
+   "summary": "Three fragile ranged bodies for 2. Their job is to cycle, to be the cheap second card right behind the Giant, and to chip or distract. They die to any splash, Arrows, Zap.",
+   "use_when": [
+    {
+     "id": "sg_opposite_pressure",
+     "condition": "Opponent just spent 4+ in one lane (estimate <= 4)",
+     "action": "Spear Goblins at the bridge in the OPPOSITE lane (col 14 or 3, row 17 to 18) to force a response without dumping elixir",
+     "why": "Pressure is not spending everything; one cheap card in the other lane forces a split",
+     "source": "V_NS; V_Miyagi; V_Vlakx",
+     "confidence": "high",
+     "tile": {
+      "col": 14,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 3,
+      "desc": "mirror 3"
+     }
+    },
+    {
+     "id": "sg_behind_giant",
+     "condition": "Giant placed at the bridge, elixir limited",
+     "action": "Spear Goblins directly behind the Giant in the same column (col 3, row 18)",
+     "why": "A cheap faster card right behind the tank; one tile sideways and it passes the tank",
+     "source": "V_BD13; V_BD100",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "sg_chip_bypass",
+     "condition": "Enemy tower alone, no defenders",
+     "action": "Spear Goblins 'bypass' near the bridge off to the side so the second goblin gets a second hit",
+     "why": "BrainDead: bypass placement for extra tower hits",
+     "source": "V_BD100",
+     "confidence": "low",
+     "tile": {
+      "col": 2,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 15,
+      "desc": "outer edge of the bridge entrance, unverified tile"
+     }
+    },
+    {
+     "id": "sg_kill_low_hp",
+     "condition": "Enemy unit at <= 20 % health at/near the tower",
+     "action": "Spear Goblins from behind the tower to finish it",
+     "why": "Range 5.5 reaches from our half",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "col": 3,
+      "row": 26,
+      "from_river": 10,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "sg_cycle",
+     "condition": "Own elixir at 10, nothing on board, nothing to react to",
+     "action": "Cheapest play to cycle (Spear Goblins or Skeletons)",
+     "why": "Never sit at 10; cycle a cheap card (Not Satoshi) unless waiting for info in the first 30 s",
+     "source": "V_NS; V_BD100",
+     "confidence": "medium"
+    }
+   ],
+   "never_when": [
+    {
+     "id": "sg_not_vs_splash",
+     "condition": "Enemy Valkyrie, Wizard, Bomber, Baby Dragon, Skeleton Army, Witch, or Arrows/Zap/Fireball seen",
+     "why": "Three 69-HP bodies die at once",
+     "source": "K; V_Abdod",
+     "confidence": "high"
+    },
+    {
+     "id": "sg_not_alone_defence_giant",
+     "condition": "Enemy Giant with a tower hit expected",
+     "why": "They can chip the Giant but the Mini P.E.K.K.A is the answer",
+     "source": "V_Abdod",
+     "confidence": "medium"
+    },
+    {
+     "id": "sg_not_vs_miner_like_single",
+     "condition": "Enemy Goblins / Miner on the outer tile",
+     "why": "Spear Goblins are one-shot by melee; Goblins fully counter them",
+     "source": "V_Hypo22",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Minions / Balloon (with tower)",
+     "how": "cheap air chip",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Arrows, Zap, Fireball, Valkyrie, Bomber, Wizard, Skeleton Army, Goblins",
+     "how": "area or melee reach",
+     "confidence": "high",
+     "source": "K; V_Hypo22"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.5,
+     "how": "second card behind tank",
+     "source": "V_BD13",
+     "confidence": "medium"
+    },
+    {
+     "with": "Skeletons",
+     "weight": 0.5,
+     "how": "ARCTO: let one spear hit the tower then drop Skeletons on top (that is the enemy's use; ours reversed)",
+     "source": "V_ARCTO",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "2 for 3 bodies is cheap enough to bait a spell (a 2-elixir spell for a 2-elixir card is even; Fireball/Arrows on them is a win for us).",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Spear Goblins at the bridge can draw tower fire away from a Giant for a moment (tower retargets nearest troop first).",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Clumping them with Musketeer/Archers.",
+    "Using them as the only answer to a Giant/Hog.",
+    "Dropping them on top of Skeletons-wielding opponents."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "reach and kill all three",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "same",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "L",
+     "note": "fast melee kills them",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "swarm kills them",
+     "confidence": "low"
+    },
+    "minions": {
+     "result": "E",
+     "note": "3 vs 3, air hits back; add tower",
+     "confidence": "low"
+    },
+    "knight": {
+     "result": "E",
+     "note": "kite with tower; one-two volleys then they die",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "E",
+     "note": "equal trade; place first",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "E",
+     "note": "chip only; he ignores them, 2-elixir chip for free",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "L",
+     "note": "splash kills three",
+     "confidence": "medium"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "equal range 5.5, Cannon shoots first",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "useful cheap damage on a building",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "decoy: she kills them but towers shoot her",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "she outranges and out-DPSes",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "E",
+     "note": "chip while Hog hits tower; poor answer",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "decoy plus tower",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    }
+   },
+   "name": "Spear Goblins",
+   "status": "owned"
+  },
+  "Goblin Cage": {
+   "elixir": 4,
+   "owned_level": 5,
+   "role": "building: tank puller / defender that counter-pushes",
+   "targets": "does not attack; releases a Goblin Brawler when destroyed or expired (lifetime about 20 s in the 2023 dataset)",
+   "stats": {
+    "hp_L5": 423,
+    "lifetime_s": 20,
+    "death_spawn": "Goblin Brawler",
+    "source": "API"
+   },
+   "summary": "Pulls building-targeters (Giant, Hog, Ram) off the tower for free tower DPS, then the Brawler comes out and can counter-push. Spawner buildings go IN the Hog's path; a pure pull goes in the centre. Useless against swarms and ranged tanks.",
+   "use_when": [
+    {
+     "id": "cage_vs_hog",
+     "condition": "Enemy Hog Rider (or Ram) reaches the river in lane L, Cage in hand",
+     "action": "Cage directly in the Hog's path / in line with the princess tower, 4 rows below the river (col 3, row 20 on the left; mirror col 14), placed as the Hog reaches the river",
+     "why": "Hypo and BrainDead (two independent sources): a centre Cage lets the Hog outrun the Brawler and hit the tower; in line the Brawler gets hits",
+     "source": "V_Hypo22; V_BD100; PLC",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 14,
+      "desc": "in the Hog lane; alt col 6 row 20"
+     },
+     "alt_tiles": [
+      {
+       "col": 6,
+       "row": 20,
+       "from_river": 4,
+       "mirror_col_for_right_lane": 11,
+       "desc": "pure-pull edge-jump alt"
+      }
+     ]
+    },
+    {
+     "id": "cage_vs_giant",
+     "condition": "Enemy Giant walks toward our tower and no Mini P.E.K.K.A in hand",
+     "action": "Cage at 4-3 (col 7, row 20 left; col 10 right) so the Giant walks through both towers' range while shooting the Cage",
+     "why": "Five web sources agree on 4-3 for building-targeters; only a building pulls a Giant (troops cannot)",
+     "source": "PLC; V_Hypo22",
+     "confidence": "medium",
+     "tile": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 10,
+      "desc": "4 rows, 3 in from the tower; mirror col 10"
+     }
+    },
+    {
+     "id": "cage_counter_push",
+     "condition": "Brawler survives, opponent estimate <= 4, own elixir >= 6",
+     "action": "Add Musketeer/Knight behind the Brawler and push the lane",
+     "why": "Abdod: the Goblin Cage is the one building that counter-pushes in a beatdown deck",
+     "source": "V_Abdod; K",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "Brawler column"
+     }
+    },
+    {
+     "id": "cage_vs_mega_knight",
+     "condition": "Enemy Mega Knight (arena 5+)",
+     "action": "Cage in the lane OPPOSITE the Mega Knight, 2 rows from the river (col 12, row 18)",
+     "why": "Sleepy: placed high and in the other lane the MK does not jump on the Brawler then the tower",
+     "source": "V_Sleepy",
+     "confidence": "low",
+     "tile": {
+      "col": 12,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 5,
+      "desc": "opposite lane; mirror 5"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "cage_not_centre_vs_hog",
+     "condition": "Enemy Hog, Cage placed in the centre (col 8/9)",
+     "why": "The Hog outruns the Brawler and hits the tower",
+     "source": "V_BD100; V_Hypo22; PLC",
+     "confidence": "high"
+    },
+    {
+     "id": "cage_not_vs_ranged_tank",
+     "condition": "Enemy Royal Giant, Executioner, Wizard-as-win",
+     "why": "Ranged units shoot the tower from range; no pull possible",
+     "source": "V_Pixen; V_Hypo2",
+     "confidence": "medium"
+    },
+    {
+     "id": "cage_not_vs_swarm",
+     "condition": "Enemy Skeleton Army, Goblins, Barbarians, Minions",
+     "why": "A building does nothing against troop-targeters; Brawler dies",
+     "source": "K; V_Abdod",
+     "confidence": "high"
+    },
+    {
+     "id": "cage_not_vs_air",
+     "condition": "Enemy Minions, Baby Dragon",
+     "why": "Air hits the building; no value",
+     "source": "K",
+     "confidence": "medium"
+    },
+    {
+     "id": "cage_not_when_troop_in_front",
+     "condition": "Enemy tank has a support troop standing between it and the Cage",
+     "why": "A pull works only if the target is within ~2 tiles of the building",
+     "source": "PLC",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Hog Rider / Giant / Ram / Golem / Balloon",
+     "how": "building-targeters walk into it",
+     "confidence": "high",
+     "source": "V_Hypo22; V_BD100; PLC"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Skeleton Army/ranged splash/Fireball on the Brawler",
+     "how": "kill the Brawler",
+     "confidence": "low",
+     "source": "K"
+    },
+    {
+     "enemy": "Royal Giant, ranged tanks",
+     "how": "ignore it",
+     "confidence": "medium",
+     "source": "V_Pixen"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Musketeer / Arrows",
+     "weight": 0.5,
+     "how": "the Brawler plus a ranged card kill the pulled tank",
+     "source": "K",
+     "confidence": "low"
+    },
+    {
+     "with": "Mini P.E.K.K.A (kept for tanks)",
+     "weight": 0.6,
+     "how": "Cage handles Hog so Mini P.E.K.K.A is free for the Giant",
+     "source": "V_Abdod",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "4 for a 4-elixir Hog is even on elixir but the Hog deals ~0 damage and the tower deals damage; usually positive. Defending a Giant with a Cage is -1 but the tower takes zero.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Placing it 4 rows below the river makes the pulled unit walk inside both princess towers' reach.",
+    "source": "PLC",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "Centre Cage versus Hog.",
+    "Cage against Royal Giant.",
+    "Cage against swarms."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "they just kill it; the Brawler dies to the group",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "they kill it quickly",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "L",
+     "note": "they kill it; no counter-damage",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "they kill it for 3 elixir",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "L",
+     "note": "air attack the building",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "L",
+     "note": "kills it slowly; low value",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "L",
+     "note": "they hit the building",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "W",
+     "note": "pull at 4-3; he locks on the Cage",
+     "confidence": "high"
+    },
+    "bomber": {
+     "result": "L",
+     "note": "splash on the building",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "X",
+     "note": "a building cannot fight a building",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "X",
+     "note": "no interaction",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "hits the building",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "she hits the building freely; it does not counter her",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "kills it fast; Brawler dies",
+     "confidence": "low"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "shoots it from range",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "W",
+     "note": "in the Hog's path, 4 rows from the river",
+     "confidence": "high"
+    },
+    "prince": {
+     "result": "L",
+     "note": "charges into it; weak",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "kills it from range",
+     "confidence": "low"
+    }
+   },
+   "name": "Goblin Cage",
+   "status": "owned"
+  },
+  "Skeletons": {
+   "elixir": 1,
+   "owned_level": 1,
+   "role": "1-elixir decoy / cycle / swarm",
+   "targets": "ground only (cannot hit air)",
+   "stats": {
+    "speed": "fast (90)",
+    "hit_speed_s": 1.0,
+    "range_tiles": 0.5,
+    "units": 3,
+    "hp_L1_each": 32,
+    "dmg_L1_each": 32,
+    "source": "API"
+   },
+   "summary": "Three skeletons for 1 elixir at level 1: a decoy that pulls single-target melee units (Mini P.E.K.K.A, Prince, Knight) into the centre between both towers. Dies to any spell/splash. Miyagi: 3 skeletons out-DPS a Musketeer if the opponent has no small spell.",
+   "use_when": [
+    {
+     "id": "sk_vs_mp_decoy",
+     "condition": "Enemy lone Mini P.E.K.K.A (or Prince) crosses, no Zap/Log/Arrows seen in the last 4 plays",
+     "action": "Skeletons in the middle between the princess towers, 4 rows from the river (col 8 left / col 9 right, row 20)",
+     "why": "Pixen: do not decoy in front of it; middle so both towers shoot. ARCTO/BrainDead/Hypo: Skeletons fully counter Mini P.E.K.K.A when no spell",
+     "source": "V_Pixen; V_ARCTO; V_BD100; V_Hypo2",
+     "confidence": "high",
+     "tile": {
+      "col": 8,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 9,
+      "desc": "centre pull; mirror col 9"
+     }
+    },
+    {
+     "id": "sk_vs_ranged",
+     "condition": "Enemy Musketeer, Wizard, Archers, Spear Goblins at the bridge/our side",
+     "action": "Skeletons on top of the shooter once it has fired (let one Spear hit first)",
+     "why": "ARCTO: hard-counter Musketeer (+3 elixir), Wizard (+4 when perfectly placed)",
+     "source": "V_ARCTO",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "on the target's tile"
+     }
+    },
+    {
+     "id": "sk_cycle_opening",
+     "condition": "First play, or cycling at 10",
+     "action": "Skeletons first card in the match (1 elixir) to see their answer",
+     "why": "1-elixir safe opener",
+     "source": "V_Miyagi; V_NS",
+     "confidence": "medium",
+     "tile": {
+      "col": 8,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 9,
+      "desc": ""
+     }
+    },
+    {
+     "id": "sk_kite_slow_single",
+     "condition": "Enemy Mini P.E.K.K.A/Mega Knight/Prince heading to a tower and they hold the spell",
+     "action": "Skeletons split 2+1 or squeezed against the river on the far side so the target walks a longer path",
+     "why": "Miyagi: make the target walk the longest path under both towers",
+     "source": "V_Miyagi",
+     "confidence": "medium",
+     "tile": {
+      "col": 7,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 10,
+      "desc": "pull/kite point; mirror col 10"
+     }
+    },
+    {
+     "id": "sk_vs_slow_hitters",
+     "condition": "Enemy slow-hitting units (Prince, Mini P.E.K.K.A, Mega Minion class)",
+     "action": "Skeletons without needing exact placement",
+     "why": "ARCTO: slow hitters are countered with no placement skill",
+     "source": "V_ARCTO",
+     "confidence": "medium",
+     "tile": {
+      "col": 8,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 9,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "sk_not_vs_spell",
+     "condition": "Opponent used Zap/Log/Arrows/Fireball in the last 3 plays or it is likely back in cycle (4 others played)",
+     "why": "A 1-elixir card dies to their 2-3-elixir spell for nothing, but it is just -1 or -2",
+     "source": "V_Ian; V_BD100; V_ARCTO",
+     "confidence": "medium"
+    },
+    {
+     "id": "sk_not_vs_splash",
+     "condition": "Enemy Valkyrie, Wizard, Bomber, Witch, Baby Dragon",
+     "why": "Splash kills all three; skeletons are better against single-target",
+     "source": "V_Miyagi",
+     "confidence": "high"
+    },
+    {
+     "id": "sk_not_vs_air",
+     "condition": "Enemy Minions, Baby Dragon",
+     "why": "Cannot hit air (may still decoy a Baby Dragon per ARCTO, low)",
+     "source": "K; V_ARCTO",
+     "confidence": "medium"
+    },
+    {
+     "id": "sk_not_in_front_of_mp",
+     "condition": "Placing on top of the attacking Mini P.E.K.K.A",
+     "why": "Place in the middle; the Mini P.E.K.K.A reaches the tower otherwise",
+     "source": "V_Pixen",
+     "confidence": "high"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Mini P.E.K.K.A, Prince, Musketeer, Wizard, Spear Goblins, Archers, Knight (with tower)",
+     "how": "decoy / swarm DPS",
+     "confidence": "medium",
+     "source": "V_ARCTO; V_BD100; V_Miyagi"
+    },
+    {
+     "enemy": "Hog Rider / Giant",
+     "how": "no pull; they ignore troops",
+     "confidence": "high",
+     "source": "V_Hypo22"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Zap, Arrows, Fireball, Valkyrie, Bomber, Wizard, Witch, Baby Dragon",
+     "how": "splash",
+     "confidence": "high",
+     "source": "V_Miyagi; K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Musketeer / Archers",
+     "weight": 0.5,
+     "how": "decoy then ranged DPS",
+     "source": "V_Miyagi",
+     "confidence": "low"
+    },
+    {
+     "with": "Cycle (Spear Goblins, Arrows)",
+     "weight": 0.4,
+     "how": "cheap cycle back to Giant",
+     "source": "SYN",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "1 for 4 (Mini P.E.K.K.A) = +3 elixir; 1 for Musketeer (+3); 1 vs a Zap (2) = -1. At level 1 the skeletons have only 32 HP each, so any splash or level-4 enemy kills them faster than the table assumes.",
+    "source": "V_ARCTO; API",
+    "confidence": "medium"
+   },
+   "tower_king": {
+    "note": "In the middle (col 8/9) both princess towers shoot the pulled unit.",
+    "source": "V_Pixen",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "On top of the attacker.",
+    "Against a deck that just showed Zap.",
+    "In front of a Valkyrie."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "they split and kill skeletons; avoid",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "two hits kill; low-value",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "melee on melee; Arrows better",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "outnumbered; Arrows",
+     "confidence": "low"
+    },
+    "minions": {
+     "result": "X",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "E",
+     "note": "tower plus decoy; 1 for 3 is fine",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "W",
+     "note": "surround; swarm reaches them",
+     "confidence": "medium"
+    },
+    "giant": {
+     "result": "X",
+     "note": "ignores troops",
+     "confidence": "high"
+    },
+    "bomber": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "X",
+     "note": "the Cannon shoots them; do not",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "X",
+     "note": "no",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "X",
+     "note": "cannot hit; may decoy",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "splash kills all",
+     "confidence": "high"
+    },
+    "mini_pekka": {
+     "result": "W",
+     "note": "full counter if no spell",
+     "confidence": "high"
+    },
+    "musketeer": {
+     "result": "W",
+     "note": "hard counter +3",
+     "confidence": "medium"
+    },
+    "wizard": {
+     "result": "W",
+     "note": "+4 if perfectly placed but splash risk",
+     "confidence": "medium"
+    },
+    "hog_rider": {
+     "result": "X",
+     "note": "ignores troops",
+     "confidence": "high"
+    },
+    "prince": {
+     "result": "W",
+     "note": "needs three hits at once to kill the decoys; keep in the middle",
+     "confidence": "medium"
+    },
+    "witch": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    }
+   },
+   "name": "Skeletons",
+   "status": "owned"
+  },
+  "Arrows": {
+   "elixir": 3,
+   "owned_level": 1,
+   "role": "small spell: swarm eraser",
+   "targets": "air and ground, area (radius 3.5 tiles since Mar 2025; 4.0 before), 70 % less tower damage",
+   "stats": {
+    "radius_tiles_current": 3.5,
+    "radius_source": "PLC S10 (Supercell Mar 2025 changes, via summary)",
+    "dmg_L1": 48,
+    "crown_tower_damage_percent": -70,
+    "note": "2023 dataset gives 48 per hit at level 1; whether the card does two waves is not verified here",
+    "source": "API"
+   },
+   "summary": "Best answer to small swarms (Skeleton Army, Goblins, Spear Goblins, Minion Horde) and to a clump around a Musketeer. At level 1 it kills only the weakest things (Skeletons, Spear Goblins); do not assume it clears level-4 Goblins or Minions.",
+   "use_when": [
+    {
+     "id": "arrows_swarm_at_tower",
+     "condition": "Skeleton Army/Goblins/Spear Goblins/Minions clustered (>= 3 units within 3 tiles) and approaching a tower or our ranged unit",
+     "action": "Cast at the centroid of the cluster immediately (do not wait for them to reach the tower)",
+     "why": "Abdod: best answer to skeletons because it is fast; BrainDead: Arrows on a swarm come promptly",
+     "source": "V_Abdod; V_BDWC; V_BD13",
+     "confidence": "high",
+     "tile": {
+      "dynamic": "centroid of the cluster, led slightly ahead of movement"
+     }
+    },
+    {
+     "id": "arrows_protect_support",
+     "condition": "Our Giant push has Musketeer/Mini P.E.K.K.A behind and the opponent drops Skeleton Army/Goblins on it",
+     "action": "Arrows at once on the swarm; hold the card while the Giant pushes",
+     "why": "BrainDead: if Skeleton Army or Goblin Gang lands on the Giant, Zap/Log/Arrows must be ready",
+     "source": "V_BDWC; TC_BEAT",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "swarm centroid"
+     }
+    },
+    {
+     "id": "arrows_tower_finish",
+     "condition": "Enemy princess tower <= 8 % health and the spell is the only card available",
+     "action": "Arrows on the tower as the finisher",
+     "why": "A spell can be the win condition on a low tower (24 PROVEN Rules #21); tower damage is reduced 70 %, so only at very low HP",
+     "source": "V_NS; API",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "enemy tower"
+     }
+    },
+    {
+     "id": "arrows_minions_pair",
+     "condition": "Three or more Minions/Bats attacking our tower",
+     "action": "Arrows after they commit (stationary while attacking)",
+     "why": "Positive trade vs Minion Horde (BrainDead); vs 3 Minions at level 4 (119 HP) level-1 Arrows may not kill, so only if Archers/Musketeer already hit them",
+     "source": "V_BD100; API",
+     "confidence": "low",
+     "tile": {
+      "dynamic": "cluster"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "arrows_not_single",
+     "condition": "A single troop or a Giant/Knight/Mini P.E.K.K.A",
+     "why": "Waste; 3 elixir",
+     "source": "GPM; K",
+     "confidence": "high"
+    },
+    {
+     "id": "arrows_not_early_tower",
+     "condition": "To chip a tower early or to activate the enemy king tower",
+     "why": "Tower damage -70 %; waking the king tower makes defence harder",
+     "source": "GPM; API",
+     "confidence": "high"
+    },
+    {
+     "id": "arrows_not_at_nothing",
+     "condition": "Casting at nothing (Vlakx: half of arena 1-3 opponents throw Arrows at nothing)",
+     "why": "Pure elixir leak",
+     "source": "V_Vlakx",
+     "confidence": "high"
+    },
+    {
+     "id": "arrows_not_assume_kill",
+     "condition": "Assuming a clean kill vs level-4 Goblins, Minions or Archers at our level-1 Arrows",
+     "why": "48 damage per hit vs 105 HP (Goblin L4), 119 (Minion L4), 158 (Archer L4): the dataset says no kill",
+     "source": "API",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Skeleton Army, Skeletons, Spear Goblins, Goblins (weak levels), Bats, Minion Horde",
+     "how": "area kill",
+     "confidence": "high",
+     "source": "V_Abdod; V_BD100; SKD"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "n/a (spell). Played badly = wasted vs units that spread out or sit beyond 3.5 tiles",
+     "how": "-",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant / Musketeer",
+     "weight": 0.6,
+     "how": "protects the push from swarms",
+     "source": "V_BDWC",
+     "confidence": "medium"
+    },
+    {
+     "with": "Knight / Valkyrie",
+     "weight": 0.4,
+     "how": "spell plus tank cleans the lane",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "3 elixir for a 3-elixir Skeleton Army = even; against Goblins (2) it is -1 but protects the push; vs Skeletons (1) it is -2. Positive only if it also saves tower HP or kills >= 4 bodies.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Do not cast on the enemy king tower: it activates it.",
+    "source": "GPM",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "Casting too late (swarm already on the tower).",
+    "Casting at a single Knight.",
+    "Chipping a tower early."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "damage too low; ignore",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "damage too low",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "level-dependent; check kill with the API numbers",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "kills them if the level allows; best use",
+     "confidence": "high"
+    },
+    "minions": {
+     "result": "E",
+     "note": "only a Minion Horde at similar level; level-4 Minions 119 HP survive L1 Arrows",
+     "confidence": "low"
+    },
+    "knight": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "L",
+     "note": "158 HP, no kill",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "172 HP; no kill",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "only clears her skeletons",
+     "confidence": "low"
+    }
+   },
+   "name": "Arrows",
+   "status": "owned"
+  },
+  "Knight": {
+   "elixir": 3,
+   "owned_level": 4,
+   "role": "mini tank / melee decoy / cheap defence",
+   "targets": "ground only",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 1.2,
+    "range_tiles": 1.2,
+    "hp_L4": 917,
+    "dmg_L4": 105,
+    "source": "API"
+   },
+   "summary": "Dependable 3-elixir body. In the middle between the princess towers it pulls Mini P.E.K.K.A, Prince, Mega Knight, Elite Barbarians so both towers shoot them. Not a swarm answer.",
+   "use_when": [
+    {
+     "id": "kn_middle_pull",
+     "condition": "Enemy single-target melee (Mini P.E.K.K.A, Prince, P.E.K.K.A, Mega Knight, Elite Barbarians' lead) heading to a tower",
+     "action": "Knight in the middle (col 8 left lane / col 9 right lane, row 20)",
+     "why": "Pixen, Sleepy, Not Satoshi, Abdod agree: a mini tank in the middle makes both towers hit; Not Satoshi: Knight pulls P.E.K.K.A/MK/E-Barbs",
+     "source": "V_Pixen; V_Sleepy; V_NSover; V_Abdod",
+     "confidence": "high",
+     "tile": {
+      "col": 8,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 9,
+      "desc": "mirror col 9"
+     }
+    },
+    {
+     "id": "kn_cheap_defence",
+     "condition": "A lone Goblin/Barbarian/Musketeer-class melee threat on our side and tower has HP",
+     "action": "Knight low near the tower (col 3 or 4, row 23 to 25)",
+     "why": "Cheapest sufficient answer, tower finishes",
+     "source": "V_NS; V_Vlakx",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 23,
+      "from_river": 7,
+      "mirror_col_for_right_lane": 14,
+      "desc": "in front of tower; mirror 14"
+     }
+    },
+    {
+     "id": "kn_survivor_push",
+     "condition": "Knight survived with > 50 % HP near the bridge, opponent estimate <= 4",
+     "action": "Musketeer/Mini P.E.K.K.A behind it, Giant behind both only at 8+ elixir",
+     "why": "Surviving defender plus support is a cheap push",
+     "source": "V_NS; V_Sweep",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "survivor column"
+     }
+    },
+    {
+     "id": "kn_opening",
+     "condition": "First seconds of the match",
+     "action": "Knight as a probing opener only after a first-card read; do not open with the Giant",
+     "why": "First minute is for information",
+     "source": "V_Sweep; V_Innvader",
+     "confidence": "low",
+     "tile": {
+      "col": 8,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 9,
+      "desc": ""
+     }
+    },
+    {
+     "id": "kn_absorb_siege",
+     "condition": "Enemy Cannon/Tombstone/Mortar on their side, our Giant needs to be protected",
+     "action": "Knight forward in the lane as the first target",
+     "why": "Vlakx: a Giant or Knight absorbs the building while pressure goes elsewhere",
+     "source": "V_Vlakx",
+     "confidence": "low",
+     "tile": {
+      "dynamic": "lane"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "kn_not_vs_swarm",
+     "condition": "Skeleton Army, Goblins, Barbarians (4-5), Elite Barbarians x2 as a lone answer",
+     "why": "Single-target; loses to numbers",
+     "source": "K; V_Abdod",
+     "confidence": "high"
+    },
+    {
+     "id": "kn_not_vs_air",
+     "condition": "Minions, Baby Dragon",
+     "why": "Cannot hit air",
+     "source": "API",
+     "confidence": "high"
+    },
+    {
+     "id": "kn_not_on_top",
+     "condition": "Right on top of the attacker at the river",
+     "why": "Use the middle; tower coverage matters",
+     "source": "V_Pixen",
+     "confidence": "medium"
+    },
+    {
+     "id": "kn_not_vs_hog_alone",
+     "condition": "Hog crossing and no Cage/tower help",
+     "why": "Hog ignores the Knight; Mini P.E.K.K.A/Cage are the answers",
+     "source": "V_Hypo22",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Goblins, Prince (with tower), Hog (with tower, slowly), Valkyrie (with tower)",
+     "how": "melee tank",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Mini P.E.K.K.A, Skeleton Army, Barbarians, Elite Barbarians, Minions",
+     "how": "burst / swarm / air",
+     "confidence": "medium",
+     "source": "K; V_Abdod"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Musketeer / Archers",
+     "weight": 0.6,
+     "how": "melee shield in front",
+     "source": "K",
+     "confidence": "low"
+    },
+    {
+     "with": "Giant",
+     "weight": 0.5,
+     "how": "second tank to bait the first hit",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "3 vs Prince (5) / Mini P.E.K.K.A (4) with tower support is usually +1 to +2; vs swarms -1.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Middle placement makes both princess towers shoot the pulled unit.",
+    "source": "V_Pixen",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "Placing it far forward alone.",
+    "Using it against a swarm.",
+    "Using it against air."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "four/five bodies outdamage it; Valkyrie/Arrows instead",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "loses 1v2; only as a middle decoy",
+     "confidence": "medium"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "good with tower",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "swarm",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "X",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "E",
+     "note": "mirror; tower decides",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "E",
+     "note": "reach them after kiting; place from the tower side",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "X",
+     "note": "ignores the Knight; Mini P.E.K.K.A kills him",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "bomber is slow and fragile",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "X",
+     "note": "cannon shoots it; other lane",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "W",
+     "note": "kills tombstone slowly; cheap",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "X",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "valkyrie": {
+     "result": "E",
+     "note": "she wins 1v1; with tower roughly even",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "decoy in the middle; Mini wins the 1v1",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "W",
+     "note": "decoy in the middle then reach her",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "reach her; splash hurts",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "X",
+     "note": "ignores the Knight",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "W",
+     "note": "with both towers the Knight is fine",
+     "confidence": "medium"
+    },
+    "witch": {
+     "result": "L",
+     "note": "skeletons plus splash",
+     "confidence": "low"
+    }
+   },
+   "name": "Knight",
+   "status": "owned"
+  },
+  "Fireball": {
+   "elixir": 4,
+   "owned_level": 3,
+   "role": "medium spell: value on clumped ranged troops",
+   "targets": "air and ground, radius 2.5 tiles, small knockback, 70 % less crown tower damage",
+   "stats": {
+    "radius_tiles": 2.5,
+    "radius_source": "PLC S11 (2016, not re-confirmed)",
+    "dmg_L3": 325,
+    "dmg_L4": 357,
+    "crown_tower_damage_percent": -70,
+    "source": "API"
+   },
+   "summary": "Save for clumps and for fragile ranged units that are in the tower's or our push's way. At level 3 (325 damage) it kills Archers, Minions, Goblins, Bomber, Spear Goblins, Skeletons at enemy level 4 but NOT Musketeer or Wizard (374 HP at L4) or Barbarians (348).",
+   "use_when": [
+    {
+     "id": "fb_clump_ranged",
+     "condition": "Enemy Archers/Spear Goblins/Minions/Goblins/Bomber/Witch+skeletons clustered (>= 2 units within 2.5 tiles) and about to hit a tower or our push",
+     "action": "Fireball on the centroid just before they leave the tower-plus-troop radius (a second troop often steps in)",
+     "why": "BrainDead x2: do not fire at the first value; wait; TrophyCoach: save for Wizard/Musketeer/Executioner support",
+     "source": "V_BD13; V_BD100; TC_BEAT",
+     "confidence": "high",
+     "tile": {
+      "dynamic": "centroid of the cluster"
+     }
+    },
+    {
+     "id": "fb_protect_giant",
+     "condition": "Enemy ranged support behind their tank or defenders stacked in front of our Giant push",
+     "action": "Fireball on the defender cluster to let the Giant/Mini P.E.K.K.A through",
+     "why": "Spells used on offence for the support, not for the first troop that appears",
+     "source": "V_Sweep; TC_GIANT",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "defender cluster"
+     }
+    },
+    {
+     "id": "fb_tower_finish",
+     "condition": "Enemy princess tower low (a Fireball L3 does about 98 to a tower at -70 %) in the last seconds or overtime",
+     "action": "Fireball on the tower only when it kills",
+     "why": "A spell can be the win condition on a low tower; never chip a healthy tower",
+     "source": "V_NS; GPM; API",
+     "confidence": "low",
+     "tile": {
+      "dynamic": "enemy tower"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "fb_not_single_cheap",
+     "condition": "A single cheap unit (Knight, Goblin, Skeleton)",
+     "why": "-3 or more elixir",
+     "source": "V_NS",
+     "confidence": "high"
+    },
+    {
+     "id": "fb_not_dying",
+     "condition": "Target already dying (tower and defender are finishing it)",
+     "why": "Do not spend a spell on a unit that is already dying (Ian77)",
+     "source": "V_Ian",
+     "confidence": "medium"
+    },
+    {
+     "id": "fb_not_first_value",
+     "condition": "First unit of a possible stack arrives",
+     "why": "Wait for the second unit to step into the radius",
+     "source": "V_BD13; V_BD100",
+     "confidence": "medium"
+    },
+    {
+     "id": "fb_not_king_or_tower_chip",
+     "condition": "On the enemy king tower, or on a full-health princess tower",
+     "why": "Wakes the king; -70 % damage is a bad trade",
+     "source": "GPM; API",
+     "confidence": "high"
+    },
+    {
+     "id": "fb_not_assume_kill_musk",
+     "condition": "Assuming it kills an enemy Musketeer/Wizard at similar level",
+     "why": "325 < 374 at L4 per the 2023 dataset; they survive with ~49 HP (unverified for current patch)",
+     "source": "API",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Archers, Minions, Goblins, Spear Goblins, Bomber, Skeletons, Witch and her skeletons",
+     "how": "area kill",
+     "confidence": "medium",
+     "source": "API; V_BD100"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "n/a spell; wasted on spread or fast units",
+     "how": "-",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant push",
+     "weight": 0.5,
+     "how": "removes defenders",
+     "source": "V_Sweep",
+     "confidence": "medium"
+    },
+    {
+     "with": "Arrows (small spell)",
+     "weight": 0.4,
+     "how": "bait: bring one card that draws their spell",
+     "source": "V_BD13",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "4 for Archers (3) or Minions (3) is +/-1; 4 for Wizard/Musketeer + support (>= 8 elixir) is a big win; Fireball-on-tower ~100 damage is not worth 4.",
+    "source": "K; API",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Does not hurt your own troops. Fireball on a tower deals 70 % less. Fireball aimed at (3,9) reaches the enemy princess tower edge and troops in rows 6.5 to 11.5 (earlier agent geometry, assumption).",
+    "source": "PLC; API",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Using it at the first value.",
+    "Using it on a lone unit.",
+    "Hitting the king tower."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "E",
+     "note": "348 HP at L4 vs 325 damage: survivors; only with tower",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "696 HP each; no kill",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "kills them",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "kills them",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "W",
+     "note": "kills three",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "L",
+     "note": "no kill",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "W",
+     "note": "kills both",
+     "confidence": "medium"
+    },
+    "giant": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "kills",
+     "confidence": "medium"
+    },
+    "cannon": {
+     "result": "E",
+     "note": "428 HP; no kill",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "kills it (325 > 275 at L4) but its skeletons spawn; poor value",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "check HP; poor value",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "706 HP; no",
+     "confidence": "low"
+    },
+    "musketeer": {
+     "result": "E",
+     "note": "325 vs 374, survives with 49 HP",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "same",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "damages her and kills skeletons",
+     "confidence": "low"
+    }
+   },
+   "name": "Fireball",
+   "status": "owned"
+  },
+  "Valkyrie": {
+   "elixir": 4,
+   "owned_level": null,
+   "role": "mini tank, ground splash (radius about 2 tiles around her)",
+   "targets": "ground only (cannot hit air)",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 1.5,
+    "range_tiles": 1.2,
+    "splash_radius_tiles": 2.0,
+    "hp_L4": 990,
+    "dmg_L4": 138,
+    "source": "API"
+   },
+   "summary": "The ground swarm answer: Skeleton Army, Goblins, Barbarians, Witch skeletons. Air is her weakness (Minions, Baby Dragon).",
+   "use_when": [
+    {
+     "id": "valk_vs_swarm",
+     "condition": "Enemy ground swarm (Skeleton Army, Goblins, Barbarians) or Witch's skeletons attacking in our lane",
+     "action": "Valkyrie on or just beside the centre of the swarm, tower side (col 3/4, row 21 to 23)",
+     "why": "Sources: splash is her strength; Skeleton-style swarms are poor into her",
+     "source": "SKD; PG16; K",
+     "confidence": "medium",
+     "tile": {
+      "col": 4,
+      "row": 22,
+      "from_river": 6,
+      "mirror_col_for_right_lane": 13,
+      "desc": "tower side; mirror 13"
+     }
+    },
+    {
+     "id": "valk_mini_tank",
+     "condition": "Giant push needs a swarm answer or a mini tank in front of Musketeer",
+     "action": "Valkyrie beside/behind the Giant",
+     "why": "Hog/Musketeer/Valkyrie trifecta: Valkyrie protects from swarms",
+     "source": "SKD; TC_GIANT",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "valk_survivor",
+     "condition": "She survived at > 50 % HP",
+     "action": "Counter-push with Musketeer behind",
+     "why": "Surviving defender plus support",
+     "source": "V_NS",
+     "confidence": "low",
+     "tile": {
+      "dynamic": "survivor column"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "valk_not_vs_air",
+     "condition": "Minions, Baby Dragon",
+     "why": "Cannot hit air; air kills her from safety",
+     "source": "SKD; PG16",
+     "confidence": "high"
+    },
+    {
+     "id": "valk_not_vs_mp",
+     "condition": "Lone Mini P.E.K.K.A",
+     "why": "Mini P.E.K.K.A kills her in ~3 hits",
+     "source": "API",
+     "confidence": "low"
+    },
+    {
+     "id": "valk_not_late",
+     "condition": "Late card on a swarm already at the tower",
+     "why": "Take the damage",
+     "source": "V_Innvader",
+     "confidence": "low"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Skeleton Army, Goblins, Barbarians, Witch skeletons, Archers/Musketeer when reached",
+     "how": "splash and HP",
+     "confidence": "medium",
+     "source": "SKD"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Minions, Baby Dragon, Mini P.E.K.K.A, Inferno, Skeletons kiting",
+     "how": "air / burst",
+     "confidence": "medium",
+     "source": "SKD; PG16"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Musketeer / Hog / Giant",
+     "weight": 0.7,
+     "how": "swarm cover and mini tank",
+     "source": "SKD",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "4 vs Skeleton Army (3) is slightly negative on elixir but positive on tower HP; vs Barbarians (5) positive.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Same middle logic as Knight if she must pull; but her splash makes tower-side placement better against swarms.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Against air.",
+    "Spreading Archers next to her.",
+    "Placing her on a lone Mini P.E.K.K.A."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "W",
+     "note": "splash; good with tower",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "E",
+     "note": "fast; ok with tower",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "splash",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "splash",
+     "confidence": "high"
+    },
+    "minions": {
+     "result": "X",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "E",
+     "note": "1v1 she wins; fine with tower",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "W",
+     "note": "if reached",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "E",
+     "note": "she tanks, he ignores her",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "kills",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "E",
+     "note": "tanks shots; do not",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "W",
+     "note": "kills skeletons around",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "X",
+     "note": "air",
+     "confidence": "high"
+    },
+    "valkyrie": {
+     "result": "E",
+     "note": "mirror",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "loses",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "W",
+     "note": "reach",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "splash both ways",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "E",
+     "note": "can kill with tower",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "Prince hits her first with charge",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "W",
+     "note": "kills skeletons, then Witch",
+     "confidence": "medium"
+    }
+   },
+   "name": "Valkyrie",
+   "status": "listed by the lead as owned; owned_level unknown (not in data/account_levels.json)"
+  },
+  "Minions": {
+   "elixir": 3,
+   "owned_level": 3,
+   "role": "air DPS: kills tanks over their heads, beats melee that cannot hit air",
+   "targets": "air and ground, flying",
+   "stats": {
+    "speed": "fast (90)",
+    "hit_speed_s": 1.0,
+    "range_tiles": 1.6,
+    "units": 3,
+    "hp_L3_each": 108,
+    "dmg_L3_each": 55,
+    "source": "API"
+   },
+   "summary": "Three flying 108-HP bodies at level 3. Strong against ground melee that cannot hit air (Giant, Hog, Mini P.E.K.K.A, Knight, Valkyrie, Goblins, Skeleton Army, Barbarians). Dies to Arrows, Archers, Musketeer, Wizard, Baby Dragon.",
+   "use_when": [
+    {
+     "id": "min_vs_mp_valk",
+     "condition": "Enemy Mini P.E.K.K.A, Valkyrie, Knight, Prince, Barbarians or Goblins attacking and they have no anti-air shown",
+     "action": "Minions behind our tower (col 3/4, row 24 to 26)",
+     "why": "Minions can bring Valkyrie down from safety; Mini P.E.K.K.A cannot hit air",
+     "source": "SKD; PG16; K",
+     "confidence": "medium",
+     "tile": {
+      "col": 4,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 13,
+      "desc": "mirror 13"
+     }
+    },
+    {
+     "id": "min_vs_giant_hog",
+     "condition": "Enemy Giant/Hog heading to the tower",
+     "action": "Minions in front of the tower so they reach the tank before the tower is hit",
+     "why": "They deal damage to a tank that ignores them",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "col": 3,
+      "row": 21,
+      "from_river": 5,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "min_cheap_pressure",
+     "condition": "Opponent drained, no Arrows/Zap/Archers seen",
+     "action": "Minions at the bridge opposite lane",
+     "why": "Fast flyers; cheap pressure",
+     "source": "V_NS",
+     "confidence": "low",
+     "tile": {
+      "col": 14,
+      "row": 18,
+      "from_river": 2,
+      "mirror_col_for_right_lane": 3,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "min_not_vs_ranged_air",
+     "condition": "Opponent has Archers, Musketeer, Wizard, Baby Dragon or Spear Goblins on the board",
+     "why": "They kill Minions",
+     "source": "SKD; V_Abdod",
+     "confidence": "high"
+    },
+    {
+     "id": "min_not_vs_spell",
+     "condition": "Arrows/Zap/Fireball recently seen (4 plays)",
+     "why": "One spell kills all three",
+     "source": "V_Abdod; K",
+     "confidence": "high"
+    },
+    {
+     "id": "min_not_vs_barrel",
+     "condition": "Goblin Barrel/Skeleton Barrel",
+     "why": "'Never use air cards on a barrel' per Hypo (for ground swarm tanking)",
+     "source": "V_Hypo22",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Giant, Hog, Mini P.E.K.K.A, Knight, Valkyrie, Barbarians, Goblins, Skeleton Army, Cannon, Bomber",
+     "how": "air DPS they cannot return",
+     "confidence": "medium",
+     "source": "SKD; PG16; K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Arrows, Zap, Fireball, Archers, Musketeer, Wizard, Baby Dragon, Spear Goblins",
+     "how": "anti-air / area",
+     "confidence": "high",
+     "source": "SKD"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.4,
+     "how": "air DPS behind (BenTimm Minion Giant deck title only)",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "3 vs Mini P.E.K.K.A (4) = +1 and she cannot hit back; 3 vs Valkyrie (4) = +1; 3 vs Arrows (3) even.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Behind the tower so the tower shoots targets too.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Into Archers.",
+    "Into Arrows.",
+    "Leaving them as a lone attacker."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "W",
+     "note": "cannot hit air; 696 HP each, takes a while",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "melee cannot hit air",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "cannot hit air; slow kill",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "E",
+     "note": "mirror",
+     "confidence": "low"
+    },
+    "knight": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "medium"
+    },
+    "archers": {
+     "result": "L",
+     "note": "they shoot air",
+     "confidence": "high"
+    },
+    "giant": {
+     "result": "W",
+     "note": "free DPS on a Giant",
+     "confidence": "medium"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "ground-only",
+     "confidence": "medium"
+    },
+    "cannon": {
+     "result": "W",
+     "note": "ground-only",
+     "confidence": "high"
+    },
+    "tombstone": {
+     "result": "W",
+     "note": "can hit building skeleton spawn ground-only",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "splash air",
+     "confidence": "high"
+    },
+    "valkyrie": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "mini_pekka": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "she shoots air",
+     "confidence": "high"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "splash air",
+     "confidence": "high"
+    },
+    "hog_rider": {
+     "result": "W",
+     "note": "chase and kill with tower",
+     "confidence": "medium"
+    },
+    "prince": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "medium"
+    },
+    "witch": {
+     "result": "L",
+     "note": "she shoots air with splash",
+     "confidence": "medium"
+    }
+   },
+   "name": "Minions",
+   "status": "owned"
+  },
+  "Hog Rider": {
+   "elixir": 4,
+   "owned_level": null,
+   "role": "win condition: fast building-targeter",
+   "targets": "buildings only; jumps the river",
+   "stats": {
+    "speed": "very fast (120)",
+    "hit_speed_s": 1.6,
+    "range_tiles": 0.8,
+    "hp_L4": 880,
+    "dmg_L4": 165,
+    "source": "API"
+   },
+   "summary": "Cheap fast win condition. Does not need support; cycles. Answered by buildings, Mini P.E.K.K.A, Cannon and anything that pulls. Use from the bridge, punish an empty hand.",
+   "use_when": [
+    {
+     "id": "hog_punish_drained",
+     "condition": "Opponent estimate <= 3 (or key counter out of cycle)",
+     "action": "Hog at the bridge, the lane with the weaker enemy tower; Spear Goblins/Knight behind only if elixir >= 8",
+     "why": "Ian77: play the Hog the moment they are at 3 or less; Vlakx: punish an over-commit",
+     "source": "V_Ian; V_Vlakx",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 14,
+      "desc": "bridge; mirror 14"
+     }
+    },
+    {
+     "id": "hog_cycle",
+     "condition": "Own elixir high, no punish",
+     "action": "Hog + cheap card cycling, alternating lanes",
+     "why": "TrophyCoach/Hog cycle: cycle cheap cards to return quickly (an earlier agent read; PLC)",
+     "source": "PLC",
+     "confidence": "low",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "hog_edge_placement",
+     "condition": "Enemy buildings (Cannon, Tombstone) possibly in the lane",
+     "action": "Hog at the extreme outer tile of the bridge so a building placed too far to the middle misses",
+     "why": "BrainDead: place at the very edge to bypass buildings",
+     "source": "V_BDWC",
+     "confidence": "low",
+     "tile": {
+      "col": 2,
+      "row": 17,
+      "from_river": 1,
+      "mirror_col_for_right_lane": 15,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "hog_not_vs_building_cycle",
+     "condition": "Cannon, Tombstone, Cage, Inferno seen alive in the lane",
+     "why": "He is pulled and killed",
+     "source": "V_BDWC; V_Hypo22",
+     "confidence": "high"
+    },
+    {
+     "id": "hog_not_vs_mini_pekka",
+     "condition": "Mini P.E.K.K.A in their hand",
+     "why": "Mini P.E.K.K.A lands two hits quickly",
+     "source": "V_Hypo22",
+     "confidence": "medium"
+    },
+    {
+     "id": "hog_not_unsupported_into_full_hand",
+     "condition": "Opponent at 10 elixir",
+     "why": "A cheap card answers him",
+     "source": "V_BDWC",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Archers, Musketeer, Wizard (backline)",
+     "how": "ignores troops, hits tower",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Cannon, Tombstone, Goblin Cage, Mini P.E.K.K.A, Inferno, Skeleton swarm+tower, Barbarians, Elite Barbarians",
+     "how": "buildings pull; DPS kill",
+     "confidence": "high",
+     "source": "V_Hypo22; PLC"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Musketeer / Valkyrie",
+     "weight": 0.7,
+     "how": "the trifecta: Musketeer anti-air, Valkyrie swarm cover",
+     "source": "SKD",
+     "confidence": "medium"
+    },
+    {
+     "with": "Cage / Skeletons / Fireball",
+     "weight": 0.4,
+     "how": "defend while cycling",
+     "source": "K",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "4 for a 3-elixir Cannon = -1 for us; but if the opponent is at <= 3 the Hog deals about 2 hits.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "No effect on kings.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Into a live building.",
+    "Playing every cycle regardless of their counters."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "kill him",
+     "confidence": "medium"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "kill him",
+     "confidence": "medium"
+    },
+    "goblins": {
+     "result": "L",
+     "note": "swarm kills him with tower",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "kills him",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "L",
+     "note": "air DPS; he cannot hit",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "L",
+     "note": "Knight kills him with tower help",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "E",
+     "note": "they chip him",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "X",
+     "note": "no interaction",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "bomber damage",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "pulled and killed",
+     "confidence": "high"
+    },
+    "tombstone": {
+     "result": "L",
+     "note": "pulled",
+     "confidence": "high"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "air",
+     "confidence": "medium"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "kills him",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "kills him",
+     "confidence": "high"
+    },
+    "musketeer": {
+     "result": "E",
+     "note": "she shoots him but he reaches the tower",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "X",
+     "note": "race",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "ignore each other",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "skeletons chase",
+     "confidence": "low"
+    }
+   },
+   "name": "Hog Rider",
+   "status": "unlocks soon"
+  },
+  "Zap": {
+   "elixir": 2,
+   "owned_level": null,
+   "role": "small spell: stun / reset / swarm",
+   "targets": "air and ground, radius 2.5 tiles, brief stun",
+   "stats": {
+    "radius_tiles": 2.5,
+    "radius_source": "PLC S11 (2016)",
+    "dmg_L4": 99,
+    "source": "API"
+   },
+   "summary": "Resets Inferno charge and Giant/Prince charges, stuns 0.5 s and kills Skeletons, Spear Goblins, Bats. 2 elixir; Zap for value, not reflex.",
+   "use_when": [
+    {
+     "id": "zap_swarm_giant",
+     "condition": "Skeleton Army/Goblins on our Giant push",
+     "action": "Zap on the swarm after they commit",
+     "why": "Zap/Log/Arrows ready against swarms",
+     "source": "V_BDWC",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "swarm centroid"
+     }
+    },
+    {
+     "id": "zap_inferno",
+     "condition": "Enemy Inferno Tower/Dragon charging on our Giant",
+     "action": "Zap to reset the lock",
+     "why": "Keep a Zap/Lightning to reset Inferno",
+     "source": "V_BDWC; TC_GIANT",
+     "confidence": "medium",
+     "tile": {
+      "dynamic": "enemy inferno"
+     }
+    },
+    {
+     "id": "zap_skeletons",
+     "condition": "Skeletons/Spear Goblins/Bats clumped",
+     "action": "Zap kills them at 2 elixir",
+     "why": "Cheap swarm answer",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "dynamic": "cluster"
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "zap_not_single",
+     "condition": "A single big unit",
+     "why": "-",
+     "source": "K",
+     "confidence": "high"
+    },
+    {
+     "id": "zap_not_early_tower",
+     "condition": "Tower chip",
+     "why": "70 % reduction",
+     "source": "API",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Skeletons, Spear Goblins, Bats, Goblins (weak)",
+     "how": "area",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "n/a",
+     "how": "-",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant / Mini P.E.K.K.A",
+     "weight": 0.5,
+     "how": "protects from swarms",
+     "source": "OCG_MP",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "2 vs Skeletons (1) -1; 2 vs Spear Goblins (2) even; 2 vs an Inferno charge saves the Giant.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Do not activate the enemy king.",
+    "source": "GPM",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Zap at a single Knight."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "202 vs 105 at L4, kills level-4 Goblins",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "kills",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "E",
+     "note": "99 vs 119 L4: no kill",
+     "confidence": "low"
+    },
+    "knight": {
+     "result": "L",
+     "note": "stun only",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "L",
+     "note": "158 HP",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "L",
+     "note": "resets",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "172 HP; no kill",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "stun only",
+     "confidence": "low"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "no",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "E",
+     "note": "stun to delay",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "E",
+     "note": "resets charge",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "clears skeletons",
+     "confidence": "low"
+    }
+   },
+   "name": "Zap",
+   "status": "unlocks soon"
+  },
+  "Mega Minion": {
+   "elixir": 3,
+   "owned_level": null,
+   "role": "air tank killer / support",
+   "targets": "air and ground, flying",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 1.5,
+    "range_tiles": 1.6,
+    "hp_L4": 434,
+    "dmg_L4": 161,
+    "source": "API"
+   },
+   "summary": "Heavy single-target air unit for 3; good support behind the Giant (TrophyCoach lists Mega Minion as single-target ranged threat). Loses to Archers/Musketeer.",
+   "use_when": [
+    {
+     "id": "mm_behind_giant",
+     "condition": "Giant at the bridge",
+     "action": "Mega Minion behind",
+     "why": "TrophyCoach: Giant needs a single-target ranged threat (Musketeer, Electro Wizard, Mega Minion)",
+     "source": "TC_GIANT",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "mm_vs_ground_tank",
+     "condition": "Enemy Knight, Valkyrie, Mini P.E.K.K.A, Hog",
+     "action": "Mega Minion behind the tower",
+     "why": "Ground melee cannot hit it",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "col": 4,
+      "row": 25,
+      "from_river": 9,
+      "mirror_col_for_right_lane": 13,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "mm_not_vs_anti_air",
+     "condition": "Archers, Musketeer, Wizard, Baby Dragon, Minions on board",
+     "why": "dies",
+     "source": "K",
+     "confidence": "high"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Mini P.E.K.K.A, Knight, Valkyrie, Giant",
+     "how": "air single-target DPS",
+     "confidence": "low",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Archers, Musketeer, Wizard, Minions, Baby Dragon, Arrows",
+     "how": "anti-air",
+     "confidence": "medium",
+     "source": "K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.6,
+     "how": "single target support",
+     "source": "TC_GIANT",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "3 vs 4-elixir ground melee is positive.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "no special tower or king interaction known (not researched)",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Into Archers."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "W",
+     "note": "cannot hit air; slow to kill",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "cannot hit air; slow",
+     "confidence": "low"
+    },
+    "minions": {
+     "result": "L",
+     "note": "three minions kill",
+     "confidence": "low"
+    },
+    "knight": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "L",
+     "note": "shoot it",
+     "confidence": "medium"
+    },
+    "giant": {
+     "result": "W",
+     "note": "free DPS",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "W",
+     "note": "ground-only",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "W",
+     "note": "ground-only",
+     "confidence": "medium"
+    },
+    "tombstone": {
+     "result": "W",
+     "note": "ground-only skeletons",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "shoots air",
+     "confidence": "medium"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "shoots air",
+     "confidence": "medium"
+    },
+    "hog_rider": {
+     "result": "W",
+     "note": "chase with tower",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "W",
+     "note": "cannot hit air",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "shoots air",
+     "confidence": "low"
+    }
+   },
+   "name": "Mega Minion",
+   "status": "unlocks soon"
+  },
+  "Cannon": {
+   "elixir": 3,
+   "owned_level": null,
+   "role": "defensive building: ground-only, pulls tanks",
+   "targets": "ground only, range 5.5, lifetime about 30 s (2023 dataset)",
+   "stats": {
+    "range_tiles": 5.5,
+    "hit_speed_s": 0.9,
+    "lifetime_s": 30,
+    "hp_L4": 428,
+    "dmg_L4": 110,
+    "source": "API"
+   },
+   "summary": "Pulls Hog/Giant/Ram and shoots ground. Place 4 rows below the river and 3 in from the princess tower ('4-3'), as the Hog reaches the river. No effect on air.",
+   "use_when": [
+    {
+     "id": "cannon_vs_hog",
+     "condition": "Enemy Hog/Giant/Ram at the river",
+     "action": "Cannon at 4-3 (col 7, row 20; mirror col 10) when it reaches the river",
+     "why": "ClashDecks, RoyaleMeta, TrophyCoach (S1, S2, S5): standard plant is 4-3; Hog edge 4-2",
+     "source": "PLC",
+     "confidence": "medium",
+     "tile": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 10,
+      "desc": ""
+     }
+    },
+    {
+     "id": "cannon_vs_ram",
+     "condition": "Enemy Battle Ram/Ram Rider edge approach",
+     "action": "Cannon 4 rows, 2 tiles in (col 6, row 20)",
+     "why": "Theria: Hog/Ram edge placement 4/2",
+     "source": "PLC",
+     "confidence": "low",
+     "tile": {
+      "col": 6,
+      "row": 20,
+      "from_river": 4,
+      "mirror_col_for_right_lane": 11,
+      "desc": ""
+     }
+    },
+    {
+     "id": "cannon_siege_pressure",
+     "condition": "Opponent has a ground-heavy push",
+     "action": "Cannon forward-middle behind the tower",
+     "why": "ground-only 5.5 range",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "col": 8,
+      "row": 22,
+      "from_river": 6,
+      "mirror_col_for_right_lane": 9,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "cannon_not_vs_air",
+     "condition": "Minions, Baby Dragon",
+     "why": "Cannon cannot hit air",
+     "source": "API",
+     "confidence": "high"
+    },
+    {
+     "id": "cannon_not_vs_ranged_tank",
+     "condition": "Royal Giant/Wizard",
+     "why": "ranged units outrange or ignore the pull",
+     "source": "V_Pixen",
+     "confidence": "medium"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Hog, Giant, Ram, Knight, Valkyrie, Barbarians",
+     "how": "ground DPS + pull",
+     "confidence": "medium",
+     "source": "PLC"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Minions, Baby Dragon, Wizard, Musketeer (range 6 outranges 5.5), Fireball",
+     "how": "air / range / spell",
+     "confidence": "medium",
+     "source": "K"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Skeletons / Knight",
+     "weight": 0.5,
+     "how": "distract the pulled unit",
+     "source": "V_Hypo50",
+     "confidence": "low"
+    }
+   ],
+   "trade": {
+    "note": "3 vs Hog (4) is +1; vs Giant (5) +2.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "Tanks the Hog away from the tower.",
+    "source": "PLC",
+    "confidence": "medium"
+   },
+   "mistakes": [
+    "Behind the king tower.",
+    "Too close to the river."
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "E",
+     "note": "kills slowly; with tower",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "L",
+     "note": "fast",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "E",
+     "note": "swarm",
+     "confidence": "low"
+    },
+    "skeleton_army": {
+     "result": "L",
+     "note": "swarm; Arrows",
+     "confidence": "low"
+    },
+    "minions": {
+     "result": "X",
+     "note": "cannot hit air",
+     "confidence": "high"
+    },
+    "knight": {
+     "result": "W",
+     "note": "ok",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "L",
+     "note": "kills the building",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "W",
+     "note": "pull",
+     "confidence": "high"
+    },
+    "bomber": {
+     "result": "L",
+     "note": "splash",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "E",
+     "note": "mirror",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "X",
+     "note": "-",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "X",
+     "note": "air",
+     "confidence": "high"
+    },
+    "valkyrie": {
+     "result": "E",
+     "note": "splash kills building eventually",
+     "confidence": "low"
+    },
+    "mini_pekka": {
+     "result": "E",
+     "note": "tanks her",
+     "confidence": "low"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "outranged 6 vs 5.5",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "L",
+     "note": "outranged and splash",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "W",
+     "note": "pull",
+     "confidence": "high"
+    },
+    "prince": {
+     "result": "E",
+     "note": "pulls",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "L",
+     "note": "splash and skeletons",
+     "confidence": "low"
+    }
+   },
+   "name": "Cannon",
+   "status": "unlocks soon"
+  },
+  "Wizard": {
+   "elixir": 5,
+   "owned_level": null,
+   "role": "ranged splash support",
+   "targets": "air and ground, splash radius about 1.5",
+   "stats": {
+    "speed": "medium (60)",
+    "hit_speed_s": 1.4,
+    "range_tiles": 5.5,
+    "splash_radius_tiles": 1.5,
+    "hp_L4": 374,
+    "dmg_L4": 146,
+    "source": "API"
+   },
+   "summary": "Splash support behind the Giant; kills swarms. Fragile.",
+   "use_when": [
+    {
+     "id": "wiz_behind_giant",
+     "condition": "Giant at bridge",
+     "action": "Wizard 2 rows behind",
+     "why": "TrophyCoach: Giant needs a splash answer (Baby Dragon, Dark Prince, Poison)",
+     "source": "TC_GIANT",
+     "confidence": "medium",
+     "tile": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "mirror_col_for_right_lane": 14,
+      "desc": ""
+     }
+    },
+    {
+     "id": "wiz_vs_swarm",
+     "condition": "Skeleton Army/Goblins/Barbarians approaching",
+     "action": "Wizard low beside the tower",
+     "why": "splash kills swarms",
+     "source": "K",
+     "confidence": "low",
+     "tile": {
+      "col": 4,
+      "row": 26,
+      "from_river": 10,
+      "mirror_col_for_right_lane": 13,
+      "desc": ""
+     }
+    }
+   ],
+   "never_when": [
+    {
+     "id": "wiz_not_clump",
+     "condition": "Cluster with Archers vs Fireball",
+     "why": "Spell kills all",
+     "source": "V_Pixen",
+     "confidence": "medium"
+    },
+    {
+     "id": "wiz_not_front",
+     "condition": "In front of tank",
+     "why": "dies",
+     "source": "K",
+     "confidence": "high"
+    }
+   ],
+   "counters": [
+    {
+     "enemy": "Skeleton Army, Goblins, Barbarians, Minions",
+     "how": "splash",
+     "confidence": "medium",
+     "source": "K"
+    }
+   ],
+   "countered_by": [
+    {
+     "enemy": "Fireball, Mini P.E.K.K.A, Musketeer (outrange 6 vs 5.5), Hog",
+     "how": "reach / burst",
+     "confidence": "low",
+     "source": "K; API"
+    }
+   ],
+   "synergy": [
+    {
+     "with": "Giant",
+     "weight": 0.6,
+     "how": "splash behind",
+     "source": "TC_GIANT",
+     "confidence": "medium"
+    }
+   ],
+   "trade": {
+    "note": "5 vs Skeleton Army (3) is positive if it survives.",
+    "source": "K",
+    "confidence": "low"
+   },
+   "tower_king": {
+    "note": "no special tower or king interaction known (not researched)",
+    "source": "K",
+    "confidence": "low"
+   },
+   "mistakes": [
+    "Wizard as the first card forward.",
+    "Feeding all troops into the same splash is the enemy mistake (Vlakx arena 4)"
+   ],
+   "vs": {
+    "barbarians": {
+     "result": "W",
+     "note": "splash with tower",
+     "confidence": "low"
+    },
+    "elite_barbarians": {
+     "result": "E",
+     "note": "fast",
+     "confidence": "low"
+    },
+    "goblins": {
+     "result": "W",
+     "note": "splash",
+     "confidence": "medium"
+    },
+    "skeleton_army": {
+     "result": "W",
+     "note": "splash",
+     "confidence": "medium"
+    },
+    "minions": {
+     "result": "W",
+     "note": "splash air",
+     "confidence": "medium"
+    },
+    "knight": {
+     "result": "E",
+     "note": "needs a decoy",
+     "confidence": "low"
+    },
+    "archers": {
+     "result": "W",
+     "note": "splash kills both",
+     "confidence": "low"
+    },
+    "giant": {
+     "result": "E",
+     "note": "ignores him",
+     "confidence": "low"
+    },
+    "bomber": {
+     "result": "E",
+     "note": "outranges 5.5 vs 4.5",
+     "confidence": "low"
+    },
+    "cannon": {
+     "result": "E",
+     "note": "equal range 5.5; the building also hits him",
+     "confidence": "low"
+    },
+    "tombstone": {
+     "result": "E",
+     "note": "ok",
+     "confidence": "low"
+    },
+    "baby_dragon": {
+     "result": "E",
+     "note": "ok",
+     "confidence": "low"
+    },
+    "valkyrie": {
+     "result": "L",
+     "note": "she reaches him",
+     "confidence": "medium"
+    },
+    "mini_pekka": {
+     "result": "L",
+     "note": "reaches him",
+     "confidence": "medium"
+    },
+    "musketeer": {
+     "result": "L",
+     "note": "outranged",
+     "confidence": "low"
+    },
+    "wizard": {
+     "result": "E",
+     "note": "mirror",
+     "confidence": "low"
+    },
+    "hog_rider": {
+     "result": "L",
+     "note": "hog ignores",
+     "confidence": "low"
+    },
+    "prince": {
+     "result": "L",
+     "note": "reaches",
+     "confidence": "low"
+    },
+    "witch": {
+     "result": "E",
+     "note": "skeleton chip",
+     "confidence": "low"
+    }
+   },
+   "name": "Wizard",
+   "status": "unlocks soon"
+  }
+ }
+}

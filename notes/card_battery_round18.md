@@ -1,0 +1,203 @@
+# Card battery (clash_recorder)
+
+## advise: bwc 35/77, save 30/70, bonly_def 1/1, spell_troop 3/3, splash 4/5, ranged 3/3, tank_bridge 1/1, spawner 3/4, special 8/8
+- FAIL bwc Giant / Tesla: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL bwc Giant / Cannon: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL bwc Giant / Bomb Tower: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL bwc Giant / Tombstone: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL bwc Giant / Goblin Hut: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL bwc Golem / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Golem / Tombstone: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Golem / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Hog Rider / Tesla: played Tesla t+2.7: tile (7.0,20.0) late=True tower dist 6.4, wc row 16.9
+- FAIL bwc Hog Rider / Bomb Tower: played Knight t+0.6: played Knight at t+0.6: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL bwc Hog Rider / Tombstone: played Knight t+0.6: played Knight at t+0.6: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL bwc Hog Rider / Goblin Hut: played Knight t+0.6: played Knight at t+0.6: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL bwc Royal Giant / Goblin Cage: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Tesla: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Cannon: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Inferno Tower: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Bomb Tower: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Tombstone: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Royal Giant / Goblin Hut: played Knight t+2.4: played Knight at t+2.4: Royal Giant in the left lane: Knight walks in beside the tower, no pull (research round 2 
+- FAIL bwc Ram Rider / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Ram Rider / Tesla: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Ram Rider / Inferno Tower: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Ram Rider / Bomb Tower: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Ram Rider / Tombstone: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Ram Rider / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Battle Ram / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Tesla: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Cannon: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Inferno Tower: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Bomb Tower: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Tombstone: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Battle Ram / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL bwc Goblin Giant / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: 1 Goblin Giant in the left lane; round 18 trade: Knight (duel vs Goblin Giant: destroys 10
+- FAIL bwc Goblin Giant / Tombstone: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Goblin Giant / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Electro Giant / Tombstone: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Electro Giant / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL bwc Elixir Golem / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL bwc Elixir Golem / Tesla: played Knight t+0.0: played Knight at t+0.0: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL bwc Elixir Golem / Cannon: played Knight t+0.0: played Knight at t+0.0: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL bwc Elixir Golem / Bomb Tower: played Knight t+0.0: played Knight at t+0.0: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL bwc Elixir Golem / Tombstone: played Knight t+0.0: played Knight at t+0.0: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL save Giant / Goblin Cage: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Tesla: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Cannon: played Knight t+3.6: played Knight at t+3.6: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Inferno Tower: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Bomb Tower: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Tombstone: played Knight t+3.6: played Knight at t+3.6: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Giant / Goblin Hut: played Knight t+2.4: played Knight at t+2.4: 1 Giant in the left lane; Knight is a listed answer to Giant; placed toward the middle so 
+- FAIL save Golem / Goblin Cage: played Knight t+4.5: played Knight at t+4.5: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Golem / Tombstone: played Knight t+4.5: played Knight at t+4.5: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Golem / Goblin Hut: played Knight t+4.5: played Knight at t+4.5: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Hog Rider / Goblin Cage: played Archers t+2.7: played Archers at t+2.7: 1 Hog Rider in the left lane; Archers kills it fastest in the stats (6 s, 2023 data, our c
+- FAIL save Hog Rider / Tesla: played Knight t+2.7: played Knight at t+2.7: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL save Hog Rider / Cannon: played Cannon t+3.6: tile (6.0,20.0) late=True tower dist 5.9, wc row 18.7
+- FAIL save Hog Rider / Inferno Tower: played Knight t+2.7: played Knight at t+2.7: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL save Hog Rider / Bomb Tower: played Knight t+2.7: played Knight at t+2.7: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL save Hog Rider / Tombstone: played Knight t+3.6: played Knight at t+3.6: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL save Hog Rider / Goblin Hut: played Knight t+2.7: played Knight at t+2.7: 1 Hog Rider in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Knight
+- FAIL save Ram Rider / Goblin Cage: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Ram Rider / Tesla: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Ram Rider / Inferno Tower: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Ram Rider / Bomb Tower: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Ram Rider / Tombstone: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Ram Rider / Goblin Hut: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Battle Ram / Goblin Cage: played Knight t+0.9: played Knight at t+0.9: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Tesla: played Knight t+0.9: played Knight at t+0.9: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Cannon: played Knight t+3.6: played Knight at t+3.6: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Inferno Tower: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Bomb Tower: played Knight t+0.9: played Knight at t+0.9: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Tombstone: played Knight t+3.6: played Knight at t+3.6: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Battle Ram / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: Battle Ram in the left lane: Knight walks in beside the tower, no pull (research round 2 r
+- FAIL save Goblin Giant / Goblin Cage: played Knight t+3.6: played Knight at t+3.6: 1 Goblin Giant in the left lane; round 18 trade: Knight (duel vs Goblin Giant: destroys 10
+- FAIL save Goblin Giant / Tombstone: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Goblin Giant / Goblin Hut: played Knight t+3.6: played Knight at t+3.6: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Electro Giant / Tombstone: played Knight t+4.5: played Knight at t+4.5: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Electro Giant / Goblin Hut: played Knight t+4.5: played Knight at t+4.5: 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy ty
+- FAIL save Elixir Golem / Goblin Cage: played Knight t+4.5: played Knight at t+4.5: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL save Elixir Golem / Tesla: played Knight t+4.5: played Knight at t+4.5: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL save Elixir Golem / Cannon: played Knight t+4.5: played Knight at t+4.5: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL save Elixir Golem / Bomb Tower: played Knight t+4.5: played Knight at t+4.5: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL save Elixir Golem / Tombstone: played Knight t+4.5: played Knight at t+4.5: 1 Elixir Golem in the left lane; cardlogic (mini_tank, cost 3, data knowledge/medium): Kni
+- FAIL splash Wizard / Bats: played Bats t+0.0: 1 Wizard in the left lane; round 18 trade: Bats (duel vs Wizard: destroys 34%, dies, trade -0.3) ins
+- FAIL spawner - / Furnace: played Furnace t+0.0: [324, 467] cardlogic offence: Furnace (spawner): stored elixir at the 4-3 tile while the bo
+
+## planner: bwc 25/77, save 11/70, bonly_def 1/1, spell_troop 2/3, splash 5/5, ranged 3/3, tank_bridge 1/1, spawner 4/4, special 7/8
+- FAIL bwc Giant / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Giant / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Giant / Cannon: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Giant / Bomb Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Giant / Tombstone: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +1.98 better than waiting (towers +0.0,
+- FAIL bwc Golem / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Cannon: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Bomb Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Tombstone: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Golem / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.11 better than waiting (towers +0.0,
+- FAIL bwc Hog Rider / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +6.31 better than waiting (towers -1.9,
+- FAIL bwc Hog Rider / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +6.31 better than waiting (towers -1.9,
+- FAIL bwc Hog Rider / Bomb Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +6.31 better than waiting (towers -1.9,
+- FAIL bwc Hog Rider / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +6.31 better than waiting (towers -1.9,
+- FAIL bwc Royal Giant / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +3.51 better than waiting (towers -6.6,
+- FAIL bwc Royal Giant / Tombstone: played Tombstone t+0.0: tile (8.0,18.7) late=False tower dist 8.0, wc row 13.0
+- FAIL bwc Royal Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +3.51 better than waiting (towers -6.6,
+- FAIL bwc Balloon / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.6), +5.45 better than waiting (towers -1.7,
+- FAIL bwc Balloon / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.6), +5.45 better than waiting (towers -1.7,
+- FAIL bwc Balloon / Tombstone: played Tombstone t+0.0: tile (8.0,20.9) late=False tower dist 6.5, wc row 13.0
+- FAIL bwc Ram Rider / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Cannon: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Bomb Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Tombstone: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Ram Rider / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.55 better than waiting (towers +0.0,
+- FAIL bwc Battle Ram / Goblin Cage: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Battle Ram / Tesla: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Battle Ram / Cannon: played Cannon t+0.0: tile (8.0,18.6) late=False tower dist 8.1, wc row 13.0
+- FAIL bwc Battle Ram / Inferno Tower: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Battle Ram / Bomb Tower: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Battle Ram / Tombstone: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Battle Ram / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +1.29 better than waiting (towers +0.0, unit
+- FAIL bwc Goblin Giant / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.8), +2.52 better than waiting (towers -2.6,
+- FAIL bwc Goblin Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.8), +2.52 better than waiting (towers -2.6,
+- FAIL bwc Electro Giant / Goblin Cage: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Electro Giant / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Electro Giant / Cannon: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Electro Giant / Bomb Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Electro Giant / Tombstone: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Electro Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +2.55 better than waiting (towers +0.0,
+- FAIL bwc Elixir Golem / Goblin Cage: played Archers t+1.8: played Archers at t+1.8: planner: Archers ranged_behind at tile (3.0,21.5), +1.85 better than waiting (towers -0.7,
+- FAIL bwc Elixir Golem / Tesla: played Archers t+1.8: played Archers at t+1.8: planner: Archers ranged_behind at tile (3.0,21.5), +1.85 better than waiting (towers -0.7,
+- FAIL bwc Elixir Golem / Cannon: played Cannon t+1.2: tile (8.0,21.4) late=True tower dist 6.2, wc row 13.9
+- FAIL bwc Elixir Golem / Bomb Tower: played Archers t+1.8: played Archers at t+1.8: planner: Archers ranged_behind at tile (3.0,21.5), +1.85 better than waiting (towers -0.7,
+- FAIL bwc Elixir Golem / Tombstone: played Archers t+1.8: played Archers at t+1.8: planner: Archers ranged_behind at tile (3.0,21.5), +1.85 better than waiting (towers -0.7,
+- FAIL bwc Lava Hound / Tesla: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.3), +0.94 better than waiting (towers -1.0,
+- FAIL bwc Lava Hound / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.3), +0.94 better than waiting (towers -1.0,
+- FAIL save Giant / Goblin Cage: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.1), +0.57 better than waiting (towers -1.5,
+- FAIL save Giant / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.1), +0.57 better than waiting (towers -1.5,
+- FAIL save Giant / Cannon: played Cannon t+3.6: tile (8.0,21.4) late=True tower dist 6.2, wc row 15.7
+- FAIL save Giant / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +0.99 better than waiting (towers +0.0,
+- FAIL save Giant / Bomb Tower: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.1), +0.57 better than waiting (towers -1.5,
+- FAIL save Giant / Tombstone: played Tombstone t+3.6: tile (8.0,21.4) late=True tower dist 6.2, wc row 15.7
+- FAIL save Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +0.99 better than waiting (towers +0.0,
+- FAIL save Golem / Goblin Cage: played Goblin Cage t+3.9: tile (8.0,21.7) late=True tower dist 6.0, wc row 15.9
+- FAIL save Golem / Tesla: played Tesla t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Golem / Cannon: played Cannon t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Golem / Inferno Tower: played Archers t+1.2: played Archers at t+1.2: planner: Archers ranged_behind at tile (3.0,21.4), +0.40 better than waiting (towers +0.0,
+- FAIL save Golem / Bomb Tower: played Bomb Tower t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Golem / Tombstone: played Tombstone t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Golem / Goblin Hut: played Archers t+1.2: played Archers at t+1.2: planner: Archers ranged_behind at tile (3.0,21.4), +0.40 better than waiting (towers +0.0,
+- FAIL save Hog Rider / Goblin Cage: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,22.2), +5.67 better than waiting (towers -1.9,
+- FAIL save Hog Rider / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,22.2), +5.67 better than waiting (towers -1.9,
+- FAIL save Hog Rider / Cannon: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (2.6,26.8), +7.37 better than waiting (towers -6.9,
+- FAIL save Hog Rider / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +5.99 better than waiting (towers -1.9,
+- FAIL save Hog Rider / Bomb Tower: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,22.2), +5.67 better than waiting (towers -1.9,
+- FAIL save Hog Rider / Tombstone: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (2.6,26.8), +7.37 better than waiting (towers -6.9,
+- FAIL save Hog Rider / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.4), +5.99 better than waiting (towers -1.9,
+- FAIL save Balloon / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,21.5), +4.93 better than waiting (towers -1.7,
+- FAIL save Balloon / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.6), +5.13 better than waiting (towers -1.7,
+- FAIL save Ram Rider / Goblin Cage: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,21.4), +5.76 better than waiting (towers -2.6,
+- FAIL save Ram Rider / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,21.4), +5.76 better than waiting (towers -2.6,
+- FAIL save Ram Rider / Cannon: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (3.1,23.2), +6.53 better than waiting (towers -5.9,
+- FAIL save Ram Rider / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.23 better than waiting (towers +0.0,
+- FAIL save Ram Rider / Bomb Tower: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.1,21.4), +5.76 better than waiting (towers -2.6,
+- FAIL save Ram Rider / Tombstone: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (3.1,23.2), +6.53 better than waiting (towers -5.9,
+- FAIL save Ram Rider / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +5.23 better than waiting (towers +0.0,
+- FAIL save Battle Ram / Goblin Cage: played Knight t+0.9: played Knight at t+0.9: planner: Knight behind_threat at tile (4.5,17.0), +3.24 better than waiting (towers +0.0, 
+- FAIL save Battle Ram / Tesla: played Knight t+0.9: played Knight at t+0.9: planner: Knight behind_threat at tile (4.5,17.0), +3.24 better than waiting (towers +0.0, 
+- FAIL save Battle Ram / Cannon: played Knight t+3.6: played Knight at t+3.6: planner: Knight intercept at tile (3.3,20.9), +14.99 better than waiting (towers +0.0, uni
+- FAIL save Battle Ram / Inferno Tower: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +0.96 better than waiting (towers +0.0, unit
+- FAIL save Battle Ram / Bomb Tower: played Knight t+0.9: played Knight at t+0.9: planner: Knight behind_threat at tile (4.5,17.0), +3.24 better than waiting (towers +0.0, 
+- FAIL save Battle Ram / Tombstone: played Knight t+3.6: played Knight at t+3.6: planner: Knight intercept at tile (3.3,20.9), +14.99 better than waiting (towers +0.0, uni
+- FAIL save Battle Ram / Goblin Hut: played Knight t+0.0: played Knight at t+0.0: planner: Knight intercept at tile (3.0,17.3), +0.96 better than waiting (towers +0.0, unit
+- FAIL save Goblin Giant / Goblin Cage: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.6), +1.20 better than waiting (towers -2.6,
+- FAIL save Goblin Giant / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.6), +1.20 better than waiting (towers -2.6,
+- FAIL save Goblin Giant / Cannon: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (3.1,23.2), +1.18 better than waiting (towers -5.9,
+- FAIL save Goblin Giant / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.8), +1.59 better than waiting (towers -2.6,
+- FAIL save Goblin Giant / Bomb Tower: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.6), +1.20 better than waiting (towers -2.6,
+- FAIL save Goblin Giant / Tombstone: played Archers t+3.6: played Archers at t+3.6: planner: Archers ranged_behind at tile (3.1,23.2), +1.18 better than waiting (towers -5.9,
+- FAIL save Goblin Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.8), +1.59 better than waiting (towers -2.6,
+- FAIL save Electro Giant / Goblin Cage: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.2), +1.63 better than waiting (towers +0.0,
+- FAIL save Electro Giant / Tesla: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.2), +1.63 better than waiting (towers +0.0,
+- FAIL save Electro Giant / Cannon: played Cannon t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Electro Giant / Inferno Tower: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.85 better than waiting (towers +0.0,
+- FAIL save Electro Giant / Bomb Tower: played Archers t+0.9: played Archers at t+0.9: planner: Archers ranged_behind at tile (3.0,21.2), +1.63 better than waiting (towers +0.0,
+- FAIL save Electro Giant / Tombstone: played Tombstone t+3.6: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.7
+- FAIL save Electro Giant / Goblin Hut: played Archers t+0.0: played Archers at t+0.0: planner: Archers ranged_behind at tile (3.0,20.5), +1.85 better than waiting (towers +0.0,
+- FAIL save Elixir Golem / Goblin Cage: played Archers t+2.7: played Archers at t+2.7: planner: Archers ranged_behind at tile (3.1,22.2), +1.02 better than waiting (towers -1.5,
+- FAIL save Elixir Golem / Tesla: played Archers t+2.7: played Archers at t+2.7: planner: Archers ranged_behind at tile (3.1,22.2), +1.02 better than waiting (towers -1.5,
+- FAIL save Elixir Golem / Cannon: played Cannon t+3.6: tile (8.0,21.2) late=True tower dist 6.3, wc row 15.7
+- FAIL save Elixir Golem / Bomb Tower: played Archers t+2.7: played Archers at t+2.7: planner: Archers ranged_behind at tile (3.1,22.2), +1.02 better than waiting (towers -1.5,
+- FAIL save Elixir Golem / Tombstone: played Tombstone t+3.6: tile (8.0,21.2) late=True tower dist 6.3, wc row 15.7
+- FAIL save Lava Hound / Tesla: played Archers t+3.0: played Archers at t+3.0: planner: Archers ranged_behind at tile (3.1,22.5), +0.36 better than waiting (towers -2.1,
+- FAIL save Lava Hound / Inferno Tower: played Archers t+0.3: played Archers at t+0.3: planner: Archers ranged_behind at tile (3.0,20.5), +0.37 better than waiting (towers -1.0,
+- FAIL save Lava Hound / Tombstone: played Tombstone t+3.9: tile (8.0,21.5) late=True tower dist 6.1, wc row 15.9
+- FAIL spell_troop Knight / Rage/Clone/Mirror/Tornado: played Rage t+0.0: planner: Rage spell_cluster at tile (3.0,19.4), +1.00 better than waiting (towers -7.4, units ours 0
+- FAIL special - / Miner: played Miner t+0.0: [169, 413] planner: Miner bridge at tile (3.0,17.0), +6.11 better than waiting (towers +4.0
+

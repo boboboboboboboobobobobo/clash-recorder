@@ -1,0 +1,4645 @@
+{
+ "_meta": {
+  "built_by": "tools/build_card_facts.py",
+  "date": "2026-11-27",
+  "level": 11,
+  "n": 125,
+  "sources": {
+   "R19": "data/research/card_research_round19.json (Fandom wiki via Wayback snapshots, URLs per card)",
+   "KNOW": "data/cards_knowledge/*.json (their own source keys)",
+   "RA23": "data/cards_all.json (RoyaleAPI 2023-10-18)",
+   "OBS": "our recorded matches"
+  },
+  "excluded": [
+   "Baby Goblins",
+   "Barbarian Launcher",
+   "Cannoneer",
+   "Dagger Duchess",
+   "Heal",
+   "Raging Prince",
+   "Rocket Silo",
+   "Royal Chef",
+   "Santa Hog Rider",
+   "Warmth",
+   "Wizard Trio"
+  ]
+ },
+ "cards": {
+  "Archer Queen": {
+   "name": "Archer Queen",
+   "cost": 5.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.0,
+   "speed": 1.0,
+   "hp": 1000.0,
+   "shield": null,
+   "dmg": 232.0,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,SC0826,PG1116,WS_CH,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Archers": {
+   "name": "Archers",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.0,
+   "speed": 1.0,
+   "hp": 304.0,
+   "shield": null,
+   "dmg": 107.0,
+   "hit_s": 0.9,
+   "splash": 0.0,
+   "count": 2,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Arrows": {
+   "name": "Arrows",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 366.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 3.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium-high (numbers) / medium (placement)",
+   "src": [
+    "KNOW:S_DATASET,S_SC_JUN26,S_ELIXD_UPD,S_SRCH_ARROWS,PLC,V_BDWC,TC_BEAT,K",
+    "RA23"
+   ],
+   "tags": [
+    "small_spell"
+   ]
+  },
+  "Baby Dragon": {
+   "name": "Baby Dragon",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 3.5,
+   "speed": 1.5,
+   "hp": 1152.0,
+   "shield": null,
+   "dmg": 160.0,
+   "hit_s": 1.5,
+   "splash": 1.2,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Balloon": {
+   "name": "Balloon",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": true,
+   "range": 0.1,
+   "speed": 1.0,
+   "hp": 1680.0,
+   "shield": null,
+   "dmg": 640.0,
+   "hit_s": 2.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x BalloonBomb",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PG1116,K,TILES",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "win_condition"
+   ]
+  },
+  "Bandit": {
+   "name": "Bandit",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.75,
+   "speed": 1.5,
+   "hp": 906.0,
+   "shield": null,
+   "dmg": 193.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "dashes 3.5-6 tiles for double damage, invulnerable while dashing",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "charge_dmg": 386,
+     "charge_after": 3.5
+    }
+   }
+  },
+  "Barbarian Barrel": {
+   "name": "Barbarian Barrel",
+   "cost": 2.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 215.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 1.3,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_ELIXD_UPD (215 since 6 Oct 2026)",
+    "KNOW:S_SEEMETA,S_ELIXD_UPD,S_RAWSPELL,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "small_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 215,
+     "radius": 1.3,
+     "hits_air": false,
+     "line": 4.5,
+     "spawn": "Barbarian",
+     "spawn_n": 1
+    }
+   }
+  },
+  "Barbarian Hut": {
+   "name": "Barbarian Hut",
+   "cost": 6.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": 0.0,
+   "hp": 1166.0,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 10.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30.0,
+   "death": "1 x Barbarian",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DATASET,S_RAWBLD,K",
+    "RA23"
+   ],
+   "building_kind": "spawner",
+   "tags": [
+    "building_spawner"
+   ]
+  },
+  "Barbarians": {
+   "name": "Barbarians",
+   "cost": 5.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.7,
+   "speed": 1.0,
+   "hp": 716.0,
+   "shield": null,
+   "dmg": 192.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 5,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "support_dps"
+   ]
+  },
+  "Bats": {
+   "name": "Bats",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 1.2,
+   "speed": 2.0,
+   "hp": 81.0,
+   "shield": null,
+   "dmg": 81.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 5,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "swarm"
+   ]
+  },
+  "Battle Healer": {
+   "name": "Battle Healer",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 1920.0,
+   "shield": null,
+   "dmg": 148.0,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Battle Ram": {
+   "name": "Battle Ram",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.5,
+   "speed": 1.0,
+   "hp": 967.0,
+   "shield": null,
+   "dmg": 286.0,
+   "hit_s": 0.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "2 x Barbarian",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "charges (573) and breaks on its first building hit, releasing 2 Barbarians",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Battle_Ram",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "win_condition"
+   ],
+   "sim": {
+    "patch": {
+     "kamikaze": true,
+     "dmg": 573
+    }
+   }
+  },
+  "Berserker": {
+   "name": "Berserker",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.5,
+   "hp": 896,
+   "shield": null,
+   "dmg": 102,
+   "hit_s": 0.6,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "cheap melee with a 0.6 s hit speed",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Berserker",
+    "KNOW:S_DECK,S_SKD,S_K"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "cycle",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "Berserker",
+      "hp": 896,
+      "dmg": 102,
+      "hit_s": 0.6,
+      "speed": 1.5,
+      "rng": 0.8,
+      "count": 1,
+      "first_s": 0.2
+     }
+    ]
+   }
+  },
+  "Bomb Tower": {
+   "name": "Bomb Tower",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 0.0,
+   "hp": 1356.0,
+   "shield": null,
+   "dmg": 222.0,
+   "hit_s": 1.6,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30.0,
+   "death": "1 x BombTowerBomb",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DATASET,K",
+    "RA23"
+   ],
+   "building_kind": "defensive",
+   "tags": [
+    "building_defensive"
+   ]
+  },
+  "Bomber": {
+   "name": "Bomber",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 4.5,
+   "speed": 1.0,
+   "hp": 304.0,
+   "shield": null,
+   "dmg": 222.0,
+   "hit_s": 1.8,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "cycle",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Boss Bandit": {
+   "name": "Boss Bandit",
+   "cost": 6.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.5,
+   "hp": 2624,
+   "shield": null,
+   "dmg": 268,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "dashes at ground units 3.5-6 tiles away for 537; 1-elixir Getaway Grenade (2 uses): invisible, teleports 6 tiles back",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Boss_Bandit",
+    "KNOW:PT0814,SC0826,TG0402,PG1116,WS_BB,TILES"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "BossBandit",
+      "hp": 2624,
+      "dmg": 268,
+      "hit_s": 1.2,
+      "speed": 1.5,
+      "rng": 0.8,
+      "count": 1,
+      "first_s": 0.4,
+      "charge_dmg": 537,
+      "charge_after": 3.5
+     }
+    ]
+   }
+  },
+  "Bowler": {
+   "name": "Bowler",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 4.0,
+   "speed": 0.75,
+   "hp": 2081.0,
+   "shield": null,
+   "dmg": 288.0,
+   "hit_s": 2.5,
+   "splash": 1.8,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "slow",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Cannon": {
+   "name": "Cannon",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 0.0,
+   "hp": 824.0,
+   "shield": null,
+   "dmg": 202.0,
+   "hit_s": 0.9,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30.0,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium-high",
+   "src": [
+    "KNOW:S_DATASET,S_ELIXD_UPD,PLC,V_Hypo22,V_BD100,TC_BEAT",
+    "RA23"
+   ],
+   "building_kind": "defensive",
+   "tags": [
+    "building_defensive"
+   ]
+  },
+  "Cannon Cart": {
+   "name": "Cannon Cart",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 892,
+   "shield": 917,
+   "dmg": 212.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x BrokenCannon",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "shield 917 on the cart; at 0 hp it becomes a stationary Broken Cannon building (30 s)",
+   "conf": "medium",
+   "src": [
+    "KNOW (1809 = cart + shield)",
+    "RA23",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "shield": 917
+    }
+   }
+  },
+  "Clone": {
+   "name": "Clone",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 3.0,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW (clones have 1 hp)",
+    "KNOW:S_DATASET,S_RAWSPELL,K",
+    "RA23"
+   ],
+   "tags": [
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 0,
+     "radius": 3.0,
+     "clone": true
+    }
+   }
+  },
+  "Dark Prince": {
+   "name": "Dark Prince",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 1200.0,
+   "shield": 240,
+   "dmg": 248.0,
+   "hit_s": 1.3,
+   "splash": 1.1,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "shield 240; charge after 3 tiles: 532",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Dark_Prince",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "shield": 240,
+     "charge_dmg": 532,
+     "charge_after": 3.0
+    }
+   }
+  },
+  "Dart Goblin": {
+   "name": "Dart Goblin",
+   "cost": 3.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.5,
+   "speed": 2.0,
+   "hp": 261.0,
+   "shield": null,
+   "dmg": 131.0,
+   "hit_s": 0.7,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Earthquake": {
+   "name": "Earthquake",
+   "cost": 3.0,
+   "rarity": "rare",
+   "type": "spell",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 248,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 3.0,
+   "death": null,
+   "radius": 3.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW (derived 83/s x 3 s, buildings +350 %)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_RAWBUFF,S_SC_JUN26,K",
+    "RA23"
+   ],
+   "tags": [
+    "small_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 248,
+     "radius": 3.5,
+     "hits_air": false,
+     "duration": 3.0,
+     "building_mult": 4.5,
+     "tower_frac": 0.59
+    }
+   }
+  },
+  "Electro Dragon": {
+   "name": "Electro Dragon",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 3.5,
+   "speed": 1.0,
+   "hp": 950.0,
+   "shield": null,
+   "dmg": 192.0,
+   "hit_s": 2.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "chain lightning to 3 targets, stuns 0.5 s",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:RA23,PT0814,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "stun_s": 0.5,
+     "splash": 1.5
+    }
+   }
+  },
+  "Electro Giant": {
+   "name": "Electro Giant",
+   "cost": 7.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 1.2,
+   "speed": 0.75,
+   "hp": 3952.0,
+   "shield": null,
+   "dmg": 163.0,
+   "hit_s": 2.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "tank",
+    "win_condition"
+   ]
+  },
+  "Electro Spirit": {
+   "name": "Electro Spirit",
+   "cost": 1.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 2.5,
+   "speed": 2.0,
+   "hp": 215.0,
+   "shield": null,
+   "dmg": 99.0,
+   "hit_s": 0.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "kamikaze chain zap, stuns 0.5 s",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "stun_s": 0.5,
+     "splash": 1.5
+    }
+   }
+  },
+  "Electro Wizard": {
+   "name": "Electro Wizard",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.0,
+   "speed": 1.5,
+   "hp": 714.0,
+   "shield": null,
+   "dmg": 110.0,
+   "hit_s": 1.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "two targets, each hit stuns 0.5 s; spawn zap",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "stun_s": 0.5
+    }
+   }
+  },
+  "Elite Barbarians": {
+   "name": "Elite Barbarians",
+   "cost": 6.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.5,
+   "hp": 1341.0,
+   "shield": null,
+   "dmg": 384.0,
+   "hit_s": 1.4,
+   "splash": 0.0,
+   "count": 2,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Elixir Collector": {
+   "name": "Elixir Collector",
+   "cost": 6.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "none",
+   "flying": false,
+   "range": null,
+   "speed": 0.0,
+   "hp": 1070,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 93,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "1 elixir every 13 s for 93 s, +1 when destroyed; a building, so building-targeters walk to it",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Elixir_Collector",
+    "KNOW:S_ELIXD_UPD (Oct 2026: 110 s / 15 s)",
+    "KNOW:S_DATASET,S_SEEMETA,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "building_kind": "eco",
+   "tags": [
+    "building_eco"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "ElixirCollector",
+      "hp": 1070,
+      "dmg": 0,
+      "hit_s": 10.0,
+      "speed": 0.0,
+      "rng": 0.0,
+      "count": 1,
+      "building": true,
+      "lifetime": 93.0,
+      "elixir_every": 13.0
+     }
+    ]
+   }
+  },
+  "Elixir Golem": {
+   "name": "Elixir Golem",
+   "cost": 3.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.8,
+   "speed": 0.75,
+   "hp": 1569.0,
+   "shield": null,
+   "dmg": 254.0,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "2 x ElixirGolem2",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "win_condition"
+   ]
+  },
+  "Executioner": {
+   "name": "Executioner",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 4.5,
+   "speed": 1.0,
+   "hp": 1280.0,
+   "shield": null,
+   "dmg": 169.0,
+   "hit_s": 0.9,
+   "splash": 1.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Fire Spirit": {
+   "name": "Fire Spirit",
+   "cost": 1.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 2.0,
+   "speed": 2.0,
+   "hp": 215.0,
+   "shield": null,
+   "dmg": 207.0,
+   "hit_s": 0.3,
+   "splash": 2.3,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Fireball": {
+   "name": "Fireball",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 689.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 2.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium-high",
+   "src": [
+    "KNOW:S_DATASET,S_SC_JUN26,S_SEEMETA,S_ELIXD_UPD,PLC,V_BD13,V_BD100,TC_BEAT,K",
+    "RA23"
+   ],
+   "tags": [
+    "big_spell"
+   ]
+  },
+  "Firecracker": {
+   "name": "Firecracker",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 1.5,
+   "hp": 304.0,
+   "shield": null,
+   "dmg": 320,
+   "hit_s": 3.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "rocket bursts into 5 x 64 shrapnel that fly on behind the target",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Firecracker",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "dmg": 192,
+     "splash": 1.2
+    }
+   }
+  },
+  "Fisherman": {
+   "name": "Fisherman",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 870.0,
+   "shield": null,
+   "dmg": 193.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "support_dps"
+   ]
+  },
+  "Flying Machine": {
+   "name": "Flying Machine",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 6.0,
+   "speed": 1.5,
+   "hp": 614.0,
+   "shield": null,
+   "dmg": 171.0,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Freeze": {
+   "name": "Freeze",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 148.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 3.5,
+   "death": null,
+   "radius": 3.0,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_ELIXD_UPD (148, 3.5 s)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_SC_JUN26,S_SEEMETA,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "tags": [
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 148,
+     "radius": 3.0,
+     "stun_s": 3.5,
+     "tower_frac": 0.25
+    }
+   }
+  },
+  "Furnace": {
+   "name": "Furnace",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 1.0,
+   "hp": 727,
+   "shield": null,
+   "dmg": 179,
+   "hit_s": 1.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "a walking troop since 4 Aug 2025 (was a building): spawns a Fire Spirit every 7 s, no death spawn",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Furnace",
+    "KNOW:S_DATASET,S_RAWBLD,S_SC_JUN26,S_ELIXD_UPD",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "replace": true,
+    "kind": "troop",
+    "units": [
+     {
+      "char": "Furnace",
+      "hp": 727,
+      "dmg": 179,
+      "hit_s": 1.8,
+      "speed": 1.0,
+      "rng": 6.0,
+      "count": 1,
+      "hits_air": true,
+      "spawn_char": "FireSpirits",
+      "spawn_n": 1,
+      "spawn_pause": 7.0,
+      "spawn_start": 1.0
+     }
+    ]
+   }
+  },
+  "Giant": {
+   "name": "Giant",
+   "cost": 5.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 1.2,
+   "speed": 0.75,
+   "hp": 3968.0,
+   "shield": null,
+   "dmg": 254.0,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K,S_PB",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "tank",
+    "win_condition"
+   ]
+  },
+  "Giant Skeleton": {
+   "name": "Giant Skeleton",
+   "cost": 6.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.0,
+   "hp": 3361.0,
+   "shield": null,
+   "dmg": 267.0,
+   "hit_s": 1.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x GiantSkeletonBomb",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "tank"
+   ]
+  },
+  "Giant Snowball": {
+   "name": "Giant Snowball",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 192.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 2.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DATASET,S_SC_JUN26,S_SC_AUG26,S_SEEMETA,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "small_spell"
+   ]
+  },
+  "Goblin Barrel": {
+   "name": "Goblin Barrel",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 1.5,
+   "anywhere": true,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "KNOW",
+    "KNOW:S_DATASET,S_RAWSPELL,S_SEEMETA,K",
+    "RA23"
+   ],
+   "wc": true,
+   "tags": [
+    "utility_spell",
+    "win_condition"
+   ],
+   "sim": {
+    "spell": {
+     "spawn": "Goblin",
+     "spawn_n": 3,
+     "radius": 1.5,
+     "dmg": 0
+    }
+   }
+  },
+  "Goblin Cage": {
+   "name": "Goblin Cage",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "none",
+   "flying": false,
+   "range": 5.0,
+   "speed": 0.0,
+   "hp": 780,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 10.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 20,
+   "death": "1 x Goblin Brawler",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "no attack; pulls building-targeters; releases a Goblin Brawler (1080 hp, 337 dmg / 1.1 s) when destroyed",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblin_Cage",
+    "KNOW:S_DATASET,S_SC_AUG26,S_SEEMETA,PLC,V_Hypo22,V_BD100",
+    "RA23"
+   ],
+   "building_kind": "defensive",
+   "tags": [
+    "building_defensive"
+   ],
+   "sim": {
+    "patch": {
+     "hp": 780,
+     "lifetime": 20.0,
+     "death_unit": {
+      "char": "GoblinBrawler",
+      "hp": 1080,
+      "dmg": 337,
+      "hit_s": 1.1,
+      "speed": 1.5,
+      "rng": 0.8,
+      "count": 1
+     }
+    }
+   }
+  },
+  "Goblin Curse": {
+   "name": "Goblin Curse",
+   "cost": 2.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 210,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 6.0,
+   "death": null,
+   "radius": 3.0,
+   "anywhere": false,
+   "mechanic": "35 dps for 6 s on troops (CT 10/s); enemy troops that die cursed become our Goblins",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblin_Curse",
+    "KNOW:S_ELIXD_UPD",
+    "KNOW:S_ELIXD_UPD,S_SRCH_CURSE,S_SC_AUG26,K"
+   ],
+   "tags": [
+    "cycle",
+    "small_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 210,
+     "radius": 3.0,
+     "duration": 6.0,
+     "tower_frac": 0.29
+    }
+   }
+  },
+  "Goblin Demolisher": {
+   "name": "Goblin Demolisher",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 5.0,
+   "speed": 1.0,
+   "hp": 1300,
+   "shield": null,
+   "dmg": 186,
+   "hit_s": 1.2,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "throws dynamite (area); below 50 % hp becomes a very fast building-targeting kamikaze (404 death damage)",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblin_Demolisher",
+    "KNOW:S_DECK,S_DEMO,S_K"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "GoblinDemolisher",
+      "hp": 1300,
+      "dmg": 186,
+      "hit_s": 1.2,
+      "speed": 1.0,
+      "rng": 5.0,
+      "count": 1,
+      "splash": 1.5,
+      "death_dmg": 404,
+      "death_r": 2.5
+     }
+    ]
+   }
+  },
+  "Goblin Drill": {
+   "name": "Goblin Drill",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": 2.0,
+   "speed": 0.0,
+   "hp": 1440.0,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 9.0,
+   "death": "2 x Goblin",
+   "radius": null,
+   "anywhere": true,
+   "mechanic": null,
+   "conf": "low-medium",
+   "src": [
+    "KNOW:S_DATASET,S_RAWBLD,S_SC_AUG26,S_SEEMETA,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "building_kind": "spawner",
+   "wc": true,
+   "tags": [
+    "building_spawner"
+   ]
+  },
+  "Goblin Gang": {
+   "name": "Goblin Gang",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 0.5,
+   "speed": 2.0,
+   "hp": 202.0,
+   "shield": null,
+   "dmg": 120.0,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 6,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "swarm"
+   ]
+  },
+  "Goblin Giant": {
+   "name": "Goblin Giant",
+   "cost": 6.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 3110.0,
+   "shield": null,
+   "dmg": 176.0,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "2 Spear Goblins ride on its back (they shoot air and ground) and drop when it dies",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "tank",
+    "win_condition"
+   ],
+   "sim": {
+    "extra_units": [
+     {
+      "char": "SpearGoblin",
+      "hp": 133,
+      "dmg": 81,
+      "hit_s": 1.7,
+      "speed": 1.0,
+      "rng": 5.0,
+      "count": 2,
+      "hits_air": true,
+      "riders": true
+     }
+    ]
+   }
+  },
+  "Goblin Hut": {
+   "name": "Goblin Hut",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": 0.0,
+   "hp": 1228,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 10.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30,
+   "death": "1 x SpearGoblin",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "spawns 1 Spear Goblin every 2.2 s while an enemy is within 6 tiles, 1 more when destroyed",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblin_Hut",
+    "OBS:20261127-161934_m1 36.4 s, elixir 5.11 -> 1.13",
+    "KNOW:S_DATASET,S_RAWBLD,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "building_kind": "spawner",
+   "tags": [
+    "building_spawner"
+   ],
+   "sim": {
+    "patch": {
+     "hp": 1228,
+     "lifetime": 30.0,
+     "spawn_char": "SpearGoblin",
+     "spawn_n": 1,
+     "spawn_pause": 2.2,
+     "spawn_start": 1.5
+    }
+   }
+  },
+  "Goblin Machine": {
+   "name": "Goblin Machine",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 2150,
+   "shield": null,
+   "dmg": 212,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "melee mech + rocket launcher (304 area every 3.5 s, range 2.5-5, hits air)",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblin_Machine",
+    "KNOW:S_DECK,S_ALV,S_K"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "GoblinMachine",
+      "hp": 2150,
+      "dmg": 316.2285714285714,
+      "hit_s": 1.2,
+      "speed": 1.0,
+      "rng": 1.2,
+      "count": 1,
+      "hits_air": true
+     }
+    ]
+   }
+  },
+  "Goblins": {
+   "name": "Goblins",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.5,
+   "speed": 2.0,
+   "hp": 202.0,
+   "shield": null,
+   "dmg": 120.0,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 4,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23",
+    "notes/card_stats_check.md 2026-12-03"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "cycle",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "count": 4
+    }
+   }
+  },
+  "Goblinstein": {
+   "name": "Goblinstein",
+   "cost": 5.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 721,
+   "shield": null,
+   "dmg": 92,
+   "hit_s": 1.8,
+   "splash": 0.0,
+   "count": 2,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "Doctor (ranged, 0.5 s stun) + building-targeting Monster (2393 hp); 2-elixir Lightning Link",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Goblinstein",
+    "KNOW:PT0814,SC0826,PG1116,AT0910,WS_GS,TILES"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "GoblinsteinDoctor",
+      "hp": 721,
+      "dmg": 92,
+      "hit_s": 1.8,
+      "speed": 1.0,
+      "rng": 5.5,
+      "count": 1,
+      "hits_air": true,
+      "stun_s": 0.5
+     },
+     {
+      "char": "GoblinsteinMonster",
+      "hp": 2393,
+      "dmg": 128,
+      "hit_s": 1.5,
+      "speed": 1.0,
+      "rng": 1.2,
+      "count": 1,
+      "bonly": true,
+      "first_s": 0.8
+     }
+    ]
+   }
+  },
+  "Golden Knight": {
+   "name": "Golden Knight",
+   "cost": 4.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 1800.0,
+   "shield": null,
+   "dmg": 160.0,
+   "hit_s": 0.9,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,AT0910,WS_CH,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Golem": {
+   "name": "Golem",
+   "cost": 8.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.75,
+   "speed": 0.75,
+   "hp": 5120.0,
+   "shield": null,
+   "dmg": 312.0,
+   "hit_s": 2.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 3.0,
+   "lifetime_s": null,
+   "death": "2 x Golemite",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "tank",
+    "win_condition"
+   ]
+  },
+  "Graveyard": {
+   "name": "Graveyard",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "spell",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 9.5,
+   "death": null,
+   "radius": 4.0,
+   "anywhere": true,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_SC_JUN26 (12 Skeletons)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_SC_JUN26,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "wc": true,
+   "tags": [
+    "utility_spell",
+    "win_condition"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 0,
+     "radius": 4.0,
+     "spawn": "Skeleton",
+     "spawn_n": 12,
+     "spawn_over": 9.5,
+     "delay": 2.2
+    }
+   }
+  },
+  "Guards": {
+   "name": "Guards",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": 1.5,
+   "hp": 81.0,
+   "shield": 256,
+   "dmg": 121.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Guards",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "shield": 256
+    }
+   }
+  },
+  "Heal Spirit": {
+   "name": "Heal Spirit",
+   "cost": 1.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 2.5,
+   "speed": 2.0,
+   "hp": 230,
+   "shield": null,
+   "dmg": 110,
+   "hit_s": 0.3,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "kamikaze, small area damage, then a heal zone (about 401 hp over 1 s)",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Heal_Spirit",
+    "KNOW:RA23,SC0826,SC0804,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "splash",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "HealSpirit",
+      "hp": 230,
+      "dmg": 110,
+      "hit_s": 0.3,
+      "speed": 2.0,
+      "rng": 2.5,
+      "count": 1,
+      "splash": 1.5,
+      "hits_air": true,
+      "kamikaze": true
+     }
+    ]
+   }
+  },
+  "Hog Rider": {
+   "name": "Hog Rider",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.8,
+   "speed": 2.0,
+   "hp": 1697.0,
+   "shield": null,
+   "dmg": 318.0,
+   "hit_s": 1.6,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "very fast",
+   "tags": [
+    "win_condition"
+   ],
+   "sim": {
+    "patch": {
+     "jumps_river": true
+    }
+   }
+  },
+  "Hunter": {
+   "name": "Hunter",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 4.0,
+   "speed": 1.0,
+   "hp": 885.0,
+   "shield": null,
+   "dmg": 840,
+   "hit_s": 2.2,
+   "splash": 0.07,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "10 pellets x 84 in a cone: full damage point blank",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Hunter",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "dmg": 588,
+     "splash": 1.0
+    }
+   }
+  },
+  "Ice Golem": {
+   "name": "Ice Golem",
+   "cost": 2.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.75,
+   "speed": 0.75,
+   "hp": 1228.0,
+   "shield": null,
+   "dmg": 84.0,
+   "hit_s": 2.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "death nova: small damage and a slow",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "slow",
+   "tags": [
+    "cycle",
+    "mini_tank"
+   ],
+   "sim": {
+    "patch": {
+     "death_dmg": 84,
+     "death_r": 2.0
+    }
+   }
+  },
+  "Ice Spirit": {
+   "name": "Ice Spirit",
+   "cost": 1.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 2.5,
+   "speed": 2.0,
+   "hp": 215.0,
+   "shield": null,
+   "dmg": 110.0,
+   "hit_s": 0.3,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Ice Wizard": {
+   "name": "Ice Wizard",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 688.0,
+   "shield": null,
+   "dmg": 90.0,
+   "hit_s": 1.7,
+   "splash": 1.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Inferno Dragon": {
+   "name": "Inferno Dragon",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 3.5,
+   "speed": 1.0,
+   "hp": 1294.0,
+   "shield": null,
+   "dmg": 36,
+   "hit_s": 0.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "damage ramps like the Inferno Tower",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:RA23,PT0814,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "ramp": true
+    }
+   }
+  },
+  "Inferno Tower": {
+   "name": "Inferno Tower",
+   "cost": 5.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 0.0,
+   "hp": 1749.0,
+   "shield": null,
+   "dmg": 42,
+   "hit_s": 0.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30.0,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "damage ramps 43 -> 158 -> 847 per 0.4 s while locked (2 s per stage)",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Inferno_Tower",
+    "KNOW:S_DATASET,TC_BEAT,K",
+    "RA23"
+   ],
+   "building_kind": "defensive",
+   "tags": [
+    "anti_air",
+    "building_defensive"
+   ],
+   "sim": {
+    "patch": {
+     "ramp": true
+    }
+   }
+  },
+  "Knight": {
+   "name": "Knight",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 1766.0,
+   "shield": null,
+   "dmg": 202.0,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Lava Hound": {
+   "name": "Lava Hound",
+   "cost": 7.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": true,
+   "range": 3.5,
+   "speed": 0.75,
+   "hp": 3581.0,
+   "shield": null,
+   "dmg": 54.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "6 x LavaPups",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,K,TILES",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "tank",
+    "win_condition"
+   ]
+  },
+  "Lightning": {
+   "name": "Lightning",
+   "cost": 6.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 1056.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 1.5,
+   "death": null,
+   "radius": 3.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "RA23",
+    "KNOW (3 highest-hp targets)",
+    "KNOW:S_DATASET,S_SC_JUN26,TC_BEAT,K",
+    "RA23"
+   ],
+   "tags": [
+    "big_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 1056,
+     "radius": 3.5,
+     "max_targets": 3,
+     "stun_s": 0.5,
+     "tower_frac": 0.25,
+     "hits_air": true,
+     "hits_ground": true
+    }
+   }
+  },
+  "Little Prince": {
+   "name": "Little Prince",
+   "cost": 3.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 698,
+   "shield": null,
+   "dmg": 104,
+   "hit_s": 0.6,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "fire rate ramps 1.2 -> 0.6 -> 0.4 s; 3-elixir Royal Rescue: Guardienne (1600 hp) dashes in with knockback",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Little_Prince",
+    "user: costs 3",
+    "KNOW:PT0814,SC0826,TS1110,PG1116,AT0910,WS_BB,TILES"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "LittlePrince",
+      "hp": 698,
+      "dmg": 104,
+      "hit_s": 0.6,
+      "speed": 1.0,
+      "rng": 5.5,
+      "count": 1,
+      "hits_air": true,
+      "first_s": 0.4
+     }
+    ]
+   }
+  },
+  "Lumberjack": {
+   "name": "Lumberjack",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.7,
+   "speed": 2.0,
+   "hp": 1282.0,
+   "shield": null,
+   "dmg": 242.0,
+   "hit_s": 0.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x RageBarbarianBottle",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Magic Archer": {
+   "name": "Magic Archer",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 7.0,
+   "speed": 1.0,
+   "hp": 529.0,
+   "shield": null,
+   "dmg": 134.0,
+   "hit_s": 1.1,
+   "splash": 0.25,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Mega Knight": {
+   "name": "Mega Knight",
+   "cost": 7.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 3993.0,
+   "shield": null,
+   "dmg": 268.0,
+   "hit_s": 1.7,
+   "splash": 1.3,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "spawn damage 430, jumps 3.5-5 tiles onto targets for 537 area",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Mega_Knight",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "splash",
+    "tank"
+   ],
+   "sim": {
+    "patch": {
+     "spawn_dmg": 430,
+     "spawn_r": 2.2,
+     "charge_dmg": 537,
+     "charge_after": 3.5
+    }
+   }
+  },
+  "Mega Minion": {
+   "name": "Mega Minion",
+   "cost": 3.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 837.0,
+   "shield": null,
+   "dmg": 311.0,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,SC0826,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Mighty Miner": {
+   "name": "Mighty Miner",
+   "cost": 4.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 2250.0,
+   "shield": null,
+   "dmg": 43.0,
+   "hit_s": 0.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PT0814,SC0826,PG1116,WS_CH,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Miner": {
+   "name": "Miner",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.5,
+   "hp": 1210.0,
+   "shield": null,
+   "dmg": 193.0,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": true,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps",
+    "win_condition"
+   ]
+  },
+  "Mini P.E.K.K.A": {
+   "name": "Mini P.E.K.K.A",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.5,
+   "hp": 1390.0,
+   "shield": null,
+   "dmg": 720.0,
+   "hit_s": 1.6,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Minion Horde": {
+   "name": "Minion Horde",
+   "cost": 5.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 2.5,
+   "speed": 1.5,
+   "hp": 230.0,
+   "shield": null,
+   "dmg": 117.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 6,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,SC0826,K,TILES",
+    "RA23",
+    "notes/card_stats_check.md 2026-12-03"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "rng": 2.5
+    }
+   }
+  },
+  "Minions": {
+   "name": "Minions",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 2.5,
+   "speed": 1.5,
+   "hp": 230.0,
+   "shield": null,
+   "dmg": 107.0,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,K,TILES",
+    "RA23",
+    "notes/card_stats_check.md 2026-12-03"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "dmg": 107,
+     "hit_s": 1.2,
+     "rng": 2.5
+    }
+   }
+  },
+  "Mirror": {
+   "name": "Mirror",
+   "cost": 1.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": null,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "replays the last card played at +1 elixir (cost = that card + 1)",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DATASET,S_SRCH_EVO,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "utility_spell"
+   ]
+  },
+  "Monk": {
+   "name": "Monk",
+   "cost": 5.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 2214.0,
+   "shield": null,
+   "dmg": 140.0,
+   "hit_s": 0.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,AT0910,WS_CH,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ]
+  },
+  "Mortar": {
+   "name": "Mortar",
+   "cost": 4.0,
+   "rarity": "common",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": 11.5,
+   "speed": 0.0,
+   "hp": 1369.0,
+   "shield": null,
+   "dmg": 266.0,
+   "hit_s": 5.0,
+   "splash": 2.0,
+   "count": 1,
+   "deploy_s": 3.5,
+   "lifetime_s": 30.0,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DATASET,S_SC_AUG26,S_SC_JUN26,K",
+    "RA23"
+   ],
+   "building_kind": "siege",
+   "tags": [
+    "building_siege",
+    "win_condition"
+   ]
+  },
+  "Mother Witch": {
+   "name": "Mother Witch",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 529.0,
+   "shield": null,
+   "dmg": 133.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Musketeer": {
+   "name": "Musketeer",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 1.0,
+   "hp": 721.0,
+   "shield": null,
+   "dmg": 218.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Night Witch": {
+   "name": "Night Witch",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 906.0,
+   "shield": null,
+   "dmg": 314.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x Bat",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "support_dps"
+   ]
+  },
+  "P.E.K.K.A": {
+   "name": "P.E.K.K.A",
+   "cost": 7.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 0.75,
+   "hp": 3760.0,
+   "shield": null,
+   "dmg": 816.0,
+   "hit_s": 1.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "slow",
+   "tags": [
+    "tank"
+   ]
+  },
+  "Party Hut": {
+   "name": "Party Hut",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "building",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 11.0,
+   "speed": 0.0,
+   "hp": 851.0,
+   "shield": null,
+   "dmg": 131.0,
+   "hit_s": 0.7,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 3.5,
+   "lifetime_s": 20.0,
+   "death": "3 x SpearGoblinParty",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "very low (stub)",
+   "src": [
+    "KNOW:S_DATASET",
+    "RA23"
+   ],
+   "building_kind": "spawner",
+   "tags": [
+    "anti_air",
+    "building_spawner"
+   ]
+  },
+  "Party Rocket": {
+   "name": "Party Rocket",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 1000,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 2.0,
+   "anywhere": false,
+   "mechanic": "event-style big rocket; stats NOT verified (no source gives them): treated like a smaller Rocket",
+   "conf": "none",
+   "src": [
+    "KNOW (no stats)",
+    "ASSUMPTION: 1000 damage, 2.0 radius",
+    "KNOW:S_DATASET",
+    "RA23"
+   ],
+   "tags": [
+    "big_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 1000,
+     "radius": 2.0,
+     "tower_frac": 0.25
+    }
+   }
+  },
+  "Phoenix": {
+   "name": "Phoenix",
+   "cost": 4.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 1052.0,
+   "shield": null,
+   "dmg": 217.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Poison": {
+   "name": "Poison",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 728,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 8.0,
+   "death": null,
+   "radius": 3.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW (derived ~91/s x 8 s)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_RAWBUFF,S_SC_JUN26,S_SC_AUG26,K",
+    "RA23"
+   ],
+   "tags": [
+    "big_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 728,
+     "radius": 3.5,
+     "duration": 8.0,
+     "tower_frac": 0.23
+    }
+   }
+  },
+  "Prince": {
+   "name": "Prince",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": 1.0,
+   "hp": 1920.0,
+   "shield": null,
+   "dmg": 392.0,
+   "hit_s": 1.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "charge after ~3 tiles: double damage",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "charge_dmg": 784,
+     "charge_after": 3.0
+    }
+   }
+  },
+  "Princess": {
+   "name": "Princess",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 9.0,
+   "speed": 1.0,
+   "hp": 261.0,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 3.0,
+   "splash": 2.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "splash"
+   ]
+  },
+  "Rage": {
+   "name": "Rage",
+   "cost": 2.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 6.0,
+   "death": null,
+   "radius": 3.0,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW (+35 % speed / attack speed, 6 s)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_RAWBUFF,S_SC_JUN26,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 0,
+     "radius": 3.0,
+     "rage_s": 6.0,
+     "rage_mult": 1.35
+    }
+   }
+  },
+  "Ram Rider": {
+   "name": "Ram Rider",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.0,
+   "hp": 1766.0,
+   "shield": null,
+   "dmg": 266.0,
+   "hit_s": 1.8,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "ram charge on buildings; the rider's bola snares ground troops",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "win_condition"
+   ],
+   "sim": {
+    "patch": {
+     "charge_dmg": 532,
+     "charge_after": 3.0,
+     "jumps_river": true
+    }
+   }
+  },
+  "Rascals": {
+   "name": "Rascals",
+   "cost": 5.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 0.8,
+   "speed": 1.0,
+   "hp": 1940.0,
+   "shield": null,
+   "dmg": 133.0,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Rocket": {
+   "name": "Rocket",
+   "cost": 6.0,
+   "rarity": "rare",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 1484.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 2.0,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium-high",
+   "src": [
+    "KNOW:S_DATASET,S_SC_JUN26,S_ELIXD_UPD,K",
+    "RA23"
+   ],
+   "tags": [
+    "big_spell"
+   ]
+  },
+  "Ronin": {
+   "name": "Ronin",
+   "cost": 5.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.5,
+   "hp": 1779,
+   "shield": null,
+   "dmg": 371,
+   "hit_s": 1.4,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "parries one melee hit every 3.5 s and reflects 200 %",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Ronin",
+    "KNOW:S_DECK,S_LDS,S_K"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "Ronin",
+      "hp": 1779,
+      "dmg": 371,
+      "hit_s": 1.4,
+      "speed": 1.5,
+      "rng": 1.2,
+      "count": 1,
+      "first_s": 0.3
+     }
+    ]
+   }
+  },
+  "Royal Delivery": {
+   "name": "Royal Delivery",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 384.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 2.0,
+   "death": null,
+   "radius": 3.0,
+   "anywhere": true,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_SC_AUG26 (384)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_SC_AUG26,K",
+    "RA23"
+   ],
+   "tags": [
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 384,
+     "radius": 3.0,
+     "delay": 2.0,
+     "spawn": "DeliveryRecruit",
+     "spawn_n": 1,
+     "tower_frac": 0.0
+    }
+   }
+  },
+  "Royal Ghost": {
+   "name": "Royal Ghost",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.5,
+   "hp": 1152.0,
+   "shield": null,
+   "dmg": 261.0,
+   "hit_s": 1.8,
+   "splash": 1.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Royal Giant": {
+   "name": "Royal Giant",
+   "cost": 6.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 5.0,
+   "speed": 0.75,
+   "hp": 3164.0,
+   "shield": null,
+   "dmg": 307.0,
+   "hit_s": 1.7,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "slow",
+   "tags": [
+    "tank",
+    "win_condition"
+   ]
+  },
+  "Royal Hogs": {
+   "name": "Royal Hogs",
+   "cost": 5.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.75,
+   "speed": 2.0,
+   "hp": 837.0,
+   "shield": null,
+   "dmg": 74.0,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 4,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "very fast",
+   "tags": [
+    "win_condition"
+   ],
+   "sim": {
+    "patch": {
+     "jumps_river": true
+    }
+   }
+  },
+  "Royal Recruits": {
+   "name": "Royal Recruits",
+   "cost": 7.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.6,
+   "speed": null,
+   "hp": 547.0,
+   "shield": 240,
+   "dmg": 133.0,
+   "hit_s": 1.3,
+   "splash": 0.0,
+   "count": 6,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Royal_Recruits",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "tags": [
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "shield": 240,
+     "count": 6
+    }
+   }
+  },
+  "Rune Giant": {
+   "name": "Rune Giant",
+   "cost": 4.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 2662,
+   "shield": null,
+   "dmg": 120,
+   "hit_s": 1.5,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "enchants the 2 nearest friendly troops (8.5 tiles): every 3rd attack +220 damage",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Rune_Giant",
+    "KNOW:S_DECK,S_SKD,S_K"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "tank",
+    "win_condition"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "RuneGiant",
+      "hp": 2662,
+      "dmg": 120,
+      "hit_s": 1.5,
+      "speed": 1.0,
+      "rng": 1.2,
+      "count": 1,
+      "bonly": true
+     }
+    ]
+   }
+  },
+  "Skeleton Army": {
+   "name": "Skeleton Army",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.5,
+   "speed": 1.5,
+   "hp": 81,
+   "shield": null,
+   "dmg": 81.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 15,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "KNOW (81 at level 11; the 2023 table row reads 51)",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23",
+    "notes/card_stats_check.md 2026-12-03"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "hp": 81,
+     "dmg": 81
+    }
+   }
+  },
+  "Skeleton Barrel": {
+   "name": "Skeleton Barrel",
+   "cost": 3.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": true,
+   "range": 0.35,
+   "speed": 1.5,
+   "hp": 532.0,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 0.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "1 x SkeletonContainer",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PG1116,K,TILES",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "fast",
+   "tags": [
+    "win_condition"
+   ]
+  },
+  "Skeleton Dragons": {
+   "name": "Skeleton Dragons",
+   "cost": 4.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": true,
+   "range": 3.5,
+   "speed": 1.5,
+   "hp": 560.0,
+   "shield": null,
+   "dmg": 161.0,
+   "hit_s": 1.9,
+   "splash": 0.8,
+   "count": 2,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,K,TILES",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Skeleton King": {
+   "name": "Skeleton King",
+   "cost": 4.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 2300.0,
+   "shield": null,
+   "dmg": 205.0,
+   "hit_s": 1.6,
+   "splash": 1.3,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:RA23,PT0814,PG1116,WS_CH,TILES",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Skeletons": {
+   "name": "Skeletons",
+   "cost": 1.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 0.5,
+   "speed": 1.5,
+   "hp": 81.0,
+   "shield": null,
+   "dmg": 81.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "fast",
+   "tags": [
+    "cycle",
+    "swarm"
+   ]
+  },
+  "Sparky": {
+   "name": "Sparky",
+   "cost": 6.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 5.0,
+   "speed": 0.75,
+   "hp": 1451.0,
+   "shield": null,
+   "dmg": 1331.0,
+   "hit_s": 4.0,
+   "splash": 1.8,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "slow",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Spear Goblins": {
+   "name": "Spear Goblins",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 2.0,
+   "hp": 133.0,
+   "shield": null,
+   "dmg": 81.0,
+   "hit_s": 1.7,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "very fast",
+   "tags": [
+    "anti_air",
+    "cycle",
+    "swarm"
+   ]
+  },
+  "Spirit Empress": {
+   "name": "Spirit Empress",
+   "cost": 3.0,
+   "rarity": "legendary",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.5,
+   "hp": 1121,
+   "shield": null,
+   "dmg": 320,
+   "hit_s": 1.2,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "played with < 6 elixir: 3-elixir fast melee ground form; with >= 6: 6-elixir flying ranged form (range 5)",
+   "conf": "low",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Spirit_Empress",
+    "KNOW:PT0814,PG1116,WS_SE,TILES"
+   ],
+   "cost_alt": 6,
+   "speed_class": "fast",
+   "tags": [
+    "mini_tank",
+    "support_dps"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "SpiritEmpress",
+      "hp": 1121,
+      "dmg": 320,
+      "hit_s": 1.2,
+      "speed": 1.5,
+      "rng": 1.2,
+      "count": 1,
+      "first_s": 0.3
+     }
+    ]
+   }
+  },
+  "Suspicious Bush": {
+   "name": "Suspicious Bush",
+   "cost": 2.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.5,
+   "speed": 1.0,
+   "hp": 81,
+   "shield": null,
+   "dmg": 0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": "2 x Bush Goblin",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "near-invisible bush walks to buildings; reaching one or dying releases 2 Bush Goblins (304 hp, 256 dmg)",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Suspicious_Bush",
+    "KNOW:S_DECK,S_SKD,S_K"
+   ],
+   "wc": true,
+   "speed_class": "medium",
+   "tags": [
+    "cycle",
+    "win_condition"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "SuspiciousBush",
+      "hp": 81,
+      "dmg": 0,
+      "hit_s": 1.0,
+      "speed": 1.0,
+      "rng": 0.5,
+      "count": 1,
+      "bonly": true,
+      "kamikaze": true,
+      "death_unit": {
+       "char": "BushGoblin",
+       "hp": 304,
+       "dmg": 256,
+       "hit_s": 1.4,
+       "speed": 1.0,
+       "rng": 0.8,
+       "count": 2
+      }
+     }
+    ]
+   }
+  },
+  "Terry": {
+   "name": "Terry",
+   "cost": 4.0,
+   "rarity": "champion",
+   "type": "champion",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.8,
+   "speed": 2.0,
+   "hp": 2300,
+   "shield": null,
+   "dmg": 350,
+   "hit_s": 1.6,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "hog-riding champion (event card); 1-elixir Hoggy Heights slam 500 area",
+   "conf": "high",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Terry",
+    "KNOW:RA23,PG1116,WS_TERRY,TILES",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "very fast",
+   "tags": [
+    "win_condition"
+   ],
+   "sim": {
+    "units": [
+     {
+      "char": "Terry",
+      "hp": 2300,
+      "dmg": 350,
+      "hit_s": 1.6,
+      "speed": 2.0,
+      "rng": 0.8,
+      "count": 1,
+      "bonly": true,
+      "jumps_river": true
+     }
+    ]
+   }
+  },
+  "Tesla": {
+   "name": "Tesla",
+   "cost": 4.0,
+   "rarity": "common",
+   "type": "building",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 0.0,
+   "hp": 1182,
+   "shield": null,
+   "dmg": 230.0,
+   "hit_s": 1.1,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 25,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "high",
+   "src": [
+    "KNOW:S_SC_JUN26 (25 s, 1182 hp since 1 Jun 2026)",
+    "R19:https://clashroyale.fandom.com/wiki/Tesla",
+    "KNOW:S_DATASET,S_SC_JUN26,S_SEEMETA,K",
+    "RA23"
+   ],
+   "building_kind": "defensive",
+   "tags": [
+    "anti_air",
+    "building_defensive"
+   ],
+   "sim": {
+    "patch": {
+     "lifetime": 25.0,
+     "hp": 1182
+    }
+   }
+  },
+  "The Log": {
+   "name": "The Log",
+   "cost": 2.0,
+   "rarity": "legendary",
+   "type": "spell",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 290.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 1.95,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DATASET,S_RAWSPELL,S_SRCH_TOWER,S_SC_JUN26,S_SPORTSKEEDA,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "small_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 290,
+     "radius": 1.95,
+     "hits_air": false,
+     "line": 10.1
+    }
+   }
+  },
+  "Three Musketeers": {
+   "name": "Three Musketeers",
+   "cost": 9.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 6.0,
+   "speed": 1.0,
+   "hp": 906.0,
+   "shield": null,
+   "dmg": 218.0,
+   "hit_s": 1.0,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "support_dps"
+   ]
+  },
+  "Tombstone": {
+   "name": "Tombstone",
+   "cost": 3.0,
+   "rarity": "rare",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": null,
+   "speed": 0.0,
+   "hp": 530.0,
+   "shield": null,
+   "dmg": null,
+   "hit_s": 10.0,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": 30.0,
+   "death": "4 x Skeleton",
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "2 Skeletons every 3.5 s, 4 Skeletons when destroyed (wiki text; its table says 4 s / its history 3)",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Tombstone",
+    "KNOW:S_DATASET,S_RAWBLD,S_SC_JUNUPD,S_SEEMETA,S_ELIXD_UPD,TC_BEAT",
+    "RA23"
+   ],
+   "building_kind": "spawner",
+   "tags": [
+    "building_spawner"
+   ],
+   "sim": {
+    "patch": {
+     "spawn_n": 2,
+     "spawn_pause": 3.5,
+     "death_n": 4
+    }
+   }
+  },
+  "Tornado": {
+   "name": "Tornado",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 177,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 1.05,
+   "death": null,
+   "radius": 5.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW (derived ~169/s x 1.05 s)",
+    "KNOW:S_DATASET,S_RAWSPELL,S_RAWBUFF,TC_BEAT,K",
+    "RA23"
+   ],
+   "tags": [
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 177,
+     "radius": 5.5,
+     "pull": 2.5,
+     "tower_frac": 0.0
+    }
+   }
+  },
+  "Valkyrie": {
+   "name": "Valkyrie",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "ground",
+   "flying": false,
+   "range": 1.2,
+   "speed": 1.0,
+   "hp": 1907.0,
+   "shield": null,
+   "dmg": 267.0,
+   "hit_s": 1.5,
+   "splash": 2.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "mini_tank",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Vines": {
+   "name": "Vines",
+   "cost": 3.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 306,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 2.0,
+   "death": null,
+   "radius": 2.5,
+   "anywhere": false,
+   "mechanic": "roots the 3 highest-hp enemies in its radius for 2 s (air pulled down), 306 damage over 2 s",
+   "conf": "medium",
+   "src": [
+    "R19:https://clashroyale.fandom.com/wiki/Vines",
+    "KNOW:S_SC_VINES",
+    "KNOW:S_SC_VINES,S_SC_DROOL,S_MM_VINES,S_SC_JUN26,S_ELIXD_UPD,K"
+   ],
+   "tags": [
+    "utility_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 306,
+     "radius": 2.5,
+     "stun_s": 2.0,
+     "max_targets": 3,
+     "tower_frac": 0.23,
+     "delay": 0.9
+    }
+   }
+  },
+  "Void": {
+   "name": "Void",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 696,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": 3.0,
+   "death": null,
+   "radius": 2.5,
+   "anywhere": false,
+   "mechanic": "strikes once per second; per strike 696 on a lone target, 307 each on 2-4, 153 each on 5+",
+   "conf": "low",
+   "src": [
+    "KNOW:S_SC_AUG26 (Aug 2026 rework: 5 elixir)",
+    "R19:https://clashroyale.fandom.com/wiki/Void (Feb 2026 snapshot, 3 elixir version)",
+    "KNOW:S_SC_AUG26,S_SC_AUG26W,S_SEEMETA"
+   ],
+   "tags": [
+    "big_spell"
+   ],
+   "sim": {
+    "spell": {
+     "dmg": 2088,
+     "radius": 2.5,
+     "tower_frac": 0.14,
+     "split_by_targets": true
+    }
+   }
+  },
+  "Wall Breakers": {
+   "name": "Wall Breakers",
+   "cost": 2.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "buildings",
+   "flying": false,
+   "range": 0.5,
+   "speed": 2.0,
+   "hp": 330.0,
+   "shield": null,
+   "dmg": 392.0,
+   "hit_s": 1.2,
+   "splash": 1.5,
+   "count": 2,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "low",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "wc": true,
+   "speed_class": "very fast",
+   "tags": [
+    "cycle",
+    "splash",
+    "win_condition"
+   ]
+  },
+  "Witch": {
+   "name": "Witch",
+   "cost": 5.0,
+   "rarity": "epic",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 839.0,
+   "shield": null,
+   "dmg": 134.0,
+   "hit_s": 1.1,
+   "splash": 1.0,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ]
+  },
+  "Wizard": {
+   "name": "Wizard",
+   "cost": 5.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 5.5,
+   "speed": 1.0,
+   "hp": 832.0,
+   "shield": null,
+   "dmg": 281.0,
+   "hit_s": 1.4,
+   "splash": 1.5,
+   "count": 1,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23",
+    "notes/card_stats_check.md 2026-12-03"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "splash",
+    "support_dps"
+   ],
+   "sim": {
+    "patch": {
+     "hp": 832
+    }
+   }
+  },
+  "X-Bow": {
+   "name": "X-Bow",
+   "cost": 6.0,
+   "rarity": "epic",
+   "type": "building",
+   "targets": "ground",
+   "flying": false,
+   "range": 11.5,
+   "speed": 0.0,
+   "hp": 1600.0,
+   "shield": null,
+   "dmg": 61.0,
+   "hit_s": 0.3,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": 3.5,
+   "lifetime_s": 30.0,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium",
+   "src": [
+    "KNOW:S_DATASET,S_RAWBLD,S_SC_AUG26,S_SEEMETA,K",
+    "RA23"
+   ],
+   "building_kind": "siege",
+   "tags": [
+    "building_siege",
+    "win_condition"
+   ]
+  },
+  "Zap": {
+   "name": "Zap",
+   "cost": 2.0,
+   "rarity": "common",
+   "type": "spell",
+   "targets": "air_ground",
+   "flying": false,
+   "range": null,
+   "speed": null,
+   "hp": null,
+   "shield": null,
+   "dmg": 192.0,
+   "hit_s": null,
+   "splash": 0.0,
+   "count": 1,
+   "deploy_s": null,
+   "lifetime_s": null,
+   "death": null,
+   "radius": 2.5,
+   "anywhere": false,
+   "mechanic": null,
+   "conf": "medium-high",
+   "src": [
+    "KNOW:S_DATASET,S_RAWSPELL,S_SC_JUN26,S_ELIXD_UPD,TC_BEAT,K",
+    "RA23"
+   ],
+   "tags": [
+    "cycle",
+    "small_spell"
+   ]
+  },
+  "Zappies": {
+   "name": "Zappies",
+   "cost": 4.0,
+   "rarity": "rare",
+   "type": "troop",
+   "targets": "air_ground",
+   "flying": false,
+   "range": 4.5,
+   "speed": 1.0,
+   "hp": 529.0,
+   "shield": null,
+   "dmg": 116.0,
+   "hit_s": 2.1,
+   "splash": 0.0,
+   "count": 3,
+   "deploy_s": 1.0,
+   "lifetime_s": null,
+   "death": null,
+   "radius": null,
+   "anywhere": false,
+   "mechanic": "each hit stuns 0.5 s",
+   "conf": "medium",
+   "src": [
+    "KNOW",
+    "KNOW:S_DECK,S_API,S_K",
+    "RA23"
+   ],
+   "speed_class": "medium",
+   "tags": [
+    "anti_air",
+    "swarm"
+   ],
+   "sim": {
+    "patch": {
+     "stun_s": 0.5
+    }
+   }
+  }
+ }
+}

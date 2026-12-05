@@ -1,0 +1,884 @@
+{
+  "_provenance": "Written 2026-11-25 by Claude from its own knowledge of Clash Royale, not from a current data feed. Costs marked 'observed' were read off the in-game cost badge in this account's games; the others come from memory and may have changed with balance patches. 'answered_by' lists cards that are generally effective answers; it is qualitative, not computed, and does not cover levels, evolutions, heroes or champions. About 48 of the 100+ cards in the game are covered; an uncovered card is simply absent. Goblin Cage added 2026-11-25 from the user's collection screen.",
+  "your_deck_inferred": [
+    "Giant",
+    "Mini P.E.K.K.A",
+    "Musketeer",
+    "Knight",
+    "Archers",
+    "Arrows",
+    "Minions",
+    "Spear Goblins"
+  ],
+  "elixir": {
+    "start": 5,
+    "cap": 10,
+    "seconds_per_elixir_single": {
+      "value": 2.8,
+      "measured": 2.87,
+      "n": 38,
+      "source": "median of 38 rising segments in this account's recorded timelines"
+    },
+    "phases": [
+      {
+        "from_s": 0,
+        "s_per_elixir": 2.8,
+        "verified": true
+      },
+      {
+        "from_s": 120,
+        "s_per_elixir": 1.4,
+        "verified": false
+      },
+      {
+        "from_s": 180,
+        "s_per_elixir": 1.4,
+        "verified": false
+      },
+      {
+        "from_s": 240,
+        "s_per_elixir": 0.93,
+        "verified": false
+      }
+    ],
+    "note": "Double and triple elixir timings are from memory plus one search snippet; no recorded match reached them."
+  },
+  "cards": {
+    "Knight": {
+      "cost": 3,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "mini_tank",
+        "defense"
+      ],
+      "answered_by": [
+        "Mini P.E.K.K.A",
+        "Musketeer",
+        "Archers",
+        "Minions",
+        "Skeleton Army"
+      ],
+      "note": "Cheap sturdy melee; good at absorbing damage."
+    },
+    "Archers": {
+      "cost": 3,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "ranged",
+        "support"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Fireball",
+        "Knight",
+        "Valkyrie",
+        "Wizard"
+      ],
+      "note": "Two fragile ranged units; die to small spells."
+    },
+    "Arrows": {
+      "cost": 3,
+      "cost_source": "observed",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_small",
+        "anti_swarm"
+      ],
+      "answered_by": [],
+      "note": "Wipes small swarms (goblins, skeletons, minions); do not waste on one unit."
+    },
+    "Minions": {
+      "cost": 3,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "air",
+      "roles": [
+        "air",
+        "swarm"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Musketeer",
+        "Archers",
+        "Mega Minion",
+        "Baby Dragon",
+        "Wizard",
+        "Tesla"
+      ],
+      "note": "Three flying units; fast; ground-only units cannot hit them."
+    },
+    "Spear Goblins": {
+      "cost": 2,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "ranged",
+        "swarm",
+        "cheap"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Valkyrie",
+        "Wizard",
+        "Knight"
+      ],
+      "note": "Two cheap ranged goblins; a good cycle card."
+    },
+    "Musketeer": {
+      "cost": 4,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "ranged",
+        "support",
+        "anti_air"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Mini P.E.K.K.A",
+        "Hog Rider",
+        "Prince",
+        "Knight"
+      ],
+      "note": "Strong single-target ranged; best behind a tank; dies to Fireball."
+    },
+    "Mini P.E.K.K.A": {
+      "cost": 4,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "tank_killer",
+        "defense"
+      ],
+      "answered_by": [
+        "Skeleton Army",
+        "Goblin Gang",
+        "Minions",
+        "Inferno Tower",
+        "Zap"
+      ],
+      "note": "High damage ground melee; the game's own tutorial names it the Giant counter. Weak to swarms and air."
+    },
+    "Giant": {
+      "cost": 5,
+      "cost_source": "observed",
+      "kind": "troop",
+      "hits": "buildings",
+      "roles": [
+        "tank",
+        "win_condition"
+      ],
+      "answered_by": [
+        "Mini P.E.K.K.A",
+        "Inferno Tower",
+        "Cannon",
+        "Tesla",
+        "Knight",
+        "Prince",
+        "Skeleton Army",
+        "Goblin Cage"
+      ],
+      "note": "Slow tank that only attacks buildings; needs support behind it."
+    },
+    "Fireball": {
+      "cost": 4,
+      "cost_source": "observed",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_big",
+        "anti_support"
+      ],
+      "answered_by": [],
+      "note": "Direct area damage; kills Musketeer, Wizard, Witch, Archers; does not hurt your troops."
+    },
+    "Skeletons": {
+      "cost": 1,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "swarm",
+        "cheap",
+        "pull"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Valkyrie"
+      ],
+      "note": "Cheap pull unit; cycles; distracts tanks."
+    },
+    "Ice Spirit": {
+      "cost": 1,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "area",
+      "roles": [
+        "cheap",
+        "support"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "Archers"
+      ],
+      "note": "Freezes briefly on hit; very cheap cycle."
+    },
+    "Fire Spirit": {
+      "cost": 1,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "area",
+      "roles": [
+        "cheap",
+        "swarm"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "Archers"
+      ],
+      "note": "Suicide splash; weak to any ranged unit."
+    },
+    "Zap": {
+      "cost": 2,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_small",
+        "reset"
+      ],
+      "answered_by": [],
+      "note": "Stun and small damage; resets charges and Inferno beams."
+    },
+    "The Log": {
+      "cost": 2,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "ground",
+      "roles": [
+        "spell_small",
+        "anti_swarm"
+      ],
+      "answered_by": [],
+      "note": "Rolls along the ground; clears ground swarms; cannot hit air."
+    },
+    "Goblins": {
+      "cost": 2,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "swarm",
+        "fast"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Valkyrie",
+        "Wizard",
+        "Barbarians"
+      ],
+      "note": "Three fast goblins."
+    },
+    "Bomber": {
+      "cost": 2,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "splash",
+        "support"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "Knight",
+        "Valkyrie",
+        "Archers"
+      ],
+      "note": "Fragile splash against ground swarms."
+    },
+    "Bats": {
+      "cost": 2,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "air",
+      "roles": [
+        "air",
+        "swarm",
+        "cheap"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "Archers",
+        "Musketeer",
+        "Wizard"
+      ],
+      "note": "Small fast fliers."
+    },
+    "Goblin Gang": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "swarm",
+        "ranged"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Valkyrie",
+        "Wizard"
+      ],
+      "note": "Mixed goblins and spear goblins; dies to every small spell."
+    },
+    "Skeleton Army": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "swarm",
+        "tank_killer"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Valkyrie",
+        "Wizard",
+        "Fire Spirit"
+      ],
+      "note": "Many skeletons; shreds single tanks; one small spell clears it."
+    },
+    "Mega Minion": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "air",
+      "roles": [
+        "air",
+        "support"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Musketeer",
+        "Archers",
+        "Minions",
+        "Wizard"
+      ],
+      "note": "Tanky flier with strong single hits."
+    },
+    "Goblin Barrel": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "ground",
+      "roles": [
+        "win_condition",
+        "bait"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Zap",
+        "The Log",
+        "Knight",
+        "Valkyrie"
+      ],
+      "note": "Lands anywhere on the map; answer it the moment it lands."
+    },
+    "Miner": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "win_condition",
+        "chip"
+      ],
+      "answered_by": [
+        "Knight",
+        "Skeleton Army",
+        "Mini P.E.K.K.A",
+        "Cannon",
+        "Musketeer"
+      ],
+      "note": "Digs under any tile; chips towers."
+    },
+    "Dart Goblin": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "ranged",
+        "fast_attack"
+      ],
+      "answered_by": [
+        "Arrows",
+        "Fireball",
+        "Knight",
+        "Valkyrie",
+        "Zap"
+      ],
+      "note": "Long-range fragile shooter."
+    },
+    "Cannon": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "ground",
+      "roles": [
+        "defensive_building",
+        "pull"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Balloon",
+        "Lightning",
+        "Rocket"
+      ],
+      "note": "Cheap ground-only defense; pulls Hog Rider and Giant; cannot hit air."
+    },
+    "Tombstone": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "ground",
+      "roles": [
+        "defensive_building",
+        "pull"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Arrows"
+      ],
+      "note": "Spawns skeletons; a cheap pull."
+    },
+    "Ice Wizard": {
+      "cost": 3,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "splash",
+        "slow",
+        "support"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Zap",
+        "Knight",
+        "Valkyrie",
+        "Mini P.E.K.K.A"
+      ],
+      "note": "Slows whatever it hits."
+    },
+    "Hog Rider": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "buildings",
+      "roles": [
+        "win_condition",
+        "fast"
+      ],
+      "answered_by": [
+        "Cannon",
+        "Tesla",
+        "Mini P.E.K.K.A",
+        "Knight",
+        "Skeleton Army",
+        "Inferno Tower",
+        "Valkyrie",
+        "Goblin Cage"
+      ],
+      "note": "Fast building attacker; place the answer early so it commits."
+    },
+    "Valkyrie": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "splash",
+        "anti_swarm",
+        "mini_tank"
+      ],
+      "answered_by": [
+        "Mini P.E.K.K.A",
+        "Inferno Tower",
+        "Musketeer",
+        "Prince"
+      ],
+      "note": "Spins to hit everything around her; weak to air and single heavy hitters."
+    },
+    "Dark Prince": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "splash",
+        "charge"
+      ],
+      "answered_by": [
+        "Skeleton Army",
+        "Knight",
+        "Mini P.E.K.K.A",
+        "Inferno Tower"
+      ],
+      "note": "Charging splash with a shield."
+    },
+    "Baby Dragon": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "air",
+      "roles": [
+        "air",
+        "splash"
+      ],
+      "answered_by": [
+        "Musketeer",
+        "Archers",
+        "Minions",
+        "Mega Minion",
+        "Wizard",
+        "Tesla",
+        "Inferno Tower"
+      ],
+      "note": "Flying splash damage; dies to ranged anti-air."
+    },
+    "Tesla": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "both",
+      "roles": [
+        "defensive_building"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Rocket",
+        "Lightning"
+      ],
+      "note": "Hits ground and air; hides underground when idle."
+    },
+    "Bomb Tower": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "ground",
+      "roles": [
+        "defensive_building",
+        "splash"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Rocket",
+        "Balloon"
+      ],
+      "note": "Splash ground defense."
+    },
+    "Mortar": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "ground",
+      "roles": [
+        "siege",
+        "building"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Hog Rider",
+        "Giant",
+        "Miner"
+      ],
+      "note": "Outranges towers; weak up close."
+    },
+    "Furnace": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "air",
+      "roles": [
+        "spawner",
+        "building"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Arrows"
+      ],
+      "note": "Spawns fire spirits."
+    },
+    "Electro Wizard": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "support",
+        "reset"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Zap",
+        "Knight",
+        "Valkyrie"
+      ],
+      "note": "Stuns on arrival and with each hit."
+    },
+    "Poison": {
+      "cost": 4,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_big",
+        "anti_support"
+      ],
+      "answered_by": [],
+      "note": "Damage over time in an area; punishes swarms and buildings."
+    },
+    "Barbarians": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "swarm",
+        "tank_killer"
+      ],
+      "answered_by": [
+        "Valkyrie",
+        "Fireball",
+        "Wizard",
+        "Baby Dragon",
+        "Mini P.E.K.K.A"
+      ],
+      "note": "Four sturdy ground units."
+    },
+    "Wizard": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "splash",
+        "support"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Valkyrie",
+        "Mini P.E.K.K.A",
+        "Knight",
+        "Zap"
+      ],
+      "note": "Splash damage that clears swarms; fragile to Fireball."
+    },
+    "Witch": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "both",
+      "roles": [
+        "splash",
+        "spawner",
+        "support"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Valkyrie",
+        "Mini P.E.K.K.A",
+        "Arrows"
+      ],
+      "note": "Spawns skeletons and splashes; priority target for spells."
+    },
+    "Prince": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "charge",
+        "tank_killer"
+      ],
+      "answered_by": [
+        "Skeleton Army",
+        "Mini P.E.K.K.A",
+        "Valkyrie",
+        "Inferno Tower",
+        "Skeletons"
+      ],
+      "note": "Charges for double damage; pull it with a cheap unit to stop the charge."
+    },
+    "Balloon": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "buildings",
+      "roles": [
+        "win_condition",
+        "air"
+      ],
+      "answered_by": [
+        "Musketeer",
+        "Archers",
+        "Minions",
+        "Mega Minion",
+        "Baby Dragon",
+        "Tesla",
+        "Inferno Tower"
+      ],
+      "note": "Flying bomb on towers; kill it before it reaches a building."
+    },
+    "Inferno Tower": {
+      "cost": 5,
+      "cost_source": "memory",
+      "kind": "building",
+      "hits": "both",
+      "roles": [
+        "defensive_building",
+        "tank_killer"
+      ],
+      "answered_by": [
+        "Zap",
+        "Fireball",
+        "Lightning",
+        "Rocket"
+      ],
+      "note": "Melts tanks; reset it with Zap."
+    },
+    "Lightning": {
+      "cost": 6,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_big"
+      ],
+      "answered_by": [],
+      "note": "Hits the three highest-health targets."
+    },
+    "Rocket": {
+      "cost": 6,
+      "cost_source": "memory",
+      "kind": "spell",
+      "hits": "area",
+      "roles": [
+        "spell_big"
+      ],
+      "answered_by": [],
+      "note": "Heavy area damage on one spot."
+    },
+    "Royal Giant": {
+      "cost": 6,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "buildings",
+      "roles": [
+        "win_condition",
+        "tank",
+        "ranged"
+      ],
+      "answered_by": [
+        "Mini P.E.K.K.A",
+        "Inferno Tower",
+        "Skeleton Army",
+        "Cannon",
+        "Knight"
+      ],
+      "note": "Hits buildings from range; punish it with a tank killer."
+    },
+    "P.E.K.K.A": {
+      "cost": 7,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "tank",
+        "tank_killer"
+      ],
+      "answered_by": [
+        "Skeleton Army",
+        "Inferno Tower",
+        "Minions",
+        "Goblin Gang",
+        "Mega Minion"
+      ],
+      "note": "Heavy slow melee; swarms and air beat it."
+    },
+    "Mega Knight": {
+      "cost": 7,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "ground",
+      "roles": [
+        "tank",
+        "splash"
+      ],
+      "answered_by": [
+        "P.E.K.K.A",
+        "Inferno Tower",
+        "Minions",
+        "Skeleton Army",
+        "Mini P.E.K.K.A"
+      ],
+      "note": "Jumps in and splashes; do not stack small troops near it."
+    },
+    "Golem": {
+      "cost": 8,
+      "cost_source": "memory",
+      "kind": "troop",
+      "hits": "buildings",
+      "roles": [
+        "tank",
+        "win_condition"
+      ],
+      "answered_by": [
+        "Inferno Tower",
+        "Mini P.E.K.K.A",
+        "P.E.K.K.A",
+        "Skeleton Army"
+      ],
+      "note": "Huge slow tank; splits into golemites; Lightning or Rocket its supporters."
+    },
+    "Goblin Cage": {
+      "cost": 4,
+      "cost_source": "observed",
+      "kind": "building",
+      "hits": "ground",
+      "roles": [
+        "defensive_building",
+        "pull"
+      ],
+      "answered_by": [
+        "Fireball",
+        "Arrows",
+        "Mini P.E.K.K.A",
+        "Giant"
+      ],
+      "note": "Rare building (read from the collection screen: rarity Rare, type Building, cost 4). Pulls Giant and Hog Rider; per memory it releases a Goblin Brawler when destroyed (not verified)."
+    }
+  }
+}

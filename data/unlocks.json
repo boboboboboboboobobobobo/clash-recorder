@@ -1,0 +1,979 @@
+{
+ "_provenance": {
+  "cards[*].arena": "unlock arena of each card = field 'arena' of RoyaleAPI/cr-api-data docs/json/cards.json (stored in data/raw/cr-api-data/cards.json), last upstream commit 2023-10-18. Arena 0 = available from the start (Training Camp). Cards released after Oct 2023 are absent and some cards may have moved arenas since; NOT verified against the live game except the starter cards in cards_all.json 'observed_cost_check' (arena 0 and Goblin Cage arena 1 are consistent with the account).",
+  "arenas[*].trophies_min": "docs/json/arenas.json of the same repo (fetched 2026-11-26), 2023 ladder, arenas 1-21 (league1..7 = arenas 15-21). It is the 2023 ladder; the 2026 ladder has about 32 arenas. 2026 anchors from notes/research_round2.md (Vlakx video, Nov 2026) agree where they overlap: {\"9\": \"close to 3,000\", \"14\": \"approaching 5,000\", \"15\": \"5,000\", \"17\": \"above 6,000\", \"19\": \"towards 7,500\", \"25\": \"10,000\", \"27\": \"around 11,000\", \"28\": \"close to 12,000\"}. Arenas 22+ are not listed because no source gives their trophy limits (only the anchors above).",
+  "arenas[*].name": "from notes/research_round2.md (Vlakx video, 2026 ladder order); null where no source in this folder names it.",
+  "upgrade_tables": "docs/json/rarities.json, fields upgrade_material_count (cards needed) and upgrade_cost (gold) per level step, starting at first_level = 1 + relative_level. 2023 values: cards_to_next matched the account screenshots for levels 1-5 (common 2/4/10/20/50, rare 2/4/10; rare L3 upgrade 50 gold seen in the popup) but later levels may differ from the 2026 game."
+ },
+ "arenas": [
+  {
+   "arena": 0,
+   "name": "Training Camp",
+   "trophies_min": 0
+  },
+  {
+   "arena": 1,
+   "name": "Goblin Stadium",
+   "trophies_min": 0
+  },
+  {
+   "arena": 2,
+   "name": "Bone Pit",
+   "trophies_min": 300
+  },
+  {
+   "arena": 3,
+   "name": "Barbarian Bowl",
+   "trophies_min": 600
+  },
+  {
+   "arena": 4,
+   "name": "Spell Valley",
+   "trophies_min": 1000
+  },
+  {
+   "arena": 5,
+   "name": "Builder's Workshop",
+   "trophies_min": 1300
+  },
+  {
+   "arena": 6,
+   "name": "P.E.K.K.A's Playhouse",
+   "trophies_min": 1600
+  },
+  {
+   "arena": 7,
+   "name": "Royal Arena",
+   "trophies_min": 2000
+  },
+  {
+   "arena": 8,
+   "name": "Frozen Peak",
+   "trophies_min": 2300
+  },
+  {
+   "arena": 9,
+   "name": null,
+   "trophies_min": 2600
+  },
+  {
+   "arena": 10,
+   "name": null,
+   "trophies_min": 3000
+  },
+  {
+   "arena": 11,
+   "name": null,
+   "trophies_min": 3400
+  },
+  {
+   "arena": 12,
+   "name": null,
+   "trophies_min": 3800
+  },
+  {
+   "arena": 13,
+   "name": "Rascal's Hideout",
+   "trophies_min": 4200
+  },
+  {
+   "arena": 14,
+   "name": null,
+   "trophies_min": 4600
+  },
+  {
+   "arena": 15,
+   "name": null,
+   "trophies_min": 5000
+  },
+  {
+   "arena": 16,
+   "name": null,
+   "trophies_min": 5500
+  },
+  {
+   "arena": 17,
+   "name": null,
+   "trophies_min": 6000
+  },
+  {
+   "arena": 18,
+   "name": null,
+   "trophies_min": 6500
+  },
+  {
+   "arena": 19,
+   "name": null,
+   "trophies_min": 7000
+  },
+  {
+   "arena": 20,
+   "name": null,
+   "trophies_min": 7500
+  },
+  {
+   "arena": 21,
+   "name": null,
+   "trophies_min": 8000
+  }
+ ],
+ "anchors_2026": {
+  "9": "close to 3,000",
+  "14": "approaching 5,000",
+  "15": "5,000",
+  "17": "above 6,000",
+  "19": "towards 7,500",
+  "25": "10,000",
+  "27": "around 11,000",
+  "28": "close to 12,000"
+ },
+ "cards": {
+  "Knight": {
+   "arena": 0,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Archers": {
+   "arena": 0,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Goblins": {
+   "arena": 1,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Giant": {
+   "arena": 0,
+   "rarity": "rare",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "P.E.K.K.A": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 7,
+   "type": "troop"
+  },
+  "Minions": {
+   "arena": 0,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Balloon": {
+   "arena": 7,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Witch": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Barbarians": {
+   "arena": 3,
+   "rarity": "common",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Golem": {
+   "arena": 10,
+   "rarity": "epic",
+   "elixir": 8,
+   "type": "troop"
+  },
+  "Skeletons": {
+   "arena": 2,
+   "rarity": "common",
+   "elixir": 1,
+   "type": "troop"
+  },
+  "Valkyrie": {
+   "arena": 2,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Skeleton Army": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Bomber": {
+   "arena": 2,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Musketeer": {
+   "arena": 0,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Baby Dragon": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Prince": {
+   "arena": 7,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Wizard": {
+   "arena": 4,
+   "rarity": "rare",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Mini P.E.K.K.A": {
+   "arena": 0,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Spear Goblins": {
+   "arena": 1,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Giant Skeleton": {
+   "arena": 8,
+   "rarity": "epic",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Hog Rider": {
+   "arena": 5,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Minion Horde": {
+   "arena": 10,
+   "rarity": "common",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Ice Wizard": {
+   "arena": 12,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Royal Giant": {
+   "arena": 7,
+   "rarity": "common",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Guards": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Princess": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Dark Prince": {
+   "arena": 7,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Three Musketeers": {
+   "arena": 7,
+   "rarity": "rare",
+   "elixir": 9,
+   "type": "troop"
+  },
+  "Lava Hound": {
+   "arena": 13,
+   "rarity": "legendary",
+   "elixir": 7,
+   "type": "troop"
+  },
+  "Ice Spirit": {
+   "arena": 8,
+   "rarity": "common",
+   "elixir": 1,
+   "type": "troop"
+  },
+  "Fire Spirit": {
+   "arena": 4,
+   "rarity": "common",
+   "elixir": 1,
+   "type": "troop"
+  },
+  "Miner": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Sparky": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Bowler": {
+   "arena": 13,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Lumberjack": {
+   "arena": 14,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Battle Ram": {
+   "arena": 3,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Inferno Dragon": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Ice Golem": {
+   "arena": 8,
+   "rarity": "rare",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Mega Minion": {
+   "arena": 3,
+   "rarity": "rare",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Dart Goblin": {
+   "arena": 9,
+   "rarity": "rare",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Goblin Gang": {
+   "arena": 9,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Electro Wizard": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Elite Barbarians": {
+   "arena": 10,
+   "rarity": "common",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Hunter": {
+   "arena": 10,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Executioner": {
+   "arena": 14,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Bandit": {
+   "arena": 13,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Royal Recruits": {
+   "arena": 7,
+   "rarity": "common",
+   "elixir": 7,
+   "type": "troop"
+  },
+  "Night Witch": {
+   "arena": 14,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Bats": {
+   "arena": 5,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Royal Ghost": {
+   "arena": 12,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Ram Rider": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Zappies": {
+   "arena": 10,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Rascals": {
+   "arena": 13,
+   "rarity": "common",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Cannon Cart": {
+   "arena": 15,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Mega Knight": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 7,
+   "type": "troop"
+  },
+  "Skeleton Barrel": {
+   "arena": 9,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Flying Machine": {
+   "arena": 5,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Wall Breakers": {
+   "arena": 12,
+   "rarity": "epic",
+   "elixir": 2,
+   "type": "troop"
+  },
+  "Royal Hogs": {
+   "arena": 7,
+   "rarity": "rare",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Goblin Giant": {
+   "arena": 9,
+   "rarity": "epic",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Fisherman": {
+   "arena": 15,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Magic Archer": {
+   "arena": 13,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Electro Dragon": {
+   "arena": 12,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Firecracker": {
+   "arena": 12,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Mighty Miner": {
+   "arena": 17,
+   "rarity": "champion",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Super Witch": {
+   "arena": 5,
+   "rarity": "legendary",
+   "elixir": 6,
+   "type": "troop"
+  },
+  "Elixir Golem": {
+   "arena": 14,
+   "rarity": "rare",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Battle Healer": {
+   "arena": 8,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Skeleton King": {
+   "arena": 16,
+   "rarity": "champion",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Super Lava Hound": {
+   "arena": 10,
+   "rarity": "legendary",
+   "elixir": 8,
+   "type": "troop"
+  },
+  "Super Magic Archer": {
+   "arena": 13,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Archer Queen": {
+   "arena": 17,
+   "rarity": "champion",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Santa Hog Rider": {
+   "arena": 5,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Golden Knight": {
+   "arena": 16,
+   "rarity": "champion",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Super Ice Golem": {
+   "arena": 8,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Monk": {
+   "arena": 18,
+   "rarity": "champion",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Super Archers": {
+   "arena": 24,
+   "rarity": "legendary",
+   "elixir": 3,
+   "type": "troop"
+  },
+  "Skeleton Dragons": {
+   "arena": 4,
+   "rarity": "common",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Terry": {
+   "arena": 16,
+   "rarity": "champion",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Super Mini P.E.K.K.A": {
+   "arena": 14,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Mother Witch": {
+   "arena": 15,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Electro Spirit": {
+   "arena": 4,
+   "rarity": "common",
+   "elixir": 1,
+   "type": "troop"
+  },
+  "Electro Giant": {
+   "arena": 13,
+   "rarity": "epic",
+   "elixir": 7,
+   "type": "troop"
+  },
+  "Raging Prince": {
+   "arena": 7,
+   "rarity": "epic",
+   "elixir": 5,
+   "type": "troop"
+  },
+  "Phoenix": {
+   "arena": 12,
+   "rarity": "legendary",
+   "elixir": 4,
+   "type": "troop"
+  },
+  "Cannon": {
+   "arena": 3,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "building"
+  },
+  "Goblin Hut": {
+   "arena": 1,
+   "rarity": "rare",
+   "elixir": 5,
+   "type": "building"
+  },
+  "Mortar": {
+   "arena": 5,
+   "rarity": "common",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Inferno Tower": {
+   "arena": 4,
+   "rarity": "rare",
+   "elixir": 5,
+   "type": "building"
+  },
+  "Bomb Tower": {
+   "arena": 4,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Barbarian Hut": {
+   "arena": 9,
+   "rarity": "rare",
+   "elixir": 6,
+   "type": "building"
+  },
+  "Tesla": {
+   "arena": 10,
+   "rarity": "common",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Elixir Collector": {
+   "arena": 15,
+   "rarity": "rare",
+   "elixir": 6,
+   "type": "building"
+  },
+  "X-Bow": {
+   "arena": 10,
+   "rarity": "epic",
+   "elixir": 6,
+   "type": "building"
+  },
+  "Tombstone": {
+   "arena": 2,
+   "rarity": "rare",
+   "elixir": 3,
+   "type": "building"
+  },
+  "Furnace": {
+   "arena": 10,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Goblin Cage": {
+   "arena": 1,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Goblin Drill": {
+   "arena": 14,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "building"
+  },
+  "Party Hut": {
+   "arena": 10,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "building"
+  },
+  "Fireball": {
+   "arena": 0,
+   "rarity": "rare",
+   "elixir": 4,
+   "type": "spell"
+  },
+  "Arrows": {
+   "arena": 0,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Rage": {
+   "arena": 14,
+   "rarity": "epic",
+   "elixir": 2,
+   "type": "spell"
+  },
+  "Rocket": {
+   "arena": 5,
+   "rarity": "rare",
+   "elixir": 6,
+   "type": "spell"
+  },
+  "Goblin Barrel": {
+   "arena": 6,
+   "rarity": "epic",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Freeze": {
+   "arena": 8,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "spell"
+  },
+  "Mirror": {
+   "arena": 15,
+   "rarity": "epic",
+   "elixir": 1,
+   "type": "spell"
+  },
+  "Lightning": {
+   "arena": 8,
+   "rarity": "epic",
+   "elixir": 6,
+   "type": "spell"
+  },
+  "Zap": {
+   "arena": 5,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "spell"
+  },
+  "Poison": {
+   "arena": 9,
+   "rarity": "epic",
+   "elixir": 4,
+   "type": "spell"
+  },
+  "Graveyard": {
+   "arena": 12,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "spell"
+  },
+  "The Log": {
+   "arena": 11,
+   "rarity": "legendary",
+   "elixir": 2,
+   "type": "spell"
+  },
+  "Tornado": {
+   "arena": 15,
+   "rarity": "epic",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Clone": {
+   "arena": 15,
+   "rarity": "epic",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Earthquake": {
+   "arena": 12,
+   "rarity": "rare",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Barbarian Barrel": {
+   "arena": 9,
+   "rarity": "epic",
+   "elixir": 2,
+   "type": "spell"
+  },
+  "Heal Spirit": {
+   "arena": 13,
+   "rarity": "rare",
+   "elixir": 1,
+   "type": "troop"
+  },
+  "Giant Snowball": {
+   "arena": 8,
+   "rarity": "common",
+   "elixir": 2,
+   "type": "spell"
+  },
+  "Royal Delivery": {
+   "arena": 14,
+   "rarity": "common",
+   "elixir": 3,
+   "type": "spell"
+  },
+  "Party Rocket": {
+   "arena": 15,
+   "rarity": "legendary",
+   "elixir": 5,
+   "type": "spell"
+  }
+ },
+ "upgrade_tables": {
+  "common": {
+   "first_level": 1,
+   "level_count": 15,
+   "max_level_in_data": 14,
+   "cards_to_next": [
+    2,
+    4,
+    10,
+    20,
+    50,
+    100,
+    200,
+    400,
+    800,
+    1000,
+    1500,
+    3000,
+    5000
+   ],
+   "gold_to_next": [
+    5,
+    20,
+    50,
+    150,
+    400,
+    1000,
+    2000,
+    4000,
+    8000,
+    15000,
+    35000,
+    75000,
+    100000
+   ]
+  },
+  "rare": {
+   "first_level": 3,
+   "level_count": 13,
+   "max_level_in_data": 14,
+   "cards_to_next": [
+    2,
+    4,
+    10,
+    20,
+    50,
+    100,
+    200,
+    400,
+    500,
+    750,
+    1250
+   ],
+   "gold_to_next": [
+    50,
+    150,
+    400,
+    1000,
+    2000,
+    4000,
+    8000,
+    15000,
+    35000,
+    75000,
+    100000
+   ]
+  },
+  "epic": {
+   "first_level": 6,
+   "level_count": 10,
+   "max_level_in_data": 14,
+   "cards_to_next": [
+    2,
+    4,
+    10,
+    20,
+    40,
+    50,
+    100,
+    200
+   ],
+   "gold_to_next": [
+    400,
+    2000,
+    4000,
+    8000,
+    15000,
+    35000,
+    75000,
+    100000
+   ]
+  },
+  "legendary": {
+   "first_level": 9,
+   "level_count": 7,
+   "max_level_in_data": 14,
+   "cards_to_next": [
+    2,
+    4,
+    6,
+    10,
+    20
+   ],
+   "gold_to_next": [
+    5000,
+    15000,
+    35000,
+    75000,
+    100000
+   ]
+  },
+  "champion": {
+   "first_level": 11,
+   "level_count": 5,
+   "max_level_in_data": 14,
+   "cards_to_next": [
+    2,
+    8,
+    20
+   ],
+   "gold_to_next": [
+    35000,
+    75000,
+    100000
+   ]
+  }
+ }
+}

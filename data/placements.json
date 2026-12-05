@@ -1,0 +1,2910 @@
+{
+ "meta": {
+  "version": 1,
+  "generated": "2026-11-26",
+  "owner": "placement research",
+  "grid": "tiles.py: 18 columns (0..17), rows 0..31, own half rows 17..31, river rows 15-16, bridges at cols 3 and 14, centre line between cols 8 and 9; mirror(col) = 17 - col",
+  "conventions": [
+   "tile.row for 'N tiles from the river' = 16 + N (N=1 is the first row below the river, row 17). Row 20 is the tile whose upper edge is exactly 3 tiles below the lower bank (y 458) and whose lower edge is 4 tiles (y 476).",
+   "community 'X-Y' (X = tiles from the river, Y = tiles in from your princess tower toward the centre): left lane col = 4 + Y, right lane col = 13 - Y. The column reading of Y is +-1 tile uncertain; see alt_tiles.",
+   "rule.situation.lane is the lane of the ENEMY unit ('left' = cols 0..8, 'right' = 9..17, 'any' = lane independent); tile is in absolute columns, already mirrored per lane (ids end _L / _R).",
+   "zone 'own_half' must satisfy tiles.deploy_zone_ok; zone 'any' (spells on the enemy half) only needs a tile on the board.",
+   "tile {dynamic: ...} means the position depends on the live unit position (enemy_centroid, on_enemy_unit...), not a fixed tile.",
+   "kind: pull | defence | kite | spell | stagger | offence | king_activation | avoid (do NOT use this tile) | note",
+   "confidence: high (official number) | medium (2+ agreeing sources, tile is an interpretation) | low (one source, or the tile is my own derivation, sourced S17)"
+  ],
+  "not_verified": "Nothing here was tested in a match. No YouTube transcript was re-read this session; video findings come from notes/research_round2.md and notes/learned_from_videos.md."
+ },
+ "spell_radii_tiles": {
+  "arrows": {
+   "value": 3.5,
+   "confidence": "high",
+   "source": [
+    "S10"
+   ],
+   "note": "4.0 before Mar 2025"
+  },
+  "fireball": {
+   "value": 2.5,
+   "confidence": "medium",
+   "source": [
+    "S11"
+   ],
+   "note": "2016 source; not re-confirmed in a current patch"
+  },
+  "zap": {
+   "value": 2.5,
+   "confidence": "medium",
+   "source": [
+    "S11"
+   ]
+  },
+  "log": {
+   "value": null,
+   "width": 3.9,
+   "length": 9.6,
+   "confidence": "low",
+   "source": [
+    "S11"
+   ],
+   "note": "2016 numbers; rolling, ground only"
+  },
+  "poison": {
+   "value": 3.5,
+   "confidence": "medium",
+   "source": [
+    "S6",
+    "S11"
+   ]
+  },
+  "lightning": {
+   "value": 3.5,
+   "confidence": "low",
+   "source": [
+    "S11"
+   ],
+   "note": "hits 3 highest-HP targets"
+  },
+  "rocket": {
+   "value": 2.0,
+   "confidence": "medium",
+   "source": [
+    "S7",
+    "S11"
+   ]
+  },
+  "graveyard": {
+   "value": 4.0,
+   "confidence": "medium",
+   "source": [
+    "S6"
+   ]
+  },
+  "tornado": {
+   "value": 5.5,
+   "confidence": "medium",
+   "source": [
+    "S7"
+   ]
+  },
+  "goblin_barrel": {
+   "value": 1.5,
+   "confidence": "low",
+   "source": [
+    "S11"
+   ]
+  }
+ },
+ "ranges_tiles": {
+  "musketeer": 6,
+  "princess_tower": "7.5 to 9 (S7 says 9)",
+  "xbow": "11.5 (S7; S8 says 6.5 and looks wrong)",
+  "royal_giant": "5 (S8 says 7: conflict)"
+ },
+ "sources": {
+  "S1": {
+   "name": "TrophyCoach Arena Placement Simulator FAQ",
+   "url": "https://trophycoach.com/tools/arena-simulator",
+   "date": "2026 (fetched 2026-11-26)",
+   "note": "defines 4-3: 4 tiles below the river, 3 tiles in from your Princess Tower toward the centre line; standard placement vs Hog Rider"
+  },
+  "S2": {
+   "name": "TrophyCoach, How to counter Hog cycle",
+   "url": "https://trophycoach.com/guides/how-to-counter-hog-cycle-deck",
+   "date": "Oct 2026 (fetched 2026-11-26)",
+   "note": "4-3 building; place as Hog reaches the river; Ice Golem/Skeletons behind the Hog shove it past a 4-3 building"
+  },
+  "S3": {
+   "name": "Theria Games Cannon guide",
+   "url": "https://theriagames.com/guide/clash-royale-cannon/ (same text at theriagames.com/?p=74967)",
+   "date": "undated (fetched 2026-11-26)",
+   "note": "per-enemy X river / Y crown-tower numbers: standard 4/3, Hog-Ram Rider edge 4/2, Balloon edge 4/1 front 3/2 path 4/3, Lava Hound edge 3/1 path 4/2; pull only if troop within 2 tiles of the building; >=3 tiles above the King Tower"
+  },
+  "S4": {
+   "name": "ClashDecks, Top 5 defensive tips",
+   "url": "https://clashdecks.com/guides/top-5-defensive-tips",
+   "date": "undated (fetched 2026-11-26)",
+   "note": "4-3 plant = centre pull; kite with troops at the river; claims Ice Spirit/Skeletons can pull a Giant (contradicted by S13 Hypo: Giant only building-pullable)"
+  },
+  "S5": {
+   "name": "RoyaleMeta strategies guide",
+   "url": "https://royalemeta.pages.dev/clash-royale-strategies-guide",
+   "date": "undated (fetched 2026-11-26)",
+   "note": "buildings 3-4 tiles from the river in the centre; Cannon vs Hog 4 from river 3 from princess tower"
+  },
+  "S6": {
+   "name": "TrophyCoach Graveyard/Poison bible",
+   "url": "https://trophycoach.com/guides/graveyard-poison-control-bible",
+   "date": "2026 (fetched 2026-11-26)",
+   "note": "Tombstone vs Hog 3 tiles from river centred; Graveyard radius 4, Poison radius 3.5; Tornado king-tower activations centred 1-2 tiles in front of the king tower"
+  },
+  "S7": {
+   "name": "TrophyCoach X-Bow counter guide",
+   "url": "https://trophycoach.com/guides/how-to-counter-xbow-deck",
+   "date": "2026 (fetched 2026-11-26)",
+   "note": "tank in front of the X-Bow on its lane at the river pulls the lock; X-Bow range 11.5, Tornado 5.5, Rocket 2, Princess range 9"
+  },
+  "S8": {
+   "name": "Theria Games X-Bow/Tesla article",
+   "url": "https://theriagames.com/?p=77975",
+   "date": "undated (fetched 2026-11-26)",
+   "note": "X-Bow offence one tile from the river; Tesla 4-3; CONFLICT: it quotes X-Bow range 6.5 and Royal Giant 7, S7 says X-Bow 11.5 (the in-game value is 11.5 as far as I know, so S8 looks wrong)"
+  },
+  "S9": {
+   "name": "TrophyCoach Miner/Wall Breakers guide",
+   "url": "https://trophycoach.com/guides/miner-wall-breakers-pro-guide",
+   "date": "2026 (fetched 2026-11-26)",
+   "note": "Miner chip spot: 1 tile inside the tower near edge and 1 tile to the outer side; Inferno Tower 3 tiles from river kills a Hog in 4 s"
+  },
+  "S10": {
+   "name": "Supercell March 2025 balance changes (read via search summary)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes",
+   "date": "Mar 2025",
+   "note": "Arrows radius 4 -> 3.5 tiles; The Log crown-tower damage 58 -> 44"
+  },
+  "S11": {
+   "name": "PocketGamer spell guide (last updated Jul 2016, old)",
+   "url": "https://www.pocketgamer.com/clash-royale/clash-royale-cheats-and-tips-a-guide-to-every-spell-card-update/",
+   "date": "Jul 2016",
+   "note": "radii: Fireball 2.5, Zap 2.5, Poison 3.5, Lightning 3.5, Rocket 2, Goblin Barrel 1.5, Freeze 3, Rage 5, Arrows 4 (since cut to 3.5 by S10), Log width 3.9 length 9.6"
+  },
+  "S12": {
+   "name": "Clash Royale fandom wiki Cannon page (read via search summary; page itself returned HTTP 402)",
+   "url": "https://clashroyale.fandom.com/wiki/Cannon",
+   "date": "old page",
+   "note": "Balloon 4-1/3-2/4-3 and Lava Hound 3-1/4-2 numbers (same as S3)"
+  },
+  "S13": {
+   "name": "notes/research_round2.md (YouTube transcripts: Hypo 22 win conditions Nov 2026, Sleepy MK late 2025, MiyagiCR Skeletons Sep 2026, BrainDead win conditions Jan 2026 and 100 tips Oct 2025, ARCTO Oct 2025, Not Satoshi Oct 2025, Sweep late 2025)",
+   "url": "notes/research_round2.md",
+   "date": "2025-10 .. 2026-11",
+   "note": "transcripts only; tiles are words, not coordinates"
+  },
+  "S14": {
+   "name": "notes/learned_from_videos.md (Pixen Lab '20 card placements' Feb 6 2026 plus BrainDead Aug 2024, Not Satoshi Sep 2026)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2024-08 .. 2026-09",
+   "note": "building pull 4 tiles from river centred; kiter >= 2 tiles back from the river; ranged unit centred vs split Wall Breakers; swarm away from splash"
+  },
+  "S15": {
+   "name": "TouchTapPlay king tower activation (over 4 years old)",
+   "url": "https://www.touchtapplay.com/best-ways-to-activate-king-tower-in-clash-royale/",
+   "date": "about 2021",
+   "note": "Tornado pull of Hog/Balloon/Lava/E-Wiz; block Executioner/Bowler projectiles with a unit in front of the king tower; no tile numbers"
+  },
+  "S16": {
+   "name": "tiles.py / notes/tiles.md geometry",
+   "url": "clash_recorder/tiles.py",
+   "date": "2026-11-25",
+   "note": "grid measured on saved frames; footprints and rows are interpretations"
+  },
+  "S17": {
+   "name": "Own derivation from geometry plus game stats quoted in S3/S11 (ASSUMPTION, not read from a source)",
+   "url": "",
+   "date": "2026-11-26",
+   "note": "spell-to-tower reach assumes a building is hit when the spell circle touches its footprint edge; Princess range and Musketeer range 6 are stated in S7 and search summaries; everything marked S17 must be tested live"
+  }
+ },
+ "rules": [
+  {
+   "id": "pull_hog_cage_inline_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left",
+    "phase": "hog_at_bridge"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Spawner building goes IN the Hog's path / in line with the tower (4 rows from river) so the Goblin Brawler gets hits; a centre cage lets the Hog outrun the Brawler.",
+   "source": [
+    "S13",
+    "S2"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 6,
+     "row": 20
+    }
+   ],
+   "notes": "Place when the Hog reaches the river (S2), not earlier. alt (6,20) is the pure-pull 4-2 edge-jump spot (S3)."
+  },
+  {
+   "id": "pull_hog_cage_inline_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right",
+    "phase": "hog_at_bridge"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Spawner building goes IN the Hog's path / in line with the tower (4 rows from river) so the Goblin Brawler gets hits; a centre cage lets the Hog outrun the Brawler.",
+   "source": [
+    "S13",
+    "S2"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 11,
+     "row": 20
+    }
+   ],
+   "notes": "Place when the Hog reaches the river (S2), not earlier. alt (6,20) is the pure-pull 4-2 edge-jump spot (S3)."
+  },
+  {
+   "id": "pull_hog_cannon_42_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left"
+   },
+   "card": "cannon",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 6,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Pure building pull for Hog/Royal Hogs/Ram Rider that jump on the edge: 4 from river, 2 from crown tower (col = tower inner edge 4 + 2).",
+   "source": [
+    "S3"
+   ],
+   "confidence": "medium",
+   "card_in_deck": false,
+   "alt_tiles": [
+    {
+     "col": 7,
+     "row": 20
+    }
+   ]
+  },
+  {
+   "id": "pull_hog_cannon_42_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right"
+   },
+   "card": "cannon",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 11,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Pure building pull for Hog/Royal Hogs/Ram Rider that jump on the edge: 4 from river, 2 from crown tower (col = tower inner edge 4 + 2).",
+   "source": [
+    "S3"
+   ],
+   "confidence": "medium",
+   "card_in_deck": false,
+   "alt_tiles": [
+    {
+     "col": 10,
+     "row": 20
+    }
+   ]
+  },
+  {
+   "id": "pull_giant_cage_43_L",
+   "situation": {
+    "enemy": "giant",
+    "lane": "left",
+    "phase": "giant_crossed_bridge"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 7,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "4-3 plant: 4 rows below the river, 3 tiles in from the princess tower (col 4+3=7, next to the centre line) pulls the Giant to the middle so both princess towers shoot it. Troops cannot pull a Giant, only buildings.",
+   "source": [
+    "S1",
+    "S3",
+    "S4",
+    "S5",
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 6,
+     "row": 20
+    },
+    {
+     "col": 8,
+     "row": 20
+    }
+   ],
+   "notes": "Column reading of Y is ambiguous by one tile: alternates listed."
+  },
+  {
+   "id": "pull_giant_cage_43_R",
+   "situation": {
+    "enemy": "giant",
+    "lane": "right",
+    "phase": "giant_crossed_bridge"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 10,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "4-3 plant: 4 rows below the river, 3 tiles in from the princess tower (col 4+3=7, next to the centre line) pulls the Giant to the middle so both princess towers shoot it. Troops cannot pull a Giant, only buildings.",
+   "source": [
+    "S1",
+    "S3",
+    "S4",
+    "S5",
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 11,
+     "row": 20
+    },
+    {
+     "col": 9,
+     "row": 20
+    }
+   ],
+   "notes": "Column reading of Y is ambiguous by one tile: alternates listed."
+  },
+  {
+   "id": "pull_golem_cage_43_L",
+   "situation": {
+    "enemy": "golem",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 7,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "4-3 building pull; Hypo says the pull only works if the Golem is on the INNER (central) tile of the lane, not middle/outside.",
+   "source": [
+    "S3",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "notes": "Golem is rare in low arenas; no source for Cage specifically."
+  },
+  {
+   "id": "pull_golem_cage_43_R",
+   "situation": {
+    "enemy": "golem",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 10,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "4-3 building pull; Hypo says the pull only works if the Golem is on the INNER (central) tile of the lane, not middle/outside.",
+   "source": [
+    "S3",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "notes": "Golem is rare in low arenas; no source for Cage specifically."
+  },
+  {
+   "id": "pull_balloon_cage_edge41_L",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 5,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Balloon on the very edge: 4-1 (col 5, next to the tower) is the 'cannot bypass' spot; the Cage cannot hit air so it only buys time for tower + Musketeer/Archers/Minions.",
+   "source": [
+    "S3",
+    "S12"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 6,
+     "row": 19
+    },
+    {
+     "col": 7,
+     "row": 20
+    }
+   ],
+   "notes": "front-placed Balloon 3-2 = (6,19); normal path 4-3 = (7,20)."
+  },
+  {
+   "id": "pull_balloon_cage_edge41_R",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 12,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Balloon on the very edge: 4-1 (col 5, next to the tower) is the 'cannot bypass' spot; the Cage cannot hit air so it only buys time for tower + Musketeer/Archers/Minions.",
+   "source": [
+    "S3",
+    "S12"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 11,
+     "row": 19
+    },
+    {
+     "col": 10,
+     "row": 20
+    }
+   ],
+   "notes": "front-placed Balloon 3-2 = (6,19); normal path 4-3 = (7,20)."
+  },
+  {
+   "id": "pull_lavahound_cage_L",
+   "situation": {
+    "enemy": "lava_hound",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 6,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Lava Hound on the path: 4-2 (col 6); on the very edge: 3-1 = (5,19). Hypo: building must be one tile across or the Hound bypasses it.",
+   "source": [
+    "S3",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 5,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "pull_lavahound_cage_R",
+   "situation": {
+    "enemy": "lava_hound",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 11,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Lava Hound on the path: 4-2 (col 6); on the very edge: 3-1 = (5,19). Hypo: building must be one tile across or the Hound bypasses it.",
+   "source": [
+    "S3",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 12,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "pull_tombstone_hog_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left"
+   },
+   "card": "tombstone",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Tombstone vs Hog: 3 tiles from the river, centred (col 8 / mirror 9).",
+   "source": [
+    "S6"
+   ],
+   "confidence": "low",
+   "card_in_deck": false,
+   "notes": "Single source; conflicts mildly with 'in line' advice (S13)."
+  },
+  {
+   "id": "pull_tombstone_hog_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right"
+   },
+   "card": "tombstone",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Tombstone vs Hog: 3 tiles from the river, centred (col 8 / mirror 9).",
+   "source": [
+    "S6"
+   ],
+   "confidence": "low",
+   "card_in_deck": false,
+   "notes": "Single source; conflicts mildly with 'in line' advice (S13)."
+  },
+  {
+   "id": "pull_tesla_43_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left"
+   },
+   "card": "tesla",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 7,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Tesla 4-3 for pulling range.",
+   "source": [
+    "S8",
+    "S1"
+   ],
+   "confidence": "medium",
+   "card_in_deck": false
+  },
+  {
+   "id": "pull_tesla_43_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right"
+   },
+   "card": "tesla",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 10,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Tesla 4-3 for pulling range.",
+   "source": [
+    "S8",
+    "S1"
+   ],
+   "confidence": "medium",
+   "card_in_deck": false
+  },
+  {
+   "id": "pull_ram_cage_L",
+   "situation": {
+    "enemy": "battle_ram",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Battle Ram / Ram Rider target buildings: a cage in the lane 4 rows from the river makes the ram charge into it. Hypo says no building is needed (Mini P.E.K.K.A is the answer), so this is a fallback.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "pull_ram_cage_R",
+   "situation": {
+    "enemy": "battle_ram",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Battle Ram / Ram Rider target buildings: a cage in the lane 4 rows from the river makes the ram charge into it. Hypo says no building is needed (Mini P.E.K.K.A is the answer), so this is a fallback.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "avoid_royalgiant_pull_L",
+   "situation": {
+    "enemy": "royal_giant",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "avoid",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "AVOID: a building pull does not work on the ranged Royal Giant; answer with Mini P.E.K.K.A instead. Tile shown is the spot NOT to use.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "avoid_royalgiant_pull_R",
+   "situation": {
+    "enemy": "royal_giant",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "avoid",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "AVOID: a building pull does not work on the ranged Royal Giant; answer with Mini P.E.K.K.A instead. Tile shown is the spot NOT to use.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "avoid_cage_centre_hog_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "avoid",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "AVOID: Cage in the centre vs Hog (Brawler is outrun and the Hog hits the tower). Tile shown is the spot NOT to use.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "avoid_cage_centre_hog_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "avoid",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "AVOID: Cage in the centre vs Hog (Brawler is outrun and the Hog hits the tower). Tile shown is the spot NOT to use.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "pull_mk_cage_opposite_L",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "left"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 12,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Sleepy: Cage in the lane OPPOSITE to the Mega Knight and two tiles from the river, so the MK does not jump again onto the Brawler and then the tower. Column 12 is my choice for 'opposite lane' (bridge col 14, tower 13-15).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 13,
+     "row": 18
+    },
+    {
+     "col": 14,
+     "row": 18
+    }
+   ]
+  },
+  {
+   "id": "pull_mk_cage_opposite_R",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "right"
+   },
+   "card": "goblin_cage",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 5,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Sleepy: Cage in the lane OPPOSITE to the Mega Knight and two tiles from the river, so the MK does not jump again onto the Brawler and then the tower. Column 12 is my choice for 'opposite lane' (bridge col 14, tower 13-15).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 4,
+     "row": 18
+    },
+    {
+     "col": 3,
+     "row": 18
+    }
+   ]
+  },
+  {
+   "id": "pull_evo_mk_building_L",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "left"
+   },
+   "card": "cannon",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Building 4 tiles down from the river plus a cheap card to block the jump (evolved MK).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": false
+  },
+  {
+   "id": "pull_evo_mk_building_R",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "right"
+   },
+   "card": "cannon",
+   "kind": "pull",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Building 4 tiles down from the river plus a cheap card to block the jump (evolved MK).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": false
+  },
+  {
+   "id": "def_mini_pekka_vs_giant_L",
+   "situation": {
+    "enemy": "giant",
+    "lane": "left",
+    "phase": "giant_crossed_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 4,
+    "row": 21
+   },
+   "reason": "High-damage troop vs Giant: Mini P.E.K.K.A lands beside the lane next to the tower so it hits the Giant while the tower tanks; counter-push after. Tile is mine (col 4 = tower inner edge, row 21 = 3 rows ahead of the tower), the card choice is sourced.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_giant_R",
+   "situation": {
+    "enemy": "giant",
+    "lane": "right",
+    "phase": "giant_crossed_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 13,
+    "row": 21
+   },
+   "reason": "High-damage troop vs Giant: Mini P.E.K.K.A lands beside the lane next to the tower so it hits the Giant while the tower tanks; counter-push after. Tile is mine (col 4 = tower inner edge, row 21 = 3 rows ahead of the tower), the card choice is sourced.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_hog_L",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "left",
+    "phase": "hog_at_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Needs two hits before the Hog connects: place in the Hog's lane 4 rows from the river as the Hog crosses; a late placement takes the hit.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_hog_R",
+   "situation": {
+    "enemy": "hog_rider",
+    "lane": "right",
+    "phase": "hog_at_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Needs two hits before the Hog connects: place in the Hog's lane 4 rows from the river as the Hog crosses; a late placement takes the hit.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_ram_L",
+   "situation": {
+    "enemy": "battle_ram",
+    "lane": "left"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini P.E.K.K.A kills the Battle Ram and the Barbarians and stays healthy (Hypo, BrainDead); spelling the ram is inefficient.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_ram_R",
+   "situation": {
+    "enemy": "battle_ram",
+    "lane": "right"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini P.E.K.K.A kills the Battle Ram and the Barbarians and stays healthy (Hypo, BrainDead); spelling the ram is inefficient.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_ramrider_L",
+   "situation": {
+    "enemy": "ram_rider",
+    "lane": "left"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Same as Hog: two quick hits needed.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_ramrider_R",
+   "situation": {
+    "enemy": "ram_rider",
+    "lane": "right"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Same as Hog: two quick hits needed.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_royalgiant_L",
+   "situation": {
+    "enemy": "royal_giant",
+    "lane": "left",
+    "phase": "rg_at_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Royal Giant (range 5) shoots the tower from about row 18.5, so the Mini P.E.K.K.A must be down and walking before the RG reaches the river; place at row 18.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_mini_pekka_vs_royalgiant_R",
+   "situation": {
+    "enemy": "royal_giant",
+    "lane": "right",
+    "phase": "rg_at_bridge"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Royal Giant (range 5) shoots the tower from about row 18.5, so the Mini P.E.K.K.A must be down and walking before the RG reaches the river; place at row 18.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_middle_vs_mk_L",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini tank in the MIDDLE (cols 8/9, 4 rows from river) so both princess towers hit the Mega Knight.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 8,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "def_knight_middle_vs_mk_R",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini tank in the MIDDLE (cols 8/9, 4 rows from river) so both princess towers hit the Mega Knight.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "def_knight_middle_vs_pekka_L",
+   "situation": {
+    "enemy": "pekka",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Knight in the middle pulls P.E.K.K.A (and Elite Barbarians) so the walk crosses both tower ranges; cheap and dependable.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_middle_vs_pekka_R",
+   "situation": {
+    "enemy": "pekka",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Knight in the middle pulls P.E.K.K.A (and Elite Barbarians) so the walk crosses both tower ranges; cheap and dependable.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minipekka_middle_vs_mk_L",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "left"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini P.E.K.K.A in the middle also works as the pulled mini tank (Sleepy 'mini tank in the middle').",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minipekka_middle_vs_mk_R",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "right"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Mini P.E.K.K.A in the middle also works as the pulled mini tank (Sleepy 'mini tank in the middle').",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_skel_middle_vs_minipekka_L",
+   "situation": {
+    "enemy": "mini_pekka",
+    "lane": "left"
+   },
+   "card": "skeletons",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Skeletons in the middle between the princess towers (4 rows from river). Only valid when the opponent shows no Zap/Log/Arrows in hand. NOTE: advise.py uses y 499, which is 5.3 tiles from the river per tiles.py; 4 tiles is y 476 (row 20).",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 7,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "def_skel_middle_vs_minipekka_R",
+   "situation": {
+    "enemy": "mini_pekka",
+    "lane": "right"
+   },
+   "card": "skeletons",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 9,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Skeletons in the middle between the princess towers (4 rows from river). Only valid when the opponent shows no Zap/Log/Arrows in hand. NOTE: advise.py uses y 499, which is 5.3 tiles from the river per tiles.py; 4 tiles is y 476 (row 20).",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 10,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "def_skel_vs_musketeer_L",
+   "situation": {
+    "enemy": "musketeer",
+    "lane": "left"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 22
+   },
+   "reason": "Skeletons hard-counter Musketeer; place them on top of it once it is in tower range ((3,22) is the typical lane-front spot).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 4,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_skel_vs_musketeer_R",
+   "situation": {
+    "enemy": "musketeer",
+    "lane": "right"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 22
+   },
+   "reason": "Skeletons hard-counter Musketeer; place them on top of it once it is in tower range ((3,22) is the typical lane-front spot).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 13,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_knight_outside_vs_miner_L",
+   "situation": {
+    "enemy": "miner",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 2,
+    "row": 22
+   },
+   "reason": "Miner digs 1 tile inside the tower near edge and 1 to the outer side (S9 chip spot, about col 1-2, row 23); Hypo: put a ground unit on the OUTSIDE tile. Knight just above that corner.",
+   "source": [
+    "S9",
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 1,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_knight_outside_vs_miner_R",
+   "situation": {
+    "enemy": "miner",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 15,
+    "row": 22
+   },
+   "reason": "Miner digs 1 tile inside the tower near edge and 1 to the outer side (S9 chip spot, about col 1-2, row 23); Hypo: put a ground unit on the OUTSIDE tile. Knight just above that corner.",
+   "source": [
+    "S9",
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 16,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_skel_vs_miner_L",
+   "situation": {
+    "enemy": "miner",
+    "lane": "left"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 2,
+    "row": 22
+   },
+   "reason": "Skeleton Army/Skeletons only tank three Miner hits (Hypo).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_skel_vs_miner_R",
+   "situation": {
+    "enemy": "miner",
+    "lane": "right"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 15,
+    "row": 22
+   },
+   "reason": "Skeleton Army/Skeletons only tank three Miner hits (Hypo).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_vs_gobbarrel_L",
+   "situation": {
+    "enemy": "goblin_barrel",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 23
+   },
+   "reason": "Ground swarm/Knight lands on the barrel spot directly in front of the tower (row 23) so the goblins hit the Knight; never air cards (Minions) on a barrel.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 4,
+     "row": 23
+    }
+   ]
+  },
+  {
+   "id": "def_knight_vs_gobbarrel_R",
+   "situation": {
+    "enemy": "goblin_barrel",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 23
+   },
+   "reason": "Ground swarm/Knight lands on the barrel spot directly in front of the tower (row 23) so the goblins hit the Knight; never air cards (Minions) on a barrel.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 13,
+     "row": 23
+    }
+   ]
+  },
+  {
+   "id": "def_skel_vs_gobbarrel_L",
+   "situation": {
+    "enemy": "goblin_barrel",
+    "lane": "left"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 23
+   },
+   "reason": "Skeletons on the barrel; if the barrel was thrown far back they retract the goblins toward the king.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_skel_vs_gobbarrel_R",
+   "situation": {
+    "enemy": "goblin_barrel",
+    "lane": "right"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 23
+   },
+   "reason": "Skeletons on the barrel; if the barrel was thrown far back they retract the goblins toward the king.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_arrows_vs_gobbarrel",
+   "situation": {
+    "enemy": "goblin_barrel",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_centroid"
+   },
+   "reason": "Arrows on the three goblins (radius 3.5 covers them) when the tower is low; Log/Zap would need to be early.",
+   "source": [
+    "S13",
+    "S10"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_middle_vs_wallbreakers",
+   "situation": {
+    "enemy": "wall_breakers",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 20,
+    "from_river": 4
+   },
+   "reason": "Split Wall Breakers: Skeletons, Archers, Musketeer or a building in the MIDDLE of your side, never on one side only; Skeletons push them back so they take an extra hit.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 20
+    }
+   ]
+  },
+  {
+   "id": "def_musketeer_vs_wallbreakers",
+   "situation": {
+    "enemy": "wall_breakers",
+    "lane": "any"
+   },
+   "card": "musketeer",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 19
+   },
+   "reason": "Musketeer range 6: from col 8 it covers both bridge columns 3 and 14 (distance 5 and 6).",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "def_arrows_vs_wallbreakers",
+   "situation": {
+    "enemy": "wall_breakers",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_centroid"
+   },
+   "reason": "Arrows/Fireball can be played any time vs Wall Breakers; Log/Zap must be early.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_arrows_vs_skelarmy",
+   "situation": {
+    "enemy": "skeleton_army",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_centroid"
+   },
+   "reason": "Arrows at once on a Skeleton Army/Goblin Gang dropped on your Giant; radius 3.5.",
+   "source": [
+    "S13",
+    "S10"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_arrows_vs_graveyard",
+   "situation": {
+    "enemy": "graveyard",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_graveyard_centre"
+   },
+   "reason": "Graveyard radius 4: Arrows (3.5) centred on the Graveyard point kills the Skeletons as they appear; troops directly in front of the tower soak them.",
+   "source": [
+    "S6",
+    "S10",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_vs_graveyard_L",
+   "situation": {
+    "enemy": "graveyard",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 22
+   },
+   "reason": "Place defenders directly in front of the tower so the skeletons attack them; if they play a tank first, drop your own tank at the bridge.",
+   "source": [
+    "S16",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 4,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_knight_vs_graveyard_R",
+   "situation": {
+    "enemy": "graveyard",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 22
+   },
+   "reason": "Place defenders directly in front of the tower so the skeletons attack them; if they play a tank first, drop your own tank at the bridge.",
+   "source": [
+    "S16",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 13,
+     "row": 22
+    }
+   ]
+  },
+  {
+   "id": "def_musketeer_vs_balloon_L",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "left"
+   },
+   "card": "musketeer",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 5,
+    "row": 21
+   },
+   "reason": "Musketeer two columns inside the lane, 5 rows from the river: Balloon is in range (6) from the bridge to the tower. Bomb damage is taken (Hypo).",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_musketeer_vs_balloon_R",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "right"
+   },
+   "card": "musketeer",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 12,
+    "row": 21
+   },
+   "reason": "Musketeer two columns inside the lane, 5 rows from the river: Balloon is in range (6) from the bridge to the tower. Bomb damage is taken (Hypo).",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minions_vs_balloon_L",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "left"
+   },
+   "card": "minions",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Minions in the lane in front of the tower, best air answer.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minions_vs_balloon_R",
+   "situation": {
+    "enemy": "balloon",
+    "lane": "right"
+   },
+   "card": "minions",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Minions in the lane in front of the tower, best air answer.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minions_vs_cannoncart_L",
+   "situation": {
+    "enemy": "cannon_cart",
+    "lane": "left"
+   },
+   "card": "minions",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Cannon Cart cannot hit air; Minions behind it. No source read for the Cannon Cart, game knowledge only.",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minions_vs_cannoncart_R",
+   "situation": {
+    "enemy": "cannon_cart",
+    "lane": "right"
+   },
+   "card": "minions",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Cannon Cart cannot hit air; Minions behind it. No source read for the Cannon Cart, game knowledge only.",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minipekka_vs_cannoncart_L",
+   "situation": {
+    "enemy": "cannon_cart",
+    "lane": "left"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 4,
+    "row": 21
+   },
+   "reason": "Mini P.E.K.K.A as the high-damage answer; no tile source (assumption).",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_minipekka_vs_cannoncart_R",
+   "situation": {
+    "enemy": "cannon_cart",
+    "lane": "right"
+   },
+   "card": "mini_pekka",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 13,
+    "row": 21
+   },
+   "reason": "Mini P.E.K.K.A as the high-damage answer; no tile source (assumption).",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_archers_vs_skelbarrel_L",
+   "situation": {
+    "enemy": "skeleton_barrel",
+    "lane": "left"
+   },
+   "card": "archers",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 5,
+    "row": 21
+   },
+   "reason": "Kill the barrel in the air before it reaches the tower; do not drop a swarm before it pops.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_archers_vs_skelbarrel_R",
+   "situation": {
+    "enemy": "skeleton_barrel",
+    "lane": "right"
+   },
+   "card": "archers",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 12,
+    "row": 21
+   },
+   "reason": "Kill the barrel in the air before it reaches the tower; do not drop a swarm before it pops.",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_arrows_vs_skelbarrel_pop",
+   "situation": {
+    "enemy": "skeleton_barrel",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_centroid"
+   },
+   "reason": "Spell when the barrel pops (the small thing first, the spell after).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_vs_xbow_lane_L",
+   "situation": {
+    "enemy": "xbow",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Tank/bait at the river IN the X-Bow's lane pulls its lock while it deploys (3.5 s); its range of 11.5 reaches your tower from their side.",
+   "source": [
+    "S7"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_knight_vs_xbow_lane_R",
+   "situation": {
+    "enemy": "xbow",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Tank/bait at the river IN the X-Bow's lane pulls its lock while it deploys (3.5 s); its range of 11.5 reaches your tower from their side.",
+   "source": [
+    "S7"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_giant_opposite_mortar_L",
+   "situation": {
+    "enemy": "mortar",
+    "lane": "left"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Tank on the OPPOSITE side of the Mortar's line so it walks across and the Mortar stays locked on it (shown for a Mortar in the left lane). Hypo: then any card can be played on the Mortar.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_giant_opposite_mortar_R",
+   "situation": {
+    "enemy": "mortar",
+    "lane": "right"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Tank on the OPPOSITE side of the Mortar's line so it walks across and the Mortar stays locked on it (shown for a Mortar in the left lane). Hypo: then any card can be played on the Mortar.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_xbow_counter_push",
+   "situation": {
+    "enemy": "xbow",
+    "lane": "any"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "opposite_bridge"
+   },
+   "reason": "Rush the opposite lane with the Giant while the X-Bow is locked.",
+   "source": [
+    "S4",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "kite_skel_far_river_vs_group_L",
+   "situation": {
+    "enemy": "elite_barbarians",
+    "lane": "left"
+   },
+   "card": "skeletons",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 7,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Miyagi: squish Skeletons against the river on the far side from the attacker and a little back so the group walks across the whole map; one extra tile into the opposite lane lengthens it.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "kite_skel_far_river_vs_group_R",
+   "situation": {
+    "enemy": "elite_barbarians",
+    "lane": "right"
+   },
+   "card": "skeletons",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 10,
+    "row": 18,
+    "from_river": 2
+   },
+   "reason": "Miyagi: squish Skeletons against the river on the far side from the attacker and a little back so the group walks across the whole map; one extra tile into the opposite lane lengthens it.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "kite_knight_centre",
+   "situation": {
+    "enemy": "pekka",
+    "lane": "any"
+   },
+   "card": "knight",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Knight placed 3 rows from the river in the centre pulls P.E.K.K.A/MK; keep kiters >= 2 rows from the river or a blind spot opens (Pixen comments).",
+   "source": [
+    "S14",
+    "S13"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 19
+    }
+   ]
+  },
+  {
+   "id": "kite_minimum_back",
+   "situation": {
+    "enemy": "any_kited_troop",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "kite",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "A kiter must be at least 2 tiles back from the river or the troop reaches a blind spot with no tower cover (two top comments on Pixen Lab).",
+   "source": [
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "avoid_troop_pull_giant",
+   "situation": {
+    "enemy": "giant",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "avoid",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "none"
+   },
+   "reason": "AVOID: troops (Skeletons, Spear Goblins, Knight) cannot pull a Giant, Hog, Golem or Balloon: they ignore troops. Only buildings pull them (S4 claims Ice Spirit/Skeletons pull a Giant; S13 Hypo says building only, Tornado cannot pull it either).",
+   "source": [
+    "S13",
+    "S4"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "place_archers_back_middle",
+   "situation": {
+    "enemy": "enemy_spell_deck",
+    "lane": "any"
+   },
+   "card": "archers",
+   "kind": "stagger",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 26
+   },
+   "reason": "Archers at the very back middle (or split lanes) so one Arrows/Log does not kill both; they still reach the bridge lanes (range 5).",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 26
+    }
+   ]
+  },
+  {
+   "id": "place_musketeer_behind_princess_L",
+   "situation": {
+    "enemy": "any_ground_push",
+    "lane": "left"
+   },
+   "card": "musketeer",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 27
+   },
+   "reason": "Behind the princess tower (row 27): shoots over the tower at range 6 and is outside a spell centred on the tower front.",
+   "source": [
+    "S16",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 1,
+     "row": 27
+    }
+   ]
+  },
+  {
+   "id": "place_musketeer_behind_princess_R",
+   "situation": {
+    "enemy": "any_ground_push",
+    "lane": "right"
+   },
+   "card": "musketeer",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 27
+   },
+   "reason": "Behind the princess tower (row 27): shoots over the tower at range 6 and is outside a spell centred on the tower front.",
+   "source": [
+    "S16",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 16,
+     "row": 27
+    }
+   ]
+  },
+  {
+   "id": "stagger_vs_fireball",
+   "situation": {
+    "enemy": "enemy_fireball_or_zap",
+    "lane": "any"
+   },
+   "card": "any_two_troops",
+   "kind": "stagger",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "min_separation",
+    "min_tiles": 5
+   },
+   "reason": "Fireball/Zap radius 2.5 means two troops closer than 5 tiles can be hit by one spell; keep supports 2-3 tiles off the tank column (advise.py uses 35 px = 1.6 tiles: too little).",
+   "source": [
+    "S11",
+    "S10"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "stagger_vs_arrows",
+   "situation": {
+    "enemy": "enemy_arrows",
+    "lane": "any"
+   },
+   "card": "any_two_troops",
+   "kind": "stagger",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "min_separation",
+    "min_tiles": 7
+   },
+   "reason": "Arrows radius is 3.5: only separations above 7 tiles are safe from one centred spell, so split lanes rather than offsetting by a tile or two.",
+   "source": [
+    "S10"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "stagger_vs_log",
+   "situation": {
+    "enemy": "enemy_log",
+    "lane": "any"
+   },
+   "card": "any_two_troops",
+   "kind": "stagger",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "min_separation",
+    "min_tiles": 4
+   },
+   "reason": "The Log is 3.9 wide: two troops more than 4 columns apart cannot both be hit; it only hits ground troops.",
+   "source": [
+    "S11"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "stagger_swarm_vs_splash",
+   "situation": {
+    "enemy": "enemy_splash",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "stagger",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "away_from_enemy"
+   },
+   "reason": "Place swarms away from a splash unit, not on it; or split them 2/1 so a splash hits at most two.",
+   "source": [
+    "S13",
+    "S14"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_giant_back_corner_L",
+   "situation": {
+    "enemy": "opponent_can_pressure",
+    "lane": "left"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 1,
+    "row": 29
+   },
+   "reason": "Build the push with the Giant in the back corner (not behind the king tower, which allows kiting with a far building).",
+   "source": [
+    "S13",
+    "S14",
+    "S16"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 2,
+     "row": 29
+    }
+   ]
+  },
+  {
+   "id": "off_giant_back_corner_R",
+   "situation": {
+    "enemy": "opponent_can_pressure",
+    "lane": "right"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 16,
+    "row": 29
+   },
+   "reason": "Build the push with the Giant in the back corner (not behind the king tower, which allows kiting with a far building).",
+   "source": [
+    "S13",
+    "S14",
+    "S16"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 15,
+     "row": 29
+    }
+   ]
+  },
+  {
+   "id": "off_giant_bridge_L",
+   "situation": {
+    "enemy": "opponent_overcommitted",
+    "lane": "left"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Giant at the bridge (first row below the river) only after the opponent overspent (<= 3 elixir) or in low arenas.",
+   "source": [
+    "S13",
+    "S16"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_giant_bridge_R",
+   "situation": {
+    "enemy": "opponent_overcommitted",
+    "lane": "right"
+   },
+   "card": "giant",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Giant at the bridge (first row below the river) only after the opponent overspent (<= 3 elixir) or in low arenas.",
+   "source": [
+    "S13",
+    "S16"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_musketeer_behind_giant_L",
+   "situation": {
+    "enemy": "own_giant_at_bridge",
+    "lane": "left"
+   },
+   "card": "musketeer",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Support directly behind the tank in the same column (2 rows behind): one tile off and a faster card passes the tank.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_musketeer_behind_giant_R",
+   "situation": {
+    "enemy": "own_giant_at_bridge",
+    "lane": "right"
+   },
+   "card": "musketeer",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Support directly behind the tank in the same column (2 rows behind): one tile off and a faster card passes the tank.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_minipekka_behind_giant_L",
+   "situation": {
+    "enemy": "own_giant_at_bridge",
+    "lane": "left"
+   },
+   "card": "mini_pekka",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Mini P.E.K.K.A behind the Giant in the same column.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_minipekka_behind_giant_R",
+   "situation": {
+    "enemy": "own_giant_at_bridge",
+    "lane": "right"
+   },
+   "card": "mini_pekka",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 19,
+    "from_river": 3
+   },
+   "reason": "Mini P.E.K.K.A behind the Giant in the same column.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_knight_opposite_lane_L",
+   "situation": {
+    "enemy": "opponent_tank_in_back",
+    "lane": "left"
+   },
+   "card": "knight",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 14,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "When they drop a heavy card in the back (Golem, MK), put a cheap pressure card at the bridge of the OPPOSITE lane (shown for their tank in the left lane).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_knight_opposite_lane_R",
+   "situation": {
+    "enemy": "opponent_tank_in_back",
+    "lane": "right"
+   },
+   "card": "knight",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 3,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "When they drop a heavy card in the back (Golem, MK), put a cheap pressure card at the bridge of the OPPOSITE lane (shown for their tank in the left lane).",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_spear_bypass_L",
+   "situation": {
+    "enemy": "tower_chip",
+    "lane": "left"
+   },
+   "card": "spear_goblins",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 5,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Spear Goblins not right at the bridge column so the second goblin gets a second hit (BrainDead); tile is my pick (col 5 beside the bridge).",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "off_spear_bypass_R",
+   "situation": {
+    "enemy": "tower_chip",
+    "lane": "right"
+   },
+   "card": "spear_goblins",
+   "kind": "offence",
+   "zone": "own_half",
+   "tile": {
+    "col": 12,
+    "row": 17,
+    "from_river": 1
+   },
+   "reason": "Spear Goblins not right at the bridge column so the second goblin gets a second hit (BrainDead); tile is my pick (col 5 beside the bridge).",
+   "source": [
+    "S13",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_fireball_tower_troop_L",
+   "situation": {
+    "enemy": "enemy_tower_defender",
+    "lane": "left"
+   },
+   "card": "fireball",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 3,
+    "row": 9
+   },
+   "reason": "Cast on the troop standing 2 rows in front of the enemy princess tower (footprint front edge is row 7.5): radius 2.5 still touches the tower edge (1.5 away) and the troop. ASSUMPTION about the building hit rule.",
+   "source": [
+    "S11",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_fireball_tower_troop_R",
+   "situation": {
+    "enemy": "enemy_tower_defender",
+    "lane": "right"
+   },
+   "card": "fireball",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 14,
+    "row": 9
+   },
+   "reason": "Cast on the troop standing 2 rows in front of the enemy princess tower (footprint front edge is row 7.5): radius 2.5 still touches the tower edge (1.5 away) and the troop. ASSUMPTION about the building hit rule.",
+   "source": [
+    "S11",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_arrows_tower_troop_L",
+   "situation": {
+    "enemy": "enemy_tower_defender",
+    "lane": "left"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 3,
+    "row": 10
+   },
+   "reason": "Radius 3.5 from row 10 reaches the tower edge (2.5 away) and covers troops from row 6.5 to 13.5; Arrows tower damage was cut in Mar 2025, so this is for the troops, tower chip is a bonus.",
+   "source": [
+    "S10",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_arrows_tower_troop_R",
+   "situation": {
+    "enemy": "enemy_tower_defender",
+    "lane": "right"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 14,
+    "row": 10
+   },
+   "reason": "Radius 3.5 from row 10 reaches the tower edge (2.5 away) and covers troops from row 6.5 to 13.5; Arrows tower damage was cut in Mar 2025, so this is for the troops, tower chip is a bonus.",
+   "source": [
+    "S10",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_fireball_behind_tank_L",
+   "situation": {
+    "enemy": "enemy_ranged_behind_tank",
+    "lane": "left"
+   },
+   "card": "fireball",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 3,
+    "row": 8
+   },
+   "reason": "Hit the ranged support (Musketeer/Archers) behind the tower with Fireball at row 8 (reaches the tower and units at rows 6-10).",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_fireball_behind_tank_R",
+   "situation": {
+    "enemy": "enemy_ranged_behind_tank",
+    "lane": "right"
+   },
+   "card": "fireball",
+   "kind": "spell",
+   "zone": "any",
+   "tile": {
+    "col": 14,
+    "row": 8
+   },
+   "reason": "Hit the ranged support (Musketeer/Archers) behind the tower with Fireball at row 8 (reaches the tower and units at rows 6-10).",
+   "source": [
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_wait_for_second_troop",
+   "situation": {
+    "enemy": "any",
+    "lane": "any"
+   },
+   "card": "fireball",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_troop_before_leaving_radius"
+   },
+   "reason": "Do not fire at the first value; wait until the target is about to leave the tower-plus-troop radius, a second troop often steps in.",
+   "source": [
+    "S14",
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "spell_log_range_note",
+   "situation": {
+    "enemy": "any",
+    "lane": "any"
+   },
+   "card": "none",
+   "kind": "note",
+   "zone": "any",
+   "tile": {
+    "dynamic": "none"
+   },
+   "reason": "Log (we have none): placed at row 17 it rolls about 9.6 tiles to row 7.4, just reaching an enemy princess tower front. Relevant when the enemy Logs your pushes: spread supports 4+ columns.",
+   "source": [
+    "S11",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true
+  },
+  {
+   "id": "king_skel_in_front_vs_mk",
+   "situation": {
+    "enemy": "mega_knight",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "king_activation",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 25
+   },
+   "reason": "Sleepy: Skeletons in the middle for the MK to jump onto, then a spirit in front of the king tower (footprint rows 27-30) so the second jump lands near it.",
+   "source": [
+    "S13",
+    "S16"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 25
+    }
+   ]
+  },
+  {
+   "id": "king_note_tornado",
+   "situation": {
+    "enemy": "any",
+    "lane": "any"
+   },
+   "card": "none",
+   "kind": "note",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "none"
+   },
+   "reason": "Tornado pulls (Hog, Balloon, Lava, E-Wiz) centred 1 to 2 tiles in front of the king tower (S6) activate the king; our deck has no Tornado/Fisherman, so there is no reliable activator.",
+   "source": [
+    "S6",
+    "S15"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "king_cage_pull_inward",
+   "situation": {
+    "enemy": "giant",
+    "lane": "any"
+   },
+   "card": "goblin_cage",
+   "kind": "king_activation",
+   "zone": "own_half",
+   "tile": {
+    "col": 8,
+    "row": 23
+   },
+   "reason": "Cage >= 3 tiles above the king tower (king top edge 26.5, so row 23 or higher) pulls the Giant toward king range; no source confirms that this activates the king.",
+   "source": [
+    "S3",
+    "S17"
+   ],
+   "confidence": "low",
+   "card_in_deck": true,
+   "alt_tiles": [
+    {
+     "col": 9,
+     "row": 23
+    }
+   ]
+  },
+  {
+   "id": "def_skel_on_top_spirits",
+   "situation": {
+    "enemy": "small_attackers",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "on_enemy_unit"
+   },
+   "reason": "Spirits, Spear Goblins, Goblins, Bats: place Skeletons on top once the unit is in tower range; Spear Goblins: let one spear hit the tower first.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_skel_vs_slowhitters",
+   "situation": {
+    "enemy": "slow_hitters",
+    "lane": "any"
+   },
+   "card": "skeletons",
+   "kind": "defence",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "on_enemy_unit"
+   },
+   "reason": "Inferno Dragon, Mega Minion, Phoenix: Skeletons fully counter it with no placement skill.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  },
+  {
+   "id": "def_arrows_vs_minionhorde",
+   "situation": {
+    "enemy": "minion_horde",
+    "lane": "any"
+   },
+   "card": "arrows",
+   "kind": "spell",
+   "zone": "own_half",
+   "tile": {
+    "dynamic": "enemy_centroid"
+   },
+   "reason": "Arrows kill Minion Horde/Minions for a positive trade.",
+   "source": [
+    "S13"
+   ],
+   "confidence": "medium",
+   "card_in_deck": true
+  }
+ ]
+}

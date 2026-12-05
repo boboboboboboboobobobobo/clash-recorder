@@ -1,0 +1,2223 @@
+{
+ "schema_version": 1,
+ "generated": "2026-11-26",
+ "provenance": "Compiled from the sources registry below. Nothing was tested in a live match. 'assumption' marks values with no source. Tile numbers use tiles_below_river = rows below the lower river bank (tiles.py grid: bridge column rows 17+); x/lane is symbolic and resolved by the advisor with tiles.py.",
+ "deck": [
+  "Giant",
+  "Mini P.E.K.K.A",
+  "Musketeer",
+  "Knight",
+  "Archers",
+  "Arrows",
+  "Minions",
+  "Spear Goblins"
+ ],
+ "also_owned": [
+  "Skeletons",
+  "Fireball",
+  "Goblin Cage"
+ ],
+ "schema": {
+  "when_keys": {
+   "stage": "list of: idle | defending | after_defence | push_in_progress",
+   "phase": "list of: single | double | overtime  (single: before 2:00; double: 2:00-3:00 and overtime minute 1; triple: overtime minute 2; see constants.phases)",
+   "survivor": "list of friendly unit names near/after the defence, or 'any' or 'none'",
+   "survivor_hp_min / survivor_hp_max": "fraction of full health",
+   "survivor_near_bridge": "bool",
+   "our_elixir_min / our_elixir_max": "our elixir now",
+   "opp_elixir_min / opp_elixir_max": "estimated opponent elixir now",
+   "opp_last_play_cost_min / _max": "elixir cost of the last enemy card",
+   "opp_last_play_lane": "left | right | back (behind their king line)",
+   "opp_play_age_max_s": "last enemy play at most this many seconds ago",
+   "opp_counter_in_cycle": "true if their key counter (tank killer, building, small spell) may be in hand; null = unknown (advisor decides, default treat as true for tank killers)",
+   "opp_building_in_lane": "an enemy building is alive in the candidate lane",
+   "opp_other_plays_since_key_max": "enemy plays since their key counter was used",
+   "hand_has / hand_has_any": "cards in our hand (all / at least one)",
+   "match_time_min_s / match_time_max_s": "seconds since match start",
+   "enemy_tower_hp_max / enemy_tower_hp_diff_min / _max": "fractions",
+   "failed_pushes_same_lane_min": "count",
+   "defence_cost_max_vs_push": "our defence cost minus their push cost must be <= this (negative = cheaper than them)",
+   "others": "informational keys the advisor may ignore if it cannot compute them (opp_style, opp_card_known, opp_card_levels_higher, our_tower_hp_behind, enemy_swarm_near_our_tank, enemy_ranged_defender_near_tower, attacker_hp_max, enemy_types, opp_plays_seen_max, our_tank_placed_age_min_s, last_push_lane, opp_key_counter_just_played)"
+  },
+  "do_step_keys": "card | card_any (first affordable in hand) | role | lane | place | tiles_below_river | behind_tiles | stagger_tiles | delay_s (seconds after the previous step) | target | reserve_elixir | note",
+  "lane_tokens": "left, right, survivor, defence, opposite_of_defence, opposite_of_opp_play, opposite_of_push, opposite_of_last_push, other_than_last_push, lower_enemy_tower, same_as_previous_step, same_as_tank, lane_where_counter_was_used",
+  "place_tokens": "bridge (tiles_below_river about 1), back (about 11), behind_survivor, behind_previous, behind_tank, centre_pull (4 tiles, tiles.KEY_PLACEMENTS), behind_tower",
+  "action": "play | hold | cycle | reserve | lane (lane hint only)",
+  "priority": "higher wins; hold/cycle vetoes have 89-99 so they outrank pushes (80-93) unless their when clause is false",
+  "confidence": "high = 3+ independent sources incl. a 2026 one; medium = 2 or a strong single plus repo evidence; low = single source or assumption"
+ },
+ "constants": {
+  "regen_s_per_elixir": {
+   "single": 2.8,
+   "double": 1.4,
+   "triple": 0.933,
+   "source": [
+    "GPM",
+    "SUPERCELL",
+    "cards.json (2.8 measured 2.87, n=38)"
+   ],
+   "note": "Double/triple not measured in our recordings."
+  },
+  "phases": [
+   {
+    "name": "single",
+    "from_s": 0,
+    "to_s": 120
+   },
+   {
+    "name": "double",
+    "from_s": 120,
+    "to_s": 180
+   },
+   {
+    "name": "overtime_double",
+    "from_s": 180,
+    "to_s": 240
+   },
+   {
+    "name": "overtime_triple",
+    "from_s": 240,
+    "to_s": 300
+   }
+  ],
+  "phases_note": "SUPERCELL snippet: 1st and 2nd minute x1, 3rd minute x2, overtime 4th x2, 5th x3. GPM says triple starts at 3:00: conflict, we follow Supercell.",
+  "start_elixir": 5,
+  "cap": 10,
+  "cycle_return_other_plays": 4,
+  "cycle_return_other_plays_with_champion": 3,
+  "cycle_sources": [
+   "IAN_COUNT@5:19-6:09",
+   "NS_UL@12:56-13:21 (three-card window = same thing)"
+  ],
+  "support_delay_after_tank_s": [
+   1.5,
+   3.0
+  ],
+  "punish_reaction_window_s": 4,
+  "defence_slack_elixir": 2,
+  "survivor_ignore_hp": 0.3,
+  "punish_opp_elixir_max": 3,
+  "own_lead_to_push_min": 2,
+  "own_lead_to_push_comfortable": 3,
+  "own_lead_note": "FUEGO: up 2 to 3 elixir when the push started won the game; up 1 changes nothing. Our own rule 'own >= opp_est + 3' is an ASSUMPTION that agrees with it.",
+  "giant_push_own_elixir": {
+   "single": 9,
+   "double": 8
+  },
+  "enemy_costs": {
+   "Golem": 8,
+   "Lava Hound": 7,
+   "Mega Knight": 7,
+   "P.E.K.K.A": 7,
+   "Giant": 5,
+   "Wizard": 5,
+   "Inferno Tower": 5,
+   "Executioner": 5,
+   "X-Bow": 6,
+   "Valkyrie": 4,
+   "Mini P.E.K.K.A": 4,
+   "Electro Wizard": 4,
+   "Skeleton Army": 3,
+   "Elixir Golem": 3,
+   "Lightning": 6
+  },
+  "enemy_costs_source": [
+   "TC_BEATDOWN",
+   "TC_XBOW",
+   "NS_UL (Lava Hound 7)"
+  ],
+  "opp_after_big_play_est": {
+   "Golem": "<=2",
+   "Lava Hound": "<=3",
+   "Electro Giant": "<=3",
+   "Giant": "<=5",
+   "X-Bow": "<=4",
+   "source": [
+    "TC_BEATDOWN",
+    "NS_ONLY",
+    "BD100@13:51",
+    "TC_XBOW"
+   ]
+  }
+ },
+ "elixir_reading": [
+  {
+   "id": "mirror",
+   "text": "Compare, do not calculate: when they play a card ask where your own bar would be if you spent that much; start from a reset point.",
+   "source": [
+    "SNAX@0:15-0:57",
+    "FUEGO@0:34"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "reset_points",
+   "text": "Reset points (start, both at 10, start of double) re-anchor the count; whoever plays first after both reach 10 shows who is ahead (waits 4 s = 4 up).",
+   "source": [
+    "IAN_COUNT@0:43",
+    "FUEGO@0:34-0:52"
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "late_reaction",
+   "text": "A late reaction to your card means they had just enough; a play at once means they had spare.",
+   "source": [
+    "IAN_COUNT@0:59-1:13"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "idle_means_high",
+   "text": "If they stop playing they are accumulating, not low: no punish until they spend. Cheap-card cycling means they are spending.",
+   "source": [
+    "FUEGO@6:18",
+    "GPM (contradicts: says stopping = low; rejected)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "board_elixir",
+   "text": "Elixir on the board (surviving troops) is worth more than elixir in hand when winning the exchange: count survivors' cost as part of the push budget.",
+   "source": [
+    "OJ_SWEEP@3:37,27:54",
+    "FUEGO@11:47"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "exact_counting_useless_in_double",
+   "text": "In double/triple do not count exactly, think equal/ahead/behind; single elixir is where counting pays.",
+   "source": [
+    "IAN_COUNT@3:57-4:22",
+    "FUEGO@2:09",
+    "SNAX@1:06 (counter: mirror still works)"
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "formula",
+   "text": "opp_est(t) = clamp(opp_est(t0) - cost_of_seen_plays + regen*(t - t0), 0, 10); push budget = our_elixir + board value of survivors; lead = our_elixir - opp_est. Time for them to regain k elixir = k*2.8 s single, k*1.4 s double.",
+   "source": [
+    "ASSUMPTION (arithmetic from the regen constants)"
+   ],
+   "confidence": "medium"
+  }
+ ],
+ "sources": {
+  "NS24": {
+   "title": "Not Satoshi, 24 PROVEN Rules",
+   "date": "2026-09-26",
+   "kind": "yt",
+   "read": "2026-11-25 (earlier round)"
+  },
+  "NS_UL": {
+   "title": "Not Satoshi, How To ACTUALLY Beat Overleveled Players",
+   "date": "~2025-10",
+   "kind": "yt",
+   "read": "2026-11-25 (round 2)"
+  },
+  "NS_NEVER": {
+   "title": "Not Satoshi, Secret to never lose",
+   "date": "2025-10-17",
+   "kind": "yt",
+   "read": "2026-11-25 (round 5)"
+  },
+  "NS_ONLY": {
+   "title": "Not Satoshi, The ONLY Clash Royale Video YOU NEED in 2026",
+   "date": "2025-12-10",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "NS_21": {
+   "title": "Not Satoshi, 21 Unwritten Rules",
+   "date": "2025-12-28",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "SWEEP_GIANT": {
+   "title": "Sweep, Learn Giant In Under 13 Minutes",
+   "date": "~2025-late",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "OJ_SWEEP": {
+   "title": "Orange Juice and Sweep, Pro Player Coaches Me (Beatdown)",
+   "date": "~2025-late",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "IAN_COUNT": {
+   "title": "Ian77, How to COUNT Elixir (2024)",
+   "date": "2024",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "IAN_ECG": {
+   "title": "Ian77, 44 Games in a Row Electro Giant",
+   "date": "2026-11-21",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "IAN_DEF": {
+   "title": "Ian77, Most DEFENSIVE Deck",
+   "date": "2026-11-23",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "IAN_SINGLE": {
+   "title": "Ian77, This Deck Wins Games in SINGLE Elixir Itself (video id rBEsH8e1wPM; keyword-filtered transcript, not read in full)",
+   "date": "~2026-10",
+   "kind": "yt",
+   "read": "2026-11-26"
+  },
+  "SNAX": {
+   "title": "Snax, How to ACTUALLY Count Elixir like a Pro",
+   "date": "~2025-12",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "FUEGO": {
+   "title": "Fuego, Master ELIXIR Counting in 2026 (video id iz9OF3gLLg0; first 17 of ~25 min read)",
+   "date": "~2026-07",
+   "kind": "yt",
+   "read": "2026-11-26"
+  },
+  "ABDOD_HC": {
+   "title": "Abdod, How to BEAT Hard Counters (video id qYlv5vZMQbQ; first 11:40 read)",
+   "date": "~2025",
+   "kind": "yt",
+   "read": "2026-11-26"
+  },
+  "BAILEY": {
+   "title": "Bailey OP, How To Effectively Punish (video id -vsL9X9M5sw; about 8 years old, old meta, concept only)",
+   "date": "~2018",
+   "kind": "yt",
+   "read": "2026-11-26"
+  },
+  "HYPO_TRIOS": {
+   "title": "Hypo Gaming, How to COUNTER the Most Popular Pushes (2026) (video id mdw_pysz77Q)",
+   "date": "~2026-08",
+   "kind": "yt",
+   "read": "2026-11-26"
+  },
+  "HYPO22": {
+   "title": "Hypo Gaming, Properly Counter All 22 Win Conditions",
+   "date": "~2026-11",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "HYPO50": {
+   "title": "Hypo Gaming, 50 Clash Royale Tips",
+   "date": "2026-09-08",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "BD_WC": {
+   "title": "BrainDead, How To (Properly) Use Every Win Condition",
+   "date": "~2026-01",
+   "kind": "yt",
+   "read": "2026-11-25 (first 23:48)"
+  },
+  "BD13": {
+   "title": "BrainDead, 13 Things You're Doing Wrong",
+   "date": "2024-08-30",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "BOWLER": {
+   "title": "Bowler Explains, Defend Against Every Win Condition",
+   "date": "2026-01-18",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "BD100": {
+   "title": "BrainDead, 100 Tips",
+   "date": "~2025-10",
+   "kind": "yt",
+   "read": "2026-11-25 (first 21:15)"
+  },
+  "VLAKX_ARENAS": {
+   "title": "Vlakx, How Long Does It Take to Beat EVERY Arena",
+   "date": "2026-11-20",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "VLAKX_STRAT": {
+   "title": "Vlakx, How to COUNTER Every Deck Strategy",
+   "date": "2026-04-14",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "VLAKX_5": {
+   "title": "Vlakx, 5 PRO Tips for Every Deck Strategy",
+   "date": "2025-09-27",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "INNV8": {
+   "title": "Innvader, 8 MUST KNOW Tips",
+   "date": "2025-10-04",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "INNV_ANY": {
+   "title": "Innvader, 8 tips to beat any player",
+   "date": "2025-05-30",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "MIYAGI": {
+   "title": "MiyagiCR, Why 97% of Players Get 1x Elixir Wrong",
+   "date": "2026-10-09",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "SLEEPY": {
+   "title": "Sleepy, How to Defend MEGA KNIGHT",
+   "date": "~2025-late",
+   "kind": "yt",
+   "read": "2026-11-25"
+  },
+  "TC_BEATDOWN": {
+   "title": "TrophyCoach, How to counter beatdown decks",
+   "date": "undated (fetched 2026-11-26)",
+   "kind": "web",
+   "url": "https://trophycoach.com/guides/how-to-counter-beatdown-decks"
+  },
+  "TC_XBOW": {
+   "title": "TrophyCoach, How to counter X-Bow deck",
+   "date": "undated (fetched 2026-11-26)",
+   "kind": "web",
+   "url": "https://trophycoach.com/guides/how-to-counter-xbow-deck"
+  },
+  "TC_GLOSS": {
+   "title": "TrophyCoach, Clash Royale glossary",
+   "date": "undated (fetched 2026-11-26)",
+   "kind": "web",
+   "url": "https://trophycoach.com/guides/clash-royale-glossary"
+  },
+  "GPM": {
+   "title": "Gaming ProMax, Clash Royale Elixir Management Guide 2026 (partly wrong on overtime, see conflicts)",
+   "date": "2026-08-02",
+   "kind": "web",
+   "url": "https://gamingpromax.com/clash-royale-elixir-management/"
+  },
+  "SUPERCELL": {
+   "title": "Supercell support, 1v1 Battle / Elixir (page returned 403; only the search-result snippet was seen)",
+   "date": "current",
+   "kind": "web",
+   "url": "https://support.clashroyale.com/hc/en-us/articles/49484936933403-Elixir"
+  },
+  "SPORTSKEEDA": {
+   "title": "Sportskeeda counter/beatdown guides (pages returned 405; only search-result snippets seen)",
+   "date": "undated",
+   "kind": "web"
+  },
+  "OWN_PLAY": {
+   "title": "Our own recorded winning games (notes/playbook.md): support lands 1.5 to 3 s after the tank",
+   "date": "2026-11-25",
+   "kind": "measurement"
+  },
+  "REPO": {
+   "title": "Constants already in advise.py (derived by earlier agents from the sources above)",
+   "date": "2026-11-25",
+   "kind": "repo"
+  },
+  "ASSUMPTION": {
+   "title": "Labelled assumption, no source gives the number; needs live testing",
+   "date": "2026-11-26",
+   "kind": "assumption"
+  }
+ },
+ "rules": [
+  {
+   "id": "giant_not_before_info",
+   "kind": "hold",
+   "priority": 99,
+   "action": "hold",
+   "when": {
+    "match_time_max_s": 45,
+    "opp_plays_seen_max": 1
+   },
+   "do": [],
+   "reason": "First 45 s are for information: no Giant before two enemy plays; cheap card or nothing.",
+   "source": [
+    {
+     "id": "INNV_ANY",
+     "ref": "1:30"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "4:21,19:23"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": ""
+    },
+    {
+     "id": "BD_WC",
+     "ref": "6:09-7:17"
+    },
+    {
+     "id": "REPO",
+     "ref": "EARLY_INFO_S"
+    }
+   ],
+   "confidence": "high",
+   "note": "Our match starts with 5 elixir (cards.json), so 'both at 10' reset arrives about 14 s in."
+  },
+  {
+   "id": "no_push_low_own_elixir",
+   "kind": "hold",
+   "priority": 98,
+   "action": "hold",
+   "when": {
+    "our_elixir_max": 3,
+    "stage": [
+     "after_defence",
+     "idle"
+    ]
+   },
+   "do": [],
+   "reason": "Below about 4 elixir keep defending; a push that cannot be supported is wasted.",
+   "source": [
+    {
+     "id": "VLAKX_5",
+     "ref": "9:32"
+    },
+    {
+     "id": "GPM",
+     "ref": "keep 2 to 4 in reserve"
+    },
+    {
+     "id": "BD_WC",
+     "ref": "0:48-1:29"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "no_push_when_key_counter_in_cycle",
+   "kind": "hold",
+   "priority": 97,
+   "action": "cycle",
+   "when": {
+    "opp_counter_in_cycle": true,
+    "hand_has": [
+     "Giant"
+    ]
+   },
+   "do": [
+    {
+     "card_any": [
+      "Skeletons",
+      "Spear Goblins",
+      "Knight"
+     ],
+     "role": "cycle",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Their tank killer or building is back in hand: do not send the Giant; cycle cheap until it is played, then go (it is 4 other plays away).",
+   "source": [
+    {
+     "id": "OJ_SWEEP",
+     "ref": "25:51"
+    },
+    {
+     "id": "VLAKX_ARENAS",
+     "ref": "6:21"
+    },
+    {
+     "id": "IAN_COUNT",
+     "ref": "5:19-6:09"
+    },
+    {
+     "id": "MIYAGI",
+     "ref": "3:35-4:31"
+    },
+    {
+     "id": "NS_NEVER",
+     "ref": "3:33"
+    },
+    {
+     "id": "FUEGO",
+     "ref": "9:02"
+    }
+   ],
+   "confidence": "high",
+   "note": "Needs opponent card tracking; the recorder cannot do it yet, the advisor may treat 'unknown' as risky."
+  },
+  {
+   "id": "no_push_opp_full_no_survivor",
+   "kind": "hold",
+   "priority": 96,
+   "action": "cycle",
+   "when": {
+    "survivor": [
+     "none"
+    ],
+    "opp_elixir_min": 7,
+    "our_elixir_max": 9
+   },
+   "do": [
+    {
+     "card_any": [
+      "Spear Goblins",
+      "Knight"
+     ],
+     "role": "cycle",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "They are at 7+ and nothing of ours survived: a push meets a full defence. Defend/cycle and wait for their commit.",
+   "source": [
+    {
+     "id": "INNV8",
+     "ref": "4:37 (check what is in their hand)"
+    },
+    {
+     "id": "NS_UL",
+     "ref": "8:34-9:14"
+    },
+    {
+     "id": "VLAKX_ARENAS",
+     "ref": "8:03-8:22"
+    },
+    {
+     "id": "FUEGO",
+     "ref": "0:45-0:52 (if they do not play they are high)"
+    }
+   ],
+   "confidence": "medium",
+   "note": "Conflict with BD100 4:05 / NS_NEVER 1:35 (do not leak at 10): cycle a cheap card, do not sit."
+  },
+  {
+   "id": "survivor_but_opp_has_elixir_hold",
+   "kind": "hold",
+   "priority": 95,
+   "action": "hold",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "any"
+    ],
+    "opp_elixir_min": 6
+   },
+   "do": [],
+   "reason": "A survivor alone is free pressure, but adding cards into a lane they can still answer for less feeds them the trade.",
+   "source": [
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "4:23,10:06"
+    },
+    {
+     "id": "NS_UL",
+     "ref": "11:49"
+    },
+    {
+     "id": "SLEEPY",
+     "ref": "3:02"
+    },
+    {
+     "id": "VLAKX_ARENAS",
+     "ref": "8:03"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "survivor_weak_ignore",
+   "kind": "hold",
+   "priority": 94,
+   "action": "hold",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "any"
+    ],
+    "survivor_hp_max": 0.3
+   },
+   "do": [],
+   "reason": "A survivor under about 30 percent health is not a push; do not spend a late card on it. Let the tower tank, keep elixir.",
+   "source": [
+    {
+     "id": "INNV8",
+     "ref": "3:35-4:37"
+    },
+    {
+     "id": "NS_ONLY",
+     "ref": ""
+    },
+    {
+     "id": "REPO",
+     "ref": "FINISHED_HP"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "go_right_after_key_counter_played",
+   "kind": "punish",
+   "priority": 93,
+   "action": "play",
+   "when": {
+    "opp_key_counter_just_played": true,
+    "opp_other_plays_since_key_max": 3,
+    "our_elixir_min": 7
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "lane_where_counter_was_used",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    },
+    {
+     "card_any": [
+      "Musketeer",
+      "Mini P.E.K.K.A",
+      "Archers"
+     ],
+     "lane": "same_as_previous_step",
+     "place": "behind_previous",
+     "behind_tiles": 1.5,
+     "delay_s": 2.0
+    }
+   ],
+   "reason": "The counter returns after four other plays (three with a champion on the field): attack inside that window, even into the lane where it was used.",
+   "source": [
+    {
+     "id": "IAN_COUNT",
+     "ref": "5:19-6:09"
+    },
+    {
+     "id": "NS_NEVER",
+     "ref": "3:33"
+    },
+    {
+     "id": "FUEGO",
+     "ref": "10:52 (no cannon in cycle: just Giant the bridge)"
+    },
+    {
+     "id": "MIYAGI",
+     "ref": "3:35"
+    }
+   ],
+   "confidence": "medium",
+   "requires_cards": [
+    "Giant"
+   ]
+  },
+  {
+   "id": "arrows_on_swarm_defender_now",
+   "kind": "spell",
+   "priority": 92,
+   "action": "play",
+   "when": {
+    "stage": [
+     "push_in_progress"
+    ],
+    "enemy_swarm_near_our_tank": true,
+    "hand_has": [
+     "Arrows"
+    ],
+    "our_elixir_min": 3
+   },
+   "do": [
+    {
+     "card": "Arrows",
+     "target": "swarm_centroid",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A swarm dropped on the tank must be hit promptly, not after it has killed the tank; Arrows fast and wide.",
+   "source": [
+    {
+     "id": "BD_WC",
+     "ref": "10:34"
+    },
+    {
+     "id": "HYPO22",
+     "ref": "17:49-18:13"
+    },
+    {
+     "id": "ABDOD_HC",
+     "ref": ""
+    },
+    {
+     "id": "REPO",
+     "ref": "v2 Arrows"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "arrows_finish_low_tower",
+   "kind": "spell",
+   "priority": 91,
+   "action": "play",
+   "when": {
+    "enemy_tower_hp_max": 0.08,
+    "hand_has": [
+     "Arrows"
+    ],
+    "our_elixir_min": 3
+   },
+   "do": [
+    {
+     "card": "Arrows",
+     "target": "enemy_princess_tower",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A spell can be the win condition on a tower this low.",
+   "source": [
+    {
+     "id": "NS24",
+     "ref": "rule 21"
+    },
+    {
+     "id": "GPM",
+     "ref": "hold a small spell to finish"
+    },
+    {
+     "id": "ABDOD_HC",
+     "ref": "2:19 (cycle small spell on tower)"
+    },
+    {
+     "id": "REPO",
+     "ref": "TOWER_FINISH_HP"
+    }
+   ],
+   "confidence": "medium",
+   "note": "0.08 is the repo constant, not a sourced number; Fireball finishing threshold is NOT given by any source."
+  },
+  {
+   "id": "no_stack_into_mega_knight",
+   "kind": "hold",
+   "priority": 89,
+   "action": "play",
+   "when": {
+    "opp_card_known": [
+     "Mega Knight"
+    ],
+    "opp_counter_in_cycle": true
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "role": "win_condition_alone",
+     "lane": "lower_enemy_tower",
+     "place": "back",
+     "tiles_below_river": 11.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Against a Mega Knight in cycle do not stack Giant+support+Mini P.E.K.K.A in one clump; send the win condition alone to waste the Mega Knight, or defend.",
+   "source": [
+    {
+     "id": "SLEEPY",
+     "ref": "3:02-3:38"
+    },
+    {
+     "id": "TC_BEATDOWN",
+     "ref": "Mega Knight 7"
+    }
+   ],
+   "confidence": "low",
+   "note": "Single small source."
+  },
+  {
+   "id": "survivor_knight_add_musketeer",
+   "kind": "counter_push",
+   "priority": 88,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "Knight"
+    ],
+    "survivor_hp_min": 0.5,
+    "survivor_near_bridge": true,
+    "opp_elixir_max": 5,
+    "our_elixir_min": 6,
+    "hand_has": [
+     "Musketeer"
+    ]
+   },
+   "do": [
+    {
+     "card": "Musketeer",
+     "lane": "survivor",
+     "place": "behind_survivor",
+     "behind_tiles": 2.0,
+     "stagger_tiles": 1.6,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A 3-elixir defence becomes a 6-elixir push: support goes behind the survivor, offset about 1.6 tiles so one spell cannot hit both.",
+   "source": [
+    {
+     "id": "NS_NEVER",
+     "ref": "6:03"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "27:54"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "27:54"
+    },
+    {
+     "id": "HYPO22",
+     "ref": ""
+    },
+    {
+     "id": "GPM",
+     "ref": ""
+    },
+    {
+     "id": "TC_GLOSS",
+     "ref": "Musketeer as the foundation of the counterpush"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "survivor_minipekka_add_ranged",
+   "kind": "counter_push",
+   "priority": 86,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "Mini P.E.K.K.A"
+    ],
+    "survivor_hp_min": 0.4,
+    "survivor_near_bridge": true,
+    "opp_elixir_max": 5,
+    "our_elixir_min": 6
+   },
+   "do": [
+    {
+     "card_any": [
+      "Musketeer",
+      "Archers",
+      "Knight"
+     ],
+     "lane": "survivor",
+     "place": "behind_survivor",
+     "behind_tiles": 2.0,
+     "stagger_tiles": 1.6,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Mini P.E.K.K.A hits hard but dies to swarms: a ranged or tank support keeps it alive and adds a second threat.",
+   "source": [
+    {
+     "id": "TC_XBOW",
+     "ref": "Mini P.E.K.K.A survivor + one support"
+    },
+    {
+     "id": "HYPO22",
+     "ref": "Giant section"
+    },
+    {
+     "id": "REPO",
+     "ref": "SURVIVOR_SUPPORT"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "punish_golem_class_giant_opposite",
+   "kind": "punish",
+   "priority": 85,
+   "action": "play",
+   "when": {
+    "stage": [
+     "idle",
+     "after_defence"
+    ],
+    "opp_last_play_cost_min": 7,
+    "opp_last_play_lane": "back",
+    "opp_elixir_max": 2,
+    "our_elixir_min": 9,
+    "hand_has": [
+     "Giant"
+    ],
+    "opp_building_in_lane": false,
+    "match_time_min_s": 45
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "opposite_of_opp_play",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    },
+    {
+     "card_any": [
+      "Musketeer",
+      "Mini P.E.K.K.A",
+      "Knight"
+     ],
+     "lane": "same_as_previous_step",
+     "place": "behind_previous",
+     "behind_tiles": 1.5,
+     "delay_s": 2.0
+    }
+   ],
+   "reason": "Golem/Lava/Mega Knight/P.E.K.K.A in the back leaves them 2 to 3 elixir: even a full push cannot be answered. Giant only with support to follow.",
+   "source": [
+    {
+     "id": "BAILEY",
+     "ref": "2:28-2:50 (7 to 9 elixir all-in into the other lane when they have 2 to 3)"
+    },
+    {
+     "id": "BD_WC",
+     "ref": "5:44-7:17,13:50"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "1:02-1:10,5:00-5:17,8:50"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "4:31,14:10"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "7:38"
+    },
+    {
+     "id": "NS_ONLY",
+     "ref": ""
+    }
+   ],
+   "confidence": "medium",
+   "note": "Conflict: NS_UL 11:49 and Sweep say keep pushes small; resolved by the overspend condition (opp <= 2)."
+  },
+  {
+   "id": "survivor_ranged_add_giant",
+   "kind": "counter_push",
+   "priority": 84,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "Musketeer",
+     "Archers"
+    ],
+    "survivor_near_bridge": false,
+    "opp_elixir_max": 4,
+    "our_elixir_min": 8,
+    "hand_has": [
+     "Giant"
+    ],
+    "opp_building_in_lane": false
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "survivor",
+     "place": "bridge",
+     "tiles_below_river": 2.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A surviving Musketeer/Archers behind your tower is the support: put the Giant in front of it so it tanks while she shoots.",
+   "source": [
+    {
+     "id": "BD_WC",
+     "ref": "10:10-10:34 (Giant + Musketeer)"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "5:26"
+    },
+    {
+     "id": "REPO",
+     "ref": "v4 counter-push"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "survivor_melee_giant_behind",
+   "kind": "counter_push",
+   "priority": 83,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "Knight",
+     "Mini P.E.K.K.A"
+    ],
+    "survivor_hp_min": 0.5,
+    "survivor_near_bridge": true,
+    "opp_elixir_max": 3,
+    "our_elixir_min": 8,
+    "hand_has": [
+     "Giant"
+    ],
+    "opp_building_in_lane": false,
+    "opp_counter_in_cycle": false
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "survivor",
+     "place": "behind_survivor",
+     "behind_tiles": 1.0,
+     "delay_s": 0.0
+    },
+    {
+     "card_any": [
+      "Musketeer",
+      "Archers",
+      "Spear Goblins"
+     ],
+     "lane": "survivor",
+     "place": "behind_previous",
+     "behind_tiles": 1.5,
+     "delay_s": 2.0
+    }
+   ],
+   "reason": "Survivor already at the bridge, they are nearly empty and cannot pressure back: now the Giant is worth it (Giant plus a second strong troop is the deck's best offence).",
+   "source": [
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "5:26,12:12"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "12:46-13:39"
+    },
+    {
+     "id": "INNV8",
+     "ref": "8:32 (time the Giant when they cannot pressure back)"
+    },
+    {
+     "id": "IAN_ECG",
+     "ref": "5:05,6:03"
+    }
+   ],
+   "confidence": "medium",
+   "note": "Giant moves slower than a Knight: place it directly behind or the Knight arrives alone (BD100 8:58 about speed mismatch)."
+  },
+  {
+   "id": "punish_big_back_cheap_opposite",
+   "kind": "punish",
+   "priority": 82,
+   "action": "play",
+   "when": {
+    "stage": [
+     "idle",
+     "after_defence"
+    ],
+    "opp_last_play_cost_min": 4,
+    "opp_last_play_lane": "back",
+    "opp_elixir_max": 3,
+    "our_elixir_min": 5,
+    "opp_play_age_max_s": 4
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Minions"
+     ],
+     "lane": "opposite_of_opp_play",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "They spent 4+ in the back and are at 3 or less: one cheap fast card in the other lane forces a defend-or-build choice. Not spending everything is the point.",
+   "source": [
+    {
+     "id": "NS_ONLY",
+     "ref": "Dec 2025 tank in back -> opposite lane"
+    },
+    {
+     "id": "NS24",
+     "ref": "rule 14"
+    },
+    {
+     "id": "BD100",
+     "ref": "13:51-14:21"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "5:01"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "8:00"
+    },
+    {
+     "id": "BAILEY",
+     "ref": "2:20-2:50"
+    },
+    {
+     "id": "IAN_ECG",
+     "ref": "0:00,3:00"
+    },
+    {
+     "id": "MIYAGI",
+     "ref": "2:06-3:35"
+    },
+    {
+     "id": "TC_BEATDOWN",
+     "ref": ""
+    },
+    {
+     "id": "GPM",
+     "ref": ""
+    }
+   ],
+   "confidence": "high",
+   "note": "Eight or more independent sources; the 4 s reaction window is Vlakx 5:01 (his cheap-card-at-10-elixir case) and the repo constant."
+  },
+  {
+   "id": "survivor_building_in_lane_switch",
+   "kind": "counter_push",
+   "priority": 82,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "opp_building_in_lane": true,
+    "opp_elixir_max": 5,
+    "our_elixir_min": 6
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Minions"
+     ],
+     "lane": "opposite_of_defence",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A living Cannon/Tesla/Inferno in the survivor's lane eats the counter-push: leave the survivor, apply cheap pressure on the other side.",
+   "source": [
+    {
+     "id": "BD_WC",
+     "ref": "10:55-11:19"
+    },
+    {
+     "id": "HYPO22",
+     "ref": ""
+    },
+    {
+     "id": "ABDOD_HC",
+     "ref": "7:54 (force the building out, then go before it returns)"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "9:03"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "punish_giant_class_cheap_only",
+   "kind": "punish",
+   "priority": 80,
+   "action": "play",
+   "when": {
+    "stage": [
+     "idle",
+     "after_defence"
+    ],
+    "opp_last_play_cost_min": 5,
+    "opp_last_play_cost_max": 6,
+    "opp_elixir_max": 5,
+    "our_elixir_min": 6
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Minions"
+     ],
+     "lane": "opposite_of_opp_play",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A 5-cost tank leaves them about 5, enough to defend one card: cheap chip only, no Giant (it is a trade, not a punish).",
+   "source": [
+    {
+     "id": "TC_BEATDOWN",
+     "ref": "Giant leaves 5"
+    },
+    {
+     "id": "NS_UL",
+     "ref": "11:49-12:19"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "tank_then_support_delay",
+   "kind": "tank_support",
+   "priority": 80,
+   "action": "play",
+   "when": {
+    "stage": [
+     "push_in_progress"
+    ],
+    "our_tank_placed_age_min_s": 1.5
+   },
+   "do": [
+    {
+     "card_any": [
+      "Spear Goblins",
+      "Archers",
+      "Musketeer"
+     ],
+     "lane": "same_as_tank",
+     "place": "behind_tank",
+     "behind_tiles": 1.5,
+     "delay_s": 2.0,
+     "note": "1.5 to 3 s after the tank"
+    }
+   ],
+   "reason": "Support lands 1.5 to 3 s after the tank, directly behind it; a faster card placed one tile to the side passes the tank.",
+   "source": [
+    {
+     "id": "OWN_PLAY",
+     "ref": "playbook: winning games"
+    },
+    {
+     "id": "BD100",
+     "ref": "8:58-9:17"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "5:26"
+    },
+    {
+     "id": "OJ_SWEEP",
+     "ref": "21:34,36:46"
+    },
+    {
+     "id": "SPORTSKEEDA",
+     "ref": "rush opposite lane when tank is placed"
+    }
+   ],
+   "confidence": "medium",
+   "note": "No source states a river-crossing trigger; delay is measured from our own wins, support after the tank crosses the river is NOT sourced."
+  },
+  {
+   "id": "giant_back_default_not_bridge",
+   "kind": "tank_support",
+   "priority": 78,
+   "action": "play",
+   "when": {
+    "stage": [
+     "idle"
+    ],
+    "hand_has": [
+     "Giant"
+    ],
+    "our_elixir_min": 10,
+    "opp_elixir_min": 4,
+    "survivor": [
+     "none"
+    ]
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "lower_enemy_tower",
+     "place": "back",
+     "tiles_below_river": 11.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "With nothing to punish, the Giant goes in the back (behind the king line) to build a push; at the bridge after every defence is Sweep's number-one mistake.",
+   "source": [
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "0:00-0:15,8:24,12:03"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "9:32"
+    },
+    {
+     "id": "BD_WC",
+     "ref": "0:48-1:29"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "hold_arrows_while_giant_pushes",
+   "kind": "reserve",
+   "priority": 75,
+   "action": "reserve",
+   "when": {
+    "stage": [
+     "push_in_progress"
+    ],
+    "hand_has": [
+     "Arrows"
+    ]
+   },
+   "do": [
+    {
+     "card": "Arrows",
+     "reserve_elixir": 3
+    }
+   ],
+   "reason": "Skeleton Army/Goblin Gang on the Giant is the usual answer: keep 3 elixir and Arrows in hand while the tank is alive.",
+   "source": [
+    {
+     "id": "BD_WC",
+     "ref": "10:34-10:47"
+    },
+    {
+     "id": "HYPO22",
+     "ref": ""
+    },
+    {
+     "id": "INNV8",
+     "ref": "1:01-2:08"
+    },
+    {
+     "id": "BOWLER",
+     "ref": "Jan 2026"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "two_pushes_failed_change_lane",
+   "kind": "lane",
+   "priority": 74,
+   "action": "play",
+   "when": {
+    "failed_pushes_same_lane_min": 2
+   },
+   "do": [
+    {
+     "card": "any_push",
+     "lane": "other_than_last_push",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Change the push after two failures; do not feed the same answer a third time.",
+   "source": [
+    {
+     "id": "INNV_ANY",
+     "ref": "7:32"
+    },
+    {
+     "id": "VLAKX_ARENAS",
+     "ref": "4:00 (ask whether you can force the counter out first)"
+    },
+    {
+     "id": "ABDOD_HC",
+     "ref": "7:14"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "single_elixir_no_survivor_wait_for_double",
+   "kind": "hold",
+   "priority": 72,
+   "action": "cycle",
+   "when": {
+    "phase": [
+     "single"
+    ],
+    "survivor": [
+     "none"
+    ],
+    "our_elixir_max": 8,
+    "opp_elixir_min": 3,
+    "match_time_max_s": 118
+   },
+   "do": [
+    {
+     "card_any": [
+      "Spear Goblins",
+      "Knight",
+      "Skeletons"
+     ],
+     "role": "cycle_if_elixir_ge_9_5",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Single elixir: be reactive, build elixir in single, push big in double.",
+   "source": [
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "8:33-8:50"
+    },
+    {
+     "id": "IAN_COUNT",
+     "ref": "3:57"
+    },
+    {
+     "id": "IAN_ECG",
+     "ref": "0:00"
+    },
+    {
+     "id": "IAN_DEF",
+     "ref": "22:00-23:05"
+    }
+   ],
+   "confidence": "medium",
+   "note": "Counter-view: IAN_SINGLE 0:22-0:40 says single elixir is the BEST time to punish (opponent nervous, overspends) for a bridge-spam deck. Punish rules above still fire; this rule is only for neutral boards."
+  },
+  {
+   "id": "punish_after_cheap_defence_swap_lane",
+   "kind": "punish",
+   "priority": 70,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "defence_cost_max_vs_push": -2,
+    "opp_elixir_max": 4,
+    "our_elixir_min": 6,
+    "survivor": [
+     "none"
+    ]
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Musketeer",
+      "Archers",
+      "Minions"
+     ],
+     "lane": "opposite_of_defence",
+     "place": "bridge",
+     "tiles_below_river": 2.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "We defended for 2+ less than they pushed and nothing survived: bank the lead as small opposite-lane pressure.",
+   "source": [
+    {
+     "id": "NS24",
+     "ref": "rule 3"
+    },
+    {
+     "id": "NS_21",
+     "ref": ""
+    },
+    {
+     "id": "INNV_ANY",
+     "ref": "3:06"
+    },
+    {
+     "id": "TC_GLOSS",
+     "ref": "+2 per minute accumulates"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "bridge_spam_defend_cheap_then_punish_other_lane",
+   "kind": "counter_push",
+   "priority": 66,
+   "action": "play",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "opp_style": "bridge_spam",
+    "opp_elixir_max": 4,
+    "our_elixir_min": 6
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Minions",
+      "Spear Goblins"
+     ],
+     "lane": "opposite_of_defence",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Against bridge spam: air troops help, defend cheaply, then punish an over-commit in the other lane; patience gives a small elixir lead first.",
+   "source": [
+    {
+     "id": "VLAKX_STRAT",
+     "ref": "Apr 2026"
+    },
+    {
+     "id": "TC_GLOSS",
+     "ref": "Bridge Spam"
+    },
+    {
+     "id": "IAN_SINGLE",
+     "ref": "9:05"
+    },
+    {
+     "id": "SPORTSKEEDA",
+     "ref": ""
+    },
+    {
+     "id": "BOWLER",
+     "ref": "Jan 2026"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "split_lane_small_fast_card",
+   "kind": "counter_push",
+   "priority": 65,
+   "action": "play",
+   "when": {
+    "stage": [
+     "push_in_progress"
+    ],
+    "our_elixir_min": 5,
+    "hand_has_any": [
+     "Spear Goblins",
+     "Knight",
+     "Minions"
+    ]
+   },
+   "do": [
+    {
+     "card_any": [
+      "Spear Goblins",
+      "Knight",
+      "Minions"
+     ],
+     "lane": "opposite_of_push",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 1.0
+    }
+   ],
+   "reason": "When the push is at the bridge, send something small and quick in the other lane so their defence loses focus; do not dump 7 elixir there.",
+   "source": [
+    {
+     "id": "BD100",
+     "ref": "4:42-5:15"
+    },
+    {
+     "id": "VLAKX_ARENAS",
+     "ref": "12:50"
+    },
+    {
+     "id": "NS24",
+     "ref": "rule 14"
+    },
+    {
+     "id": "MIYAGI",
+     "ref": "2:38-3:03"
+    },
+    {
+     "id": "IAN_ECG",
+     "ref": "18:07"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "fireball_wait_for_second_target",
+   "kind": "spell",
+   "priority": 60,
+   "action": "play",
+   "when": {
+    "stage": [
+     "push_in_progress"
+    ],
+    "hand_has": [
+     "Fireball"
+    ],
+    "enemy_ranged_defender_near_tower": true
+   },
+   "do": [
+    {
+     "card": "Fireball",
+     "target": "defender_cluster_near_tower",
+     "delay_s": 0.0,
+     "note": "fire when a second troop steps into the radius or the target is about to leave it"
+    }
+   ],
+   "reason": "Spells on the defenders protecting the tower, not on the first troop that appears; a second troop often steps into the radius.",
+   "source": [
+    {
+     "id": "BD100",
+     "ref": "14:54-15:26"
+    },
+    {
+     "id": "BD13",
+     "ref": "2024"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": "1:42"
+    },
+    {
+     "id": "IAN_DEF",
+     "ref": "3:03,17:03"
+    }
+   ],
+   "confidence": "medium",
+   "requires_cards": [
+    "Fireball"
+   ]
+  },
+  {
+   "id": "underlevelled_prefer_chip_over_full_push",
+   "kind": "hold",
+   "priority": 60,
+   "action": "play",
+   "when": {
+    "opp_card_levels_higher": true,
+    "survivor": [
+     "none"
+    ],
+    "hand_has": [
+     "Giant"
+    ]
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Minions"
+     ],
+     "lane": "opposite_of_last_push",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A low-level Giant melts into a high-level Mini P.E.K.K.A or building: prefer cheap chip plus counter-push and extend to double elixir.",
+   "source": [
+    {
+     "id": "NS_UL",
+     "ref": "7:47-8:10,10:23-11:31"
+    }
+   ],
+   "confidence": "low",
+   "note": "Single source; applies to our 11-card low-level account."
+  },
+  {
+   "id": "double_never_sit_at_cap",
+   "kind": "phase",
+   "priority": 56,
+   "action": "play",
+   "when": {
+    "phase": [
+     "double",
+     "overtime"
+    ],
+    "our_elixir_min": 9.5
+   },
+   "do": [
+    {
+     "card_any": [
+      "Spear Goblins",
+      "Knight",
+      "Archers"
+     ],
+     "role": "cheapest_useful",
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Leaking costs twice as much in double and 3x in triple; always play the next useful card.",
+   "source": [
+    {
+     "id": "GPM",
+     "ref": "never cap at 10"
+    },
+    {
+     "id": "NS_NEVER",
+     "ref": "1:35"
+    },
+    {
+     "id": "BD100",
+     "ref": "4:05"
+    },
+    {
+     "id": "OWN_PLAY",
+     "ref": "playbook rule 6"
+    }
+   ],
+   "confidence": "high",
+   "note": "Conflict with NS_UL 8:34 (let it max out); resolved: only in the first 30 to 60 s."
+  },
+  {
+   "id": "double_elixir_lower_threshold",
+   "kind": "phase",
+   "priority": 55,
+   "action": "play",
+   "when": {
+    "phase": [
+     "double",
+     "overtime"
+    ],
+    "hand_has": [
+     "Giant"
+    ],
+    "our_elixir_min": 8,
+    "opp_elixir_max": 6
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "per_lane_rules",
+     "place": "back",
+     "tiles_below_river": 11.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Double elixir halves recovery time: pushes that were too costly in single (Giant at 9) can start at 8.",
+   "source": [
+    {
+     "id": "GPM",
+     "ref": "double adjustments"
+    },
+    {
+     "id": "NS24",
+     "ref": "rule 18"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": ""
+    },
+    {
+     "id": "REPO",
+     "ref": "PUSH_ELIXIR_DOUBLE"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "overtime_alternate_small_pushes",
+   "kind": "phase",
+   "priority": 54,
+   "action": "play",
+   "when": {
+    "phase": [
+     "overtime"
+    ],
+    "survivor": [
+     "any"
+    ]
+   },
+   "do": [
+    {
+     "card_any": [
+      "Knight",
+      "Spear Goblins",
+      "Musketeer"
+     ],
+     "lane": "other_than_last_push",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "In overtime alternate lanes with small pushes, keep a small spell for the tower finish, keep spending so nothing leaks.",
+   "source": [
+    {
+     "id": "NS_NEVER",
+     "ref": "2:31"
+    },
+    {
+     "id": "GPM",
+     "ref": "overtime"
+    },
+    {
+     "id": "NS_UL",
+     "ref": "10:23-11:31"
+    }
+   ],
+   "confidence": "medium",
+   "note": "GPM claims overtime ends on first tower DAMAGE; widely stated rule is first tower DESTROYED. Treat the GPM claim as unverified."
+  },
+  {
+   "id": "behind_on_tower_one_double_push",
+   "kind": "phase",
+   "priority": 53,
+   "action": "play",
+   "when": {
+    "phase": [
+     "double",
+     "overtime"
+    ],
+    "our_tower_hp_behind": true,
+    "our_elixir_min": 9
+   },
+   "do": [
+    {
+     "card": "Giant",
+     "lane": "lower_enemy_tower",
+     "place": "back",
+     "tiles_below_river": 11.0,
+     "delay_s": 0.0
+    },
+    {
+     "card_any": [
+      "Musketeer",
+      "Mini P.E.K.K.A"
+     ],
+     "lane": "same_as_previous_step",
+     "place": "behind_previous",
+     "behind_tiles": 1.5,
+     "delay_s": 2.0
+    }
+   ],
+   "reason": "Behind on towers, one big double-elixir push can still win a beatdown game.",
+   "source": [
+    {
+     "id": "NS_21",
+     "ref": "Dec 2025"
+    }
+   ],
+   "confidence": "low",
+   "requires_cards": [
+    "Giant"
+   ]
+  },
+  {
+   "id": "lane_alternate_after_push",
+   "kind": "lane",
+   "priority": 52,
+   "action": "lane",
+   "when": {
+    "enemy_tower_hp_diff_max": 0.15,
+    "last_push_lane": [
+     "left",
+     "right"
+    ]
+   },
+   "do": [
+    {
+     "lane": "other_than_last_push"
+    }
+   ],
+   "reason": "Switch lane when going from full towers to full towers; do not attack where their answer already is. An uneven pair (one tower clearly lower) overrides this.",
+   "source": [
+    {
+     "id": "OJ_SWEEP",
+     "ref": "5:07"
+    },
+    {
+     "id": "IAN_ECG",
+     "ref": "14:02,25:01"
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "5:31"
+    },
+    {
+     "id": "NS_NEVER",
+     "ref": "2:31"
+    },
+    {
+     "id": "REPO",
+     "ref": "TIE_TOWER_DIFF"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "lane_opposite_when_nothing_survived",
+   "kind": "lane",
+   "priority": 51,
+   "action": "lane",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "none"
+    ]
+   },
+   "do": [
+    {
+     "lane": "opposite_of_defence"
+    }
+   ],
+   "reason": "Nothing survived: attack the lane they just emptied of answers (their elixir went into the other side).",
+   "source": [
+    {
+     "id": "NS_ONLY",
+     "ref": ""
+    },
+    {
+     "id": "VLAKX_5",
+     "ref": "5:31"
+    },
+    {
+     "id": "BD_WC",
+     "ref": "13:10-14:04"
+    },
+    {
+     "id": "SLEEPY",
+     "ref": "2:47-2:55"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "lane_survivor_lane_default",
+   "kind": "lane",
+   "priority": 50,
+   "action": "lane",
+   "when": {
+    "stage": [
+     "after_defence"
+    ],
+    "survivor": [
+     "any"
+    ],
+    "opp_building_in_lane": false
+   },
+   "do": [
+    {
+     "lane": "survivor"
+    }
+   ],
+   "reason": "Counter-push in the lane where the survivor is: it is already across or at the river.",
+   "source": [
+    {
+     "id": "NS_NEVER",
+     "ref": "6:03"
+    },
+    {
+     "id": "SWEEP_GIANT",
+     "ref": ""
+    },
+    {
+     "id": "HYPO22",
+     "ref": ""
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "defend_giant_with_survivor_mini_in_middle",
+   "kind": "defend_for_counter",
+   "priority": 45,
+   "action": "play",
+   "when": {
+    "stage": [
+     "defending"
+    ],
+    "enemy_types": [
+     "Giant"
+    ],
+    "hand_has": [
+     "Mini P.E.K.K.A"
+    ]
+   },
+   "do": [
+    {
+     "card": "Mini P.E.K.K.A",
+     "lane": "defence",
+     "place": "centre_pull",
+     "tiles_below_river": 4.0,
+     "delay_s": 0.0,
+     "note": "let the tower tank; Mini P.E.K.K.A survives to counter-push"
+    }
+   ],
+   "reason": "Save the tank killer for the tank; killing the Giant with the tower's help leaves a survivor and a free push.",
+   "source": [
+    {
+     "id": "HYPO22",
+     "ref": "0:16-1:14"
+    },
+    {
+     "id": "NS_ONLY",
+     "ref": ""
+    },
+    {
+     "id": "INNV8",
+     "ref": "1:01-2:08"
+    },
+    {
+     "id": "SPORTSKEEDA",
+     "ref": ""
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "defend_cheap_let_tower_tank",
+   "kind": "defend_for_counter",
+   "priority": 44,
+   "action": "hold",
+   "when": {
+    "stage": [
+     "defending"
+    ],
+    "attacker_hp_max": 0.5
+   },
+   "do": [],
+   "reason": "Add no extra support when the attackers are at half health or less: the tower plus the first card finish them; stay below their cost + 2.",
+   "source": [
+    {
+     "id": "INNV8",
+     "ref": "3:35-4:37"
+    },
+    {
+     "id": "NS24",
+     "ref": "rule 15"
+    },
+    {
+     "id": "TC_BEATDOWN",
+     "ref": "stopping 15 with 8 leaves 7 ahead"
+    },
+    {
+     "id": "REPO",
+     "ref": "DEFENSE_SLACK"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "lane_lower_tower_when_even_state",
+   "kind": "lane",
+   "priority": 40,
+   "action": "lane",
+   "when": {
+    "enemy_tower_hp_diff_min": 0.15
+   },
+   "do": [
+    {
+     "lane": "lower_enemy_tower"
+    }
+   ],
+   "reason": "Default: the lane whose enemy tower is lower; after the first princess falls keep pushing that lane to the king.",
+   "source": [
+    {
+     "id": "OWN_PLAY",
+     "ref": "playbook rules 2 and 7"
+    },
+    {
+     "id": "NS24",
+     "ref": "rule 10 (lowest tower is not always best: heuristic only)"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "hog_punish_when_opp_le3",
+   "kind": "punish",
+   "priority": 30,
+   "action": "play",
+   "when": {
+    "opp_elixir_max": 3,
+    "hand_has": [
+     "Hog Rider"
+    ]
+   },
+   "do": [
+    {
+     "card": "Hog Rider",
+     "lane": "opposite_of_opp_play",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "Hog the moment they are at 3 or less: half a tower versus nothing (his Inferno Tower example).",
+   "source": [
+    {
+     "id": "IAN_COUNT",
+     "ref": "3:27-3:49"
+    },
+    {
+     "id": "TC_BEATDOWN",
+     "ref": "4-elixir Hog/Ram vs Golem"
+    },
+    {
+     "id": "ABDOD_HC",
+     "ref": "3:33-4:21"
+    }
+   ],
+   "confidence": "medium",
+   "note": "Hog Rider is not in our deck.",
+   "requires_cards": [
+    "Hog Rider"
+   ]
+  },
+  {
+   "id": "xbow_placed_opposite_push",
+   "kind": "punish",
+   "priority": 29,
+   "action": "play",
+   "when": {
+    "opp_last_play_types": [
+     "X-Bow"
+    ],
+    "opp_elixir_max": 4
+   },
+   "do": [
+    {
+     "card_any": [
+      "Hog Rider",
+      "Battle Ram",
+      "Knight"
+     ],
+     "lane": "opposite_of_opp_play",
+     "place": "bridge",
+     "tiles_below_river": 1.0,
+     "delay_s": 0.0
+    }
+   ],
+   "reason": "A fresh 6-elixir X-Bow leaves them 4 or less: split them with the other bridge.",
+   "source": [
+    {
+     "id": "TC_XBOW",
+     "ref": ""
+    }
+   ],
+   "confidence": "medium",
+   "note": "Single web source, not in our deck."
+  }
+ ]
+}

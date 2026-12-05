@@ -1,0 +1,236 @@
+{
+ "_note": "How well THIS bot plays each card, measured from the logged matches (state/matches/*): writes data/bot_card_outcomes.json. Built by tools/bot_card_stats.py; read by clash_recorder/draft.py (term bot_outcome).",
+ "built": "2026-11-27 11:46:26",
+ "matches_used": 89,
+ "median_per_min": 6.76,
+ "params": {
+  "PRIOR_N": 10.0,
+  "CONF_N": 5.0,
+  "WR_GAIN": 3.0,
+  "RATE_GAIN": 0.5,
+  "ADJ_MIN": -1.5,
+  "ADJ_MAX": 1.0
+ },
+ "cards": {
+  "Archers": {
+   "matches": 74,
+   "plays": 291,
+   "hand_s": 1507.3,
+   "per_min": 11.58,
+   "wins": 34,
+   "losses": 27,
+   "win_rate_shrunk": 0.549,
+   "confidence": 0.94,
+   "adj": 0.5
+  },
+  "Arrows": {
+   "matches": 77,
+   "plays": 261,
+   "hand_s": 2175.8,
+   "per_min": 7.2,
+   "wins": 34,
+   "losses": 28,
+   "win_rate_shrunk": 0.542,
+   "confidence": 0.94,
+   "adj": 0.16
+  },
+  "Balloon": {
+   "matches": 1,
+   "plays": 5,
+   "hand_s": 0.0,
+   "per_min": null,
+   "wins": 0,
+   "losses": 1,
+   "win_rate_shrunk": 0.455,
+   "confidence": 0.17,
+   "adj": -0.02
+  },
+  "Bomb Tower": {
+   "matches": 1,
+   "plays": 1,
+   "hand_s": 0.0,
+   "per_min": null,
+   "wins": 0,
+   "losses": 1,
+   "win_rate_shrunk": 0.455,
+   "confidence": 0.17,
+   "adj": -0.02
+  },
+  "Electro Wizard": {
+   "matches": 2,
+   "plays": 9,
+   "hand_s": 32.0,
+   "per_min": 16.9,
+   "wins": 0,
+   "losses": 2,
+   "win_rate_shrunk": 0.417,
+   "confidence": 0.29,
+   "adj": -0.07
+  },
+  "Fireball": {
+   "matches": 13,
+   "plays": 14,
+   "hand_s": 198.9,
+   "per_min": 4.22,
+   "wins": 6,
+   "losses": 4,
+   "win_rate_shrunk": 0.55,
+   "confidence": 0.72,
+   "adj": -0.14
+  },
+  "Giant": {
+   "matches": 70,
+   "plays": 143,
+   "hand_s": 3127.0,
+   "per_min": 2.74,
+   "wins": 32,
+   "losses": 26,
+   "win_rate_shrunk": 0.544,
+   "confidence": 0.93,
+   "adj": -0.48
+  },
+  "Goblin Barrel": {
+   "matches": 1,
+   "plays": 1,
+   "hand_s": 0.0,
+   "per_min": null,
+   "wins": 0,
+   "losses": 0,
+   "win_rate_shrunk": 0.5,
+   "confidence": 0.17,
+   "adj": 0.0
+  },
+  "Goblin Cage": {
+   "matches": 35,
+   "plays": 28,
+   "hand_s": 3046.7,
+   "per_min": 0.55,
+   "wins": 16,
+   "losses": 12,
+   "win_rate_shrunk": 0.553,
+   "confidence": 0.88,
+   "adj": -0.74
+  },
+  "Ice Spirit": {
+   "matches": 1,
+   "plays": 5,
+   "hand_s": 25.0,
+   "per_min": 12.01,
+   "wins": 0,
+   "losses": 1,
+   "win_rate_shrunk": 0.455,
+   "confidence": 0.17,
+   "adj": -0.02
+  },
+  "Knight": {
+   "matches": 59,
+   "plays": 252,
+   "hand_s": 1289.5,
+   "per_min": 11.73,
+   "wins": 26,
+   "losses": 22,
+   "win_rate_shrunk": 0.534,
+   "confidence": 0.92,
+   "adj": 0.46
+  },
+  "Lightning": {
+   "matches": 1,
+   "plays": 0,
+   "hand_s": 91.0,
+   "per_min": 0.0,
+   "wins": 0,
+   "losses": 1,
+   "win_rate_shrunk": 0.455,
+   "confidence": 0.17,
+   "adj": -0.19
+  },
+  "Mega Minion": {
+   "matches": 1,
+   "plays": 4,
+   "hand_s": 19.7,
+   "per_min": 12.2,
+   "wins": 0,
+   "losses": 1,
+   "win_rate_shrunk": 0.455,
+   "confidence": 0.17,
+   "adj": -0.02
+  },
+  "Mini P.E.K.K.A": {
+   "matches": 74,
+   "plays": 195,
+   "hand_s": 2628.1,
+   "per_min": 4.45,
+   "wins": 33,
+   "losses": 26,
+   "win_rate_shrunk": 0.551,
+   "confidence": 0.94,
+   "adj": -0.14
+  },
+  "Minions": {
+   "matches": 14,
+   "plays": 9,
+   "hand_s": 365.2,
+   "per_min": 1.48,
+   "wins": 8,
+   "losses": 3,
+   "win_rate_shrunk": 0.619,
+   "confidence": 0.74,
+   "adj": -0.47
+  },
+  "Musketeer": {
+   "matches": 70,
+   "plays": 238,
+   "hand_s": 2113.6,
+   "per_min": 6.76,
+   "wins": 32,
+   "losses": 26,
+   "win_rate_shrunk": 0.544,
+   "confidence": 0.93,
+   "adj": 0.12
+  },
+  "Skeleton Army": {
+   "matches": 1,
+   "plays": 1,
+   "hand_s": 0.0,
+   "per_min": null,
+   "wins": 0,
+   "losses": 0,
+   "win_rate_shrunk": 0.5,
+   "confidence": 0.17,
+   "adj": 0.0
+  },
+  "Skeletons": {
+   "matches": 49,
+   "plays": 200,
+   "hand_s": 1428.2,
+   "per_min": 8.4,
+   "wins": 20,
+   "losses": 22,
+   "win_rate_shrunk": 0.481,
+   "confidence": 0.91,
+   "adj": 0.09
+  },
+  "Spear Goblins": {
+   "matches": 15,
+   "plays": 75,
+   "hand_s": 78.3,
+   "per_min": 57.5,
+   "wins": 7,
+   "losses": 5,
+   "win_rate_shrunk": 0.545,
+   "confidence": 0.75,
+   "adj": 0.48
+  },
+  "Valkyrie": {
+   "matches": 2,
+   "plays": 13,
+   "hand_s": 14.3,
+   "per_min": 54.51,
+   "wins": 0,
+   "losses": 2,
+   "win_rate_shrunk": 0.417,
+   "confidence": 0.29,
+   "adj": -0.07
+  }
+ }
+}

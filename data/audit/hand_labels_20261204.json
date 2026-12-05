@@ -1,0 +1,1067 @@
+{
+ "_note": "By-eye labels of the hand-slot crops in state/unknown_cards (2026-12-04, one labeller: each crop was shown beside the library art of the matcher's first guess and confirmed or renamed). card null = not one card (two cards mid-slide, an empty slot, arena, chat buttons); off_centre = one card but cut off-centre or straddling the slot. Read by tools/hand_eval_labelled.py.",
+ "wrong_exemplars_removed": {
+  "exemplars/Mirror/auto_b9b9d1f0f2e2c78c.png": "Archers",
+  "exemplars/Mirror/auto_d9d9d1f8f9fcd89e.png": "Archers",
+  "exemplars/Mirror/auto_e5ccac8988c1f0c6.png": "Mini P.E.K.K.A",
+  "exemplars/Mirror/auto_e5ccace9c8c4f0ce.png": "Mini P.E.K.K.A"
+ },
+ "labels": {
+  "646446e0cc887e70.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "646446e0e4e06270.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "646446e0e4e86870.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "646446e0e8e85c70.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "646446e0ece86870.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "64e4e6e0ece86a70.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "7232a3e0e4c48f38.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "7272a3e0f4f4ab78.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "9879a1b1c1ade362.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "c8cc8dc1c8c114b1.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "c8ccadc1d83154f1.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "d8d879a1b1d1ace2.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46444c088285671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46445c0e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46454d8e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46454f8e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46547c4e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46c54d0e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "e46c55d0e8e85671.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "ec8cc9e5e8eccedd.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "ecec15d0d8e854f1.png": {
+   "card": "Archers",
+   "off_centre": false
+  },
+  "99d296a6685ca818.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "c9c143266d4bac94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c1c326450bac96.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c1c326654bc496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c1c326654be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c1c3266d4bac94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c303266d4b8c94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c34b266d4bac94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c3c726654bac96.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c3cb266d4bac94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9c3cf266d4bac16.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9d953366d4bac94.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9d959b022525919.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "c9d9d33667733e32.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "d932664fb48c16b6.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "e3d496a4685ce018.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "e5c18122054be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "e5c1c1b2254be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "edc1c3226543e092.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "edc1c322654be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "edc1c332654be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "edc1c3a2654be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "edc3c326654be496.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "f2e0c8d9d3a38b85.png": {
+   "card": "Arrows",
+   "off_centre": false
+  },
+  "e02ce02607869931.png": {
+   "card": "Hog Rider",
+   "off_centre": false
+  },
+  "46564697b61793a3.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "6664967992c6b2b3.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": true
+  },
+  "e48601218fcb6272.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6010145cb4353.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6012105cb6272.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6012181c86272.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c60121858b0232.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6012185cb0232.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6810145c36171.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6810145cb6353.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "e4c6c12185cb6272.png": {
+   "card": "Battle Ram",
+   "off_centre": false
+  },
+  "6464666326c7c7f2.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "64e4666326c7cfd2.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "64e466633ec7cff6.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "64e466636ec7cf96.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "64e4e6733ec7eff2.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "74f476737ec7cff6.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "7cf476737ec7cff2.png": {
+   "card": "Bomber",
+   "off_centre": false
+  },
+  "81838b63531353d1.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "86868667571656d6.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "c1030107071c0e92.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c10301070f1e0fd2.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c2c2c2322a0a2a6a.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "c30303070f0e0f14.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c30303070f1e0f94.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c30303471f1e0f94.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c303c3671f1e0f94.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "c3c363271f1e0f94.png": {
+   "card": "Cannon",
+   "off_centre": false
+  },
+  "e0e0e094908494b4.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "1c9c140404141414.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "1e1e160a02361313.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "392160f545d04155.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "b1595bc3c909c85b.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "b25a9ae2aacaca1a.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "0165a4f45cf8ec74.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "052da56565050414.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "7cf476633ec7eff2.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "862626090998c97b.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "9b373f7f3c1f3d31.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "61c1e031c8103611.png": {
+   "card": "Electro Wizard",
+   "off_centre": false
+  },
+  "054435b4949d9d0c.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "c0a8a1a020319161.png": {
+   "card": "Fireball",
+   "off_centre": false
+  },
+  "0002383c333146c4.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "4ac24a8a8e8a6a1a.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "84848464541454d4.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "84c4d21e8e1e403c.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "84c4d61e8e1e461e.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "9a53484b643e0c97.png": {
+   "card": "Freeze",
+   "off_centre": false
+  },
+  "b537f7c79b59979b.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": true
+  },
+  "048180e6e0e20063.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "04898166e0c21813.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "04898167e0e21873.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "068180a2e0e050f1.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "0c8b8066e0c01070.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "0c8b886ee0c01063.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "0d0306ccc0c030e2.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "0f0708ccc0c030e2.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "1c9b90e6e0e21073.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "1d1390c6c0c030e3.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "1d3390c4c0c030e2.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "6da3b0e6c0c030e2.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "7967228c808461c7.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "83c5c3b7f0618c78.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "868181a2e0e00071.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "868181e2e0e01870.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "868181e2e1821871.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "9102c6e2d8316333.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "cbc9c2f3f0f0acb8.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "f6cec4100802c28a.png": {
+   "card": "Giant",
+   "off_centre": false
+  },
+  "0b8babe3e3c35141.png": {
+   "card": "Goblin Cage",
+   "off_centre": false
+  },
+  "f02ce8263786b931.png": {
+   "card": "Goblin Cage",
+   "off_centre": false
+  },
+  "f02ce8663786b9b1.png": {
+   "card": "Goblin Cage",
+   "off_centre": false
+  },
+  "f0ace8263786b931.png": {
+   "card": "Goblin Cage",
+   "off_centre": false
+  },
+  "0260a0231898c851.png": {
+   "card": "Goblin Hut",
+   "off_centre": false
+  },
+  "1270a02b1898c851.png": {
+   "card": "Goblin Hut",
+   "off_centre": false
+  },
+  "26a6a6a124f40a11.png": {
+   "card": "Guards",
+   "off_centre": false
+  },
+  "0974b4bc5cf8e474.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "edc9db32654be496.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "0164a4b41cf8e474.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0164a4f45cf8e474.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4ac0c78ec74.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4ac1cf8ec74.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4ac44f0e874.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4ac4cc8cc14.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4b40c38ec74.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4b41cf8ec74.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0165a4fc5cf8ec74.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0365a5b450f8ec75.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0365e52c0d508c35.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0365e52c0d508c95.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0365e5ac05e0ccd5.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "043272920ebcf66a.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0432729602b0f272.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0b6d692c0dd18991.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "0f6d69383df1c9f1.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "136d69383df1c9e1.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "136d693c3d71c9f1.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "136ded3c3d71c9f1.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "1b65e53c1d70ecf5.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "1b65e53c1d71edf5.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "1b65e53c3d71edf5.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "1be5e53c1d70ecf5.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "1d64b4bc5cf8ecf4.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "81e4f4bc5cf8e474.png": {
+   "card": "Knight",
+   "off_centre": false
+  },
+  "7a6261b2b2624170.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "02eb5312aaae2a8e.png": {
+   "card": "Musketeer",
+   "off_centre": true
+  },
+  "0cc95919989c961b.png": {
+   "card": "Musketeer",
+   "off_centre": true
+  },
+  "c830b0998f994863.png": {
+   "card": "Musketeer",
+   "off_centre": true
+  },
+  "30d49286d2129014.png": {
+   "card": "Knight",
+   "off_centre": true
+  },
+  "9a3a3a6ad232ca42.png": {
+   "card": "Arrows",
+   "off_centre": true
+  },
+  "ca3a126202220a1a.png": {
+   "card": "Giant",
+   "off_centre": true
+  },
+  "056564842100c030.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0565e48409040632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0565e4840904c612.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0565e4840904c632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0d6564052101c470.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0d6564851905c671.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0d6564852101c030.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0d65658f3905c631.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "0d65678c3904c631.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "1c74e69e3914cf72.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "1d65649c3914c632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "1d65669e3914ce72.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "2965674d7925c675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "2d65e5657905c675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "2d67650d7905c675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "3965655d7925c675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "3965655d7925d675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "3d65651d7905c675.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "65e494398ae6b217.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "8424e2a62104ca32.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "8425e6262104c232.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "8565e4a409144632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "8565e6243104c632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "c565e4b43904c632.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": false
+  },
+  "03ec6c2d70705133.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "41e4672d79797131.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "43ec6c2d49191133.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "43ec6c2d61715030.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "43ec6c2d79715133.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "59fcbebc7c7829b1.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "7cfebf9e1c7c28b9.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "a8fbfb7aaebcb4dc.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "e66c3d7870717170.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "fc7c3d7971717170.png": {
+   "card": "Minions",
+   "off_centre": false
+  },
+  "60e4e38be1e01130.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e4e38be9c81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e4e38bf9e81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e4e38ff9e81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e4e3bbf9a81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e6e38961a01130.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "60e6e78bf9e81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "70f4e39bf9a81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "70fce39bf9e81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "70fee39bf9a81930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "78fee39979f47576.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "b8b930e2b0b8a4ac.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "de5f18331b1d5346.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "e0ece3abd9e99934.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "f0f4c39bd9e91930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "f0fcc39ad9e91920.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "f0fce39bf9e91930.png": {
+   "card": "Musketeer",
+   "off_centre": false
+  },
+  "2426060626bc9ab2.png": {
+   "card": "Night Witch",
+   "off_centre": false
+  },
+  "c9d9494d69627069.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "fc83d9e1a8197036.png": {
+   "card": "Musketeer",
+   "off_centre": true
+  },
+  "83a1a23018387435.png": {
+   "card": "Spear Goblins",
+   "off_centre": true
+  },
+  "0d03c0e4c0c030e2.png": {
+   "card": "Giant",
+   "off_centre": true
+  },
+  "4a32190100120b00.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "4a4ac24a8ece5e54.png": {
+   "card": "Knight",
+   "off_centre": true
+  },
+  "65b53c75f8ed75b5.png": {
+   "card": "Knight",
+   "off_centre": true
+  },
+  "e5e53c75f8ccf5b5.png": {
+   "card": "Knight",
+   "off_centre": true
+  },
+  "360e063c0800c088.png": {
+   "card": "Giant",
+   "off_centre": true
+  },
+  "e6e4ac999b1ab250.png": {
+   "card": "Skeleton Army",
+   "off_centre": false
+  },
+  "8c03050c4ced6e33.png": {
+   "card": "Skeleton Barrel",
+   "off_centre": false
+  },
+  "0c2e2c2b0a98d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "0cec6c3b0a18d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c3c3c330a30d2f6.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c3c3c3b0a18d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c3e3c3b0a18d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c3e3e390918d9d3.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c3e3e3b0b1893d2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1c7c3c321a3092f6.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1e3e3c3b0a18d372.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1e3e3c3b0a18d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "1e3e3c3b0a98d372.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "3cfc7c76527126e4.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "8c6e6c3b0a18d3f2.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "9e3e3c3b0a98d372.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "9e3e3e390918c94a.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "9e3e3e3b0b74f366.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "9e3e3e3b0b98c372.png": {
+   "card": "Skeletons",
+   "off_centre": false
+  },
+  "6043a3a182101834.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "6141a1a182000810.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "7041e9d192983c30.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "7043abb1b2103874.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "7143abb192103874.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "784151d899981cba.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "800c4a8892c66392.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "bca0706c4c4d0e1d.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "e083a2a220313874.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "e083a3a222001814.png": {
+   "card": "Spear Goblins",
+   "off_centre": false
+  },
+  "013125244d1c8d48.png": {
+   "card": "Spear Goblins",
+   "off_centre": true
+  },
+  "002c63e3c343333b.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "0f5faf6f6f0f0f0f.png": {
+   "card": null,
+   "off_centre": false
+  },
+  "e6b616f6c6965896.png": {
+   "card": "Mini P.E.K.K.A",
+   "off_centre": true
+  },
+  "3525241d0d0c5575.png": {
+   "card": "Spear Goblins",
+   "off_centre": true
+  },
+  "012c2ce4ccd470f6.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "052c2c64ccd41836.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "0965b4bc5cf8ec74.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "212c2c64ccc45096.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "212c2c64ccd41036.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "24242464cec41812.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "2424a464c6c460c2.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "252ca464c4d478d2.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "3c3cac64ced678d2.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "612c2c64ccd478f6.png": {
+   "card": "Valkyrie",
+   "off_centre": false
+  },
+  "260444e4d8d97371.png": {
+   "card": "Witch",
+   "off_centre": false
+  },
+  "3e3c5cdcd8d97370.png": {
+   "card": "Witch",
+   "off_centre": false
+  }
+ }
+}

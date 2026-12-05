@@ -1,0 +1,299 @@
+
+================ MATCH 1  result=loss (tower_hp_inferred)  172s  towers_end={'enemy_left': 0.199, 'enemy_right': None, 'your_left': None, 'your_right': None, 'enemy_king': 1.0, 'your_king': 0.371}
+ recorder: 588 rows, median step 0.28s, gaps>0.6s: 0 (sum 0.0s) worst []
+   elixir unread 0/588 rows; max read 9.1; rows>=9.6: 0; rounded hist {0: 49, 1: 126, 2: 137, 3: 105, 4: 58, 5: 48, 6: 21, 7: 9, 8: 18, 9: 17}
+   own princess tower read source: {'digits+bar': 826, 'bar': 7, 'bar_empty_ignored': 15, 'digits_continuity': 7, 'digits+bar+held': 11, 'digits+bar+corrected': 3, 'bar+held': 1, 'destroyed': 306}
+ typing: enemy sightings unnamed 293/1285 (23%); tracks 43, with 2+ different names 12; friendly names {'Cannon': 138, 'Mini P.E.K.K.A': 134, 'Knight': 112, 'Bomber': 86, '?': 65, 'Musketeer': 47}
+   enemy deploys 16: untyped 1; types seen {'Minions': 4, 'Cannon': 3, 'Mini P.E.K.K.A': 2, 'Archers': 2, 'Battle Ram': 2, 'Musketeer': 1, 'Skeletons': 1}
+ plays: 29 by kind {'opening': 2, 'spell': 5, 'defence': 12, 'offence': 1, 'starve': 1, 'support': 2, 'fallback': 3, 'generic': 3}; unconfirmed 0, gave_up 0, focus_failed 0
+   unnamed-card plays 0: []
+   top hold reasons: [(24, 'threat in the right lane but nothing affordable; elixir #'), (24, 'threat in the left lane but nothing affordable; elixir #'), (7, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_opp_full_no'), (6, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_low_own_eli')]
+   decide ms p50/max 4/21; state age ms p50/max 68/184; drag ms p50/max 369/608
+ TOWER HIT your_left t=54-66s lost 388hp | enemy on our side: {'Minions': 13, '?': 6} | elixir then 5.1 | our plays: [(54.4, 'Battle Ram', 'starve'), (57.4, 'Knight', 'support'), (65.9, 'Arrows', 'spell')]
+ TOWER HIT your_left t=66-78s lost 1502hp | enemy on our side: {'Minions': 28, 'Barbarians': 28, '?': 18} | elixir then 2.1 | our plays: [(65.9, 'Arrows', 'spell'), (71.5, 'Bomber', 'defence')]
+ TOWER HIT your_right t=10-22s lost 394hp | enemy on our side: {'Skeletons': 48, 'Valkyrie': 21, 'Mini P.E.K.K.A': 16, '?': 7} | elixir then 6.1 | our plays: [(8.2, 'Valkyrie', 'opening'), (11.5, 'Arrows', 'spell'), (12.5, 'Mini P.E.K.K.A', 'defence'), (21.5, 'Cannon', 'defence')]
+ TOWER HIT your_right t=23-35s lost 957hp | enemy on our side: {'Skeletons': 60, '?': 39, 'Valkyrie': 22} | elixir then 3.1 | our plays: [(21.5, 'Cannon', 'defence'), (26.6, 'Bomber', 'defence')]
+ TOWER HIT your_right t=76-88s lost 351hp | enemy on our side: {'Archers': 18} | elixir then 1.1 | our plays: [(71.5, 'Bomber', 'defence'), (84.4, 'Valkyrie', 'defence')]
+ TOWER HIT your_right t=104-116s lost 358hp | enemy on our side: {'Battle Ram': 5, 'Mini P.E.K.K.A': 4, '?': 2} | elixir then 1.2 | our plays: [(99.4, 'Mini P.E.K.K.A', 'fallback'), (102.4, 'Knight', 'support'), (114.2, 'Cannon', 'defence')]
+ ARROWS t=11.5 lead=1.86 2 enemy units (Minions) heading down the right lane: Arrows aimed at the predicted spot 1.86 s 
+    enemies in lane: before 2  +2.0s 2  +3.5s 4
+ ARROWS t=65.9 lead=1.74 3 enemy units (Minions) heading down the left lane: Arrows aimed at the predicted spot 1.74 s a
+    enemies in lane: before 3  +2.0s 2  +3.5s 0
+ ARROWS t=119.4 lead=1.82 4 enemy units (Minions) heading down the right lane: Arrows aimed at the predicted spot 1.82 s 
+    enemies in lane: before 4  +2.0s 2  +3.5s 3
+ ARROWS t=140.3 lead=1.63 3 enemy units (Barbarians) heading down the left lane: Arrows aimed at the predicted spot 1.63 
+    enemies in lane: before 0  +2.0s 1  +3.5s 0
+ ARROWS t=166.9 lead=1.55 2 enemy units (Valkyrie) heading down the right lane: Arrows aimed at the predicted spot 1.55 s
+    enemies in lane: before 4  +2.0s 1  +3.5s 1
+ CANNON t=21.5 el=3.16 4 Skeletons, 1 Valkyrie in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): listed in how_to_defend_it (building, t
+ CANNON t=114.2 el=4.89 Battle Ram in the right lane: Cannon at the 4-3 pull tile (324, 467) pulls it into both princess towers before it locks onto the tower (1.2 tiles near
+ CANNON t=133.7 el=3.85 1 Archers in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): building_defensive that can hit the group; tile: Canno
+ CANNON t=160.1 el=3.38 1 Mini P.E.K.K.A in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon is a listed hard counter of Mini P.E.K.
+ MOVES:
+      2.3s Bomber         opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Bomber (splash, cost 2): cheapest troop
+      8.2s Valkyrie       opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Valkyrie (splash, cost 4): cheapest tro
+     11.5s Arrows         spell    el=6.7 | 2 enemy units (Minions) heading down the right lane: Arrows aimed at the predicted spot 1.86 s ahead, cen
+     12.5s Mini P.E.K.K.A defence  el=4.0 | 1 Mini P.E.K.K.A in the right lane; cardlogic (tank_killer, cost 4, data knowledge/medium): listed in how
+     21.5s Cannon         defence  el=3.2 | 4 Skeletons, 1 Valkyrie in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-h
+     26.6s Bomber         defence  el=2.0 | 2 Skeletons, 1 untyped in the right lane; cardlogic (splash, cost 2, data knowledge/medium): Bomber is a 
+     44.2s Musketeer      offence  el=6.2 | a surviving unit is at the bridge: Musketeer behind it turns the defence into a push
+     54.4s Battle Ram     starve   el=6.0 | round 8 win-condition starvation: Battle Ram (cost 4) has been in hand with no win condition played for 5
+     57.4s Knight         support  el=3.0 | round 18 support: our Battle Ram in the right lane (3.0 s after it was played, about tile row 15.0): Knig
+     65.9s Arrows         spell    el=3.0 | 3 enemy units (Minions) heading down the left lane: Arrows aimed at the predicted spot 1.74 s ahead, cent
+     71.5s Bomber         defence  el=2.0 | round 9 big hit: our left tower is losing 131 hp/s (556 lost in 3 s); attacker not seen: Bomber in front 
+     84.4s Valkyrie       defence  el=4.6 | 1 Archers in the right lane; cardlogic (splash, cost 4, data knowledge/medium): Valkyrie is a listed hard
+     99.4s Mini P.E.K.K.A fallback el=6.0 | fallback: slot 1 (Mini P.E.K.K.A) unplayed for 45s, right lane (the lane the opponent attacks)
+    102.4s Knight         support  el=3.0 | round 18 support: our Battle Ram in the left lane (2.9 s after it was played, about tile row 15.1): Knigh
+    114.2s Cannon         defence  el=4.9 | Battle Ram in the right lane: Cannon at the 4-3 pull tile (324, 467) pulls it into both princess towers b
+    116.4s Bomber         generic  el=3.4 | round 7 generic defence: 3 enemy unit(s) in the right lane at our tower, elixir 3.38, tower 20%; Bomber a
+    119.4s Arrows         spell    el=3.4 | 4 enemy units (Minions) heading down the right lane: Arrows aimed at the predicted spot 1.82 s ahead, cen
+    124.2s Mini P.E.K.K.A generic  el=4.0 | round 7 generic defence: 1 enemy unit(s) in the right lane at our tower, elixir 4.0, tower gone / unread;
+    128.6s Knight         defence  el=3.0 | round 9 big hit: our king tower is losing 141 hp/s (1197 lost in 3 s); attacker not seen: Knight in front
+    133.7s Cannon         defence  el=3.9 | 1 Archers in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): building_
+    136.3s Bomber         defence  el=2.4 | 1 Archers in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the gr
+    140.3s Arrows         spell    el=3.4 | 3 enemy units (Barbarians) heading down the left lane: Arrows aimed at the predicted spot 1.63 s ahead, c
+    148.0s Musketeer      fallback el=6.0 | fallback: slot 3 (Musketeer) unplayed for 77s, left lane (the lane the opponent attacks)
+    158.1s Battle Ram     fallback el=8.1 | fallback: slot 2 (Battle Ram) unplayed for 74s, right lane (the lane the opponent attacks)
+    158.7s Knight         defence  el=5.1 | round 20 floor: 1 enemy unit(s) (Valkyrie, about 4.0 elixir) across the river in the right lane with 5.1 
+    160.1s Cannon         defence  el=3.4 | 1 Mini P.E.K.K.A in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): C
+    163.4s Bomber         generic  el=2.7 | round 7 generic defence: 2 enemy unit(s) in the right lane at our tower, elixir 2.7, tower gone / unread;
+    166.9s Arrows         spell    el=3.0 | 2 enemy units (Valkyrie) heading down the right lane: Arrows aimed at the predicted spot 1.55 s ahead, ce
+    172.1s Valkyrie       defence  el=4.0 | 1 Archers in the right lane; cardlogic (splash, cost 4, data knowledge/medium): Valkyrie is a listed hard
+
+================ MATCH 2  result=win (crown_banner_end)  176s  towers_end={'enemy_left': None, 'enemy_right': 1.0, 'your_left': None, 'your_right': 0.89, 'enemy_king': 1.0, 'your_king': None}
+ recorder: 607 rows, median step 0.28s, gaps>0.6s: 1 (sum 0.7s) worst [(0.7, 5.0)]
+   elixir unread 0/607 rows; max read 9.1; rows>=9.6: 0; rounded hist {0: 48, 1: 106, 2: 132, 3: 128, 4: 87, 5: 42, 6: 20, 7: 11, 8: 17, 9: 16}
+   own princess tower read source: {'digits+bar': 844, 'bar': 6, 'digits+bar+held': 6, 'bar_empty_ignored': 19, 'digits_continuity': 1, 'digits+bar+corrected': 4, 'destroyed': 334}
+   hud_covered events: [174.4]
+ typing: enemy sightings unnamed 319/1442 (22%); tracks 52, with 2+ different names 15; friendly names {'Cannon': 312, 'Musketeer': 153, 'Mini P.E.K.K.A': 111, '?': 79, 'Bomber': 47, 'Knight': 35}
+   enemy deploys 20: untyped 0; types seen {'Spear Goblins': 6, 'Goblins': 4, 'Minions': 4, 'Knight': 3, 'Mini P.E.K.K.A': 2, 'Valkyrie': 1, 'Archers': 1}
+ plays: 28 by kind {'opening': 2, 'spell': 5, 'defence': 16, 'starve': 1, 'fallback': 2, 'offence': 1, 'support': 1}; unconfirmed 0, gave_up 0, focus_failed 0
+   unnamed-card plays 0: []
+   top hold reasons: [(48, 'threat in the left lane but nothing affordable; elixir #'), (23, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_opp_full_no'), (13, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_low_own_eli'), (11, 'threat in the right lane but nothing affordable; elixir #')]
+   decide ms p50/max 4/21; state age ms p50/max 66/146; drag ms p50/max 361/441
+ TOWER HIT your_left t=5-17s lost 388hp | enemy on our side: {'Spear Goblins': 19, 'Knight': 13, 'Valkyrie': 13, '?': 12} | elixir then 7.1 | our plays: [(3.0, 'Bomber', 'opening'), (9.1, 'Valkyrie', 'opening'), (10.0, 'Arrows', 'spell'), (12.9, 'Cannon', 'defence')]
+ TOWER HIT your_left t=17-29s lost 1511hp | enemy on our side: {'Spear Goblins': 52, 'Goblins': 35, 'Knight': 34, '?': 33} | elixir then 1.1 | our plays: [(12.9, 'Cannon', 'defence'), (19.3, 'Knight', 'defence'), (24.7, 'Bomber', 'defence')]
+ TOWER HIT your_left t=44-56s lost 456hp | enemy on our side: {'Knight': 16, '?': 4} | elixir then 2.1 | our plays: [(47.7, 'Arrows', 'spell'), (53.0, 'Cannon', 'defence')]
+ ARROWS t=10.0 lead=2.00 4 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 2.
+    enemies in lane: before 4  +2.0s 2  +3.5s 5
+ ARROWS t=47.7 lead=2.03 3 enemy units (Spear Goblins) heading down the right lane: Arrows aimed at the predicted spot 2
+    enemies in lane: before 3  +2.0s 0  +3.5s 2
+ ARROWS t=89.8 lead=2.01 2 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 2.
+    enemies in lane: before 3  +2.0s 0  +3.5s 0
+ ARROWS t=129.4 lead=1.91 4 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.
+    enemies in lane: before 4  +2.0s 0  +3.5s 0
+ ARROWS t=155.4 lead=1.92 2 enemy units (Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.92 s a
+    enemies in lane: before 2  +2.0s 1  +3.5s 2
+ CANNON t=12.9 el=3.78 2 Spear Goblins, 1 Knight, 1 untyped in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_it_counters names 
+ CANNON t=53.0 el=3.03 1 Knight in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_it_counters names the enemy; round 18 pull til
+ CANNON t=116.2 el=4.67 3 Minions, 1 Mini P.E.K.K.A in the left lane; round 18 trade: Cannon (duel vs Mini P.E.K.K.A: destroys 100%, survives, trade +4.0) instead of Musketee
+ CANNON t=171.0 el=6.75 1 Minions, 2 untyped in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): building_defensive that can hit the group; 
+ MOVES:
+      3.0s Bomber         opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Bomber (splash, cost 2): cheapest troop
+      9.1s Valkyrie       opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Valkyrie (splash, cost 4): cheapest tro
+     10.0s Arrows         spell    el=6.0 | 4 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 2.00 s ahead
+     12.9s Cannon         defence  el=3.8 | 2 Spear Goblins, 1 Knight, 1 untyped in the left lane; cardlogic (building_defensive, cost 3, data knowle
+     19.3s Knight         defence  el=3.0 | 1 Spear Goblins, 1 Knight in the left lane; Knight is a listed answer to Spear Goblins; already at y=471:
+     24.7s Bomber         defence  el=2.0 | 1 Spear Goblins, 1 Knight, 1 untyped in the left lane; cardlogic (splash, cost 2, data knowledge/medium):
+     36.5s Mini P.E.K.K.A defence  el=4.2 | 1 Mini P.E.K.K.A in the right lane; Mini P.E.K.K.A kills it fastest in the stats (3 s, 2023 data, our car
+     47.7s Arrows         spell    el=4.2 | 3 enemy units (Spear Goblins) heading down the right lane: Arrows aimed at the predicted spot 2.03 s ahea
+     53.0s Cannon         defence  el=3.0 | 1 Knight in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_i
+     62.1s Knight         defence  el=3.3 | 2 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy type Goblins, no 
+     76.8s Musketeer      defence  el=5.5 | 2 Minions in the left lane; Musketeer is a listed answer to Minions
+     78.7s Bomber         defence  el=2.3 | 1 untyped in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the gr
+     89.8s Arrows         spell    el=3.1 | 2 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 2.01 s ahead
+    103.2s Battle Ram     starve   el=6.0 | round 15 behind on crowns (0-1): Battle Ram moved to the left lane, the weaker enemy tower (35% vs 100%: 
+    106.3s Knight         defence  el=3.0 | Mini P.E.K.K.A in the left lane: Knight as a decoy at (247, 449) tile (6.5,19): it will be at (2.94, 15.9
+    116.2s Cannon         defence  el=4.7 | 3 Minions, 1 Mini P.E.K.K.A in the left lane; round 18 trade: Cannon (duel vs Mini P.E.K.K.A: destroys 10
+    119.5s Musketeer      defence  el=4.0 | 3 Minions in the left lane; Musketeer is a listed answer to Minions
+    125.0s Valkyrie       defence  el=4.0 | 1 enemy unit(s) in the left lane; Valkyrie is the cheapest sensible answer in hand (enemy type unknown); 
+    129.4s Arrows         spell    el=3.0 | 4 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.91 s ahead
+    135.3s Knight         defence  el=4.4 | Mini P.E.K.K.A in the left lane: Knight as a decoy at (202, 440) tile (4.5,18.5): it will be at (1.92, 14
+    142.0s Mini P.E.K.K.A fallback el=6.0 | fallback: slot 1 (Mini P.E.K.K.A) unplayed for 65s, left lane (the lane the opponent attacks)
+    149.5s Battle Ram     offence  el=7.4 | cardlogic offence: counter-push: a surviving unit of ours is at the bridge in the left lane, Battle Ram g
+    152.5s Musketeer      support  el=5.6 | the tank is at the river in the left lane (3 s after it was played): Musketeer right behind it, support o
+    155.4s Arrows         spell    el=3.6 | 2 enemy units (Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.92 s ahead, cent
+    161.2s Bomber         fallback el=4.8 | fallback: slot 2 (Bomber) unplayed for 45s, left lane (the lane the opponent attacks)
+    168.4s Knight         defence  el=8.0 | 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy type unknown; swa
+    171.0s Cannon         defence  el=6.8 | 1 Minions, 2 untyped in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high)
+    172.3s Valkyrie       defence  el=4.7 | 2 Spear Goblins, 2 Minions, 1 Mini P.E.K.K.A in the left lane; Valkyrie is a listed answer to Spear Gobli
+
+================ MATCH 3  result=win (tower_hp_inferred)  216s  towers_end={'enemy_left': None, 'enemy_right': 0.054, 'your_left': None, 'your_right': 0.732, 'enemy_king': 0.15, 'your_king': 0.847}
+ recorder: 749 rows, median step 0.28s, gaps>0.6s: 0 (sum 0.0s) worst []
+   elixir unread 0/749 rows; max read 9.0; rows>=9.6: 0; rounded hist {0: 45, 1: 106, 2: 152, 3: 120, 4: 78, 5: 79, 6: 53, 7: 49, 8: 44, 9: 23}
+   own princess tower read source: {'digits+bar': 857, 'bar': 1, 'bar_empty_ignored': 5, 'digits_continuity': 1, 'digits+bar+held': 2, 'destroyed': 632}
+ typing: enemy sightings unnamed 513/1362 (38%); tracks 55, with 2+ different names 13; friendly names {'Cannon': 389, 'Knight': 111, 'Musketeer': 103, 'Bomber': 76, '?': 60, 'Mini P.E.K.K.A': 51}
+   enemy deploys 14: untyped 4; types seen {'P.E.K.K.A': 3, 'Goblin Hut': 2, 'Goblin Brawler': 2, 'Skeletons': 2, 'Giant': 1, 'Mini P.E.K.K.A': 1, 'Goblin Cage': 1}
+ plays: 36 by kind {'opening': 1, 'defence': 23, 'support': 2, 'spell': 1, 'fallback': 3, 'generic': 2, 'offence': 4}; unconfirmed 0, gave_up 0, focus_failed 0
+   unnamed-card plays 0: []
+   top hold reasons: [(57, 'threat in the left lane but nothing affordable; elixir #'), (11, 'threat in the right lane but nothing affordable; elixir #'), (7, 'left lane: Cannon was played # s ago against this group; waiting # s for it to engage befo'), (5, 'left lane: Bomber was played # s ago against this group; waiting # s for it to engage befo')]
+   decide ms p50/max 4/32; state age ms p50/max 63/136; drag ms p50/max 362/704
+ TOWER HIT your_left t=6-18s lost 316hp | enemy on our side: {'?': 9, 'Giant': 6, 'Mini P.E.K.K.A': 6} | elixir then 7.0 | our plays: [(3.7, 'Knight', 'opening'), (11.5, 'Mini P.E.K.K.A', 'defence'), (11.5, 'Bomber', 'support'), (13.6, 'Musketeer', 'defence')]
+ TOWER HIT your_left t=18-30s lost 1574hp | enemy on our side: {'P.E.K.K.A': 29, 'Mini P.E.K.K.A': 20, '?': 13, 'Giant': 12} | elixir then 1.1 | our plays: [(13.6, 'Musketeer', 'defence'), (22.0, 'Cannon', 'defence')]
+ TOWER HIT your_right t=27-38s lost 400hp | enemy on our side: {'Knight': 22, '?': 1} | elixir then 1.1 | our plays: [(22.0, 'Cannon', 'defence'), (30.9, 'Knight', 'defence')]
+ ARROWS t=39.4 lead=1.79 2 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.
+    enemies in lane: before 2  +2.0s 0  +3.5s 0
+ CANNON t=22.0 el=3.01 1 P.E.K.K.A, 1 Mini P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon is a listed hard counter of
+ CANNON t=83.9 el=3.01 1 P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon is a listed hard counter of P.E.K.K.A; listed
+ CANNON t=127.5 el=3.45 Giant in the left lane: Cannon at pull tile (3.5,21.5) from its predicted position (2.74, 21.63) (180, 494) pulls it into both princess towers before 
+ CANNON t=150.5 el=3.92 1 Giant in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_it_counters names the enemy; a building pulls t
+ CANNON t=213.6 el=5.46 Giant in the left lane: Cannon at pull tile (6,20.5) from its predicted position (3.9, 20.25) (236, 476) pulls it into both princess towers before it 
+ MOVES:
+      3.7s Knight         opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Knight (mini_tank, cost 3): cheapest tr
+     11.5s Mini P.E.K.K.A defence  el=9.1 | 1 Mini P.E.K.K.A in the left lane; cardlogic (tank_killer, cost 4, data knowledge/medium): listed in how_
+     11.5s Bomber         support  el=9.1 | support behind Mini P.E.K.K.A in the left lane, 5.0 tiles apart
+     13.6s Musketeer      defence  el=4.0 | 1 enemy unit(s) in the left lane; Musketeer is the cheapest sensible answer in hand (enemy type Giant, no
+     22.0s Cannon         defence  el=3.0 | 1 P.E.K.K.A, 1 Mini P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/med
+     30.9s Knight         defence  el=3.1 | P.E.K.K.A in the left lane: Knight as a decoy at (158, 494) tile (2.5,21.5): it will be at (2.32, 21.37) 
+     39.4s Arrows         spell    el=3.1 | 2 enemy units (Spear Goblins) heading down the left lane: Arrows aimed at the predicted spot 1.79 s ahead
+     56.1s Valkyrie       fallback el=6.1 | fallback: slot 0 (Valkyrie) unplayed for 45s, left lane (the lane the opponent attacks)
+     57.2s Bomber         defence  el=2.5 | 1 Goblin Brawler in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit
+     72.9s Battle Ram     fallback el=6.1 | fallback: slot 3 (Battle Ram) unplayed for 62s, left lane (the lane the opponent attacks)
+     76.4s Knight         defence  el=3.4 | 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy type unknown); pl
+     83.9s Cannon         defence  el=3.0 | 1 P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon 
+    101.0s Mini P.E.K.K.A defence  el=6.1 | round 20 floor: 1 enemy unit(s) (Knight, about 3.0 elixir) across the river in the left lane with 6.1 eli
+    104.7s Bomber         defence  el=3.4 | 1 Goblin Hut, 1 untyped in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that 
+    112.0s Valkyrie       defence  el=4.0 | 1 Goblin Hut, 1 Spear Goblins in the left lane; cardlogic (splash, cost 4, data knowledge/medium): Valkyr
+    117.6s Knight         defence  el=3.4 | Mini P.E.K.K.A in the left lane: Knight as a decoy at (213, 476) tile (5,20.5): it will be at (3.87, 21.0
+    124.0s Musketeer      defence  el=4.9 | 1 enemy unit(s) in the left lane; Musketeer is the cheapest sensible answer in hand (enemy type unknown)
+    127.5s Cannon         defence  el=3.5 | Giant in the left lane: Cannon at pull tile (3.5,21.5) from its predicted position (2.74, 21.63) (180, 49
+    130.3s Bomber         defence  el=2.3 | 1 untyped in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the gr
+    136.3s Mini P.E.K.K.A defence  el=4.7 | 1 P.E.K.K.A, 1 Goblin Brawler in the left lane; cardlogic (tank_killer, cost 4, data knowledge/medium): M
+    140.0s Knight         defence  el=3.3 | 1 Knight, 1 untyped in the left lane; Knight kills it fastest in the stats (11 s, 2023 data, our card lev
+    146.7s Musketeer      defence  el=5.2 | 1 enemy unit(s) in the left lane; Musketeer is the cheapest sensible answer in hand (enemy type P.E.K.K.A
+    150.5s Cannon         defence  el=3.9 | 1 Giant in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_it
+    153.0s Bomber         generic  el=2.6 | round 7 generic defence: 1 enemy unit(s) in the left lane at our tower, elixir 2.65, tower gone / unread;
+    160.7s Battle Ram     fallback el=6.1 | fallback: slot 1 (Battle Ram) unplayed for 56s, left lane (the lane the opponent attacks)
+    168.0s Valkyrie       offence  el=7.4 | a surviving unit is at the bridge: Valkyrie behind it turns the defence into a push
+    171.9s Musketeer      offence  el=6.2 | a surviving unit is at the bridge: Musketeer behind it turns the defence into a push
+    180.0s Mini P.E.K.K.A offence  el=7.0 | a surviving unit is at the bridge: Mini P.E.K.K.A behind it turns the defence into a push
+    187.5s Bomber         defence  el=9.3 | elixir 9.34 is at the cap; spend the cheapest card
+    189.6s Battle Ram     offence  el=8.0 | cardlogic offence: cycle pressure: nothing threatens and the bar has room (a win condition is played abou
+    194.4s Valkyrie       support  el=7.0 | the tank is at the river in the right lane (5 s after it was played): Valkyrie right behind it, support o
+    202.1s Knight         defence  el=9.3 | Knight on the right: double-lane pressure
+    207.1s Musketeer      defence  el=9.3 | elixir 9.34 is at the cap; spend the cheapest card
+    212.2s Mini P.E.K.K.A defence  el=8.5 | 1 enemy unit(s) in the left lane; Mini P.E.K.K.A is the cheapest sensible answer in hand (enemy type unkn
+    213.6s Cannon         defence  el=5.5 | Giant in the left lane: Cannon at pull tile (6,20.5) from its predicted position (3.9, 20.25) (236, 476) 
+    215.1s Bomber         generic  el=3.5 | round 7 generic defence: 3 enemy unit(s) in the left lane at our tower, elixir 3.52, tower gone / unread;
+
+================ MATCH 4  result=unknown (None)  201s  towers_end={'enemy_left': 0.0, 'enemy_right': None, 'your_left': None, 'your_right': None, 'enemy_king': 0.931, 'your_king': 0.712}
+ recorder: 693 rows, median step 0.29s, gaps>0.6s: 0 (sum 0.0s) worst []
+   elixir unread 0/693 rows; max read 9.0; rows>=9.6: 0; rounded hist {0: 16, 1: 71, 2: 101, 3: 126, 4: 114, 5: 94, 6: 72, 7: 51, 8: 29, 9: 19}
+   own princess tower read source: {'digits+bar': 1021, 'bar': 17, 'digits+bar+held': 7, 'bar_empty_ignored': 8, 'bar+held': 3, 'digits_continuity': 1, 'destroyed': 325, 'digits+bar+corrected': 4}
+ typing: enemy sightings unnamed 232/1240 (19%); tracks 39, with 2+ different names 5; friendly names {'Cannon': 248, 'Mini P.E.K.K.A': 151, 'Musketeer': 128, 'Bomber': 117, '?': 114, 'Knight': 60}
+   enemy deploys 19: untyped 4; types seen {'Musketeer': 4, 'Cannon': 3, 'Valkyrie': 2, 'Mini P.E.K.K.A': 2, 'Skeletons': 2, 'Knight': 1, 'Bomber': 1}
+ plays: 33 by kind {'opening': 2, 'offence': 4, 'defence': 20, 'fallback': 2, 'spell': 3, 'starve': 1, 'support': 1}; unconfirmed 0, gave_up 0, focus_failed 0
+   unnamed-card plays 0: []
+   top hold reasons: [(28, 'threat in the right lane but nothing affordable; elixir #'), (24, 'threat in the left lane but nothing affordable; elixir #'), (10, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_low_own_eli'), (9, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_opp_full_no')]
+   decide ms p50/max 4/14; state age ms p50/max 70/147; drag ms p50/max 354/458
+ TOWER HIT your_left t=36-48s lost 402hp | enemy on our side: {'Mini P.E.K.K.A': 12, '?': 5} | elixir then 2.1 | our plays: [(31.4, 'Cannon', 'defence'), (37.6, 'Knight', 'defence'), (42.8, 'Bomber', 'defence')]
+ TOWER HIT your_left t=49-60s lost 1290hp | enemy on our side: {'?': 15, 'Mini P.E.K.K.A': 13} | elixir then 2.1 | our plays: [(42.8, 'Bomber', 'defence'), (52.9, 'Valkyrie', 'defence')]
+ TOWER HIT your_left t=98-110s lost 310hp | enemy on our side: {'Mini P.E.K.K.A': 13} | elixir then 3.1 | our plays: [(92.8, 'Musketeer', 'fallback'), (103.2, 'Knight', 'defence'), (104.1, 'Bomber', 'defence')]
+ TOWER HIT your_right t=94-106s lost 428hp | enemy on our side: {'?': 16, 'Bomber': 12, 'Knight': 4} | elixir then 2.1 | our plays: [(92.8, 'Musketeer', 'fallback'), (103.2, 'Knight', 'defence'), (104.1, 'Bomber', 'defence')]
+ TOWER HIT your_right t=107-118s lost 526hp | enemy on our side: {'?': 18, 'Bomber': 14, 'Valkyrie': 5} | elixir then 1.1 | our plays: [(103.2, 'Knight', 'defence'), (104.1, 'Bomber', 'defence'), (110.6, 'Cannon', 'defence')]
+ TOWER HIT your_right t=126-138s lost 737hp | enemy on our side: {} | elixir then 7.0 | our plays: [(122.8, 'Arrows', 'spell'), (125.5, 'Battle Ram', 'offence'), (131.0, 'Mini P.E.K.K.A', 'defence'), (133.8, 'Knight', 'defence'), (136.3, 'Bomber', 'defence')]
+ TOWER HIT your_right t=165-177s lost 314hp | enemy on our side: {} | elixir then 3.1 | our plays: [(159.2, 'Knight', 'defence'), (161.9, 'Mini P.E.K.K.A', 'offence'), (167.5, 'Battle Ram', 'starve'), (168.3, 'Bomber', 'support'), (175.7, 'Cannon', 'defence')]
+ ARROWS t=122.8 lead=? enemy right tower is at 10% (about 201 hp): Arrows does 75 to a crown tower [spells_buildings.j
+    enemies in lane: before 0  +2.0s 2  +3.5s 1
+ ARROWS t=180.7 lead=? OVERRIDE: enemy left tower has 54 hp; Arrows does 75 to a crown tower [spells_buildings.json Ar
+    enemies in lane: before 0  +2.0s 1  +3.5s 0
+ ARROWS t=198.8 lead=? OVERRIDE: enemy left tower has 10 hp; Arrows does 75 to a crown tower [spells_buildings.json Ar
+    enemies in lane: before 0  +2.0s 1  +3.5s 1
+ CANNON t=31.4 el=4.29 1 Musketeer, 1 Knight in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): its what_it_counters names the enemy; roun
+ CANNON t=110.6 el=3.52 1 Mini P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon is a listed hard counter of Mini P.E.K.K
+ CANNON t=138.6 el=3.63 round 8 big hit: the right tower lost 600+ hit points inside 1.2 s with 1 unit(s) on it: Cannon at once (building_defensive that can hit the group)
+ CANNON t=175.7 el=5.75 round 20 floor: 1 enemy unit(s) (untyped, about 3.0 elixir) across the river in the right lane with 5.8 elixir in the bank and no answer out; Cannon t
+ MOVES:
+      3.3s Knight         opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Knight (mini_tank, cost 3): cheapest tr
+     12.1s Valkyrie       opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Valkyrie (splash, cost 4): cheapest tro
+     18.1s Musketeer      offence  el=7.0 | a surviving unit is at the bridge: Musketeer behind it turns the defence into a push
+     28.0s Mini P.E.K.K.A defence  el=7.2 | 1 Knight in the left lane; Mini P.E.K.K.A kills it fastest in the stats (4 s, 2023 data, our card levels,
+     31.4s Cannon         defence  el=4.3 | 1 Musketeer, 1 Knight in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high
+     37.6s Knight         defence  el=3.5 | 1 Valkyrie in the right lane; Knight kills it fastest in the stats (11 s, 2023 data, our card levels, ene
+     42.8s Bomber         defence  el=2.4 | 1 untyped in the right lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the g
+     52.9s Valkyrie       defence  el=4.0 | round 9 big hit: our left tower is losing 451 hp/s (860 lost in 3 s); attacker not seen: Valkyrie in fron
+     66.4s Mini P.E.K.K.A defence  el=4.8 | round 20 floor: 1 enemy unit(s) (Musketeer, about 4.0 elixir) across the river in the right lane, tower b
+     81.3s Battle Ram     fallback el=6.1 | fallback: slot 2 (Battle Ram) unplayed for 81s, right lane (the lane the opponent attacks)
+     92.8s Musketeer      fallback el=6.2 | fallback: slot 3 (Musketeer) unplayed for 50s, right lane (the lane the opponent attacks)
+    103.2s Knight         defence  el=5.9 | 1 enemy unit(s) in the right lane; Knight is the cheapest sensible answer in hand (enemy type unknown); p
+    104.1s Bomber         defence  el=2.1 | 1 Bomber, 1 untyped in the right lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can
+    110.6s Cannon         defence  el=3.5 | 1 Mini P.E.K.K.A in the left lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Ca
+    122.8s Arrows         spell    el=8.3 | enemy right tower is at 10% (about 201 hp): Arrows does 75 to a crown tower [spells_buildings.json Arrows
+    125.5s Battle Ram     offence  el=7.2 | cardlogic offence: punish: the opponent just spent in the right lane, Battle Ram goes in the other lane; 
+    131.0s Mini P.E.K.K.A defence  el=6.0 | round 20 floor: 1 enemy unit(s) (untyped, about 3.0 elixir) across the river in the left lane with 6.0 el
+    133.8s Knight         defence  el=5.2 | 1 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy type unknown); pl
+    136.3s Bomber         defence  el=3.9 | 1 untyped in the right lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the g
+    138.6s Cannon         defence  el=3.6 | round 8 big hit: the right tower lost 600+ hit points inside 1.2 s with 1 unit(s) on it: Cannon at once (
+    144.2s Valkyrie       defence  el=4.5 | 1 Mini P.E.K.K.A in the right lane; cardlogic (splash, cost 4, data knowledge/medium): Valkyrie is a list
+    153.2s Musketeer      offence  el=7.0 | a surviving unit is at the bridge: Musketeer behind it turns the defence into a push
+    159.2s Knight         defence  el=7.3 | they just spent 4 elixir in the right lane: Knight in the left lane before they rebuild (cheap pressure, 
+    161.9s Mini P.E.K.K.A offence  el=6.2 | a surviving unit is at the bridge: Mini P.E.K.K.A behind it turns the defence into a push
+    167.5s Battle Ram     starve   el=6.2 | round 8 win-condition starvation: Battle Ram (cost 4) has been in hand with no win condition played for 4
+    168.3s Bomber         support  el=2.0 | round 18 support: our Battle Ram in the left lane (0.9 s after it was played, about tile row 17.0): Bombe
+    175.7s Cannon         defence  el=5.8 | round 20 floor: 1 enemy unit(s) (untyped, about 3.0 elixir) across the river in the right lane with 5.8 e
+    180.7s Arrows         spell    el=6.5 | OVERRIDE: enemy left tower has 54 hp; Arrows does 75 to a crown tower [spells_buildings.json Arrows crown
+    188.8s Knight         defence  el=9.4 | elixir 9.36 is at the cap; spend the cheapest card
+    192.6s Valkyrie       defence  el=8.0 | 1 untyped in the left lane; cardlogic (splash, cost 4, data knowledge/medium): splash that can hit the gr
+    193.4s Mini P.E.K.K.A defence  el=5.2 | 1 Valkyrie in the left lane; Mini P.E.K.K.A kills it fastest in the stats (4 s, 2023 data, our card level
+    196.1s Bomber         defence  el=3.0 | 1 untyped in the right lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the g
+    198.8s Arrows         spell    el=3.0 | OVERRIDE: enemy left tower has 10 hp; Arrows does 75 to a crown tower [spells_buildings.json Arrows crown
+
+================ MATCH 5  result=loss (tower_hp_inferred)  208s  towers_end={'enemy_left': 1.0, 'enemy_right': 0.621, 'your_left': 0.425, 'your_right': None, 'enemy_king': None, 'your_king': 1.0}
+ recorder: 721 rows, median step 0.28s, gaps>0.6s: 0 (sum 0.0s) worst []
+   elixir unread 0/721 rows; max read 9.0; rows>=9.6: 0; rounded hist {0: 4, 1: 19, 2: 63, 3: 123, 4: 154, 5: 144, 6: 99, 7: 58, 8: 40, 9: 17}
+   own princess tower read source: {'digits+bar': 1405, 'bar': 13, 'bar_empty_ignored': 3, 'digits+bar+held': 3, 'digits+bar+corrected': 7, 'destroyed': 11}
+   hud_covered events: [204.7]
+ typing: enemy sightings unnamed 373/1065 (35%); tracks 38, with 2+ different names 19; friendly names {'Cannon': 359, '?': 168, 'Mini P.E.K.K.A': 129, 'Bomber': 114, 'Musketeer': 39, 'Knight': 22}
+   enemy deploys 21: untyped 3; types seen {'Mini P.E.K.K.A': 4, 'P.E.K.K.A': 4, 'Knight': 4, 'Archers': 3, 'Battle Ram': 2, 'Goblin Cage': 1, 'Barbarians': 1}
+ plays: 35 by kind {'opening': 1, 'defence': 22, 'offence': 3, 'fallback': 2, 'support': 6, 'spell': 1}; unconfirmed 2, gave_up 1, focus_failed 1
+   unnamed-card plays 0: []
+   top hold reasons: [(36, 'no threat, elixir #; save for a push or an answer'), (24, 'threat in the left lane but nothing affordable; elixir #'), (14, 'no threat, elixir #; save for a push or an answer (counter-attack rule no_push_opp_full_no'), (13, 'left lane: R# Cannon would leave # elixir (reserve #) and the group is not at the tower ye')]
+   decide ms p50/max 5/19; state age ms p50/max 79/129; drag ms p50/max 353/442
+ TOWER HIT your_left t=3-15s lost 327hp | enemy on our side: {'?': 8, 'Battle Ram': 7, 'Mini P.E.K.K.A': 6} | elixir then 9.0 | our plays: [(3.6, 'Knight', 'opening'), (11.4, 'Mini P.E.K.K.A', 'defence'), (13.9, 'Cannon', 'defence')]
+ TOWER HIT your_left t=15-27s lost 491hp | enemy on our side: {'Barbarians': 22, '?': 12, 'Battle Ram': 7, 'Mini P.E.K.K.A': 4} | elixir then 6.0 | our plays: [(11.4, 'Mini P.E.K.K.A', 'defence'), (13.9, 'Cannon', 'defence'), (16.5, 'Bomber', 'defence')]
+ TOWER HIT your_left t=102-114s lost 422hp | enemy on our side: {'Mini P.E.K.K.A': 11, '?': 1} | elixir then 5.1 | our plays: [(109.4, 'Musketeer', 'defence'), (111.8, 'Mini P.E.K.K.A', 'defence')]
+ TOWER HIT your_right t=185-197s lost 472hp | enemy on our side: {'P.E.K.K.A': 12, '?': 3, 'Mini P.E.K.K.A': 3} | elixir then 7.1 | our plays: [(180.4, 'Knight', 'support'), (185.3, 'Bomber', 'support'), (187.4, 'Musketeer', 'support'), (190.4, 'Arrows', 'spell'), (194.2, 'Cannon', 'defence'), (196.0, 'Mini P.E.K.K.A', 'defence')]
+ TOWER HIT your_right t=197-208s lost 1558hp | enemy on our side: {'P.E.K.K.A': 31, '?': 25, 'Mini P.E.K.K.A': 22, 'Barbarians': 5} | elixir then 4.1 | our plays: [(194.2, 'Cannon', 'defence'), (196.0, 'Mini P.E.K.K.A', 'defence'), (198.9, 'Bomber', 'defence'), (203.5, 'Knight', 'defence'), (205.5, 'Knight', 'defence')]
+ ARROWS t=190.4 lead=2.11 round 18 push spell: 2 enemy unit(s) meeting our Battle Ram in the right lane: Arrows aimed 2.1
+    enemies in lane: before 2  +2.0s 0  +3.5s 2
+ CANNON t=13.9 el=5.07 Battle Ram in the left lane: Cannon at pull tile (4,20.5) from its predicted position (2.78, 21.08) (191, 476) pulls it into both princess towers befo
+ CANNON t=88.9 el=6.79 round 20 floor: 1 enemy unit(s) (P.E.K.K.A, about 7.0 elixir) across the river in the left lane with 6.8 elixir in the bank and no answer out; Cannon 
+ CANNON t=149.7 el=5.86 2 Barbarians in the left lane; round 18 trade: Cannon (duel vs Barbarians: destroys 100%, survives, trade +5.0) instead of Valkyrie (it dies first: 0.
+ CANNON t=194.2 el=5.71 1 P.E.K.K.A in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon is a listed hard counter of P.E.K.K.A; liste
+ MOVES:
+      3.6s Knight         opening  el=9.6 | draft play-everything: opening at the cap, elixir 9.6 would leak; Knight (mini_tank, cost 3): cheapest tr
+     11.4s Mini P.E.K.K.A defence  el=9.2 | round 20 floor: 2 enemy unit(s) (Battle Ram, Mini P.E.K.K.A, about 8.0 elixir) across the river in the le
+     13.9s Cannon         defence  el=5.1 | Battle Ram in the left lane: Cannon at pull tile (4,20.5) from its predicted position (2.78, 21.08) (191,
+     16.5s Bomber         defence  el=3.1 | 2 Barbarians in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash against a swarm;
+     28.0s Musketeer      offence  el=6.1 | a surviving unit is at the bridge: Musketeer behind it turns the defence into a push
+     41.7s Valkyrie       offence  el=7.0 | a surviving unit is at the bridge: Valkyrie behind it turns the defence into a push
+     47.0s Knight         defence  el=4.9 | 2 enemy unit(s) in the left lane; Knight is the cheapest sensible answer in hand (enemy type unknown); al
+     58.7s Battle Ram     fallback el=6.0 | fallback: slot 0 (Battle Ram) unplayed for 47s, left lane (the lane the opponent attacks)
+     73.1s Mini P.E.K.K.A defence  el=7.2 | round 20 floor: 1 enemy unit(s) (Archers, about 3.0 elixir) across the river in the left lane with 7.2 el
+     81.3s Bomber         defence  el=6.0 | 1 untyped in the left lane; cardlogic (splash, cost 2, data knowledge/medium): splash that can hit the gr
+     88.9s Cannon         defence  el=6.8 | round 20 floor: 1 enemy unit(s) (P.E.K.K.A, about 7.0 elixir) across the river in the left lane with 6.8 
+     91.3s Knight         defence  el=4.7 | P.E.K.K.A in the left lane: Knight as a decoy at (236, 458) tile (6,19.5): it will be at (2.29, 18.22) wh
+    109.4s Musketeer      defence  el=8.1 | 1 Mini P.E.K.K.A in the left lane; round 18 trade: Musketeer (duel vs Mini P.E.K.K.A: destroys 100%, surv
+    111.8s Mini P.E.K.K.A defence  el=4.8 | 1 Mini P.E.K.K.A in the left lane; Mini P.E.K.K.A kills it fastest in the stats (3 s, 2023 data, our card
+    114.5s Bomber         defence  el=2.3 | round 9 big hit: our left tower is losing 443 hp/s (422 lost in 3 s); attacker not seen: Bomber in front 
+    125.9s Valkyrie       defence  el=8.4 | 1 enemy unit(s) in the left lane; Valkyrie is the cheapest sensible answer in hand (enemy type unknown); 
+    128.3s Knight         defence  el=6.3 | P.E.K.K.A in the left lane: Knight as a decoy at (236, 449) tile (6,19): it will be at (2.66, 15.74) when
+    136.2s Battle Ram     fallback el=8.0 | fallback: slot 1 (Battle Ram) unplayed for 45s, left lane (the lane the opponent attacks)
+    142.7s Musketeer      defence  el=9.5 | elixir 9.51 is at the cap; spend the cheapest card
+    143.7s Mini P.E.K.K.A offence  el=6.2 | a surviving unit is at the bridge: Mini P.E.K.K.A behind it turns the defence into a push
+    149.7s Cannon         defence  el=5.9 | 2 Barbarians in the left lane; round 18 trade: Cannon (duel vs Barbarians: destroys 100%, survives, trade
+    154.5s Knight         defence  el=6.3 | P.E.K.K.A in the right lane: Knight as a decoy at (346, 449) tile (11,19): it will be at (14.18, 15.19) w
+    158.3s Bomber         defence  el=6.0 | 1 P.E.K.K.A in the right lane; round 18 trade: Bomber (duel vs P.E.K.K.A: destroys 36%, dies, trade +0.5)
+    162.3s Musketeer      support  el=6.9 | round 18 support: our Battle Ram in the left lane (0.8 s after it was played, about tile row 17.0): Muske
+    166.6s Valkyrie       support  el=6.0 | round 18 support: our Battle Ram in the left lane (5.2 s after it was played, about tile row 12.8): Valky
+    171.6s Mini P.E.K.K.A support  el=5.6 | round 18 support: our Battle Ram in the right lane (0.8 s after it was played, about tile row 17.0): Mini
+    180.4s Knight         support  el=7.9 | round 18 support: our Battle Ram in the right lane (0.8 s after it was played, about tile row 17.0): Knig
+    185.3s Bomber         support  el=8.1 | round 18 support: our Battle Ram in the right lane (0.8 s after it was played, about tile row 17.0): Bomb
+    187.4s Musketeer      support  el=7.9 | round 18 support: our Battle Ram in the right lane (2.9 s after it was played, about tile row 15.1): Musk
+    190.4s Arrows         spell    el=6.0 | round 18 push spell: 2 enemy unit(s) meeting our Battle Ram in the right lane: Arrows aimed 2.11 s ahead 
+    194.2s Cannon         defence  el=5.7 | 1 P.E.K.K.A in the right lane; cardlogic (building_defensive, cost 3, data knowledge/medium-high): Cannon
+    196.0s Mini P.E.K.K.A defence  el=4.0 | Battle Ram in the right lane: Mini P.E.K.K.A walks in beside the tower, no pull (research round 2 rule 10
+    198.9s Bomber         defence  el=2.0 | round 9 big hit: our right tower is losing 0 hp/s (472 lost in 3 s); 1 unit(s) seen there: Bomber (splash
+    203.5s Knight         defence  el=3.4 | P.E.K.K.A in the right lane: Knight as a decoy at (357, 485) tile (11.5,21): it will be at (12.58, 21.23)
+    205.5s Knight         defence  el=3.0 | 2 enemy unit(s) in the right lane; Knight is the cheapest sensible answer in hand (enemy type P.E.K.K.A, 
+{'tower_episodes': 24, 'plays': 161, 'nulls': 0, 'gaps': 1}

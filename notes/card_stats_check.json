@@ -1,0 +1,535 @@
+{
+ "generated": "2026-12-03",
+ "compare_level": 11,
+ "project_side": "crsim.cards.card_spec(name, 11) and cards.json",
+ "primary_source": "Fandom wiki via MediaWiki API (pages fetched 2026-12-03)",
+ "cards_checked": [
+  "Archers",
+  "Knight",
+  "Goblin Cage",
+  "Arrows",
+  "Skeletons",
+  "Giant",
+  "Musketeer",
+  "Mini P.E.K.K.A",
+  "Goblins",
+  "Minions",
+  "Spear Goblins",
+  "Bomber",
+  "Valkyrie",
+  "Barbarians",
+  "Battle Ram",
+  "Cannon",
+  "Goblin Hut",
+  "Tombstone",
+  "P.E.K.K.A",
+  "Skeleton Army",
+  "Minion Horde",
+  "Heal Spirit",
+  "Fireball",
+  "Baby Dragon",
+  "Witch",
+  "Prince",
+  "Hog Rider",
+  "Wizard",
+  "Mega Knight",
+  "Zap",
+  "The Log",
+  "Goblin Barrel",
+  "Balloon",
+  "Inferno Tower",
+  "Mega Minion",
+  "Bats",
+  "Goblin Gang",
+  "Dart Goblin",
+  "Fire Spirit",
+  "Ice Spirit"
+ ],
+ "discrepancies": [
+  {
+   "card": "Goblins",
+   "field": "count",
+   "project_value": 3,
+   "current_value": 4,
+   "source_url": "https://clashroyale.fandom.com/wiki/Goblins",
+   "matters": "large",
+   "cross_check": "wiki only (infobox x4 and card text); crsim uses a 3-body GoblinDummy patch, data/card_facts.json says count 1"
+  },
+  {
+   "card": "Goblins",
+   "field": "damage",
+   "project_value": 120,
+   "current_value": 125,
+   "source_url": "https://clashroyale.fandom.com/wiki/Goblins",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Goblins",
+   "field": "first_hit_s",
+   "project_value": 0.4,
+   "current_value": 0.6,
+   "source_url": "https://clashroyale.fandom.com/wiki/Goblins",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Skeleton Army",
+   "field": "damage_per_skeleton",
+   "project_value": 51,
+   "current_value": 81,
+   "source_url": "https://clashroyale.fandom.com/wiki/Skeleton_Army",
+   "matters": "large",
+   "cross_check": "wiki only; project gives the army's skeletons 51 but the Skeletons card 81 at the same level"
+  },
+  {
+   "card": "Skeleton Army",
+   "field": "hit_speed_s",
+   "project_value": 1.0,
+   "current_value": 1.1,
+   "source_url": "https://clashroyale.fandom.com/wiki/Skeleton_Army",
+   "matters": "small",
+   "cross_check": "wiki only (history 6/10/2025)"
+  },
+  {
+   "card": "Minions",
+   "field": "hit_speed_s",
+   "project_value": 1.0,
+   "current_value": 1.2,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minions",
+   "matters": "large",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+  },
+  {
+   "card": "Minions",
+   "field": "range_tiles",
+   "project_value": 1.6,
+   "current_value": 2.5,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minions",
+   "matters": "large",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2"
+  },
+  {
+   "card": "Minions",
+   "field": "damage",
+   "project_value": 117,
+   "current_value": 107,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minions",
+   "matters": "small",
+   "cross_check": "wiki only (history 6/10/2025, -9%); DPS falls 117 -> 89 with the hit-speed change"
+  },
+  {
+   "card": "Minion Horde",
+   "field": "range_tiles",
+   "project_value": 1.6,
+   "current_value": 2.5,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minion_Horde",
+   "matters": "large",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2"
+  },
+  {
+   "card": "Minion Horde",
+   "field": "damage",
+   "project_value": 117,
+   "current_value": 107,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minion_Horde",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Minion Horde",
+   "field": "hit_speed_s",
+   "project_value": 1.0,
+   "current_value": 1.1,
+   "source_url": "https://clashroyale.fandom.com/wiki/Minion_Horde",
+   "matters": "small",
+   "cross_check": "UNCERTAIN: Horde page says 1.1, Minions page and Supercell Feb 2026 say Minions 1.2"
+  },
+  {
+   "card": "Wizard",
+   "field": "hitpoints",
+   "project_value": 720,
+   "current_value": 832,
+   "source_url": "https://clashroyale.fandom.com/wiki/Wizard",
+   "matters": "large",
+   "cross_check": "wiki only (history 6/8/2024 +4.8%); project lets our Mini P.E.K.K.A (720) one-shot it, currently 755 < 832 needs two hits"
+  },
+  {
+   "card": "Mini P.E.K.K.A",
+   "field": "damage",
+   "project_value": 720,
+   "current_value": 755,
+   "source_url": "https://clashroyale.fandom.com/wiki/Mini_P.E.K.K.A",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Mini P.E.K.K.A",
+   "field": "hitpoints",
+   "project_value": 1361,
+   "current_value": 1390,
+   "source_url": "https://clashroyale.fandom.com/wiki/Mini_P.E.K.K.A",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Giant",
+   "field": "hitpoints",
+   "project_value": 4091,
+   "current_value": 3968,
+   "source_url": "https://clashroyale.fandom.com/wiki/Giant",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/february-balance-changes-26/"
+  },
+  {
+   "card": "Archers",
+   "field": "damage",
+   "project_value": 107,
+   "current_value": 112,
+   "source_url": "https://clashroyale.fandom.com/wiki/Archers",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2"
+  },
+  {
+   "card": "Musketeer",
+   "field": "first_hit_s",
+   "project_value": 0.8,
+   "current_value": 0.7,
+   "source_url": "https://clashroyale.fandom.com/wiki/Musketeer",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Skeletons",
+   "field": "hit_speed_s",
+   "project_value": 1.0,
+   "current_value": 1.1,
+   "source_url": "https://clashroyale.fandom.com/wiki/Skeletons",
+   "matters": "small",
+   "cross_check": "wiki only (history 6/10/2025)"
+  },
+  {
+   "card": "Arrows",
+   "field": "crown_tower_fraction",
+   "project_value": 0.3,
+   "current_value": 0.25,
+   "source_url": "https://clashroyale.fandom.com/wiki/Arrows",
+   "matters": "small",
+   "cross_check": "wiki table 93/366 = 25%; its history says 20% since 1/6/2026 (table not updated?) - either way below 0.30"
+  },
+  {
+   "card": "Spear Goblins",
+   "field": "range_tiles",
+   "project_value": 5.5,
+   "current_value": 5.0,
+   "source_url": "https://clashroyale.fandom.com/wiki/Spear_Goblins",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2"
+  },
+  {
+   "card": "Spear Goblins",
+   "field": "hit_speed_s",
+   "project_value": 1.7,
+   "current_value": 1.6,
+   "source_url": "https://clashroyale.fandom.com/wiki/Spear_Goblins",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Bomber",
+   "field": "hitpoints",
+   "project_value": 332,
+   "current_value": 304,
+   "source_url": "https://clashroyale.fandom.com/wiki/Bomber",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Bomber",
+   "field": "damage",
+   "project_value": 222,
+   "current_value": 212,
+   "source_url": "https://clashroyale.fandom.com/wiki/Bomber",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Barbarians",
+   "field": "hitpoints",
+   "project_value": 670,
+   "current_value": 716,
+   "source_url": "https://clashroyale.fandom.com/wiki/Barbarians",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/ and https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Barbarians",
+   "field": "hit_speed_s",
+   "project_value": 1.3,
+   "current_value": 1.4,
+   "source_url": "https://clashroyale.fandom.com/wiki/Barbarians",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/"
+  },
+  {
+   "card": "Battle Ram",
+   "field": "barbarian_hitpoints",
+   "project_value": 670,
+   "current_value": 716,
+   "source_url": "https://clashroyale.fandom.com/wiki/Battle_Ram",
+   "matters": "small",
+   "cross_check": "same Barbarian change"
+  },
+  {
+   "card": "Cannon",
+   "field": "hit_speed_s",
+   "project_value": 0.9,
+   "current_value": 1.0,
+   "source_url": "https://clashroyale.fandom.com/wiki/Cannon",
+   "matters": "small",
+   "cross_check": "wiki only (history 4/3/2025); 10% less DPS"
+  },
+  {
+   "card": "Cannon",
+   "field": "first_hit_s",
+   "project_value": 0.9,
+   "current_value": 1.0,
+   "source_url": "https://clashroyale.fandom.com/wiki/Cannon",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "P.E.K.K.A",
+   "field": "damage",
+   "project_value": 816,
+   "current_value": 842,
+   "source_url": "https://clashroyale.fandom.com/wiki/P.E.K.K.A",
+   "matters": "small",
+   "cross_check": "wiki only (history 6/7/2026 +3%)"
+  },
+  {
+   "card": "Baby Dragon",
+   "field": "damage",
+   "project_value": 160,
+   "current_value": 168,
+   "source_url": "https://clashroyale.fandom.com/wiki/Baby_Dragon",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Baby Dragon",
+   "field": "splash_radius",
+   "project_value": 1.2,
+   "current_value": 1.5,
+   "source_url": "https://clashroyale.fandom.com/wiki/Baby_Dragon",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Witch",
+   "field": "splash_radius",
+   "project_value": 1.0,
+   "current_value": 1.5,
+   "source_url": "https://clashroyale.fandom.com/wiki/Witch",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Dart Goblin",
+   "field": "damage",
+   "project_value": 131,
+   "current_value": 156,
+   "source_url": "https://clashroyale.fandom.com/wiki/Dart_Goblin",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2 (wiki history also lists -8% on 12/1/2026 that its table does not show)"
+  },
+  {
+   "card": "Dart Goblin",
+   "field": "hit_speed_s",
+   "project_value": 0.7,
+   "current_value": 0.8,
+   "source_url": "https://clashroyale.fandom.com/wiki/Dart_Goblin",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/release-notes/august-balance-changes-2"
+  },
+  {
+   "card": "The Log",
+   "field": "damage",
+   "project_value": 290,
+   "current_value": 268,
+   "source_url": "https://clashroyale.fandom.com/wiki/The_Log",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "The Log",
+   "field": "crown_tower_fraction",
+   "project_value": 0.3,
+   "current_value": 0.13,
+   "source_url": "https://clashroyale.fandom.com/wiki/The_Log",
+   "matters": "small",
+   "cross_check": "wiki table 35/268"
+  },
+  {
+   "card": "Fireball",
+   "field": "crown_tower_fraction",
+   "project_value": 0.3,
+   "current_value": 0.25,
+   "source_url": "https://clashroyale.fandom.com/wiki/Fireball",
+   "matters": "small",
+   "cross_check": "wiki history 1/6/2026; table 159/688 = 23%"
+  },
+  {
+   "card": "Zap",
+   "field": "crown_tower_fraction",
+   "project_value": 0.3,
+   "current_value": 0.25,
+   "source_url": "https://clashroyale.fandom.com/wiki/Zap",
+   "matters": "small",
+   "cross_check": "wiki table 48/192"
+  },
+  {
+   "card": "Balloon",
+   "field": "death_damage",
+   "project_value": 150,
+   "current_value": 240,
+   "source_url": "https://clashroyale.fandom.com/wiki/Balloon",
+   "matters": "small",
+   "cross_check": "wiki only; 240 kills Minions (230), 150 does not"
+  },
+  {
+   "card": "Bats",
+   "field": "hit_speed_s",
+   "project_value": 1.3,
+   "current_value": 1.2,
+   "source_url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-balance-changes-2026/",
+   "matters": "small",
+   "cross_check": "Supercell post; wiki table still shows 1.3 but its history lists the change"
+  },
+  {
+   "card": "Heal Spirit",
+   "field": "hitpoints",
+   "project_value": 230,
+   "current_value": 215,
+   "source_url": "https://clashroyale.fandom.com/wiki/Heal_Spirit",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Fire Spirit",
+   "field": "hitpoints",
+   "project_value": 230,
+   "current_value": 215,
+   "source_url": "https://clashroyale.fandom.com/wiki/Fire_Spirit",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Fire Spirit",
+   "field": "range_tiles",
+   "project_value": 2.0,
+   "current_value": 2.5,
+   "source_url": "https://clashroyale.fandom.com/wiki/Fire_Spirit",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Ice Spirit",
+   "field": "hitpoints",
+   "project_value": 230,
+   "current_value": 215,
+   "source_url": "https://clashroyale.fandom.com/wiki/Ice_Spirit",
+   "matters": "small",
+   "cross_check": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/"
+  },
+  {
+   "card": "Ice Spirit",
+   "field": "freeze_s",
+   "project_value": 1.2,
+   "current_value": 1.1,
+   "source_url": "https://clashroyale.fandom.com/wiki/Ice_Spirit",
+   "matters": "small",
+   "cross_check": "wiki only"
+  },
+  {
+   "card": "Minions / Bats / Mega Minion / Baby Dragon",
+   "field": "cards.json hits",
+   "project_value": "air",
+   "current_value": "both (Air & Ground)",
+   "source_url": "https://clashroyale.fandom.com/wiki/Minions",
+   "matters": "small",
+   "cross_check": "cards.json only (fallback path in cardlogic.py); crsim already has air+ground"
+  }
+ ],
+ "no_data": [
+  {
+   "card": "Battle Ram",
+   "missing_in": "cards.json",
+   "has_crsim": true,
+   "current": {
+    "cost": 4,
+    "targets": "buildings",
+    "kind": "troop"
+   },
+   "source": "https://clashroyale.fandom.com/wiki/Battle_Ram"
+  },
+  {
+   "card": "Goblin Hut",
+   "missing_in": "cards.json",
+   "has_crsim": true,
+   "current": {
+    "cost": 4,
+    "targets": "spawns Spear Goblins (air & ground)",
+    "kind": "building"
+   },
+   "source": "https://clashroyale.fandom.com/wiki/Goblin_Hut"
+  },
+  {
+   "card": "Minion Horde",
+   "missing_in": "cards.json",
+   "has_crsim": true,
+   "current": {
+    "cost": 5,
+    "targets": "air & ground",
+    "kind": "troop",
+    "count": 6
+   },
+   "source": "https://clashroyale.fandom.com/wiki/Minion_Horde"
+  },
+  {
+   "card": "Heal Spirit",
+   "missing_in": "cards.json",
+   "has_crsim": true,
+   "current": {
+    "cost": 1,
+    "targets": "air & ground",
+    "kind": "troop"
+   },
+   "source": "https://clashroyale.fandom.com/wiki/Heal_Spirit"
+  },
+  {
+   "card": "Goblin Brawler",
+   "missing_in": "cards.json (classifier class; it is the Goblin Cage's unit, not a card)",
+   "has_crsim": true,
+   "current": {
+    "hp_l11": 1080,
+    "damage_l11": 337,
+    "hit_speed_s": 1.1
+   },
+   "source": "https://clashroyale.fandom.com/wiki/Goblin_Cage"
+  }
+ ],
+ "could_not_verify": [
+  "No second independent stat table: royaleapi.com, statsroyale.com and liquipedia returned 403, fandom HTML 402 (read through its MediaWiki API instead), deckshop card pages show cost only, and the RoyaleAPI cr-api-data JSON is still the 2023-10-18 file the project already uses. Rows marked 'wiki only' rest on the Fandom wiki alone; rows with a supercell.com URL were confirmed in official balance posts.",
+  "Tombstone spawn interval: wiki infobox says 4 s, wiki text says 2 Skeletons every 3.5 s (project uses 3.5). Not resolved.",
+  "Cannon damage: wiki history lists -5% on 6/4/2026 but its level-11 table still shows 212 (= project). Not resolved.",
+  "Arrows crown-tower share: 25% (table) or 20% (history, 1/6/2026).",
+  "Minion Horde hit speed: 1.1 (Horde page) or 1.2 (Minions page, Supercell Feb 2026).",
+  "Dart Goblin damage: 156 (table, Supercell Aug 2025) or about 143 if the wiki's 12/1/2026 -8% line is right.",
+  "Goblin Barrel / Goblin Gang goblins: sub-pages still show damage 120 and first hit 0.4 while the Goblins page shows 125 / 0.6; Goblin Gang / Goblin Hut Spear Goblins show hit speed 1.7 vs 1.6. Probably stale sub-pages; not confirmed.",
+  "Goblins count 4: only the wiki (no official post fetched for it).",
+  "Opponent levels: the recorder does not read them (project assumes 4). All comparisons are at level 11; percentage gaps carry to other levels because level scaling is multiplicative, but absolute numbers and one-shot thresholds at levels 1-5 were not checked.",
+  "Opponent frequency: state/events.jsonl enemy_deploy rows carry no card name, so the opponent list comes from notes/opponent_deck_retyped.md, the SVM class list and planner_shadow.jsonl, padded with common low-arena cards.",
+  "Evolution and Hero forms of any card were not checked."
+ ]
+}

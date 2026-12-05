@@ -1,0 +1,123 @@
+{
+  "_provenance": {
+    "created": "2026-11-26",
+    "status": "Nothing here was verified in a live match. Tags: [src] stated by a named source, [assume] my labelled assumption/tuning, [game] general game knowledge with no fetched source.",
+    "sources": {
+      "royaleapi_4card": "https://www.royaleapi.com/blog/four-card-cycle (search summary only; direct fetch returned 403)",
+      "royaleapi_discuss": "https://discuss.royaleapi.com/t/4-card-cycle-shortest-path-to-the-same-card/634 (search summary only)",
+      "royaleapi_champions_v2": "https://royaleapi.com/blog/champions-deck-cycles-v2 (search summary: after a Champion dies it starts a cooldown of 2 cards)",
+      "pipspuzzle_rework": "https://pipspuzzle.com/guides/champion-cycle-rework (fetched 2026-11-26; third party, Oct 2025: champions now cycle like normal cards, return after 4 cards)",
+      "supercell_support_elixir": "https://support.clashroyale.com/hc/en-us/articles/49484936933403-Elixir (only seen through search summary: x1 first two minutes, x2 third minute, overtime x2 then x3)",
+      "supercell_release_notes": "https://supercell.com/en/games/clashroyale/blog/release-notes/november-update (overtime 2 minutes, x3 in the last minute)",
+      "wiki_mirror": "https://clashroyale.fandom.com/wiki/Category:Champion_Cards and sportskeeda how-use-mirror (Mirror cannot copy a Champion; sources disagree whether it is greyed out or copies the card before)",
+      "ian77_count": "Ian77 'How to COUNT Elixir' 2024, see notes/research_round2.md topic 2 (four cards after the key card, three with a Champion)",
+      "snax_count": "Snax 'How to ACTUALLY Count Elixir like a Pro' (about Dec 2025), mirror-method, notes/research_round2.md topic 2",
+      "not_satoshi": "Not Satoshi underlevelled video (Oct 2025) 'three-card window', notes/research_round2.md item 12",
+      "sweep_oj": "Sweep coaching OJ (late 2025): first minute is information, wait till nine, notes/research_round2.md item 7"
+    }
+  },
+  "rotation": {
+    "deck_size": 8,
+    "hand_size": 4,
+    "layout": "[hand x4, next, q1, q2, q3]",
+    "play_effect": "played hand card leaves; old next joins hand; played card goes to back of queue",
+    "plays_until_card_in_hand": {"in_hand": 0, "next": 1, "q1": 2, "q2": 3, "q3": 4},
+    "same_card_replay_min_plays": 5,
+    "source": "src: royaleapi 4-card cycle, Ian77 count; derivation shared with opponent_deck.py",
+    "multi_unit_cards_use_one_slot": true,
+    "multi_unit_source": "game: Skeleton Army, Goblin Gang, Minions, Rascals, Barbarians are one card, one rotation step (no fetched source)"
+  },
+  "exceptions": {
+    "champions": {
+      "current_rule": "Oct 2025 rework: champions cycle like normal cards (back after 4 plays); old rule was a 3-card champion cycle (champion off the rotation while alive) plus a 2-card cooldown after death",
+      "conflict": "RoyaleAPI champions v2 (older) says cooldown of 2 cards after death; pipspuzzle (Oct 2025) says normal cycle. Not modelled in cycle.py; our account has no champion.",
+      "source": "src: royaleapi champions v2, pipspuzzle"
+    },
+    "mirror": {
+      "rule": "Mirror copies the last played card at cost +1 and cannot copy a Champion. Mirror itself is one deck slot and cycles like any card after being played (game, not sourced).",
+      "conflict": "wiki: greyed out with ? after a Champion; sportskeeda: copies the card before the Champion",
+      "modelled": false
+    },
+    "clone_rascals_skeleton_army": {
+      "rule": "Clone is a normal 3-elixir spell slot. Rascals, Skeleton Army etc. are one slot (see multi_unit_cards_use_one_slot).",
+      "modelled": false
+    },
+    "start_of_match": "game: the 4 starting hand cards, the next card and the queue order are random; the first 4 plays are the only time the queue is hidden to us, handled by None slots in OurCycle"
+  },
+  "cycle_cost": {
+    "four_card_cycle": "sum of the four cheapest cards = least elixir to return to any card not among them",
+    "cycle_deck_threshold": 7.0,
+    "threshold_source": "src: RoyaleAPI deck search filter '4-Card Cycle <= 7.0'",
+    "avg_elixir_cycle_deck_threshold": 3.5,
+    "avg_source": "src: third-party guide (1v9.gg style): cycle/low-cost deck means average below 3.5 (different metric)",
+    "caveat": "average elixir is not cycle: a deck of eight 3-costs has average 3.0 but a 4-card cycle of 12 (src RoyaleAPI)",
+    "our_deck_example": {"deck": ["Giant", "Mini P.E.K.K.A", "Musketeer", "Knight", "Archers", "Arrows", "Minions", "Spear Goblins"],
+      "costs": [5, 4, 4, 3, 3, 3, 3, 2], "avg": 3.375, "cycle4": 11, "note": "derived from cards.json costs; not a cycle deck (11 > 7)"}
+  },
+  "elixir": {
+    "start": 5,
+    "cap": 10,
+    "phases_s": [{"from_s": 0, "s_per_elixir": 2.8}, {"from_s": 120, "s_per_elixir": 1.4}, {"from_s": 240, "s_per_elixir": 0.9333}],
+    "match_s": 180,
+    "overtime_s": 120,
+    "note": "matches OpponentElixir.DEFAULT_PHASES. Supercell support x1 first 2 min, x2 3rd min, overtime x2 then x3. 2.8 s measured as 2.87 s on our logs. An older page lists 1.4 and 0.7 (outdated).",
+    "source": "src: Supercell support/release notes via search summary; Wikipedia: 1 elixir per 2.8 s"
+  },
+  "leak": {
+    "rule": "never sit at 10: regeneration is wasted. Conflict: Not Satoshi 'beat overleveled' says let it max out to wait for their move; BrainDead/Not Satoshi 'never lose' say cycle a cheap card.",
+    "resolution": "assume: hold at 10 only in the first 20-30 s for information, afterwards cycle the cheapest card",
+    "cost_of_leak": "at 2.8 s/elixir each second at 10 wastes 0.357 elixir (1/2.8); 0.714 at double (1/1.4); derived arithmetic"
+  },
+  "reserve": {
+    "leak_at": 9.5,
+    "opening_hold_s": 25,
+    "double_reserve": 1.0,
+    "punish_opp_high": 3.0,
+    "opp_full_low": 8.0,
+    "source": "assume: leak_at 9.5 so we act before the 2.8 s tick wastes a point; opening_hold from Sweep/Not Satoshi/Innvader (20-30 s first card info, research_round2 rule 7); punish_opp_high 3 from research_round2 rule 2 (eight videos: opponent 3 or less after a big play); opp_full_low 8 is my tuning; double_reserve 1 is my tuning (Ian77: do not count exactly in double, just cycle)"
+  },
+  "opponent_tracking": {
+    "key_card_back_after_other_plays": 4,
+    "champion_variant": 3,
+    "note": "Ian77: count four cards played after the key card, it is back (three with a champion, old rule). Not Satoshi calls it a three-card window (same thing: 3 others then it is next). Use opponent_deck.OpponentDeck.plays_until_return.",
+    "info_vs_bluff": "src Ian77/Sweep/Innvader: first minute is information; a late reaction by them means they were just able to afford it. Bluffs (a card played at 10 elixir in the back) possible, strong evidence they were at about 10 only after a reset point (start, double elixir)."
+  },
+  "mirror_elixir_method": "src Snax: compare, do not calculate. Compare their spend to yours since a common reset (both at 10).",
+  "spell_costs": {"Zap": 2, "The Log": 2, "Log": 2, "Giant Snowball": 2, "Snowball": 2, "Barbarian Barrel": 2, "Arrows": 3, "Fireball": 4, "Poison": 4, "Freeze": 4, "Tornado": 3, "Lightning": 6, "Rocket": 6, "Earthquake": 3},
+  "spell_costs_source": "game knowledge of in-game costs; Arrows 3 and Fireball 4 match cards.json (observed on this account), the rest are NOT observed",
+  "spell_hits": {
+    "Zap": ["Skeletons", "Spear Goblins", "Goblins", "Skeleton Army", "Goblin Gang", "Bats"],
+    "The Log": ["Skeletons", "Spear Goblins", "Goblins", "Skeleton Army", "Goblin Gang"],
+    "Log": ["Skeletons", "Spear Goblins", "Goblins", "Skeleton Army", "Goblin Gang"],
+    "Arrows": ["Skeletons", "Spear Goblins", "Goblins", "Skeleton Army", "Goblin Gang", "Minions", "Minion Horde", "Archers", "Bats"],
+    "Fireball": ["Musketeer", "Archers", "Minions", "Spear Goblins", "Goblins", "Skeletons", "Skeleton Army", "Goblin Gang", "Wizard", "Princess"],
+    "Poison": ["Skeletons", "Spear Goblins", "Goblins", "Skeleton Army", "Archers", "Musketeer", "Minions", "Minion Horde"]
+  },
+  "spell_hits_source": "assume (labelled): which of OUR cards a spell trades well against, from Hypo/ARCTO/BrainDead notes (Skeletons die to Zap/Log, swarms to Arrows, ranged to Fireball). Giant and Mini P.E.K.K.A are not listed: spells do not counter them, so no bait is needed for them",
+  "bait_p_threshold": 0.5,
+  "bait_rules": {
+    "order": "play the bait first, the target when the baited spell is out of hand (it returns after 4 opponent plays)",
+    "elixir": "bait should cost <= the spell it draws (positive trade); Arrows 3 baited by Spear Goblins 2 or Skeletons 1, Fireball 4 baited by Archers/Minions 3 or Musketeer",
+    "spell_window_plays": 4,
+    "sources": "Not Satoshi/Hypo 'swarms work only if their small spell is out of cycle', Miyagi 'small-spell bait' (notes/research_round2.md)"
+  },
+  "opening": {
+    "first_seconds": "play nothing or one 1-2 cost card in the first 20-30 s to see their first card; no Giant at full elixir unless up 3 elixir",
+    "by_deck": {
+      "beatdown_giant": "hold elixir to 9-10, tank in the back only after they commit; do not open with the Giant alone",
+      "cycle": "play the cheapest card at once, the cycle starts counting",
+      "bait": "open with a bait card to find their spells"
+    },
+    "source": "src: research_round2 rule 7 (Sweep, OJ coaching, Innvader, BrainDead, Not Satoshi); by_deck is my synthesis"
+  },
+  "cycle_vs_hold": {
+    "single_elixir": "defend and build elixir; big push in double (Sweep, Ian77: be reactive in single)",
+    "double_triple": "stop exact counting; cycle cheap cards; sitting at 10 is a leak (Ian77, Not Satoshi)",
+    "cycling_to_a_card": "do not chase one card by overspending (Sweep, evolution context); count the cost first with OurCycle.cycle_cost_to"
+  },
+  "not_found": [
+    "an official source for the exact rotation rule (RoyaleAPI and Supercell pages were blocked/summaries only; rule is derived and consistent with our opponent model)",
+    "a source for Mirror/Clone/Rascals rotation positions",
+    "numbers for average expert cycle-to-win-condition counts beyond the 4-card cycle definition"
+  ]
+}

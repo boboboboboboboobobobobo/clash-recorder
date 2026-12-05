@@ -1,0 +1,68 @@
+{
+ "_note": "Pro Triple Draft principles as data (2026-11-27, draft agent). clash_recorder/draft.py reads this file (load_principles) for the needs checklist, the second-win-condition penalty, the denial weight, the unplayable-card list and the bot-outcome term. Every principle names its sources (keys of 'sources') and the reasoning. Tiers / roles / pairs / counters stay in data/draft.json.",
+ "sources": {
+  "LB": "lootbar.gg 'Triple Draft: How to Draft the Winning Deck' (read 2026-11-27): round-1 win condition, one medium spell before round 3 ends, air answer before round 4 closes, avoid > 4.0 average (> 4.2 loses to cycle), synergy over 'three strongest cards', 'each card your opponent can't pick is as valuable as a card you gain' (describes a shared pool).",
+  "TC": "trophycoach.com Triple Draft league guide (Apr 2026, see notes/draft_research.md): pick order win condition -> mini tank + small spell -> building / support -> gap fill (air, swarm clear, cycle); do not duplicate roles; the game guarantees 2 air-targeting cards.",
+  "R77": "Ryley / Ian77 YouTube draft runs (about Apr 2026, notes/draft_research.md R3, heuristic 8): read the opponent's visible options: you know what they can NOT have.",
+  "CMD": "royaletracker.gg Chaos Mega Draft stats (2026-09-28): Fireball S-tier 57.1 % win rate; spell coverage wins drafts.",
+  "LOG": "this project's own logs: state/draft_log.jsonl (5 drafts), state/matches (89 matches), data/bot_card_outcomes.json (tools/bot_card_stats.py).",
+  "USER": "the user (2026-11-27): unplayable cards, tower troops, Little Prince 3; 'in a draft each pair is split: what you pass goes to the opponent, so denying them strong cards matters'.",
+  "JUDGE": "draft agent's own reasoning, no outside source."
+ },
+ "principles": [
+  {"id": "P1_wincon_first", "rule": "Take exactly one win condition, early (picks 1-3); a late pick without one is forced.", "src": ["LB", "TC"],
+   "why": "Win conditions are scarce in the offers while defence cards come around again; every later pick should support it.",
+   "implemented_by": "draft.json weights win_condition_first / win_condition_missing_late; needs.win_condition (hard)."},
+  {"id": "P2_one_wincon", "rule": "A second win condition is a cost, at any pick (it raises the average and splits the elixir), except a cheap secondary (Miner, Goblin Barrel, Wall Breakers) late.", "src": ["LB", "TC", "LOG"],
+   "why": "210146: the bot never banked for its second big card; 200 synthetic drafts with the round-7 scorer ended with two win conditions in 123 of 200 decks because the penalty only applied after pick 4.",
+   "implemented_by": "second_wc below (applied from pick 1)."},
+  {"id": "P3_tank_answer", "rule": "Hold a tank killer or a defensive building (Inferno / Mini P.E.K.K.A / P.E.K.K.A / Cannon / Bomb Tower).", "src": ["TC", "R77"],
+   "why": "Without one, any Giant / Golem / Royal Giant walks to the tower; buildings also stop Hog / Ram.", "implemented_by": "needs.tank_answer (hard)."},
+  {"id": "P4_spells", "rule": "One small spell (Zap / Log / Arrows / Snowball / Barrel) AND one medium or big spell (Fireball / Poison / Lightning / Rocket / Earthquake).", "src": ["LB", "TC", "CMD"],
+   "why": "Small spells answer swarms and resets; the medium spell kills support troops and finishes towers. Two narrow spells cover less than one small + one medium.",
+   "implemented_by": "needs.any_spell (hard), needs.small_spell and needs.big_spell (soft)."},
+  {"id": "P5_air", "rule": "At least two (better three) cards that hit air, settled by pick 5.", "src": ["LB", "TC"],
+   "why": "Balloon / Lava / Minion Horde decks beat ground-only defences; the game guarantees 2 air targeters per draft.", "implemented_by": "needs.air (hard, 2), draft.json role_targets.air_target want 3."},
+  {"id": "P6_splash", "rule": "Splash against swarms: a splash troop (Valkyrie, Wizard, Baby Dragon, Bowler, Executioner...) or a small spell.", "src": ["TC", "LOG"],
+   "why": "Overnight run 20261126: double-elixir swarm pushes answered one single-target card at a time were the biggest loss source.", "implemented_by": "needs.splash (soft)."},
+  {"id": "P7_elixir", "rule": "Average 3.0-3.8 (hard cap 4.0); above 4.0 by pick 4, take cheap cards.", "src": ["LB", "LOG"],
+   "why": "The bot went broke and lost on tempo with 3.9 decks (203539_m1, 210146_m1).", "implemented_by": "draft.json elixir.target_low/high, weights.elixir_over/under."},
+  {"id": "P8_roles_not_tiers", "rule": "Coherent roles beat the three strongest individual cards; no duplicate small spells / buildings / mini tanks.", "src": ["LB", "TC"],
+   "why": "Role surplus wastes a slot that a missing role needed.", "implemented_by": "draft.json role_targets caps + weights.role_surplus; meta_synergy."},
+  {"id": "P9_opponent_options", "rule": "Score answers to what the opponent is offered (each offered card counts a third of a known pick) and avoid win conditions their options hard-counter.", "src": ["R77", "TC"],
+   "why": "Their options are visible on the pick screen ('Opponent Chooses From').", "implemented_by": "draft.py counters / countered_by_opponent with opp_offer_weight."},
+  {"id": "P10_denial", "rule": "When passed cards go to the opponent, the card that would hurt us most in their hands is worth taking (denial).", "src": ["USER", "LB"],
+   "why": "The user says passed cards go to the opponent; lootbar describes a shared pool. The logged Triple Draft offers (state/draft_log.jsonl, 2026-11-27 11:25, 7 round transitions) never showed one of our passed cards in the opponent's next row, so the runner measures it: denial uses deny.weight_split once a passed card shows up in their row, deny.weight_prior (a small hedge) until 2 transitions without overlap, then deny.weight_independent.",
+   "implemented_by": "draft.py deny term; draftflow.DraftRunner.split_evidence()."},
+  {"id": "P11_bot_playable", "rule": "Prefer cards this bot plays well: hand-written rules > cardlogic table entry > data only; adjust by logged outcomes.", "src": ["LOG"],
+   "why": "Goblin Giant (6) and Lightning (6) sat in hand all of 210146_m1; Goblin Cage is played 0.55 times a minute in hand.",
+   "implemented_by": "draft.json bot_playability (levels, weak) + bot_outcome from data/bot_card_outcomes.json."},
+  {"id": "P12_real_cards_only", "rule": "Never value cards that are not real / not playable or are tower troops.", "src": ["USER"],
+   "why": "User list 2026-11-27; data/card_art/manifest.json marks them playable:false.", "implemented_by": "unplayable list below + manifest playable:false -> 'excluded'."}
+ ],
+ "needs": {
+  "_note": "Checklist of a finished deck. hard needs: +fill bonus, and a block penalty when they can no longer fit in the picks left (draft.json weights coherence_fill / coherence_block). soft needs: fill bonus soft_fill x 2k/8 (0 on pick 1, gap filling is a late job), and soft_block per soft need still open on the LAST pick only.",
+  "hard": [
+   {"id": "win_condition", "roles": ["win_condition"], "n": 1},
+   {"id": "air", "air": true, "n": 2},
+   {"id": "any_spell", "roles": ["small_spell", "big_spell"], "n": 1},
+   {"id": "tank_answer", "roles": ["tank_killer", "building_defense"], "n": 1}
+  ],
+  "soft": [
+   {"id": "small_spell", "roles": ["small_spell"], "n": 1},
+   {"id": "big_spell", "roles": ["big_spell"], "n": 1},
+   {"id": "splash", "roles": ["swarm_clear"], "n": 1},
+   {"id": "air3", "air": true, "n": 3}
+  ],
+  "soft_fill": 0.6,
+  "soft_block": -0.8
+ },
+ "second_wc": {"penalty": -2.0, "cheap_secondary": ["Miner", "Goblin Barrel", "Wall Breakers", "Skeleton Barrel", "Goblin Drill"], "cheap_secondary_factor": 0.4,
+  "_note": "replaces draft.json win_condition_second (which only applied from pick 5); the cheap secondary factor softens it for chip win conditions."},
+ "deny": {"weight_prior": 0.15, "weight_split": 0.4, "weight_independent": 0.0, "baseline": 6.0, "counter_bonus": 2.0, "min_transitions": 2,
+  "_note": "deny term = weight * max(0, opponent value - baseline); opponent value = card tier + counter_bonus per card of OURS it hard-counters (our win condition counts double)."},
+ "elixir": {"fill_cost": 3.7, "_note": "P7: cost assumed for the picks still to come when projecting the final average (draft.json defaults.fill_cost 3.5 was below the average offered card, ~3.9 in data/draft.json; with 3.5, 56 of 200 synthetic drafts ended above 3.8)."},
+ "bot_outcome": {"weight": 1.0, "path": "data/bot_card_outcomes.json"},
+ "unplayable": ["Raging Prince", "Rocket Silo", "Santa Hog Rider", "Warmth", "Wizard Trio", "Baby Goblins", "Barbarian Launcher", "Heal", "Royal Chef", "Dagger Duchess", "Cannoneer"],
+ "cost_fix": {"Little Prince": 3}
+}

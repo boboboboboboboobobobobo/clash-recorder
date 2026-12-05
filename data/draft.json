@@ -1,0 +1,1775 @@
+{
+ "_provenance": "Written 2026-11-26 by Claude from web research (see notes/draft_research.md). Tiers 0-10 are a COMPILATION of tier lists and creator comments; where a card has only JUDGE as source the number is an unsourced guess. Nothing here is validated against real draft results. Costs come from data/cards_all.json (old, Oct 2023 data) via cardstats; extra_cards gives assumed costs for newer cards.",
+ "sources": {
+  "TC": "trophycoach.com triple-draft-league-guide-april-2026 (fetched 2026-11-26; page about Apr 17-26 2026 league; tiers are the site's own, estimates)",
+  "LG": "lootbar.gg 'Triple Draft: How to Draft the Winning Deck' by J. Delvano, 2026-05-04 (Season 82). Partly generic; some claims contradict other sources",
+  "HG": "highgroundgaming.com 'Best Cards for Draft Battles', B. Moss, 2025-05-28 (upd 2025-07-01)",
+  "CM": "royaletracker.gg/chaos/mega-draft, data to 2026-09-28 (pick/win rates of Chaos MEGA draft, not Triple Draft)",
+  "I77": "Ian77 YouTube 'Going for #1 in TRIPLE DRAFT League' (about Apr 2026, transcript read 2026-11-26)",
+  "RY": "Ryley YouTube 'Can I Get TOP 1 in Triple Draft League?' (about Apr 2026, transcript read 2026-11-26)",
+  "MOLT": "MOLT YouTube 'TRIPLE DRAFT TIPS - 0 Losses' (about 2021, old meta)",
+  "CHAOS": "Sweaty Clash YouTube 'Triple Draft CHAOS Is HIGHEST SKILL-CAP Gamemode!' (about Aug 2026)",
+  "NOTES": "notes/learned_from_videos.md loop round 3 (earlier agent)",
+  "JUDGE": "author judgement, no source; low confidence. Replace when data exists"
+ },
+ "defaults": {
+  "tier": 5.0,
+  "cost": 4.0,
+  "fill_cost": 3.5
+ },
+ "extra_cards": {
+  "Goblin Demolisher": {
+   "elixir": 4,
+   "assumed": true,
+   "note": "post-2023 card, cost from memory, unverified"
+  },
+  "Void": {
+   "elixir": 3,
+   "assumed": true,
+   "note": "post-2023 card, cost from memory, unverified"
+  }
+ },
+ "excluded_from_triple_draft": [
+  "Mirror",
+  "Clone",
+  "Three Musketeers",
+  "Giant Skeleton"
+ ],
+ "excluded_rarities": [
+  "champion"
+ ],
+ "weights": {
+  "tier": 1.0,
+  "win_condition_first": 3.5,
+  "role_bonus_cap": 3.0,
+  "win_condition_missing_late": 5.0,
+  "win_condition_second": -1.5,
+  "win_condition_extra": -2.0,
+  "role_need": 1.6,
+  "role_surplus": -1.4,
+  "synergy": 1.5,
+  "elixir_over": -3.0,
+  "elixir_under": -1.0,
+  "counter_opponent": 0.9,
+  "countered_by_opponent": -1.2,
+  "needs_partner": -1.0,
+  "deny": 0.0,
+  "unknown_card": -0.5,
+  "excluded": -8.0,
+  "win_condition_unpushable_factor": 0.55,
+  "playability": 1.0,
+  "coherence_fill": 0.8,
+  "coherence_block": -3.0,
+  "meta_pair": 0.4,
+  "syn_pair": 1.0,
+  "meta_cap": 1.5,
+  "opp_offer_weight": 0.333
+ },
+ "role_targets": {
+  "win_condition": {
+   "want": 1,
+   "cap": 2
+  },
+  "small_spell": {
+   "want": 1,
+   "cap": 2
+  },
+  "big_spell": {
+   "want": 1,
+   "cap": 1
+  },
+  "mini_tank": {
+   "want": 1,
+   "cap": 2
+  },
+  "air_target": {
+   "want": 3,
+   "cap": 99,
+   "note": "counts any air-targeting card incl. spells; game guarantees 2 per draft (trophycoach)"
+  },
+  "tank_killer": {
+   "want": 1,
+   "cap": 99
+  },
+  "swarm_clear": {
+   "want": 1,
+   "cap": 99
+  },
+  "building_defense": {
+   "want": 0,
+   "cap": 1
+  }
+ },
+ "role_weight": {
+  "win_condition": 1.0,
+  "small_spell": 1.0,
+  "big_spell": 0.8,
+  "mini_tank": 0.8,
+  "air_target": 1.0,
+  "tank_killer": 0.8,
+  "swarm_clear": 0.7,
+  "building_defense": 0.4
+ },
+ "elixir": {
+  "target_low": 3.0,
+  "target_high": 3.8,
+  "hard_cap": 4.0,
+  "source": "round 7 (2026-11-26): the bot goes broke above ~3.8 (draft deck 3.9 lost 0-3 on tempo, notes/draft_learning.md); lootbar 2026-05-04 said avoid > 4.0. target_low 3.0 is an author assumption."
+ },
+ "needs_partner": {
+  "Graveyard": [
+   "Poison",
+   "Tornado",
+   "Earthquake",
+   "Giant",
+   "Knight",
+   "Valkyrie",
+   "Ice Golem",
+   "Goblin Giant",
+   "Royal Giant",
+   "Golem",
+   "Mega Knight",
+   "P.E.K.K.A"
+  ],
+  "Sparky": [
+   "Goblin Giant",
+   "Giant",
+   "Golem",
+   "Electro Giant",
+   "Royal Giant",
+   "Tornado"
+  ],
+  "Lava Hound": [
+   "Balloon",
+   "Minions",
+   "Baby Dragon",
+   "Flying Machine",
+   "Inferno Dragon",
+   "Phoenix",
+   "Skeleton Dragons",
+   "Minion Horde",
+   "Bats"
+  ]
+ },
+ "pairs": [
+  {
+   "a": "Lumberjack",
+   "b": "Hog Rider",
+   "value": 1.0,
+   "src": "I77",
+   "note": "Ian77: powerful combo"
+  },
+  {
+   "a": "Hog Rider",
+   "b": "Fireball",
+   "value": 0.6,
+   "src": "HG",
+   "note": "pair Hog with cheap support + Fireball"
+  },
+  {
+   "a": "Hog Rider",
+   "b": "Earthquake",
+   "value": 0.5,
+   "src": "I77",
+   "note": "EQ answers the building that would stop Hog"
+  },
+  {
+   "a": "Hog Rider",
+   "b": "Ice Golem",
+   "value": 0.4,
+   "src": "TC",
+   "note": "cycle"
+  },
+  {
+   "a": "Balloon",
+   "b": "Freeze",
+   "value": 1.2,
+   "src": "LG",
+   "note": "A-tier combo, Freeze must be in pool"
+  },
+  {
+   "a": "Balloon",
+   "b": "Lumberjack",
+   "value": 0.8,
+   "src": "LG",
+   "note": "beatdown"
+  },
+  {
+   "a": "Miner",
+   "b": "Poison",
+   "value": 1.0,
+   "src": "LG",
+   "note": "control"
+  },
+  {
+   "a": "X-Bow",
+   "b": "Tesla",
+   "value": 1.0,
+   "src": "LG",
+   "note": "siege"
+  },
+  {
+   "a": "Golem",
+   "b": "Cannon Cart",
+   "value": 0.6,
+   "src": "I77",
+   "note": ""
+  },
+  {
+   "a": "Golem",
+   "b": "Bomber",
+   "value": 0.3,
+   "src": "I77",
+   "note": "opposite-lane Bomber"
+  },
+  {
+   "a": "Giant",
+   "b": "Prince",
+   "value": 0.6,
+   "src": "MOLT",
+   "note": ""
+  },
+  {
+   "a": "Giant",
+   "b": "Witch",
+   "value": 0.4,
+   "src": "LG",
+   "note": "beatdown"
+  },
+  {
+   "a": "Goblin Giant",
+   "b": "Sparky",
+   "value": 1.5,
+   "src": "LG",
+   "note": "S-tier combo"
+  },
+  {
+   "a": "Royal Giant",
+   "b": "Baby Dragon",
+   "value": 0.5,
+   "src": "HG",
+   "note": "Baby Dragon supports RG/Mega Knight"
+  },
+  {
+   "a": "Mega Knight",
+   "b": "Baby Dragon",
+   "value": 0.4,
+   "src": "HG",
+   "note": ""
+  },
+  {
+   "a": "Lava Hound",
+   "b": "Balloon",
+   "value": 0.8,
+   "src": "TC",
+   "note": "second air threat"
+  },
+  {
+   "a": "Lava Hound",
+   "b": "Minions",
+   "value": 0.4,
+   "src": "TC",
+   "note": ""
+  },
+  {
+   "a": "Graveyard",
+   "b": "Poison",
+   "value": 1.0,
+   "src": "TC",
+   "note": ""
+  },
+  {
+   "a": "Graveyard",
+   "b": "Tornado",
+   "value": 0.6,
+   "src": "TC",
+   "note": ""
+  },
+  {
+   "a": "Electro Giant",
+   "b": "Tornado",
+   "value": 0.5,
+   "src": "JUDGE",
+   "note": "judgement"
+  },
+  {
+   "a": "Elixir Golem",
+   "b": "Fireball",
+   "value": 0.2,
+   "src": "JUDGE",
+   "note": "judgement"
+  },
+  {
+   "a": "Royal Giant",
+   "b": "Fisherman",
+   "value": 0.3,
+   "src": "JUDGE",
+   "note": "judgement"
+  },
+  {
+   "a": "Battle Ram",
+   "b": "Bandit",
+   "value": 0.5,
+   "src": "JUDGE",
+   "note": "judgement"
+  },
+  {
+   "a": "Skeleton Dragons",
+   "b": "Mega Minion",
+   "value": 0.3,
+   "src": "JUDGE",
+   "note": "judgement"
+  },
+  {
+   "a": "Mortar",
+   "b": "Skeleton Army",
+   "value": 0.3,
+   "src": "JUDGE",
+   "note": "judgement"
+  }
+ ],
+ "countered_by": {
+  "Hog Rider": [
+   "Cannon",
+   "Tesla",
+   "Inferno Tower",
+   "Bomb Tower",
+   "Tombstone",
+   "Goblin Cage",
+   "Tornado",
+   "Earthquake",
+   "Mini P.E.K.K.A",
+   "Knight"
+  ],
+  "Royal Giant": [
+   "Inferno Tower",
+   "Mini P.E.K.K.A",
+   "Electro Wizard",
+   "Lightning"
+  ],
+  "Sparky": [
+   "Electro Wizard",
+   "Zap",
+   "Inferno Tower",
+   "Lightning",
+   "Rocket"
+  ],
+  "Goblin Giant": [
+   "Electro Wizard",
+   "Inferno Tower",
+   "Mini P.E.K.K.A"
+  ],
+  "Balloon": [
+   "Mega Minion",
+   "Minions",
+   "Musketeer",
+   "Archers",
+   "Inferno Tower",
+   "Inferno Dragon",
+   "Tesla",
+   "Fireball"
+  ],
+  "Electro Giant": [
+   "Mini P.E.K.K.A",
+   "Inferno Tower",
+   "Goblin Hut",
+   "Furnace",
+   "Barbarian Hut",
+   "Elixir Golem"
+  ],
+  "Golem": [
+   "Inferno Tower",
+   "Mini P.E.K.K.A",
+   "Inferno Dragon",
+   "Mega Minion",
+   "Fisherman"
+  ],
+  "Lava Hound": [
+   "Musketeer",
+   "Inferno Tower",
+   "Mega Minion",
+   "Archers",
+   "Baby Dragon",
+   "Inferno Dragon"
+  ],
+  "Miner": [
+   "Cannon",
+   "Tombstone",
+   "Zap",
+   "The Log",
+   "Knight"
+  ],
+  "Goblin Barrel": [
+   "The Log",
+   "Arrows",
+   "Zap",
+   "Barbarian Barrel",
+   "Skeleton Army",
+   "Knight"
+  ],
+  "X-Bow": [
+   "Fireball",
+   "Rocket",
+   "Lightning",
+   "Earthquake",
+   "Hog Rider"
+  ],
+  "Giant": [
+   "Inferno Tower",
+   "Mini P.E.K.K.A"
+  ],
+  "Battle Ram": [
+   "Cannon",
+   "Tesla",
+   "Skeleton Army",
+   "Barbarian Barrel",
+   "Knight"
+  ],
+  "Graveyard": [
+   "Poison",
+   "Valkyrie",
+   "Baby Dragon",
+   "Wizard",
+   "Arrows"
+  ],
+  "Mega Knight": [
+   "Inferno Tower",
+   "Mini P.E.K.K.A",
+   "P.E.K.K.A"
+  ]
+ },
+ "threat_tags": {
+  "tank_threat": [
+   "Golem",
+   "Giant",
+   "Electro Giant",
+   "Royal Giant",
+   "Lava Hound",
+   "Goblin Giant",
+   "Mega Knight",
+   "P.E.K.K.A",
+   "Elixir Golem",
+   "Giant Skeleton"
+  ],
+  "swarm": [
+   "Skeleton Army",
+   "Goblin Gang",
+   "Minion Horde",
+   "Barbarians",
+   "Royal Recruits",
+   "Skeleton Barrel",
+   "Bats",
+   "Goblins",
+   "Spear Goblins",
+   "Minions",
+   "Guards"
+  ],
+  "air_threat": [
+   "Balloon",
+   "Lava Hound",
+   "Minions",
+   "Minion Horde",
+   "Flying Machine",
+   "Inferno Dragon",
+   "Baby Dragon",
+   "Bats",
+   "Electro Dragon",
+   "Phoenix",
+   "Skeleton Dragons"
+  ],
+  "building_target": [
+   "Hog Rider",
+   "Battle Ram",
+   "Royal Hogs",
+   "Ram Rider",
+   "Giant",
+   "Royal Giant",
+   "Golem",
+   "Balloon",
+   "Electro Giant",
+   "Goblin Giant",
+   "Elixir Golem"
+  ]
+ },
+ "cards": {
+  "Hog Rider": {
+   "tier": 8.5,
+   "roles": [
+    "win_condition",
+    "cycle"
+   ],
+   "src": [
+    "TC",
+    "LG",
+    "I77"
+   ],
+   "note": "S-tier win con Season 82 (lootbar); A-tier (trophycoach); fastest cycle win con"
+  },
+  "Royal Giant": {
+   "tier": 8,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": "A-tier; avoid vs Inferno Tower"
+  },
+  "Goblin Drill": {
+   "tier": 7.5,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "X-Bow": {
+   "tier": 7,
+   "roles": [
+    "win_condition",
+    "building_defense"
+   ],
+   "src": [
+    "TC",
+    "LG"
+   ],
+   "note": "needs support package; B-tier per lootbar"
+  },
+  "Mortar": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition",
+    "building_defense"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Miner": {
+   "tier": 7,
+   "roles": [
+    "win_condition",
+    "cycle"
+   ],
+   "src": [
+    "TC",
+    "LG",
+    "I77"
+   ],
+   "note": "wants Poison; weak without"
+  },
+  "Giant": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Electro Giant": {
+   "tier": 7.5,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "TC",
+    "NOTES"
+   ],
+   "note": "Ian77 44-win streak deck Nov 2026 (notes/learned_from_videos.md); spawners counter it (MOLT)"
+  },
+  "Balloon": {
+   "tier": 7,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC",
+    "HG",
+    "LG"
+   ],
+   "note": "wants Freeze; reliable because opponent needs air defence"
+  },
+  "Lava Hound": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": "needs second air threat"
+  },
+  "Battle Ram": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Graveyard": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": "combo card; needs Poison/Tornado"
+  },
+  "Goblin Barrel": {
+   "tier": 7.5,
+   "roles": [
+    "win_condition",
+    "cycle"
+   ],
+   "src": [
+    "CM",
+    "HG",
+    "TC"
+   ],
+   "note": "S-tier in Chaos Mega Draft, 57.7% win rate (RoyaleTracker 2026-09-28)"
+  },
+  "Wall Breakers": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition",
+    "cycle"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Royal Hogs": {
+   "tier": 6,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Skeleton Barrel": {
+   "tier": 5,
+   "roles": [
+    "win_condition",
+    "swarm_clear"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Golem": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": "pairs with Cannon Cart / Bomber (Ian77)"
+  },
+  "Sparky": {
+   "tier": 5,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC",
+    "HG",
+    "LG"
+   ],
+   "note": "sources conflict: S with Goblin Giant (lootbar), 'worst archetype' (trophycoach)"
+  },
+  "Goblin Giant": {
+   "tier": 7,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": "S-tier combo with Sparky (lootbar, May 2026)"
+  },
+  "Ram Rider": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Mega Knight": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition",
+    "tank",
+    "swarm_clear"
+   ],
+   "src": [
+    "CM",
+    "HG",
+    "I77"
+   ],
+   "note": "game labels it a win condition (Ian77); 49.9% wr in Chaos Mega Draft"
+  },
+  "P.E.K.K.A": {
+   "tier": 6.5,
+   "roles": [
+    "win_condition",
+    "tank",
+    "tank_killer"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Elixir Golem": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Goblin Demolisher": {
+   "tier": 7.5,
+   "roles": [
+    "win_condition",
+    "splash"
+   ],
+   "src": [
+    "CM"
+   ],
+   "note": "S-tier, 58.9% wr in Chaos Mega Draft (2026-09-28); post-2023 card, cost assumed"
+  },
+  "Skeleton Dragons": {
+   "tier": 7.5,
+   "roles": [
+    "support",
+    "air_defense",
+    "splash"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": "S-tier after Apr 27 2026 splash buff"
+  },
+  "Lumberjack": {
+   "tier": 6,
+   "roles": [
+    "win_condition",
+    "support"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": "Lumberjack + Hog combo (Ian77)"
+  },
+  "Prince": {
+   "tier": 6,
+   "roles": [
+    "win_condition",
+    "tank"
+   ],
+   "src": [
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Dark Prince": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition",
+    "splash"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": ""
+  },
+  "Bandit": {
+   "tier": 5.5,
+   "roles": [
+    "win_condition",
+    "cycle"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Royal Recruits": {
+   "tier": 6,
+   "roles": [
+    "support",
+    "swarm_clear"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Fireball": {
+   "tier": 8,
+   "roles": [
+    "big_spell",
+    "splash",
+    "swarm_clear"
+   ],
+   "src": [
+    "CM",
+    "LG",
+    "TC"
+   ],
+   "note": "S-tier 57.1% wr, 24.3% pick rate in Chaos Mega Draft; preferred over Arrows (lootbar)"
+  },
+  "Arrows": {
+   "tier": 6.5,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "CM",
+    "TC",
+    "LG"
+   ],
+   "note": "A-tier but 51.0% wr; outclassed by Fireball"
+  },
+  "The Log": {
+   "tier": 7,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": ""
+  },
+  "Zap": {
+   "tier": 7,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Giant Snowball": {
+   "tier": 6.5,
+   "roles": [
+    "small_spell"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Poison": {
+   "tier": 7,
+   "roles": [
+    "big_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "I77",
+    "LG"
+   ],
+   "note": "Ian77: best big spell"
+  },
+  "Lightning": {
+   "tier": 6.5,
+   "roles": [
+    "big_spell"
+   ],
+   "src": [
+    "I77",
+    "HG"
+   ],
+   "note": "strong if it kills several cards; 'free lightning' (Ryley)"
+  },
+  "Rocket": {
+   "tier": 5.5,
+   "roles": [
+    "big_spell"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Earthquake": {
+   "tier": 5.5,
+   "roles": [
+    "small_spell"
+   ],
+   "src": [
+    "HG",
+    "I77"
+   ],
+   "note": "only vs buildings; good with Hog"
+  },
+  "Tornado": {
+   "tier": 5.5,
+   "roles": [
+    "small_spell"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Freeze": {
+   "tier": 4.5,
+   "roles": [
+    "big_spell"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": "only with Balloon"
+  },
+  "Rage": {
+   "tier": 3.5,
+   "roles": [
+    "small_spell"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": ""
+  },
+  "Void": {
+   "tier": 6.5,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "RY"
+   ],
+   "note": "Ryley: underrated in draft; post-2023 card, cost assumed"
+  },
+  "Skeleton Army": {
+   "tier": 8,
+   "roles": [
+    "swarm_clear",
+    "support"
+   ],
+   "src": [
+    "CM",
+    "LG"
+   ],
+   "note": "S-tier, 58.0% wr in Chaos Mega Draft"
+  },
+  "Barbarian Barrel": {
+   "tier": 5.5,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Royal Delivery": {
+   "tier": 4.5,
+   "roles": [
+    "small_spell",
+    "swarm_clear"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Knight": {
+   "tier": 7.5,
+   "roles": [
+    "mini_tank"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": "most versatile card (HG)"
+  },
+  "Valkyrie": {
+   "tier": 7,
+   "roles": [
+    "mini_tank",
+    "swarm_clear"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": ""
+  },
+  "Mini P.E.K.K.A": {
+   "tier": 7,
+   "roles": [
+    "mini_tank",
+    "tank_killer"
+   ],
+   "src": [
+    "TC",
+    "HG",
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Ice Golem": {
+   "tier": 7,
+   "roles": [
+    "mini_tank",
+    "cycle"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Mega Minion": {
+   "tier": 7.5,
+   "roles": [
+    "mini_tank",
+    "air_defense",
+    "tank_killer"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": ""
+  },
+  "Musketeer": {
+   "tier": 6,
+   "roles": [
+    "air_defense",
+    "support"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Archers": {
+   "tier": 5.5,
+   "roles": [
+    "air_defense",
+    "support"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Wizard": {
+   "tier": 6,
+   "roles": [
+    "support",
+    "splash",
+    "air_defense"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Electro Wizard": {
+   "tier": 7.5,
+   "roles": [
+    "support",
+    "air_defense",
+    "tank_killer"
+   ],
+   "src": [
+    "TC",
+    "HG",
+    "LG"
+   ],
+   "note": "counters Sparky/charge troops"
+  },
+  "Ice Wizard": {
+   "tier": 6,
+   "roles": [
+    "support",
+    "splash",
+    "air_defense"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": ""
+  },
+  "Inferno Dragon": {
+   "tier": 7.5,
+   "roles": [
+    "air_defense",
+    "tank_killer"
+   ],
+   "src": [
+    "HG",
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Baby Dragon": {
+   "tier": 6,
+   "roles": [
+    "air_defense",
+    "support",
+    "splash"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Minions": {
+   "tier": 5.5,
+   "roles": [
+    "air_defense"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Minion Horde": {
+   "tier": 5,
+   "roles": [
+    "air_defense"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Bats": {
+   "tier": 5.5,
+   "roles": [
+    "air_defense",
+    "cycle"
+   ],
+   "src": [
+    "HG",
+    "LG"
+   ],
+   "note": ""
+  },
+  "Firecracker": {
+   "tier": 6,
+   "roles": [
+    "support",
+    "air_defense",
+    "swarm_clear"
+   ],
+   "src": [
+    "RY",
+    "HG",
+    "CM"
+   ],
+   "note": "Ryley: solid; 48.1% wr, tier C in Chaos Mega Draft"
+  },
+  "Magic Archer": {
+   "tier": 6.5,
+   "roles": [
+    "support",
+    "air_defense"
+   ],
+   "src": [
+    "RY"
+   ],
+   "note": "fallback pick when offence is weak (Ryley)"
+  },
+  "Hunter": {
+   "tier": 6.5,
+   "roles": [
+    "support",
+    "air_defense",
+    "tank_killer"
+   ],
+   "src": [
+    "MOLT",
+    "RY"
+   ],
+   "note": ""
+  },
+  "Mother Witch": {
+   "tier": 6.5,
+   "roles": [
+    "support",
+    "swarm_clear",
+    "air_defense"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Witch": {
+   "tier": 5,
+   "roles": [
+    "support",
+    "swarm_clear"
+   ],
+   "src": [
+    "CM",
+    "LG"
+   ],
+   "note": "tier D 47.4% wr in Chaos Mega Draft"
+  },
+  "Executioner": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "splash",
+    "air_defense"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Bowler": {
+   "tier": 6,
+   "roles": [
+    "tank",
+    "splash"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Elite Barbarians": {
+   "tier": 6.5,
+   "roles": [
+    "tank",
+    "tank_killer"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Royal Ghost": {
+   "tier": 6.5,
+   "roles": [
+    "mini_tank",
+    "support"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Guards": {
+   "tier": 5.5,
+   "roles": [
+    "mini_tank",
+    "air_defense"
+   ],
+   "src": [
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Skeletons": {
+   "tier": 5.5,
+   "roles": [
+    "cycle"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": ""
+  },
+  "Ice Spirit": {
+   "tier": 6,
+   "roles": [
+    "cycle"
+   ],
+   "src": [
+    "LG"
+   ],
+   "note": ""
+  },
+  "Fire Spirit": {
+   "tier": 4.5,
+   "roles": [
+    "cycle"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Electro Spirit": {
+   "tier": 5,
+   "roles": [
+    "cycle"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Goblins": {
+   "tier": 5,
+   "roles": [
+    "support"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Spear Goblins": {
+   "tier": 4.5,
+   "roles": [
+    "cycle",
+    "air_defense"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Dart Goblin": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "air_defense",
+    "cycle"
+   ],
+   "src": [
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Bomber": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "splash"
+   ],
+   "src": [
+    "I77",
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Flying Machine": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "air_defense"
+   ],
+   "src": [
+    "I77",
+    "LG"
+   ],
+   "note": ""
+  },
+  "Phoenix": {
+   "tier": 6,
+   "roles": [
+    "mini_tank",
+    "air_defense"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": ""
+  },
+  "Cannon Cart": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "tank"
+   ],
+   "src": [
+    "LG",
+    "I77"
+   ],
+   "note": ""
+  },
+  "Night Witch": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "swarm_clear"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Zappies": {
+   "tier": 5,
+   "roles": [
+    "support"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Rascals": {
+   "tier": 5,
+   "roles": [
+    "support",
+    "tank"
+   ],
+   "src": [
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Battle Healer": {
+   "tier": 3.5,
+   "roles": [
+    "support"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": "Ian77 dismisses it"
+  },
+  "Fisherman": {
+   "tier": 6,
+   "roles": [
+    "support",
+    "tank_killer"
+   ],
+   "src": [
+    "I77"
+   ],
+   "note": "counters Golem/Ram, weak vs Hogs (Ian77)"
+  },
+  "Barbarians": {
+   "tier": 5,
+   "roles": [
+    "swarm_clear",
+    "tank"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Princess": {
+   "tier": 5.5,
+   "roles": [
+    "support"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Goblin Gang": {
+   "tier": 5.5,
+   "roles": [
+    "support",
+    "swarm_clear"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Heal Spirit": {
+   "tier": 3.5,
+   "roles": [
+    "cycle"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Cannon": {
+   "tier": 6.5,
+   "roles": [
+    "building_defense",
+    "cycle"
+   ],
+   "src": [
+    "TC",
+    "LG",
+    "MOLT"
+   ],
+   "note": ""
+  },
+  "Tesla": {
+   "tier": 7,
+   "roles": [
+    "building_defense"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": ""
+  },
+  "Inferno Tower": {
+   "tier": 7,
+   "roles": [
+    "building_defense",
+    "tank_killer",
+    "air_defense"
+   ],
+   "src": [
+    "TC",
+    "HG"
+   ],
+   "note": "best answer to high-HP tanks; hard counter to Royal Giant / Golem"
+  },
+  "Bomb Tower": {
+   "tier": 6,
+   "roles": [
+    "building_defense",
+    "splash"
+   ],
+   "src": [
+    "TC"
+   ],
+   "note": ""
+  },
+  "Furnace": {
+   "tier": 7,
+   "roles": [
+    "building_defense",
+    "air_defense"
+   ],
+   "src": [
+    "RY",
+    "CHAOS"
+   ],
+   "note": "'always take Furnace when you can' (Chaos video, Ryley)"
+  },
+  "Goblin Cage": {
+   "tier": 6,
+   "roles": [
+    "building_defense"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Tombstone": {
+   "tier": 5.5,
+   "roles": [
+    "building_defense",
+    "swarm_clear"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Goblin Hut": {
+   "tier": 4.5,
+   "roles": [
+    "building_defense"
+   ],
+   "src": [
+    "HG"
+   ],
+   "note": ""
+  },
+  "Barbarian Hut": {
+   "tier": 4.5,
+   "roles": [
+    "building_defense"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  },
+  "Elixir Collector": {
+   "tier": 5,
+   "roles": [],
+   "src": [
+    "I77"
+   ],
+   "note": ""
+  },
+  "Party Hut": {
+   "tier": 3.5,
+   "roles": [
+    "building_defense"
+   ],
+   "src": [
+    "JUDGE"
+   ],
+   "note": ""
+  }
+ },
+ "expensive_wc": {
+  "_note": "round 7: penalty per elixir from from_cost for a win condition, times a factor 0.3..1 that grows with the average cost of the cards already drafted (cheap deck: smaller penalty). Goblin Giant (6) was never deployed in 210146_m1.",
+  "from_cost": 6,
+  "per_elixir": -1.6,
+  "cheap_rest_avg": 2.8,
+  "dear_rest_avg": 3.5,
+  "min_factor": 0.3
+ },
+ "wc_kind_bonus": {
+  "_note": "round 7: cardlogic UNIT_KIND of a pushable win condition. Fast win conditions (Hog, Ram, Balloon) are pushed on punish windows / every 12 s; heavy ones wait for an 8+ elixir gate the bot rarely reaches.",
+  "wc_fast": 1.0,
+  "wc_anywhere": 0.3,
+  "spawn_tower": -0.5,
+  "wc_heavy": -0.3
+ },
+ "bot_playability": {
+  "_note": "round 7: how well the advisor plays a card. base = old advise.py cards with hand-written rules; specific = entry in cardlogic.py SPELL_KIND / BUILDING_KIND / UNIT_KIND; data = only data/cards_knowledge; generic = nothing. weak = extra per-card adjustment for cards the advisor knows but plays narrowly (cardlogic.md: Tornado only as set-up, Clone/Mirror never, Collector rarely, Freeze/Rage situational, siege needs a safe board).",
+  "levels": {
+   "base": 2.0,
+   "specific": 1.0,
+   "data": 0.0,
+   "generic": -1.5
+  },
+  "base_cards": [
+   "Giant",
+   "Mini P.E.K.K.A",
+   "Musketeer",
+   "Knight",
+   "Archers",
+   "Arrows",
+   "Minions",
+   "Spear Goblins",
+   "Skeletons",
+   "Fireball",
+   "Goblin Cage"
+  ],
+  "weak": {
+   "Mirror": -3.0,
+   "Clone": -3.0,
+   "Tornado": -1.5,
+   "Rage": -1.5,
+   "Elixir Collector": -1.5,
+   "Freeze": -1.0,
+   "Vines": -1.0,
+   "Heal Spirit": -1.0,
+   "X-Bow": -1.0,
+   "Mortar": -1.0,
+   "Royal Delivery": -0.5
+  },
+  "specific_fallback": {
+   "Arrows": "small_area",
+   "Zap": "small",
+   "The Log": "small_ground",
+   "Giant Snowball": "small",
+   "Barbarian Barrel": "small_ground",
+   "Fireball": "area",
+   "Poison": "dot",
+   "Earthquake": "dot_ground",
+   "Goblin Curse": "dot",
+   "Void": "area",
+   "Rocket": "big",
+   "Party Rocket": "big",
+   "Lightning": "big3",
+   "Freeze": "freeze",
+   "Rage": "rage",
+   "Tornado": "tornado",
+   "Vines": "util",
+   "Clone": "clone",
+   "Mirror": "mirror",
+   "Graveyard": "spawn_tower",
+   "Goblin Barrel": "spawn_tower",
+   "Royal Delivery": "spawn_defence",
+   "Cannon": "defensive",
+   "Tesla": "defensive",
+   "Inferno Tower": "defensive",
+   "Bomb Tower": "defensive",
+   "Goblin Cage": "defensive",
+   "Tombstone": "spawner",
+   "Goblin Hut": "spawner",
+   "Furnace": "spawner",
+   "Barbarian Hut": "spawner",
+   "Goblin Drill": "spawner",
+   "Mortar": "siege",
+   "X-Bow": "siege",
+   "Elixir Collector": "eco",
+   "Party Hut": "spawner",
+   "Hog Rider": "wc_fast",
+   "Battle Ram": "wc_fast",
+   "Ram Rider": "wc_fast",
+   "Royal Hogs": "wc_fast",
+   "Balloon": "wc_fast",
+   "Wall Breakers": "wc_fast",
+   "Skeleton Barrel": "wc_fast",
+   "Giant": "wc_heavy",
+   "Golem": "wc_heavy",
+   "Royal Giant": "wc_heavy",
+   "Electro Giant": "wc_heavy",
+   "Lava Hound": "wc_heavy",
+   "Goblin Giant": "wc_heavy",
+   "Rune Giant": "wc_heavy",
+   "Miner": "wc_anywhere",
+   "Bandit": "pressure",
+   "Prince": "pressure",
+   "Dark Prince": "pressure",
+   "Elixir Golem": "pressure",
+   "Lumberjack": "pressure",
+   "Mega Knight": "tank_melee",
+   "Giant Skeleton": "tank_melee",
+   "Ice Golem": "mini_tank",
+   "Knight": "mini_tank",
+   "Valkyrie": "splash_melee",
+   "P.E.K.K.A": "tank_killer",
+   "Mini P.E.K.K.A": "tank_killer",
+   "Royal Ghost": "melee",
+   "Guards": "swarm",
+   "Skeleton Army": "swarm",
+   "Goblin Gang": "swarm",
+   "Barbarians": "swarm",
+   "Minion Horde": "air_swarm",
+   "Bats": "air_swarm",
+   "Minions": "air_swarm",
+   "Mega Minion": "air",
+   "Baby Dragon": "air_splash",
+   "Inferno Dragon": "air",
+   "Electro Dragon": "air_splash",
+   "Phoenix": "air",
+   "Flying Machine": "air",
+   "Skeleton Dragons": "air_splash"
+  }
+ },
+ "needs_partner_note": "round 7: Graveyard partners extended with tanks/mini-tanks: cardlogic casts Graveyard behind our tank at their tower (notes/cardlogic.md), so without a tank or Poison the bot rarely casts it."
+}

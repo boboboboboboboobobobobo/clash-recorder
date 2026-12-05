@@ -1,0 +1,175 @@
+"""Enemy-unit classifier trained on REAL labelled crops (rework 2026-11-27).
+
+The older model (unit_types.UnitModel) compares a crop with ~350 hand-labelled crops and card-art signatures and is right on 42-48 % of real crops
+(notes/unit_recognition.md). This one is a plain supervised classifier: HOG + a spatial HSV histogram of the WIDE crop (100 x 83 reference px
+around the level badge, the whole unit), a multinomial logistic regression (numpy + OpenCV only, no extra packages), trained by tools/train_unit_svm.py on the by-eye labels in
+data/audit/unit_labels_*.json. `UnitSVM.predict(crop)` returns (label, p, top3) with p the softmax probability;
+`decide_scores` is the rule that turns a track's crops into a name, 'not a unit' or no answer (the live path: track_typing.apply_svm).
+
+Files: data/unit_svm/weights.npz (W, b), data/unit_svm/meta.json (classes, feature mean / std, validation report)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Optional
+
+import cv2
+import numpy as np
+
+W, H = 96, 80                     # canonical crop size (w, h)
+FEATURE_VERSION = "v2"            # bump when features() changes (tools cache features under this name; meta.json "features" must match)
+# Decision rule (2026-12-03; the figures were measured on the model of 2026-11-27, on runs it never saw, with six groups of classes left
+# out of training as "unknown cards"; the end-to-end numbers of the current model are in notes/improvement_log.md):
+# * one crop: the name needs p >= MIN_P_ONE. An unknown card (its class left out of training) got a wrong name on 42 % of single crops at
+#   0.6 and on 26 % at 0.8, for 4 points fewer right names on known cards.
+# * two or more crops inside SPAN_S: the vote (mean log probability) needs p >= MIN_P AND the newest crop on its own must put the same card
+#   first with p >= NEWEST_P. Wrong names are mostly inconsistent from crop to crop: known cards wrong 4.2 % -> 1.3 %, unknown cards
+#   named 41 % -> 25 %, non-units named 19 % -> 5 %, for 5 points fewer right names.
+# No other score separated unknown cards better than this (max logit, margin, nearest-neighbour distance, HOG / colour sub-models agreeing,
+# an 'unknown' class trained on the 1,132 crops the labellers marked '?': all on or under the same right-vs-unknown curve).
+MIN_P = 0.6                       # vote of >= 2 crops
+MIN_P_ONE = 0.8                   # a single crop
+NEWEST_P = 0.5                    # the newest crop's own probability of the voted card (>= 2 crops)
+NOT_UNIT_P = 0.8                  # decoration (tower, clock, banner, death silhouette) at or above this
+SPAN_S = 2.5                      # crops older than this (against the newest) do not vote: a track id often moves to another unit
+NO_NAME = ("not_a_unit", "other")
+CELL, NB = 8, 9
+
+_CELL_BIN = ((np.arange(H) // CELL)[:, None] * (W // CELL) + (np.arange(W) // CELL)[None, :]).astype(np.int64) * NB
+
+
+def _hog(g: np.ndarray) -> np.ndarray:
+    """HOG of a W x H grey image: 8 px cells, 9 unsigned bins (soft-assigned), 2 x 2 cell blocks at stride 1, L2-hys (OpenCV 5 has no HOGDescriptor)."""
+    g = g.astype(np.float32)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=1)
+    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=1)
+    mag = cv2.magnitude(gx, gy)
+    ang = (np.arctan2(gy, gx) % np.pi) * (NB / np.pi)
+    fl = np.floor(ang)
+    lo = fl.astype(np.int64) % NB
+    frac = ang - fl
+    ch, cw = H // CELL, W // CELL
+    n = ch * cw * NB
+    hist = (np.bincount((_CELL_BIN + lo).ravel(), (mag * (1 - frac)).ravel(), n)
+            + np.bincount((_CELL_BIN + (lo + 1) % NB).ravel(), (mag * frac).ravel(), n)).astype(np.float32).reshape(ch, cw, NB)
+    blocks = np.concatenate([hist[:-1, :-1], hist[:-1, 1:], hist[1:, :-1], hist[1:, 1:]], axis=2)
+    blocks /= np.sqrt((blocks ** 2).sum(axis=2, keepdims=True) + 1e-3)
+    blocks = np.minimum(blocks, 0.2)
+    blocks /= np.sqrt((blocks ** 2).sum(axis=2, keepdims=True) + 1e-3)
+    return blocks.reshape(-1)
+
+
+GRID = (3, 3)
+# 2026-12-03: 24 x 5 x 5 colour bins per cell instead of 12 x 3 x 3. The colour part carries the classifier (held-out runs: colour alone 84 %,
+# HOG alone 58 %); finer bins with a stronger L2 (3e-3) took the whole model from 86.1 % to 89.6 % per crop (tools/eval_unit_svm.py).
+HB, SB, VB = 24, 5, 5
+NOT_UNIT = ("not_a_unit", "dying")
+
+
+def features(crop_bgr: np.ndarray) -> np.ndarray:
+    im = cv2.resize(crop_bgr, (W, H), interpolation=cv2.INTER_AREA)
+    g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
+    hog = _hog(g)
+    hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
+    parts = []
+    gh, gw = H // GRID[0], W // GRID[1]
+    for r in range(GRID[0]):
+        for c in range(GRID[1]):
+            cell = hsv[r * gh:(r + 1) * gh, c * gw:(c + 1) * gw]
+            hist = cv2.calcHist([cell], [0, 1, 2], None, [HB, SB, VB], [0, 180, 0, 256, 0, 256]).reshape(-1)
+            parts.append(hist / max(1.0, float(hist.sum())))
+    col = np.concatenate(parts).astype(np.float32)
+    return np.concatenate([hog.astype(np.float32), 2.0 * np.sqrt(col)])
+
+
+def augment(crop_bgr: np.ndarray, rng: np.random.Generator, n: int) -> list:
+    """n jittered copies: shift up to 6 px, scale 0.9-1.1, brightness, optional mirror (units are near-symmetric from above)."""
+    out = []
+    h, w = crop_bgr.shape[:2]
+    for _ in range(n):
+        s = rng.uniform(0.9, 1.1)
+        m = np.float32([[s, 0, rng.uniform(-6, 6) + (1 - s) * w / 2], [0, s, rng.uniform(-5, 5) + (1 - s) * h / 2]])
+        im = cv2.warpAffine(crop_bgr, m, (w, h), borderMode=cv2.BORDER_REFLECT)
+        if rng.random() < 0.5:
+            im = im[:, ::-1]
+        im = np.clip(im.astype(np.float32) * rng.uniform(0.85, 1.15) + rng.uniform(-10, 10), 0, 255).astype(np.uint8)
+        out.append(np.ascontiguousarray(im))
+    return out
+
+
+class UnitSVM:
+    def __init__(self, root: Path):
+        d = Path(root) / "data" / "unit_svm"
+        meta = json.loads((d / "meta.json").read_text(encoding="utf-8"))
+        if meta.get("features", "v1") != FEATURE_VERSION:
+            raise ValueError(f"data/unit_svm was trained with features {meta.get('features', 'v1')}, this code computes {FEATURE_VERSION}: "
+                             "run tools/train_unit_svm.py")
+        self.classes: list = meta["classes"]
+        self.mean = np.asarray(meta["mean"], np.float32)
+        self.std = np.asarray(meta["std"], np.float32)
+        self.temp = float(meta.get("temp", 1.0))
+        self.configure(meta)
+        self.w = np.load(str(d / "weights.npz"))
+        self.W, self.b = self.w["W"].astype(np.float32), self.w["b"].astype(np.float32)
+
+    def configure(self, meta: dict) -> None:
+        """Decision thresholds stored with the model (meta.json "decision": min_p, min_p_one, newest_p, not_unit_p); absent = the constants above."""
+        self.decision: dict = dict(meta.get("decision") or {})
+
+    def scores(self, crop_bgr: np.ndarray) -> np.ndarray:
+        x = (features(crop_bgr) - self.mean) / self.std
+        z = (self.W @ x + self.b) / self.temp
+        z -= z.max()
+        p = np.exp(z)
+        return p / p.sum()
+
+    def predict(self, crop_bgr: np.ndarray) -> tuple[Optional[str], float, list]:
+        p = self.scores(crop_bgr)
+        order = np.argsort(-p)[:3]
+        return self.classes[int(order[0])], float(p[order[0]]), [(self.classes[int(i)], float(p[i])) for i in order]
+
+    def track_scores(self, crops: list) -> np.ndarray:
+        """Class probabilities of a track: mean of the per-crop log probabilities (the deploy-clock and overlap frames get outvoted)."""
+        return vote([self.scores(c) for c in crops])
+
+    def predict_track(self, crops: list) -> tuple[Optional[str], float, list]:
+        if not crops:
+            return None, 0.0, []
+        p = self.track_scores(crops)
+        order = np.argsort(-p)[:3]
+        return self.classes[int(order[0])], float(p[order[0]]), [(self.classes[int(i)], float(p[i])) for i in order]
+
+    def decide(self, crops: list) -> tuple[str, Optional[str], float, list]:
+        """What the live code does with a track's crops (oldest first): see `decide_scores`."""
+        return decide_scores([self.scores(c) for c in crops], self.classes, self.decision)
+
+
+def vote(scores: list) -> np.ndarray:
+    lp = np.mean([np.log(np.asarray(s, np.float64) + 1e-6) for s in scores], axis=0)
+    p = np.exp(lp - lp.max())
+    return p / p.sum()
+
+
+def decide_scores(scores: list, classes: list, params: Optional[dict] = None) -> tuple[str, Optional[str], float, list]:
+    """scores: per-crop class probabilities of ONE track, oldest first, all inside SPAN_S. Returns (kind, label, p, top3) with kind
+    "name" (label is the card), "not_unit" (decoration) or "none" (no answer: the track stays unnamed; label is the best guess)."""
+    if not scores:
+        return "none", None, 0.0, []
+    prm = params or {}
+    p = vote(scores)
+    order = np.argsort(-p)[:3]
+    k = int(order[0])
+    label, pk = classes[k], float(p[k])
+    top = [(classes[int(i)], float(p[i])) for i in order]
+    new = np.asarray(scores[-1])
+    nk = int(np.argmax(new))
+    nu_p = float(prm.get("not_unit_p", NOT_UNIT_P))
+    if (label == "not_a_unit" and pk >= nu_p) or (classes[nk] == "not_a_unit" and float(new[nk]) >= nu_p):
+        return "not_unit", "not_a_unit", (pk if label == "not_a_unit" else float(new[nk])), top
+    if label in NO_NAME:
+        return "none", label, pk, top
+    if len(scores) == 1:
+        ok = pk >= float(prm.get("min_p_one", MIN_P_ONE))
+    else:
+        ok = pk >= float(prm.get("min_p", MIN_P)) and nk == k and float(new[k]) >= float(prm.get("newest_p", NEWEST_P))
+    return ("name" if ok else "none"), label, pk, top

@@ -1,0 +1,2050 @@
+{
+ "meta": {
+  "generated": "2026-11-26",
+  "owner": "pro techniques agent",
+  "schema": "[{id,name,group,archetype,cards_needed,available_to_us,trigger,steps:[{do,card,tile:{col,row,from_river,lane,note},delay_s,why}],when_not,numbers,source:[{id,ts,quote}],confidence}]; confidence = high (2+ independent read sources), medium (1 read source), low (secondhand, transfer to our cards, or arithmetic), unsourced (no source)",
+  "grid": "tiles.py: 18 cols (0-17), bridges cols 3 and 14, centre between cols 8 and 9; own half rows 17..31, river rows 15-16 (assumed), from_river = row - 16; princess tower footprint cols 2-4 / 13-15 rows 24-26; king cols 7-10 rows 27-30; mirror right lane = 17 - col. A tile with a note is OUR interpretation of a spoken position.",
+  "our_collection_now": [
+   "Knight",
+   "Archers",
+   "Minions",
+   "Arrows",
+   "Spear Goblins",
+   "Giant",
+   "Musketeer",
+   "Mini P.E.K.K.A",
+   "Skeletons",
+   "Fireball",
+   "Goblin Cage"
+  ],
+  "unlocking_arenas_3_to_6": [
+   "Mega Minion",
+   "Cannon",
+   "Wizard",
+   "Zap",
+   "Hog Rider"
+  ],
+  "later_cards_2023_arena_index": {
+   "Ice Spirit": 8,
+   "Poison": 9,
+   "Tesla": 10,
+   "Miner": 11,
+   "The Log": 11,
+   "Firecracker": 12,
+   "Graveyard": 12,
+   "Fisherman": 15,
+   "Tornado": 15,
+   "Golden Knight": 16,
+   "Mighty Miner": 17,
+   "Monk": 18
+  },
+  "facts": [
+   "Little Prince costs 3 elixir (lead; matches data/cards_knowledge/air_champions.json). No source read here said otherwise.",
+   "Champion ability is single use per deployment since 2026-08-04 (air_champions.json); older videos (Leviathan 2024) played with a cooldown."
+  ],
+  "how_read": "built-in browser pane (tab opened, selected, viewport 1280x900, transcript panel opened by clicking the page's own Show transcript button); the pane was hidden and shared; closed my tab at the end. Two videos (JustBOZ king guide, 4am king activations) and Orange Juice Mighty Miner and Snax placements gave no transcript. Fandom (402), Liquipedia (403), Sportskeeda (405) were not bypassed.",
+  "not_verified": "Nothing was tested in a live match. Tile rows are our reading of spoken positions."
+ },
+ "sources": {
+  "V_PIXEN20": {
+   "type": "youtube transcript (read in built-in browser 2026-11-26)",
+   "title": "20 Clash Royale Card Placements Everyone Should Know",
+   "channel": "Pixen Lab",
+   "date": "approx 2026-02 (YouTube said 9 months ago)",
+   "url": "https://www.youtube.com/watch?v=GffPXrB5D9M",
+   "note": "full transcript read; tile positions are mostly spoken as 'the middle', 'four tiles from the river'"
+  },
+  "V_LEV_FC24": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "24 Firecracker Tips to INSTANTLY Make You Better!",
+   "channel": "Leviathan CR",
+   "date": "approx 2026-04 (7 months ago)",
+   "url": "https://www.youtube.com/watch?v=8r260jcDmvw",
+   "note": "exact tiles are shown on screen only; the transcript gives only 'this exact tile' except 5 tiles from the bridge, 3 tiles from the bridge, 1-2 tiles off centre, 1 tile off centre"
+  },
+  "V_LEV_HOGMM": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "How To Play HOG EQ Mighty Miner! [Tips and Tricks EXPLAINED]",
+   "channel": "Leviathan CR",
+   "date": "approx 2024-11 (2 years ago); Mighty Miner ability had a cooldown then",
+   "url": "https://www.youtube.com/watch?v=5lBKJutlVvk",
+   "note": "full transcript read, top-3000 world gameplay commentary"
+  },
+  "V_MIYAGI": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "Cycle Masterclass: Buildings | Clash Royale",
+   "channel": "MiyagiCR (self-described top 500 cycle player)",
+   "date": "approx 2026-08 (3 months ago)",
+   "url": "https://www.youtube.com/watch?v=NH30po9S-qo",
+   "note": "full transcript read"
+  },
+  "V_SWEATY": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "The Ultimate Pocket Player...",
+   "channel": "Sweaty Clash",
+   "date": "approx 2026-09 (2 months ago)",
+   "url": "https://www.youtube.com/watch?v=7cTCVcjq1w4",
+   "note": "full transcript read; 80% commentary; defines pocket player = tank placed in the opened pocket after a tower trade; no tile numbers"
+  },
+  "V_EFBOX": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "How to Play Classic Miner Poison in 2026?",
+   "channel": "Efbox",
+   "date": "approx 2026-10 (1 month ago)",
+   "url": "https://www.youtube.com/watch?v=gL7pxLxm3_M",
+   "note": "full transcript read, top-10k ranked gameplay"
+  },
+  "V_RYLEY26": {
+   "type": "youtube transcript (keyword-filtered read 2026-11-26)",
+   "title": "How to MASTER 2.6 Hog Cycle in Clash Royale",
+   "channel": "Ryley",
+   "date": "approx 2025-12 (11 months ago)",
+   "url": "https://www.youtube.com/watch?v=BAAevNvgGNs",
+   "note": "only keyword windows read (cycle, elixir, king, tile), not the whole 20 min"
+  },
+  "V_ABDOD": {
+   "type": "youtube transcript (keyword-filtered read 2026-11-26)",
+   "title": "Explaining EVERY Tornado King Activation in Clash Royale",
+   "channel": "Abdod",
+   "date": "approx 2024-11 (2 years ago)",
+   "url": "https://www.youtube.com/watch?v=fmfrmEZYvsg",
+   "note": "only windows containing timing/tile/early words were read (about 25 percent of the transcript); per-card tile positions are on screen only"
+  },
+  "W_MOBI": {
+   "type": "article fetched 2026-11-26",
+   "title": "Clash Royale Mighty Miner guide",
+   "channel": "mobi.gg",
+   "date": "page says updated 2026-09-22",
+   "url": "https://mobi.gg/en/tips/clash-royale-mighty-miner-guide",
+   "note": "no tile, damage or timing numbers; Arena 17, 4 elixir"
+  },
+  "W_TTP": {
+   "type": "article fetched 2026-11-26",
+   "title": "Best ways to activate King Tower in Clash Royale",
+   "channel": "touchtapplay.com",
+   "date": "2022-03-16 (page itself says it may be outdated)",
+   "url": "https://www.touchtapplay.com/best-ways-to-activate-king-tower-in-clash-royale/",
+   "note": "no numbers"
+  },
+  "WS_MM": {
+   "type": "web search summary 2026-11-26",
+   "title": "search: Mighty Miner bomb trick; results mobi.gg, liquipedia, touchtapplay, sportskeeda (pages themselves 403/405 except mobi.gg)",
+   "channel": "search engine summary",
+   "date": "2026-11-26",
+   "url": "",
+   "note": "ability = Explosive Escape, costs 1 elixir, bomb hits ground and air; NO bomb damage/radius/tower interaction found"
+  },
+  "DATA": {
+   "type": "local dataset",
+   "title": "data/cards_all.json (RoyaleAPI cr-api-data, upstream commit 2023-10-18), data/unlocks.json (2023 arena index), data/cards_knowledge/air_champions.json",
+   "channel": "this project",
+   "date": "2023-10-18 stats; 2026-11-26 card pool",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "note": "stats are OLD (2023); arena numbers are the 2023 index and may have moved"
+  },
+  "RULES": {
+   "type": "game rule, widely published, not freshly sourced",
+   "title": "Core game rules: elixir regeneration 1 per 2.8 s (single), 1.4 s (double), 0.93 s (triple); hand of 4 plus a visible next card, played card goes to the back of the queue of 4",
+   "channel": "Claude knowledge of the published game rules",
+   "date": "n/a",
+   "url": "",
+   "note": "treated as medium; verify the timing in a recorded match"
+  },
+  "PLC": {
+   "type": "secondhand project note",
+   "title": "notes/card_playbooks.md and notes/learned_from_videos.md (transcript findings of earlier agents, not re-read)",
+   "channel": "earlier agents",
+   "date": "2026-11-26",
+   "url": "",
+   "note": "used only to cross-check; ids V_Pixen, V_Hypo22 etc. live in data/card_playbooks.json"
+  },
+  "K": {
+   "type": "Claude knowledge / arithmetic",
+   "title": "unsourced reasoning",
+   "channel": "Claude",
+   "date": "n/a",
+   "url": "",
+   "note": "always confidence low or unsourced"
+  }
+ },
+ "techniques": [
+  {
+   "id": "A1",
+   "name": "Skeleton centre pull vs single-target melee",
+   "group": "A pull / placement",
+   "archetype": "all (defence)",
+   "cards_needed": [
+    "Skeletons (or Knight, Spear Goblins as the distraction)"
+   ],
+   "available_to_us": "now",
+   "trigger": "enemy single-target melee (Mini P.E.K.K.A, Prince, Knight, Lumberjack) has crossed the bridge in a lane and is still 4+ rows from our princess tower; we hold Skeletons; the enemy is not known to hold Zap/Arrows/Log for the skeletons",
+   "steps": [
+    {
+     "do": "place Skeletons in the middle between both princess towers",
+     "card": "Skeletons",
+     "tile": {
+      "col": 8.5,
+      "row": 20,
+      "from_river": 4,
+      "lane": "centre",
+      "note": "cols 8/9, row 20 = 4 rows below the river; the row is OUR reading of 'right in the middle', the source states only the middle"
+     },
+     "delay_s": 0.0,
+     "why": "the unit must walk toward the centre; the moment it turns BOTH princess towers lock on, skeletons distract and chip; Mini P.E.K.K.A one-shots skeletons placed in front of him so do not place in front"
+    }
+   ],
+   "when_not": "enemy ranged or splash unit (Wizard, Musketeer, Archers) or an enemy spell already in hand for the skeletons; enemy troop not yet committed to a lane",
+   "numbers": {
+    "our_cost_elixir": 1,
+    "vs_mini_pekka_cost": 4,
+    "elixir_swing": "+3 if skeletons survive long enough for the towers to kill"
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "0:12-0:52",
+     "quote": "place your skeletons right in the middle between both your princess towers"
+    },
+    {
+     "id": "PLC",
+     "ts": "",
+     "quote": "cross-card rule 'melee single target pulled by a cheap troop in the middle (cols 8/9 row 20)' by V_Pixen, V_Sleepy, V_Hypo22"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "A2",
+   "name": "Building pull at 4 tiles from the river, centre (both towers shoot)",
+   "group": "A pull / placement",
+   "archetype": "all (defence)",
+   "cards_needed": [
+    "Cannon",
+    "or Goblin Cage"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave); Goblin Cage NOW",
+   "trigger": "enemy building-targeting troop (Hog Rider, Giant, Royal Giant, Golem, Ram, Balloon) has crossed (or is about to jump) the river; our elixir >= building cost",
+   "steps": [
+    {
+     "do": "place the building in the centre line, 4 tiles below the river (3 for a small building such as Tesla)",
+     "card": "Cannon / Goblin Cage",
+     "tile": {
+      "col": 8.5,
+      "row": 20,
+      "from_river": 4,
+      "lane": "centre",
+      "note": "cols 8/9, row 20; Miyagi says 3 tiles (row 19) for Tesla-size buildings, Pixen 4 tiles (row 20); sources disagree by one tile, use row 20 first and calibrate"
+     },
+     "delay_s": 0.0,
+     "why": "the unit walks to the building in the middle and enters the range of BOTH princess towers, so no tower hit is taken; bigger hitbox pulls from further away"
+    }
+   ],
+   "when_not": "tower already low and an enemy spell (Fireball, Lightning, Earthquake) is in their hand: use A3; enemy ranged Royal Giant (building pull is useless); 2 tiles from the river is too close, the second tower does not reach",
+   "numbers": {
+    "pixen_tiles_from_river": 4,
+    "miyagi_tiles_small_building": 3,
+    "too_close_tiles": 2,
+    "golem_can_be_placed_further": true,
+    "arithmetic_check": "centre col 8.5 row 20 is 7.4 tiles from the centre of a princess tower (col 3 row 25); a tower range of about 7.5 is a K value, UNVERIFIED, so rely on the sourced 3 to 4 tile rule and calibrate in the recorder"
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "0:55-1:40",
+     "quote": "four tiles from the river that center between both lanes"
+    },
+    {
+     "id": "V_MIYAGI",
+     "ts": "1:37-1:53, 3:30-4:02",
+     "quote": "Tesla three tiles from the river in the center ... two tiles from the river will not drag it into your second tower's range"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "A3",
+   "name": "High building placement to dodge a predicted spell",
+   "group": "A pull / placement",
+   "archetype": "cycle / control",
+   "cards_needed": [
+    "Cannon",
+    "or Goblin Cage"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave)",
+   "trigger": "opponent has shown Fireball / Earthquake / Lightning and predicts the centre tile for the building (they fire before our building lands); our building is the planned answer to their win condition",
+   "steps": [
+    {
+     "do": "place the building closer to the river than the standard tile, still in the centre",
+     "card": "Cannon / Goblin Cage",
+     "tile": {
+      "col": 8.5,
+      "row": 18,
+      "from_river": 2,
+      "lane": "centre",
+      "note": "row 17 = 1 tile from the river (Miyagi anti-spell tile), row 18 = 2 tiles; no source gives one number for this, 17 to 18 assumed"
+     },
+     "delay_s": 0.0,
+     "why": "a spell aimed at the usual tile misses; the building still kites and the princess tower still shoots (Pixen). Late game low placement also lets a building survive when they have no big spell (Miyagi)"
+    }
+   ],
+   "when_not": "pulled unit must still walk into BOTH towers' range, so do not go closer than 3 tiles for a Hog if the second tower then does not reach (conflicts with the 1-tile spell tile; sources not reconciled)",
+   "numbers": {
+    "anti_earthquake_lightning_tile_from_river": 1,
+    "default_tiles_from_river": [
+     3,
+     4
+    ]
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "3:41-4:02",
+     "quote": "placing your building far ahead closer to the river"
+    },
+    {
+     "id": "V_MIYAGI",
+     "ts": "1:37-2:21, 4:10-4:35",
+     "quote": "for anti-earthquake and lightning you want to place it one tile from the river in the center"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A4",
+   "name": "Tank in the corner instead of behind the king",
+   "group": "A pull / placement",
+   "archetype": "beatdown (Giant)",
+   "cards_needed": [
+    "Giant"
+   ],
+   "available_to_us": "now",
+   "trigger": "we start a Giant push and the opponent has a pulling building / Fisherman / cheap kiter in hand",
+   "steps": [
+    {
+     "do": "place the Giant in the back corner of the lane",
+     "card": "Giant",
+     "tile": {
+      "col": 1,
+      "row": 29,
+      "from_river": 13,
+      "lane": "left",
+      "note": "col 1 (mirror col 16), row 29 = 13 rows below the river; corner tile is OUR interpretation of 'the corner', the source gives no tile"
+     },
+     "delay_s": 0.0,
+     "why": "from behind the king he walks a long way and the enemy has time to put a building 4+ tiles out and drag him into both towers; from the corner there is no room for a far-away building, so the building must be placed closer to the lane"
+    }
+   ],
+   "when_not": "less game-changing: the enemy can still distract him; do not use the corner when we need him at the bridge fast (late double elixir finishing)",
+   "numbers": {
+    "building_pull_distance_for_tank": "further than 4 tiles possible only when the tank starts behind the king"
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "8:30-9:11",
+     "quote": "placing your tank in the corner rather than behind your king"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A5",
+   "name": "Valkyrie behind the tower vs Goblin Barrel",
+   "group": "A pull / placement",
+   "archetype": "defence",
+   "cards_needed": [
+    "Valkyrie"
+   ],
+   "available_to_us": "now (enemy Goblin Barrel is arena 6)",
+   "trigger": "enemy Goblin Barrel is launched at our princess tower (barrel is in the air); we hold Valkyrie and have 4 elixir",
+   "steps": [
+    {
+     "do": "place Valkyrie right behind the targeted princess tower as soon as the barrel launches",
+     "card": "Valkyrie",
+     "tile": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "row 27 = directly behind the tower footprint rows 24-26; mirror col 14"
+     },
+     "delay_s": 0.0,
+     "why": "her 360 degree swing hits all three goblins as they land"
+    }
+   ],
+   "when_not": "enemy has Zap/Log on the Valkyrie; barrel aimed at the far lane (we would have to pick the other princess tower)",
+   "numbers": {
+    "valkyrie_cost": 4,
+    "barrel_cost": 3,
+    "goblins": 3
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "9:11-9:32",
+     "quote": "place your Valkyrie as soon as the barrel is launched right behind your tower"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A6",
+   "name": "Skeletons placed ON a slow-attack splasher (Executioner / Bowler / Sparky)",
+   "group": "A pull / placement",
+   "archetype": "defence",
+   "cards_needed": [
+    "Skeletons"
+   ],
+   "available_to_us": "needs an opponent card we do not use (our side can still execute the defence with our cards)",
+   "trigger": "enemy Executioner, Bowler or Sparky walking toward our tower and we hold Skeletons (1 elixir)",
+   "steps": [
+    {
+     "do": "drop the three skeletons directly on top of the unit so they surround it in a triangle",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "one skeleton absorbs the splash hit while two attack; the attacker has a reload (Sparky charge, Executioner axe return, Bowler boulder return), so tower and skeletons get damage in"
+    }
+   ],
+   "when_not": "skeletons placed in front of them die to one splash; needs perfect timing per source",
+   "numbers": {
+    "skeletons_cost": 1
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "7:14-8:01",
+     "quote": "Place your skeletons directly on top of the unit"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A7",
+   "name": "One ranged card in the middle vs split Wall Breakers",
+   "group": "A pull / placement",
+   "archetype": "defence",
+   "cards_needed": [
+    "Wizard / Musketeer (source example: Witch)"
+   ],
+   "available_to_us": "partial: Musketeer NOW, Wizard SOON; only the Witch is in the source, transfer to our cards is arithmetic",
+   "trigger": "enemy splits Wall Breakers to both lanes at the bridge",
+   "steps": [
+    {
+     "do": "place one ranged unit exactly in the middle between the lanes",
+     "card": "Musketeer / Wizard",
+     "tile": {
+      "col": 8.5,
+      "row": 22,
+      "from_river": 6,
+      "lane": "centre",
+      "note": "row not given; row 22 = 6 tiles below the river chosen by us"
+     },
+     "delay_s": 0.0,
+     "why": "it kills the left breaker, then switches to the right one before they arrive; full counter at a small negative trade, leaving a healthy unit for a counter push"
+    }
+   ],
+   "when_not": "Musketeer shot speed vs a wall breaker's run speed is unchecked for our cards; enemy Zap/Arrows on the single ranged unit",
+   "numbers": {
+    "wall_breaker_cost": 2,
+    "witch_cost": 5,
+    "musketeer_cost": 4
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "5:04-5:37",
+     "quote": "One ranged card placed directly in the middle like a witch will attack the wall breaker on the left ... then the right"
+    },
+    {
+     "id": "K",
+     "ts": "",
+     "quote": "transfer to Musketeer/Wizard is unverified"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "A8",
+   "name": "Hog Rider pushed past a defensive building by a big troop",
+   "group": "A pull / placement",
+   "archetype": "Hog / beatdown",
+   "cards_needed": [
+    "Hog Rider",
+    "Giant"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave)",
+   "trigger": "enemy has a Cannon / Tombstone-type building that would catch our Hog at the bridge and we have no spell for it; elixir >= 9",
+   "steps": [
+    {
+     "do": "place the Hog at the bridge",
+     "card": "Hog Rider",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge tile"
+     },
+     "delay_s": 0.0,
+     "why": "start the jump"
+    },
+    {
+     "do": "place Giant next to the Hog right as the Hog jumps",
+     "card": "Giant",
+     "tile": {
+      "col": 4,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "adjacent tile; exact side not given"
+     },
+     "delay_s": 0.0,
+     "why": "the heavy troop pushes the Hog further out of the building's capture radius so it goes straight to the tower"
+    }
+   ],
+   "when_not": "expensive (9 elixir); timing and placement must be perfect; do not use when Fireball or Zap/Arrows can pick off the Giant",
+   "numbers": {
+    "total_elixir": 9
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "7:56-8:30",
+     "quote": "placing a heavy troop like a giant or a mega knight right next to the hog at the bridge right as it jumps will push your hog further"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A9",
+   "name": "Two buildings in the cycle plus a distraction card",
+   "group": "A pull / placement",
+   "archetype": "cycle / control",
+   "cards_needed": [
+    "Cannon",
+    "Goblin Cage",
+    "Skeletons"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave)",
+   "trigger": "we are in the first 2 minutes, holding a building and Skeletons, enemy shows building-targeting win condition",
+   "steps": [
+    {
+     "do": "place the first building at the pull tile (A2)",
+     "card": "Cannon",
+     "tile": {
+      "col": 8.5,
+      "row": 20,
+      "from_river": 4,
+      "lane": "centre"
+     },
+     "delay_s": 0.0,
+     "why": "locks down the defence"
+    },
+    {
+     "do": "add Skeletons or a cheap distraction next to it",
+     "card": "Skeletons",
+     "tile": {
+      "col": 8.5,
+      "row": 19,
+      "from_river": 3,
+      "lane": "centre",
+      "note": "tile is ours"
+     },
+     "delay_s": 0.5,
+     "why": "distract cards and buildings have the best synergy"
+    },
+    {
+     "do": "if the first building dies (spell, tank), play the second building",
+     "card": "Goblin Cage",
+     "tile": {
+      "col": 8.5,
+      "row": 20,
+      "from_river": 4,
+      "lane": "centre"
+     },
+     "delay_s": 0.0,
+     "why": "second building covers when the first is killed"
+    }
+   ],
+   "when_not": "not for a deck without two buildings; our Goblin Cage is a spawner with low hit points so a spell kills it at lower cost",
+   "numbers": {
+    "cannon_cost": 3,
+    "cage_cost": 4,
+    "skeletons_cost": 1
+   },
+   "source": [
+    {
+     "id": "V_MIYAGI",
+     "ts": "0:06-0:55",
+     "quote": "for cycle in particular, you're able to get down two buildings on defense"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A10",
+   "name": "Building on the board is stored elixir; put it where it survives",
+   "group": "A pull / placement",
+   "archetype": "cycle / control",
+   "cards_needed": [
+    "Cannon",
+    "or Tesla later"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave)",
+   "trigger": "opponent has no big spell in hand (Fireball/Rocket/Lightning/Earthquake used) and we hold a building",
+   "steps": [
+    {
+     "do": "place the building high near the river in the centre (also zones out an enemy building in that area)",
+     "card": "Cannon",
+     "tile": {
+      "col": 8.5,
+      "row": 18,
+      "from_river": 2,
+      "lane": "centre",
+      "note": "row 18 = 2 tiles; source says 'high near the river'"
+     },
+     "delay_s": 0.0,
+     "why": "a building the enemy cannot kill keeps adding elixir of value over its whole life; high placement helps offence and blocks enemy building placement"
+    }
+   ],
+   "when_not": "enemy holds Fireball and we have a lone Cannon; a 3-elixir building that dies to a 4-elixir spell loses 1",
+   "numbers": {
+    "example": "Miyagi: a Tesla placed high near the river killed a Fire Spirit, Wall Breakers and Bats over its life"
+   },
+   "source": [
+    {
+     "id": "V_MIYAGI",
+     "ts": "4:51-6:09",
+     "quote": "placing a building can be a really good way of building up elixir on the board"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "A11",
+   "name": "Anti-air building placement",
+   "group": "A pull / placement",
+   "archetype": "defence",
+   "cards_needed": [
+    "Tesla / Inferno Tower (air-capable building)"
+   ],
+   "available_to_us": "later (our Cannon cannot hit air; Tesla arena 10)",
+   "trigger": "enemy Balloon / air card placed far back or on a side",
+   "steps": [
+    {
+     "do": "place the building one tile to the side where the air card is, at least 3 tiles below the river; or high near the river if the balloon was placed far back",
+     "card": "Tesla",
+     "tile": {
+      "col": null,
+      "row": 19,
+      "from_river": 3,
+      "lane": "either",
+      "note": "col not given: 'one tile to the side, wherever the air card is'"
+     },
+     "delay_s": 0.0,
+     "why": "2 tiles down means the other tower does not help; 3 tiles drags it into both towers"
+    }
+   ],
+   "when_not": "Cannon does not shoot air",
+   "numbers": {
+    "min_tiles_down": 3,
+    "wrong_tiles_down": 2
+   },
+   "source": [
+    {
+     "id": "V_MIYAGI",
+     "ts": "1:45-3:09",
+     "quote": "at least three tiles down because if you only place it two tiles down, then your other tower won't help"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B1",
+   "name": "Firecracker king activation (bait the shot with a troop next to the princess tower)",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "Skeletons / Ice Spirit / Bats"
+   ],
+   "available_to_us": "needs an opponent card we do not use (our side can still execute the defence with our cards)",
+   "trigger": "enemy Firecracker is coming down our lane toward the princess tower",
+   "steps": [
+    {
+     "do": "place any cheap troop in the middle right next to the princess tower",
+     "card": "Skeletons",
+     "tile": {
+      "col": 6,
+      "row": 24,
+      "from_river": 8,
+      "lane": "either",
+      "note": "'in the middle, right next to your princess tower'; col 6 beside the tower footprint cols 2-4, row 24, is OUR tile reading; mirror col 11"
+     },
+     "delay_s": 0.0,
+     "why": "Firecracker targets it and the shrapnel flies onward into the king tower, activating it"
+    }
+   ],
+   "when_not": "avoid when the shrapnel line would hit a princess tower instead; exact tile is shown on video only",
+   "numbers": {
+    "our_cost_elixir": 1
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "2:11-2:28",
+     "quote": "placing any troop in the middle right next to your princess tower ... sending her shrapnels to your king tower"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B2",
+   "name": "Electro Spirit / Electro Dragon chain activation",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "Skeletons / any cheap troop"
+   ],
+   "available_to_us": "needs an opponent card we do not use (our side can still execute the defence with our cards)",
+   "trigger": "enemy Electro Spirit about to jump on the princess tower, or Electro Dragon attacking it",
+   "steps": [
+    {
+     "do": "place a troop exactly between the king tower and the princess tower just before the Electro Spirit jumps",
+     "card": "Skeletons",
+     "tile": {
+      "col": 6,
+      "row": 26,
+      "from_river": 10,
+      "lane": "either",
+      "note": "'in the right middle between king and princess'; tile ours"
+     },
+     "delay_s": 0.0,
+     "why": "the electric chain goes tower -> troop -> king tower; vs Electro Dragon the window is wider because it attacks several times"
+    }
+   ],
+   "when_not": "timing is key; a mistimed placement just loses the unit",
+   "numbers": {
+    "spirit_chain_range_since_2026_08_04": 3
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "2:28-3:01",
+     "quote": "place your troop right in the middle between your king tower and your princess tower just before the electro spirit jumps in"
+    },
+    {
+     "id": "DATA",
+     "ts": "",
+     "quote": "Electro Spirit chain range 4 -> 3 (SC0826 via air_champions.json)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B3",
+   "name": "Fisherman hook king activation",
+   "group": "B king activation",
+   "archetype": "defence / cycle",
+   "cards_needed": [
+    "Fisherman"
+   ],
+   "available_to_us": "later (arena 15)",
+   "trigger": "enemy Hog Rider, Ram Rider, Battle Ram or a tank such as Mega Knight on our side",
+   "steps": [
+    {
+     "do": "place the Fisherman right in front of the king tower, one tile opposite the enemy troop",
+     "card": "Fisherman",
+     "tile": {
+      "col": 8.5,
+      "row": 27,
+      "from_river": 11,
+      "lane": "centre",
+      "note": "'right in front of your king'; king footprint cols 7-10 rows 27-30; row 26 or 27 ours"
+     },
+     "delay_s": 0.0,
+     "why": "the hook pulls the troop into the king tower's range, activating it"
+    }
+   ],
+   "when_not": "enemy ranged unit; Fisherman 870 hp dies to Fireball",
+   "numbers": {
+    "fisherman_cost": 3
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "3:01-3:16",
+     "quote": "one tile opposite of your opponent troop will hook it perfectly in range of your king tower"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B4",
+   "name": "Mega Knight / Bandit king activation with Skeletons + Ice Spirit",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "Skeletons",
+    "Ice Spirit"
+   ],
+   "available_to_us": "needs an opponent card we do not use (our side can still execute the defence with our cards); Ice Spirit arena 8",
+   "trigger": "enemy Mega Knight or Bandit on our princess tower side",
+   "steps": [
+    {
+     "do": "Skeletons first to guide the troop off the princess tower toward the king",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "melee target switches"
+    },
+    {
+     "do": "Ice Spirit to hold it in king range",
+     "card": "Ice Spirit",
+     "tile": null,
+     "delay_s": 0.5,
+     "why": "freeze keeps it near the king tower while the king shoots"
+    }
+   ],
+   "when_not": "do not do this with a Skeleton Giant: its death bomb plus the pulled position can lose the tower or give a three crown (Pixen calls this 'tower deactivation')",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "3:16-3:40",
+     "quote": "make sure that you don't do it too much with a skeleton giant, for example, as you will probably get three crown"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B5",
+   "name": "Tornado king activation",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "Tornado",
+    "Ice Spirit (for mini tanks)"
+   ],
+   "available_to_us": "later (Tornado arena 15)",
+   "trigger": "enemy troop (Balloon, Hog, Executioner, Goblin Barrel goblins, Drill goblins, mini tanks) in our lane; Tornado in hand",
+   "steps": [
+    {
+     "do": "Tornado drops so the troop is pulled into king tower range",
+     "card": "Tornado",
+     "tile": null,
+     "delay_s": null,
+     "why": "unit attacks the king tower and activates it"
+    },
+    {
+     "do": "vs mini tanks play the Ice Spirit before the unit crosses the bridge then Tornado quickly",
+     "card": "Ice Spirit",
+     "tile": null,
+     "delay_s": null,
+     "why": "Ice Spirit timing and position matter more than the Tornado position; one tile off on the Tornado does not break it"
+    }
+   ],
+   "when_not": "Balloon: the death bomb can hit the princess tower, so tighter timing (4:06-4:14); mistimed pull gives more tower damage; spawn positions per card are shown only on screen",
+   "numbers": {
+    "tornado_off_by_one_tile_ok": true
+   },
+   "source": [
+    {
+     "id": "V_ABDOD",
+     "ts": "4:06, 4:45, 11:23, 14:06",
+     "quote": "the Ice Spirit timing and position matters much more than the Nado one"
+    },
+    {
+     "id": "W_TTP",
+     "ts": "",
+     "quote": "Tornado pulls Electro Wizard, Balloon, Hog Rider, Lava Hound (2022, outdated)"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B6",
+   "name": "Firecracker knockback activations (Baby Dragon, Bowler, E-Dragon, Hero Mega Minion, Monk, Goblin Machine, Mega Knight)",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later (Firecracker arena 12)",
+   "trigger": "enemy Baby Dragon, Bowler, Electro Dragon, Goblin Machine, Mega Knight or a Hero Mega Minion / Monk using ability against our tower",
+   "steps": [
+    {
+     "do": "Baby Dragon: Firecracker knockback pulls it into king range",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "knockback moves the dragon"
+    },
+    {
+     "do": "Bowler: Firecracker knockback kites it to the centre, then another troop activates the king",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "knockback + troop"
+    },
+    {
+     "do": "Hero Mega Minion / Monk: Firecracker above the king tower in the middle of the arena; their ability then activates the king",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "ability projectile hits the king"
+    },
+    {
+     "do": "Mega Knight: Firecracker plus Skeletons or Ice Spirit",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "her range is longer than the Archer Queen"
+    }
+   ],
+   "when_not": "placement tiles are on screen only in the source; none are numeric except the ones in F-entries",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:38-0:52, 1:44-1:51, 2:38-3:16",
+     "quote": "By using the firecracker's knockback, you can activate your king tower from a baby dragon"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "B7",
+   "name": "Projectile king activation (Executioner / Bowler) through a unit or building in front of the king",
+   "group": "B king activation",
+   "archetype": "defence",
+   "cards_needed": [
+    "any building or troop"
+   ],
+   "available_to_us": "needs an opponent card we do not use (our side can still execute the defence with our cards)",
+   "trigger": "enemy Executioner or Bowler attacking our lane",
+   "steps": [
+    {
+     "do": "place a building or troop in front of the king tower",
+     "card": "any",
+     "tile": {
+      "col": 8.5,
+      "row": 26,
+      "from_river": 10,
+      "lane": "centre",
+      "note": "row ours"
+     },
+     "delay_s": null,
+     "why": "the projectile aimed at it also hits the tower and activates the king"
+    }
+   ],
+   "when_not": "article is from 2022 and flagged as possibly outdated",
+   "numbers": {},
+   "source": [
+    {
+     "id": "W_TTP",
+     "ts": "",
+     "quote": "Put a building or unit in front of your King Tower, near it"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "B8",
+   "name": "Avoiding an unwanted king activation / pulling with Hog to the king",
+   "group": "B king activation",
+   "archetype": "various",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "unsourced",
+   "trigger": "UNSOURCED: no read source explains how pros avoid activating the king (for example to keep a Rocket / Ram tower trade clean) or how a Hog is pulled to the king",
+   "steps": [],
+   "when_not": "Known facts only: (K, low) the king wakes when it is damaged or when a princess tower falls. Pixen's Fisherman entry says hooked building-targeters such as Hog/Ram are pulled into king range. Nothing gives distances or a rule for staying asleep.",
+   "numbers": {},
+   "source": [
+    {
+     "id": "K",
+     "ts": "",
+     "quote": "unsourced"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "C1",
+   "name": "Firecracker 5-tile kite (Pekka, Mini P.E.K.K.A, Lumberjack, Knight, Valkyrie)",
+   "group": "C Firecracker",
+   "archetype": "bridge spam / Hog EQ / cycle",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later (Firecracker arena 12; stats data/cards_all.json: range 6.0, hit 3.0 s, hp L11 304)",
+   "trigger": "enemy melee troop (Pekka, Mini P.E.K.K.A, Lumberjack, Knight, Valkyrie, Inferno Dragon) has crossed the bridge in the lane",
+   "steps": [
+    {
+     "do": "place Firecracker in the middle of the arena 5 tiles below the bridge",
+     "card": "Firecracker",
+     "tile": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre",
+      "note": "5 tiles from the bridge = row 21 by our grid; 'middle of the arena' is col 8/9"
+     },
+     "delay_s": 0.0,
+     "why": "the troop walks to the centre and the princess towers shoot it while Firecracker kites it with knockback; she fully counters Lumberjack and Mini P.E.K.K.A"
+    },
+    {
+     "do": "vs Inferno Dragon: kite then change lanes to counter push",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "the dragon follows her"
+    }
+   ],
+   "when_not": "opposing Cannon/Fireball one-shots her (Leviathan 8:00: cannon one-shots firecrackers); Evo Firecracker hp 304 at L11",
+   "numbers": {
+    "tiles_from_bridge": 5,
+    "hp_l11": 304,
+    "range_tiles_dataset": 6.0,
+    "cycle_cost_elixir": 3
+   },
+   "source": [
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:17-0:30, 1:00-1:17",
+     "quote": "place your firecracker five tiles from the bridge in the middle of the arena"
+    },
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "8:40",
+     "quote": "if you play a firecracker five tiles from the bridge it can deal with Knights and Valkyries it'll kite it"
+    },
+    {
+     "id": "DATA",
+     "ts": "",
+     "quote": "range 6.0, hit speed 3.0 s"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "C2",
+   "name": "Firecracker snipe from the bridge (buildings 3 tiles or closer)",
+   "group": "C Firecracker",
+   "archetype": "Hog EQ / cycle / bridge spam",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy has a defensive building within 3 tiles of the bridge on their side (for example Tesla, Cannon at the pull tile)",
+   "steps": [
+    {
+     "do": "play Firecracker at the bridge on our side so the building is inside her range",
+     "card": "Firecracker",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge edge row 17"
+     },
+     "delay_s": 0.0,
+     "why": "she out-ranges the building and deals damage without taking any (also: bypass a hidden Tesla on an exact tile, shown on screen)"
+    }
+   ],
+   "when_not": "buildings further than 3 tiles from the bridge; cannot be hit without crossing",
+   "numbers": {
+    "snipe_distance_tiles_from_bridge": 3
+   },
+   "source": [
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:04-0:17, 1:00-1:08",
+     "quote": "Your firecracker can snipe buildings that are three tiles or closer from the bridge on your opponent's side"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "C3",
+   "name": "Firecracker vs Goblin Barrel, Skeleton Barrel, Wall Breakers, Goblin Drill, Goblin Gang, Graveyard",
+   "group": "C Firecracker",
+   "archetype": "defence",
+   "cards_needed": [
+    "Firecracker",
+    "Skeletons"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy bait / swarm win condition",
+   "steps": [
+    {
+     "do": "Goblin Barrel: Skeletons first, then Firecracker",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "skeletons distract before the splash"
+    },
+    {
+     "do": "Wall Breakers: Firecracker one tile off centre",
+     "card": "Firecracker",
+     "tile": {
+      "col": 8,
+      "row": 22,
+      "from_river": 6,
+      "lane": "centre",
+      "note": "'one tile off center'; row ours"
+     },
+     "delay_s": 0.0,
+     "why": "she hits both runners"
+    },
+    {
+     "do": "Graveyard: Firecracker in front of or behind the king tower",
+     "card": "Firecracker",
+     "tile": {
+      "col": 8.5,
+      "row": 27,
+      "from_river": 11,
+      "lane": "centre",
+      "note": "behind king row 31 or in front row 26; both named, no tile"
+     },
+     "delay_s": null,
+     "why": "splash covers the skeleton ring"
+    },
+    {
+     "do": "Goblin Drill: play her quickly",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "kills the drill goblins as they spawn"
+    }
+   ],
+   "when_not": "when Fireball/Log/Arrows can kill her first (hp 304 at L11)",
+   "numbers": {
+    "offcentre_tiles_wallbreakers": 1,
+    "offcentre_tiles_cannon_pigs": [
+     1,
+     2
+    ]
+   },
+   "source": [
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:30-0:38, 1:17-1:35, 2:30-2:38",
+     "quote": "You can fully counter a goblin barrel with firecracker and skeletons. Make sure to play your skeletons first though"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "C4",
+   "name": "Firecracker lane-switch trick (Mighty Miner and Hog EQ)",
+   "group": "C Firecracker",
+   "archetype": "Hog EQ Mighty Miner",
+   "cards_needed": [
+    "Firecracker",
+    "Mighty Miner",
+    "Hog Rider"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy pushes one lane; our Firecracker is already in the other lane",
+   "steps": [
+    {
+     "do": "play Firecracker at a placement that makes the enemy troop switch lanes",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": null,
+     "why": "then she deals with Pekka"
+    },
+    {
+     "do": "play Mighty Miner / Hog in the other lane",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": null,
+     "why": "tank in front"
+    }
+   ],
+   "when_not": "placement tile only on screen",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "0:43-0:57",
+     "quote": "play my firecracker in this placement so that it switches lanes"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "C5",
+   "name": "Firecracker vs bridge spam and vs air: exact tiles / recoil distance",
+   "group": "C Firecracker",
+   "archetype": "bridge spam",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: per-card tile numbers are shown only on screen in the videos read; knockback distance in tiles and recoil timing are not stated; Minion Horde, E-Wizard, Archer Queen placements are 'this placement' in the source",
+   "steps": [],
+   "when_not": "see trigger",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_FC24",
+     "ts": "1:44-2:22",
+     "quote": "The best placement to fully counter a minion horde with a firecracker is this placement"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "D1",
+   "name": "Mighty Miner ability = lane switch after the defence",
+   "group": "D Miner",
+   "archetype": "Hog EQ Mighty Miner / Miner decks",
+   "cards_needed": [
+    "Mighty Miner (champion, 4 elixir)",
+    "1 elixir for Explosive Escape"
+   ],
+   "available_to_us": "later (arena 17)",
+   "trigger": "Mighty Miner has defended (or enemy push has committed in his lane) and the enemy lacks a counter in the other lane",
+   "steps": [
+    {
+     "do": "press Explosive Escape: he tunnels to the opposite lane and leaves a bomb at the starting point",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "surprise second front; the bomb hits the troops left behind (ground and air)"
+    },
+    {
+     "do": "add a support card in the new lane",
+     "card": "Hog Rider / Firecracker",
+     "tile": null,
+     "delay_s": 1.0,
+     "why": "he arrives as a tank"
+    }
+   ],
+   "when_not": "his ability is single use per deployment since the 2026-08-04 balance (older guides quote cooldowns); do not use if he has an enemy Zappy/Freeze/Zap about to hit him; keep HP for a counter push if possible",
+   "numbers": {
+    "mm_elixir": 4,
+    "ability_elixir": 1,
+    "damage_ramp": "base 43 per hit, up to about 1000 dps (air_champions.json, secondhand)",
+    "range_tiles_dataset": 1.6
+   },
+   "source": [
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "Use Explosive Escape once the opponent's defense commits to that lane, to trap their push"
+    },
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "0:35-0:43, 6:56, 8:23-8:32",
+     "quote": "I decid to use my mighty Miner ability and actually just go in on the right side"
+    },
+    {
+     "id": "WS_MM",
+     "ts": "",
+     "quote": "ability costs one elixir; bomb hits ground and air"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "D2",
+   "name": "Mighty Miner catches a Goblin Drill / Miner and keeps HP for the push",
+   "group": "D Miner",
+   "archetype": "Hog EQ Mighty Miner",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy plays Goblin Drill in front (top ladder players nearly always do, for guaranteed damage) or Miner on our tower",
+   "steps": [
+    {
+     "do": "place Mighty Miner where he catches the unit",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "tank first, damage ramps"
+    },
+    {
+     "do": "pop the ability when it kills the pups / bats / Miner and he still has HP",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": null,
+     "why": "keeps HP for a counter push (Hog behind him)"
+    }
+   ],
+   "when_not": "enemy plays the drill at the side (Leviathan 8:58) so he cannot be caught; his HP is low vs Inferno Dragon",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "0:19-0:35, 4:12-4:29, 11:15-11:29",
+     "quote": "as soon as he goes for Goblin drill I'm pretty sure that he'll go for it in the front"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "D3",
+   "name": "Mighty Miner at the bridge forces out the enemy Miner / counter",
+   "group": "D Miner",
+   "archetype": "Hog EQ Mighty Miner",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy has no Barbarians (or the card that handles him) in cycle (Leviathan tracks their cycle)",
+   "steps": [
+    {
+     "do": "place Mighty Miner at the bridge",
+     "card": "Mighty Miner",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge row 17"
+     },
+     "delay_s": 0.0,
+     "why": "forces their only answer, or he gets damage; then play Hog in the opposite lane"
+    }
+   ],
+   "when_not": "enemy holds Barbarians / Zappies / Freeze",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "5:02-5:18, 6:40-6:56",
+     "quote": "now that he doesn't have barbarians he has no good way of dealing with Mighty Miner plus ability"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "D4",
+   "name": "Mighty Miner + Graveyard setup",
+   "group": "D Miner",
+   "archetype": "Graveyard",
+   "cards_needed": [
+    "Mighty Miner",
+    "Graveyard"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy defence committed in one lane",
+   "steps": [
+    {
+     "do": "send Graveyard lightly on one side first",
+     "card": "Graveyard",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "enemy must respond"
+    },
+    {
+     "do": "then Explosive Escape to the other lane",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": null,
+     "why": "switch while they are distracted"
+    }
+   ],
+   "when_not": "no other detail",
+   "numbers": {},
+   "source": [
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "Send Graveyard lightly before using Explosive Escape to switch sides"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "D5",
+   "name": "Mighty Miner bomb: damage, radius, delay, tower and troop interactions",
+   "group": "D Miner",
+   "archetype": "champion",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: no read source gives the bomb damage, radius, fuse time, whether it damages towers, or how to use it to pull a troop. Known: ability = Explosive Escape, 1 elixir, bomb hits ground and air units at his starting point (mobi.gg and a search summary). The only usage seen on video: kill bats / pups / Pekka with the bomb, keep his HP for a push.",
+   "steps": [],
+   "when_not": "We refuse to invent a pull distance for the bomb.",
+   "numbers": {
+    "mm_range_dataset": 1.6
+   },
+   "source": [
+    {
+     "id": "WS_MM",
+     "ts": "",
+     "quote": "search found nothing on bomb-pulls"
+    },
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "6:08, 8:23",
+     "quote": "use my mighty Miner ability to kill the bats"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "D6",
+   "name": "Miner + Poison cycle, aggressive poison on offence",
+   "group": "D Miner",
+   "archetype": "Miner Poison",
+   "cards_needed": [
+    "Miner",
+    "Poison",
+    "Wall Breakers / Bats"
+   ],
+   "available_to_us": "later (Miner arena 11, Poison arena 9)",
+   "trigger": "enemy places Ice Wizard, Furnace or Goblin Hut near their tower; Miner/Poison in hand",
+   "steps": [
+    {
+     "do": "Miner low on the tower first",
+     "card": "Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "enemy troop returns for the Miner and stays under the poison"
+    },
+    {
+     "do": "Poison on the building / Ice Wizard immediately",
+     "card": "Poison",
+     "tile": null,
+     "delay_s": 1.0,
+     "why": "worth it; also catches a 3-elixir Mega Minion, tower damage"
+    }
+   ],
+   "when_not": "do not poison a Ronin or Mega Minion alone; do not Bomb Tower in the middle when they hold Lightning; use bomb tower late and lock/log afterwards; only 'go aggressive with poison' in double/triple elixir",
+   "numbers": {
+    "e_giant_plus_lightning_elixir": 13,
+    "poison_on_drill_matchup": "go aggressive with Miner and Bats all the time"
+   },
+   "source": [
+    {
+     "id": "V_EFBOX",
+     "ts": "3:08-3:32, 4:50, 5:46-6:02, 6:32-6:47",
+     "quote": "I'm not afraid to go for the poisons offensive on anything here"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "D7",
+   "name": "Respond to Goblin Drill: log order depends on where it spawns",
+   "group": "D Miner",
+   "archetype": "Miner Poison / any with a log",
+   "cards_needed": [
+    "Log or Zap",
+    "ground troops"
+   ],
+   "available_to_us": "later (Log arena 11, Goblin Drill late; Zap arena 5 as a stand-in is unsourced)",
+   "trigger": "enemy Goblin Drill placed",
+   "steps": [
+    {
+     "do": "wait for the drill to spawn; if it spawns in front of our king tower, log first then troops",
+     "card": "The Log",
+     "tile": null,
+     "delay_s": null,
+     "why": "the goblins are in front"
+    },
+    {
+     "do": "if it spawns in the back, troops first, then log",
+     "card": "The Log",
+     "tile": null,
+     "delay_s": null,
+     "why": "troops go to the goblins' side"
+    }
+   ],
+   "when_not": "only one source",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_EFBOX",
+     "ts": "6:16-6:32",
+     "quote": "If it spawns in front of my king tower, I log, then I go for the troops. If it's spawned in the back, I go for the troops, then I log."
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "D8",
+   "name": "Miner chip on a tower, miner behind the tower, miner vs buildings, miner from the king",
+   "group": "D Miner",
+   "archetype": "Miner",
+   "cards_needed": [
+    "Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: no read source gives Miner's tower-damage reduction, how many hits a tower takes, a behind-the-tower placement, or pulling from the king. Dataset: 3 elixir, 193 damage per hit L11, hit speed 1.2 s, speed 90 (2023). Earlier agents quote about 37 to 40 per hit to towers (low, unverified).",
+   "steps": [],
+   "when_not": "n/a",
+   "numbers": {
+    "miner_cost": 3,
+    "dmg_l11": 193,
+    "hit_speed_s": 1.2
+   },
+   "source": [
+    {
+     "id": "DATA",
+     "ts": "",
+     "quote": "Miner stats"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "D9",
+   "name": "Counter an enemy Mighty Miner",
+   "group": "D Miner",
+   "archetype": "defence",
+   "cards_needed": [
+    "Musketeer",
+    "Zap"
+   ],
+   "available_to_us": "now (Musketeer) / SOON (Zap)",
+   "trigger": "enemy Mighty Miner ability available",
+   "steps": [
+    {
+     "do": "place Musketeer in the middle of the field to anticipate Explosive Escape",
+     "card": "Musketeer",
+     "tile": {
+      "col": 8.5,
+      "row": 22,
+      "from_river": 6,
+      "lane": "centre",
+      "note": "'middle of the field'; row ours"
+     },
+     "delay_s": 0.0,
+     "why": "she covers both lanes after the tunnel"
+    }
+   ],
+   "when_not": "Zappies and Freeze stop him; he cannot hit air",
+   "numbers": {},
+   "source": [
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "Place Musketeer in the middle of the field to anticipate Explosive Escape"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E1",
+   "name": "Cycle count: a played card is back after 4 other plays",
+   "group": "E cycle",
+   "archetype": "all",
+   "cards_needed": [
+    "any 8-card deck"
+   ],
+   "available_to_us": "now",
+   "trigger": "we need a key card (Giant, Arrows, Fireball, Hog) again; we know the order of the queue",
+   "steps": [
+    {
+     "do": "play the cheapest cards until the key card shows as 'next', then it is in hand after the following play",
+     "card": "cheapest cards",
+     "tile": null,
+     "delay_s": null,
+     "why": "queue rule: a played card goes to the back of 4 waiting cards"
+    }
+   ],
+   "when_not": "if the opponent has a card that makes us skip plays (Mirror) the order changes",
+   "numbers": {
+    "plays_until_card_returns": 4,
+    "elixir_regen_s_per_elixir": {
+     "single": 2.8,
+     "double": 1.4,
+     "triple": 0.93
+    },
+    "our_deck_example": "our deck costs: Giant 5, Mini P.E.K.K.A 4, Musketeer 4, Knight 3, Archers 3, Arrows 3, Minions 3, Spear Goblins 2; after playing the Giant the cheapest four other plays cost 2+3+3+3 = 11 elixir = 30.8 s at 2.8 s per elixir (arithmetic)"
+   },
+   "source": [
+    {
+     "id": "RULES",
+     "ts": "",
+     "quote": "queue rule"
+    },
+    {
+     "id": "V_RYLEY26",
+     "ts": "2:35",
+     "quote": "need to be making sure that I'm cycling back to my fireball as quickly as possible"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E2",
+   "name": "Spell-cycle race / out-cycle: cheap card, then win condition",
+   "group": "E cycle",
+   "archetype": "2.6 Hog Cycle / Hog EQ",
+   "cards_needed": [
+    "Log",
+    "Hog Rider",
+    "Fireball"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave) for Hog + Fireball; Log later",
+   "trigger": "opponent has a slower cycle (their cheapest 4 cards cost more than ours) and no answer in hand for the win condition",
+   "steps": [
+    {
+     "do": "log (or any cheap card) only to cycle",
+     "card": "The Log",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "advance the queue"
+    },
+    {
+     "do": "play the win condition immediately after the opponent spends",
+     "card": "Hog Rider",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge"
+     },
+     "delay_s": 0.0,
+     "why": "they cannot defend in time"
+    }
+   ],
+   "when_not": "if the opponent has a counter in hand; do not overcommit",
+   "numbers": {
+    "hog_cost": 4
+   },
+   "source": [
+    {
+     "id": "V_RYLEY26",
+     "ts": "7:41-7:52, 8:16-9:33",
+     "quote": "we beat him in the spell cycle race"
+    },
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "2:00, 8:15-8:23",
+     "quote": "I can out cycle him so I go for skeletons in front ... then I go for a hog rider"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E3",
+   "name": "Early Hog (or win condition) to delay the opponent's sniper responses",
+   "group": "E cycle",
+   "archetype": "Hog EQ",
+   "cards_needed": [
+    "Hog Rider"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave)",
+   "trigger": "we just placed a ranged card (Firecracker / Musketeer) in the back and the enemy holds bats / spells to snipe it",
+   "steps": [
+    {
+     "do": "play a really early Hog",
+     "card": "Hog Rider",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge"
+     },
+     "delay_s": 0.0,
+     "why": "any troop they play to snipe our ranged unit must now be played much later; our Hog gets more damage"
+    }
+   ],
+   "when_not": "opponent has a building in cycle that will catch the Hog",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "3:40-3:55",
+     "quote": "I go for a really early hog rider ... whatever troops he plays to snipe my firecracker in this case bats he has to play them so much later"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "E4",
+   "name": "Elixir pressure when the enemy has committed a tank",
+   "group": "E cycle",
+   "archetype": "control / bait",
+   "cards_needed": [
+    "any cheap pressure card"
+   ],
+   "available_to_us": "now",
+   "trigger": "enemy tank (E-Giant, Giant) crosses the bridge while they are at single elixir",
+   "steps": [
+    {
+     "do": "pressure the same or opposite side with a cheap card",
+     "card": "any",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "they must choose between defending and a spell for our tower; E-Giant (8) plus Lightning (6, source says 13 total) is more than they have"
+    }
+   ],
+   "when_not": "if their spell is in hand and our troops are clumped",
+   "numbers": {
+    "enemy_elixir_example": 13
+   },
+   "source": [
+    {
+     "id": "V_EFBOX",
+     "ts": "0:29-1:26",
+     "quote": "e giant plus lightning is 13 elixir"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E5",
+   "name": "Punish a back-placed Pekka / big reactive card",
+   "group": "E cycle",
+   "archetype": "control",
+   "cards_needed": [
+    "any pressure"
+   ],
+   "available_to_us": "now",
+   "trigger": "enemy places a P.E.K.K.A (or Mini P.E.K.K.A) in the back preemptively",
+   "steps": [
+    {
+     "do": "pressure the opposite lane at once",
+     "card": "any",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "the card sits there as a wasted card while we pressure"
+    }
+   ],
+   "when_not": "if it is a bait for a counter-push",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_EFBOX",
+     "ts": "10:58-11:14",
+     "quote": "He needs to use his Pekka as a reactive card, not like preemptively in the back"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E6",
+   "name": "Reading the opponent's deck from the first plays",
+   "group": "E cycle",
+   "archetype": "all",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "now",
+   "trigger": "first 1 to 3 enemy plays",
+   "steps": [
+    {
+     "do": "Drill placed in front early = they play it for guaranteed damage; Drill at the side = disguised variant; Goblin Hut + Furnace + Ice Wizard = building deck weak to Poison",
+     "card": "n/a",
+     "tile": null,
+     "delay_s": null,
+     "why": "adjust: save the Log/Zap for the Drill, do not poison a 3-elixir card"
+    }
+   ],
+   "when_not": "a single sample",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_EFBOX",
+     "ts": "3:50-4:35, 5:32-6:09",
+     "quote": "he even has the furnace. I feel like his deck is designed to counter beat down decks"
+    },
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "8:58-9:06",
+     "quote": "he goes for it on the side ... changing up the placement"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "E7",
+   "name": "Zap retargets a tower; spell timing as a mini-trick",
+   "group": "E cycle",
+   "archetype": "all",
+   "cards_needed": [
+    "Zap"
+   ],
+   "available_to_us": "soon (arena 3-6, in the list the lead gave) (arena 5)",
+   "trigger": "our tower is about to kill a key troop; enemy holds Zap",
+   "steps": [
+    {
+     "do": "expect a last-second Zap that resets the tower's target; play a cheap troop so the tower retargets the right unit",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "tower retargets to the cheap troop, the wanted target (Inferno Dragon) then gets shot"
+    }
+   ],
+   "when_not": "single source",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_LEV_HOGMM",
+     "ts": "4:29-4:45",
+     "quote": "he goes for a last second zap to retarget my tower"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "E8",
+   "name": "Bait order: bait the Log before the Barrel; pre-log vs the high arc",
+   "group": "E cycle",
+   "archetype": "bait",
+   "cards_needed": [
+    "Log"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy holds a Log and plays Goblin Barrel; or we play Goblin Barrel against a Log holder",
+   "steps": [
+    {
+     "do": "bait the Log with another card first",
+     "card": "any",
+     "tile": null,
+     "delay_s": null,
+     "why": "then the barrel lands"
+    },
+    {
+     "do": "or send the barrel behind our own tower / corner (higher arc and slower flight) to fake a pre-log",
+     "card": "Goblin Barrel",
+     "tile": {
+      "col": 3,
+      "row": 3,
+      "from_river": -13,
+      "lane": "left",
+      "note": "directly behind the ENEMY princess tower (their rows 5-7, so row 3); tile ours"
+     },
+     "delay_s": null,
+     "why": "enemy pre-logs and misses"
+    },
+    {
+     "do": "if the enemy barrel has a high slow arc, pre-log it at yourself",
+     "card": "The Log",
+     "tile": null,
+     "delay_s": null,
+     "why": "it is going behind the tower"
+    }
+   ],
+   "when_not": "n/a",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "5:37-6:50",
+     "quote": "there are ways, however, to outsmart your opponent"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "E9",
+   "name": "Opening: hand and elixir reading (hand shuffling at the start)",
+   "group": "E cycle",
+   "archetype": "all",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "unsourced",
+   "trigger": "UNSOURCED: no read source describes hand shuffling at the start of a match. The opening hand is random and cannot be changed (K, low). After 4 to 5 enemy plays their queue is known: track the 4 waiting cards (rule E1).",
+   "steps": [],
+   "when_not": "n/a",
+   "numbers": {},
+   "source": [
+    {
+     "id": "K",
+     "ts": "",
+     "quote": "unsourced"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "F1",
+   "name": "Playing in the pocket (opponent's side after a tower falls): tank in the pocket",
+   "group": "F pocket",
+   "archetype": "Royal Giant / Golem / Giant",
+   "cards_needed": [
+    "Royal Giant / Golem (source)",
+    "our Giant as the nearest card"
+   ],
+   "available_to_us": "now for Giant; RG/Golem later",
+   "trigger": "an enemy princess tower is destroyed (or we deliberately trade towers) so the area beside that tower in their half is open to us",
+   "steps": [
+    {
+     "do": "place the tank in the opened pocket, then freeze/spells and support",
+     "card": "Giant",
+     "tile": null,
+     "delay_s": null,
+     "why": "it starts next to the tower and wins the tower race; the source rates Royal Giant first, Golem second as 'pocket player'"
+    },
+    {
+     "do": "a sneaky Royal Giant at the bridge works about as well",
+     "card": "Royal Giant",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge"
+     },
+     "delay_s": null,
+     "why": "Sweaty Clash quote"
+    }
+   ],
+   "when_not": "not measured: how many rows beyond the river the pocket reaches (assume it reaches the destroyed tower's row; UNVERIFIED, measure in the recorder)",
+   "numbers": {
+    "pocket_depth": "UNSOURCED; tiles.py notes the reach has not been measured"
+   },
+   "source": [
+    {
+     "id": "V_SWEATY",
+     "ts": "0:08-0:35, 3:40, 20:04",
+     "quote": "Golem is not the best pocket player in the game. No, no, no. The Royal Giant holds that title"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "F2",
+   "name": "Pocket behind / beside our own tower (the 'dead zone')",
+   "group": "F pocket",
+   "archetype": "defence",
+   "cards_needed": [
+    "Valkyrie",
+    "Musketeer",
+    "Sparky (source)"
+   ],
+   "available_to_us": "partial: Valkyrie, Musketeer NOW",
+   "trigger": "we need splash to hit a clump, or a ranged unit that cannot be reached first; the tower is the front",
+   "steps": [
+    {
+     "do": "place right behind the tower (rows 27-28 behind cols 2-4 / 13-15)",
+     "card": "Valkyrie / Musketeer",
+     "tile": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "our definition: tower footprint rows 24-26, 'pocket' row 27+"
+     },
+     "delay_s": 0.0,
+     "why": "Valkyrie hits a landing barrel; Sparky behind the tower has a bigger splash radius vs Royal Hogs"
+    },
+    {
+     "do": "a troop in the middle next to the princess tower for king activation (B1/B2)",
+     "card": "Skeletons",
+     "tile": {
+      "col": 6,
+      "row": 24,
+      "from_river": 8,
+      "lane": "either"
+     },
+     "delay_s": 0.0,
+     "why": "king activation"
+    }
+   ],
+   "when_not": "Musketeer/Wizard/Witch 'in the pocket' and tank killer in the pocket are NOT in any read source",
+   "numbers": {
+    "tower_footprint": "cols 2-4 rows 24-26 (tiles.py)"
+   },
+   "source": [
+    {
+     "id": "V_PIXEN20",
+     "ts": "4:41-5:04, 9:11-9:32",
+     "quote": "The correct placement is right behind the tower"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "F3",
+   "name": "Tank killer in the pocket / Musketeer-Wizard-Witch pocket placement",
+   "group": "F pocket",
+   "archetype": "defence",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "unsourced",
+   "trigger": "UNSOURCED: no read source supports 'tank killer in the pocket' or that Musketeer/Wizard/Witch are placed in the pocket as a principle",
+   "steps": [],
+   "when_not": "n/a",
+   "numbers": {},
+   "source": [
+    {
+     "id": "K",
+     "ts": "",
+     "quote": "unsourced"
+    }
+   ],
+   "confidence": "unsourced"
+  }
+ ],
+ "unsourced": [
+  {
+   "topic": "Fireball + Log double-spell value",
+   "status": "no read source gives the combination or numbers"
+  },
+  {
+   "topic": "Inferno reset timing (Zap/Log/E-spirit)",
+   "status": "only the generic words 'reset' appear (Ryley, Leviathan 10:03); no stun length or ramp timing in a read source"
+  },
+  {
+   "topic": "Spell-bait order (which bait first)",
+   "status": "only the Log-before-Barrel principle (E8)"
+  },
+  {
+   "topic": "Graveyard setup details",
+   "status": "only mobi.gg 'send lightly' (D4) and Firecracker placements (C3)"
+  },
+  {
+   "topic": "X-Bow lock",
+   "status": "the danroyale Mighty Miner X-Bow video (2026-11, 14 min) had no transcript panel; nothing read"
+  },
+  {
+   "topic": "Lavaloon timing",
+   "status": "nothing read"
+  },
+  {
+   "topic": "Split-lane tricks",
+   "status": "only 'dual lane pressure' remarks (Efbox 12:00); no numbers"
+  },
+  {
+   "topic": "Overtime tricks, last-second tower finishing",
+   "status": "nothing read"
+  },
+  {
+   "topic": "Elixir-trade benchmark (how many elixir positive a pro aims for)",
+   "status": "only examples: Mini P.E.K.K.A 4 vs Giant 5 = +1; Skeletons 1 vs Mini P.E.K.K.A 4 = +3; no pro-stated target number found"
+  },
+  {
+   "topic": "Bridge-spam timing windows",
+   "status": "nothing numeric read"
+  },
+  {
+   "topic": "Miner chip damage on towers, miner behind the tower, miner from the king",
+   "status": "see D8"
+  },
+  {
+   "topic": "Mighty Miner bomb numbers and bomb-pulls",
+   "status": "see D5"
+  },
+  {
+   "topic": "Tile numbers for Pixen/Leviathan placements shown on screen only",
+   "status": "the transcripts say 'this tile'; needs frame reading of the videos or the in-game measurement"
+  },
+  {
+   "topic": "King activation avoidance, Hog pull to the king",
+   "status": "see B8"
+  },
+  {
+   "topic": "Pocket reach in tiles after a tower falls",
+   "status": "not measured; see F1"
+  }
+ ]
+}

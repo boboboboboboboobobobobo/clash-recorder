@@ -1,0 +1,1120 @@
+{
+ "meta": {
+  "title": "Pro techniques pass 2 (work list of pass-1 unsourced items)",
+  "date": "2026-11-26",
+  "author": "pass-2 agent",
+  "tile_convention": "tiles.py: cols 0-17, bridges cols 3 and 14, own half rows 17-31, from_river = row - 16; tile entries marked in note when only our reading of a spoken position",
+  "confidence_scale": "high = 2+ sources with a number or rule; medium = one source with timestamp or two vague; low = one vague or ambiguous; unsourced = nothing usable",
+  "verified_in_match": false,
+  "method": "YouTube transcript panel in the built-in browser (viewport 1280x900, wait, then panel), official Supercell pages via WebFetch, mobi.gg, web search summaries (flagged as such). fandom, liquipedia, sportskeeda, royaleapi, discuss.royaleapi returned 403/402/405 and were not bypassed.",
+  "videos_without_usable_transcript": {
+   "6Ee6X29zyrk": "King Tower Activations From EASY To IMPOSSIBLE: no captions",
+   "M-PdzH_gc5Y": "unavailable page",
+   "Lzx8NuCx1EU": "unavailable page",
+   "GTn5MsSxZ3I": "Mighty Miner ladder push (Mortian CR): no transcript, only gameplay",
+   "KJddWtjs9xo": "2024 Boss CR, not used",
+   "LPIse-cxMR0": "2022 Orange Juice Gaming, too old"
+  },
+  "frames_measured": "none: no frame was measured for tiles; video camera is a zoomed close-up and our browser pane was small"
+ },
+ "sources": {
+  "SC_AUG26_FINAL": {
+   "type": "official release notes (WebFetch 2026-11-26)",
+   "title": "Final August Balance Changes (effective Aug 4 2026; Little Prince charge change Aug 26)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+   "note": "lines used: 'Abilities: Cooldown -> Single-Use'; Mighty Miner Base Damage 40 -> 43 (+6%); 'will now two-shot Skeletons at all levels'; Little Prince Hit Speed Conservation 0 -> 0.3 s, Guardienne Damage 217 -> 232, Charge Damage 256 -> 320 (Aug 26); Ronin parry no longer cancels Golden Knight dash. The fetch summary said the page does not name Mighty Miner in the ability line"
+  },
+  "SC_AUG26_PREVIEW": {
+   "type": "official blog post (WebFetch 2026-11-26)",
+   "title": "August Balance Changes preview, posted 22 Jul 2026",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+   "note": "quote: 'all abilities, except for Boss Bandit ... will now be single-use'; rationale 'We don't believe ability cooldowns add enough meaningful gameplay to justify their complexity'; section is headed Abilities (Heroes & Champions)"
+  },
+  "SC_JUL26": {
+   "type": "official release notes (WebFetch 2026-11-26)",
+   "title": "Balance Update July 6 2026",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/july-balance-changes-2026",
+   "note": "Miner nerf: 'Crown Tower Damage: 49 -> 39 (-16%)'. No Mighty Miner, Firecracker, Tornado, Fisherman, Golden Knight, Monk, Inferno, Zap, Log line. Card level of the numbers is not stated on the page"
+  },
+  "SC_JUN26": {
+   "type": "official release notes (WebFetch 2026-11-26)",
+   "title": "Balance Update June 1 2026",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026",
+   "note": "Crown Tower damage reductions: Zap 58 -> 48 (-17%), The Log 41 -> 35 (-15%). No Miner / Mighty Miner / Firecracker line"
+  },
+  "SD_JUL26": {
+   "type": "news article (WebFetch 2026-11-26)",
+   "title": "SportsDunia Clash Royale balance changes July 2026 (2026-07-07, leak-based)",
+   "url": "https://www.sportsdunia.com/gaming/clash-royale-balance-changes-july-2026",
+   "note": "says 'Miner: Tower damage reduced (-17%)' from a RoyaleAPI leak; official page says -16%, so only the direction is confirmed twice"
+  },
+  "WS_RAPI_JUL": {
+   "type": "web-search summary only (page and discuss thread returned 403 / were not opened by us)",
+   "title": "RoyaleAPI final July 2026 (Season 85) balance post",
+   "url": "https://royaleapi.com/blog/season-85-balance-final-july-2026",
+   "note": "search summary said Miner tower damage 48 -> 40 (-17%); NOT verified; do not use the numbers"
+  },
+  "WS_LIQUI_MM": {
+   "type": "web-search snippet only (liquipedia 403 to us; page not read)",
+   "title": "Liquipedia Mighty Miner",
+   "url": "https://liquipedia.net/clashroyale/Mighty_Miner",
+   "note": "snippet claimed: bomb hits ground and air, knockback 1.8 tiles, 13 s cooldown (cooldown is obsolete since 2026-08-04). Unverified"
+  },
+  "WS_SPORTSKEEDA_MM": {
+   "type": "web-search snippet only (sportskeeda blocked; page not read)",
+   "title": "Sportskeeda Mighty Miner new champion article",
+   "url": "https://sportskeeda.com/esports/mighty-miner-new-champion-card-clash-royale",
+   "note": "snippet claimed 'maximum damage of 444 for the bomb' and 'medium area damage'; launch-era (2023), level and date not stated; unverified"
+  },
+  "W_MOBI": {
+   "type": "written guide (WebFetch 2026-11-26)",
+   "title": "mobi.gg Mighty Miner guide (page time 2026-09-22 15:12)",
+   "url": "https://mobi.gg/en/tips/clash-royale-mighty-miner-guide",
+   "note": "gives only: tunnel to opposite lane, bomb at starting point; 'use your ability to switch sides when the opponent's defense arrives'; Graveyard sent lightly first. No bomb numbers"
+  },
+  "V_ZENCO_FC": {
+   "type": "youtube transcript (built-in browser panel, read 2026-11-26)",
+   "title": "After Thousands of Games, I Built the Firecracker Playbook",
+   "channel": "Zenco",
+   "date": "about 2026-10 (YouTube: 1 month ago), 8:31",
+   "url": "https://www.youtube.com/watch?v=RQi1XrVeJTo",
+   "note": "full transcript read; tiles shown on screen only, spoken only as 'like this'. Placements overlap strongly with Leviathan V_LEV_FC24 (pass 1), so the two are NOT fully independent (similar structure)"
+  },
+  "V_SUPREMEP_FISH": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "20 Fisherman Interactions You MUST Know!",
+   "channel": "SupremeP",
+   "date": "2026-08-28 (page metadata), 5:23",
+   "url": "https://www.youtube.com/watch?v=oQ4pFNJ5PIc",
+   "note": "full transcript read; every tile is 'this tile' on screen; frame measurement not possible (close-up camera, our pane was about 614x502)"
+  },
+  "V_RYLEY_MMLB": {
+   "type": "youtube transcript, keyword windows (read 2026-11-26)",
+   "title": "Mighty Miner Log Bait is BACK in Clash Royale!!",
+   "channel": "Ryley - Clash Royale",
+   "date": "2026-06-30 (page metadata; BEFORE the 2026-08-04 single-use change, ability had a cooldown then), 20:24",
+   "url": "https://www.youtube.com/watch?v=bbcXjaqBYG4",
+   "note": "gameplay with commentary; windows with bomb / ability / switch / king read"
+  },
+  "V_BOSS_MM25": {
+   "type": "youtube transcript, first 7:45 read (2026-11-26)",
+   "title": "Mighty Miner is the Best Champion in Clash Royale",
+   "channel": "Boss CR",
+   "date": "2025-09-17 (before single-use and before the Aug 2026 +6% damage)",
+   "url": "https://www.youtube.com/watch?v=Sdns9QZ8Ycg",
+   "note": "commentary over ladder games; old meta"
+  },
+  "V_DELTTIE_MINER": {
+   "type": "youtube transcript (read 2026-11-26)",
+   "title": "You're Placing Your Miner WRONG... Here's How to Fix It!",
+   "channel": "Delttie",
+   "date": "2026-08-23 (page metadata), 9:32",
+   "url": "https://www.youtube.com/watch?v=LmmmdAklakE",
+   "note": "mostly gameplay chatter with speech-to-text errors ('minus', 'minor' = Miner); few usable rules"
+  },
+  "V_EFBOX_MA": {
+   "type": "youtube transcript, keyword windows (read 2026-11-26)",
+   "title": "50 Minutes Miner Magic Archer Guide",
+   "channel": "Efbox",
+   "date": "2026-06-30 (page metadata), 50:19",
+   "url": "https://www.youtube.com/watch?v=kJ5Zvn3hWbk",
+   "note": "385 segments; only 14 lines mention Miner with a tower/placement word; speech-to-text 'minor' = Miner"
+  },
+  "V_IAN77_KDEACT": {
+   "type": "youtube transcript, first 11:12 read (2026-11-26)",
+   "title": "King Tower *DEACTIVATION*",
+   "channel": "Ian77 - Clash Royale",
+   "date": "2023-03-04 (old)",
+   "url": "https://www.youtube.com/watch?v=ReBEGqqBvL4",
+   "note": "not a guide: Hog EQ gameplay; the 'deactivation' is a game where Earthquake plus Hog hits on a damaged king tower three-crowned the opponent. Nothing about avoiding activation"
+  },
+  "DATA": {
+   "type": "local dataset",
+   "title": "data/cards_all.json (RoyaleAPI/cr-api-data, 2023-10-18)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "note": "pre-2026 stats; Miner L11 damage 193, hit 1.2 s; Firecracker range 6.0, hit 3.0 s; Mighty Miner range 1.6, hit 0.4 s; no bomb fields; Zap/Log have no stun field"
+  },
+  "TILES": {
+   "type": "local code",
+   "title": "clash_recorder/tiles.py docstring",
+   "url": "clash_recorder/tiles.py",
+   "note": "own princess footprint cols 2-4 rows 24-26 (and 13-15); the two sides mirror (row r <-> 31 - r) so the enemy princess footprint is rows 5-7: ASSUMED mirror; pocket reach not measured"
+  },
+  "PASS1": {
+   "type": "pass-1 file",
+   "title": "data/pro_techniques.json (45 entries)",
+   "url": "data/pro_techniques.json",
+   "note": "V_PIXEN20, V_LEV_FC24, V_LEV_HOGMM, V_SWEATY, V_EFBOX, V_ABDOD registry entries are defined there; ids reused here"
+  }
+ },
+ "techniques": [
+  {
+   "id": "P2-1",
+   "name": "Champion abilities are single use (no cooldown) since 2026-08-04: confirmed",
+   "group": "1 Mighty Miner",
+   "archetype": "Mighty Miner / Little Prince / all champions",
+   "cards_needed": [
+    "Mighty Miner (4 elixir, ability 1 elixir)"
+   ],
+   "available_to_us": "later (arena 17)",
+   "trigger": "we plan any Mighty Miner ability use",
+   "steps": [
+    {
+     "do": "treat Explosive Escape as ONE use per deployment: use it for the best moment (kill the support or switch lane), not as a repeating tool",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Supercell removed cooldowns for all abilities except Boss Bandit"
+    }
+   ],
+   "when_not": "pre-2026-08-04 videos (Ryley 2026-06-30, Boss CR 2025-09, Leviathan 2024) describe cooldown play: do not copy repeated-ability timing from them",
+   "numbers": {
+    "effective": "2026-08-04",
+    "exceptions": [
+     "Boss Bandit (rapid consecutive activations)"
+    ],
+    "mm_base_damage": "40 -> 43 (+6%), two-shots Skeletons at all levels",
+    "little_prince_cost_elixir": 3,
+    "little_prince_changes": "Hit Speed Conservation 0 -> 0.3 s; Guardienne Damage 217 -> 232 (Aug 4); Charge Damage 256 -> 320 (Aug 26)",
+    "caveat": "the fetch summary said the ability line does not name Mighty Miner; the rule is stated for all Heroes and Champions"
+   },
+   "source": [
+    {
+     "id": "SC_AUG26_PREVIEW",
+     "ts": "post 2026-07-22",
+     "quote": "all abilities, except for Boss Bandit ... will now be single-use"
+    },
+    {
+     "id": "SC_AUG26_FINAL",
+     "ts": "Aug 4 section",
+     "quote": "Abilities: Cooldown -> Single-Use"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "P2-2",
+   "name": "Hold the bomb until it kills the support / swarm, then pop it (Magic Archer, Goblins, Bats)",
+   "group": "1 Mighty Miner",
+   "archetype": "Hog EQ / Log bait Mighty Miner",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later (arena 17)",
+   "trigger": "enemy has a ranged or swarm support in front of our Mighty Miner (Magic Archer, Dark Goblin pairs, Bats) and he has not used the ability",
+   "steps": [
+    {
+     "do": "place Mighty Miner so the support is in the bomb area at his start point",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "the bomb lands at his starting point and kills small or ranged units there"
+    },
+    {
+     "do": "wait a beat, do NOT pop the ability at once; pop it when the target is on the bomb",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 3.0,
+     "why": "Ryley: not going to pop the ability yet, then 'pop the ability now. Take out that magic archer'. The 3.0 s is the video gap (12:01 -> 12:04), not a game constant"
+    }
+   ],
+   "when_not": "enemy has Zappy / Freeze / Zap-type stun ready; his HP is low (single use now, keep it for the right unit)",
+   "numbers": {
+    "video_gap_s": 3,
+    "caveat": "pre-single-use video; bomb size in tiles not stated"
+   },
+   "source": [
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "11:53-12:04",
+     "quote": "we need to get a mighty minor plus the ability down cuz the bomb will actually take out the magic archer. Not going to pop the ability yet ... Let's pop the ability now. Take out that magic archer"
+    },
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "2:54",
+     "quote": "Let's go for the mighty miner. We need to ability these goblins"
+    },
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "14:31-14:39",
+     "quote": "we get his mighty miner ability for the bats ... Let's pop the ability as well"
+    },
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "use your ability to switch sides when the opponent's defense arrives"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-3",
+   "name": "Lane switch with the ability when the enemy has spent elixir / predicts a rocket",
+   "group": "1 Mighty Miner",
+   "archetype": "Hog EQ / Log bait Mighty Miner",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later (arena 17)",
+   "trigger": "Mighty Miner is on the board, the opponent has committed elixir to defend or fires a spell at his lane",
+   "steps": [
+    {
+     "do": "pop the ability to tunnel to the other lane",
+     "card": "Mighty Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "enemy defence arrives where he was; he comes up in the empty lane as a tank for a counter push"
+    }
+   ],
+   "when_not": "the other lane has an enemy Tesla / Cannon / building that catches him; single use, so only when the payoff is clear",
+   "numbers": {
+    "note": "no tile, no tunnel length, no travel time stated by any source"
+   },
+   "source": [
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "6:27",
+     "quote": "he goes for the rocket, of course, we have the ability to switch sides"
+    },
+    {
+     "id": "V_BOSS_MM25",
+     "ts": "1:26 and 3:08",
+     "quote": "We just send in the ability in the other lane ... If we could send this Mighty Miner into the other lane, it would be ideal"
+    },
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "use your ability to switch sides when the opponent's defense arrives"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-4",
+   "name": "Enemy ability toward our king-tower line can activate our king",
+   "group": "1 Mighty Miner",
+   "archetype": "defence vs Mighty Miner",
+   "cards_needed": [
+    "any cheap card"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy Mighty Miner / support lines up with our king tower",
+   "steps": [
+    {
+     "do": "pull the support (for example with Wall Breakers) out of the activation range or place the card one tile lower so the enemy gets no free king activation",
+     "card": "any",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Ryley: he can't ability because that would activate our king; 'I should have put it one more lower' after a king activation he did not want"
+    }
+   ],
+   "when_not": "single source, ambiguous (speech-to-text, who activates whose king is not clear in all lines)",
+   "numbers": {
+    "tiles": "one tile lower (verbatim 'one more lower'), reference point not stated"
+   },
+   "source": [
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "13:13",
+     "quote": "Wall breakers to pull back. He can't ability cause that will activate our king tower"
+    },
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "15:11",
+     "quote": "He can't ability otherwise that's a king activation"
+    },
+    {
+     "id": "V_RYLEY_MMLB",
+     "ts": "18:03",
+     "quote": "I would have preferred for no king activation. I should have put it one more lower"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "P2-5",
+   "name": "Stun / Vines resets the ramp but he keeps most HP (older meta)",
+   "group": "1 Mighty Miner",
+   "archetype": "defence vs Mighty Miner",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "n/a",
+   "trigger": "we face a Mighty Miner and think a reset kills the threat",
+   "steps": [
+    {
+     "do": "do not rely on a reset alone; his HP pool survives",
+     "card": "n/a",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Boss CR: Vines stun and reset 'still has so much health afterwards'"
+    }
+   ],
+   "when_not": "2025-09 video, pre-nerf/buff meta",
+   "numbers": {
+    "note": "no HP numbers from video; dataset L11 hp 2250 (2023)"
+   },
+   "source": [
+    {
+     "id": "V_BOSS_MM25",
+     "ts": "1:01 and 5:14",
+     "quote": "even if your opponent has vines which ends up stunning it and resetting it. The mighty minor still has so much health afterwards"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "P2-6",
+   "name": "Mighty Miner bomb: damage, radius, fuse, tower damage, bomb-pull, bomb vs Hog, bomb on bridge spam",
+   "group": "1 Mighty Miner",
+   "archetype": "champion",
+   "cards_needed": [
+    "Mighty Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: no read source gives these numbers or these techniques",
+   "steps": [],
+   "when_not": "We refuse to invent them",
+   "numbers": {
+    "unverified_snippets": {
+     "liquipedia_search_snippet": "ground+air, knockback 1.8 tiles, 13 s cooldown (obsolete)",
+     "sportskeeda_search_snippet": "maximum damage 444 for the bomb, medium area damage (launch era)"
+    },
+    "dataset": "no bomb fields; Mighty Miner range 1.6, hit speed 0.4 s"
+   },
+   "source": [
+    {
+     "id": "WS_LIQUI_MM",
+     "ts": "",
+     "quote": "search snippet only, page not read"
+    },
+    {
+     "id": "WS_SPORTSKEEDA_MM",
+     "ts": "",
+     "quote": "search snippet only, page not read"
+    },
+    {
+     "id": "W_MOBI",
+     "ts": "",
+     "quote": "no bomb numbers on the page"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-7",
+   "name": "Miner crown-tower damage cut 49 -> 39 per hit (2026-07-06)",
+   "group": "2 Miner",
+   "archetype": "Miner decks",
+   "cards_needed": [
+    "Miner (3 elixir)"
+   ],
+   "available_to_us": "later (arena 11)",
+   "trigger": "we plan Miner chip damage on a tower",
+   "steps": [
+    {
+     "do": "plan with 39 damage per hit on a crown tower, 1.2 s hit speed (2023 dataset): about 32 damage per second, so a Miner that lives 4 s on the tower deals about 130",
+     "card": "Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "arithmetic from the official 39 and the OLD dataset hit speed; hit speed after 2026 not checked"
+    }
+   ],
+   "when_not": "do not use the pre-July numbers (49 or the 'about 40' quotes in older notes): the old figure is superseded",
+   "numbers": {
+    "crown_tower_damage_before": 49,
+    "crown_tower_damage_after": 39,
+    "pct": -16,
+    "card_level_of_numbers": "not stated on the page",
+    "dps_arithmetic": "39 / 1.2 = 32.5 per s (hit speed from the 2023 dataset, unverified for 2026)",
+    "zap_crown_tower_damage_2026_06_01": "58 -> 48",
+    "log_crown_tower_damage_2026_06_01": "41 -> 35",
+    "unverified_second_numbers": "RoyaleAPI 48 -> 40 (-17%) is a search summary, not verified"
+   },
+   "source": [
+    {
+     "id": "SC_JUL26",
+     "ts": "Balance Update July 6",
+     "quote": "Crown Tower Damage: 49 -> 39 (-16%)"
+    },
+    {
+     "id": "SD_JUL26",
+     "ts": "2026-07-07",
+     "quote": "Miner: Tower damage reduced (-17%)"
+    },
+    {
+     "id": "SC_JUN26",
+     "ts": "June 1",
+     "quote": "Zap 58 -> 48; The Log 41 -> 35"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "P2-8",
+   "name": "Miner placement: side the opponent cannot Tornado; Miner in the back to drag units",
+   "group": "2 Miner",
+   "archetype": "Miner Poison / cycle",
+   "cards_needed": [
+    "Miner"
+   ],
+   "available_to_us": "later (arena 11)",
+   "trigger": "we place Miner and the opponent may hold Tornado or a pull card",
+   "steps": [
+    {
+     "do": "place Miner on the side/corner that the opponent's answer cannot reach, or in the back so units chasing him are dragged away from the lane",
+     "card": "Miner",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Delttie: 'he couldn't tornado it if he have tornado'; 'anything that attacks the miner is going to get dragged back'; Efbox: go for the Miner in the back / as high as you can"
+    }
+   ],
+   "when_not": "two videos, mostly chatter, no tiles; a Miner can be caught by a building (Delttie 7:02 'miner the Tesla')",
+   "numbers": {
+    "tiles": "unsourced (spoken 'top right', 'bottom right', 'in the back', 'at the bridge')"
+   },
+   "source": [
+    {
+     "id": "V_DELTTIE_MINER",
+     "ts": "0:12-0:22",
+     "quote": "we want to put miners on the top right side here ... So, he couldn't tornado it if he have tornado"
+    },
+    {
+     "id": "V_DELTTIE_MINER",
+     "ts": "5:44",
+     "quote": "We're going to do this same thing with the miner. So, anything targets the miner is going to get dragged back"
+    },
+    {
+     "id": "V_EFBOX_MA",
+     "ts": "22:05",
+     "quote": "I go for the minor back like at the bridge. So try to go for a minor as high as you can"
+    },
+    {
+     "id": "V_EFBOX_MA",
+     "ts": "5:22",
+     "quote": "here I go for the miner in the back"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "P2-9",
+   "name": "Miner behind the tower, Miner from the king, Miner vs buildings, Miner + bomb/poison cycle timing, hits-to-kill a tower",
+   "group": "2 Miner",
+   "archetype": "Miner",
+   "cards_needed": [
+    "Miner"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: no read source states a tile behind the tower, a king-side pull, a building matchup rule, or timing in seconds",
+   "steps": [],
+   "when_not": "Only one datapoint: Delttie 6:55 puts Miner on a Tesla; Efbox 17:53 'that minor dual blocks the towers' (Log bait, no tile). Tower HP not looked up (no source read)",
+   "numbers": {
+    "known": "39 per hit on crown towers (official); poison cycle timings in pass 1 D6 stay as they were"
+   },
+   "source": [
+    {
+     "id": "V_DELTTIE_MINER",
+     "ts": "6:55",
+     "quote": "I'm going to miner the Tesla"
+    },
+    {
+     "id": "V_EFBOX_MA",
+     "ts": "17:53",
+     "quote": "that minor dual blocks the towers"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-10",
+   "name": "Fisherman hook activations: list of targets with tower damage taken before the pull",
+   "group": "3 King tower",
+   "archetype": "Fisherman decks",
+   "cards_needed": [
+    "Fisherman (3 elixir)"
+   ],
+   "available_to_us": "later (arena 15)",
+   "trigger": "enemy Hog, Ram Rider, Battle Ram, Mega Knight, Golem, Balloon, Executioner, Bowler, Dark Prince, Lumberjack, Giant Skeleton or similar crosses on our side",
+   "steps": [
+    {
+     "do": "place Fisherman on the tile shown on screen, wait for the target to come into hook range, let the hook pull it into king range",
+     "card": "Fisherman",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "hooked unit walks into the king tower range, which wakes the king"
+    },
+    {
+     "do": "vs Pekka: drop Skeletons just before the pull lands",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "SupremeP 0:34: skeletons ambush the pulled Pekka for a positive 3 elixir trade"
+    },
+    {
+     "do": "vs Balloon: hook then vines to hold it in place",
+     "card": "Fisherman",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "0:14-0:25"
+    }
+   ],
+   "when_not": "enemy ranged units or Fireball on Fisherman; tiles are only on screen, so the executor needs a calibration game",
+   "numbers": {
+    "tower_damage_taken_before_pull_per_video": {
+     "Hog Rider": 317,
+     "Ram Rider": 501,
+     "Mega Knight": 537,
+     "Lumberjack": 256,
+     "Giant": 253,
+     "Giant Skeleton": 276,
+     "Electro Giant": 97,
+     "Dark Prince": "speech-to-text '798'; likely wrong, unverified",
+     "note": "card levels not stated"
+    },
+    "trade_claims_elixir": {
+     "Hog": "+1",
+     "Ram Rider": "+2",
+     "Mega Knight": "+4 (speech-to-text, probable)",
+     "Pekka": "+3",
+     "Golem": "+5",
+     "Battle Ram": "+1"
+    },
+    "tiles": "unsourced: 'on this tile' in every segment"
+   },
+   "source": [
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "0:14-0:34",
+     "quote": "Balloon creeping towards your tower. Hook your fisherman on this tile. Then slap the balloon with vines"
+    },
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "2:50-2:58",
+     "quote": "Hog Rider ... The hog sneak in 317 damage. Then drag him across for the king activation and a positive one elixir trade"
+    },
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "4:06-4:13",
+     "quote": "Run rider ... squeezes in 501 damage but then the hook ... sends a straight towards your king"
+    },
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "3:32-3:47",
+     "quote": "Megaite ... one jump for 537 damage"
+    },
+    {
+     "id": "V_PIXEN20",
+     "ts": "3:01-3:16",
+     "quote": "pass 1 B3: Fisherman right in front of the king tower"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-11",
+   "name": "Hog Rider into the king tower without a spell (hook) and Ram / Battle Ram",
+   "group": "3 King tower",
+   "archetype": "Fisherman defence",
+   "cards_needed": [
+    "Fisherman"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy Hog Rider or Ram Rider or Battle Ram crossing the bridge on our side",
+   "steps": [
+    {
+     "do": "Fisherman on the screen tile; accept one tower hit (Hog 317, Ram Rider 501 in the video), then the hook pulls it to the king",
+     "card": "Fisherman",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "king wakes; positive 1 to 2 elixir per the video"
+    }
+   ],
+   "when_not": "tile unsourced; Tornado route is pass 1 B5 (Abdod)",
+   "numbers": {
+    "hog_hit_before_pull": 317,
+    "ram_rider_hit_before_pull": 501
+   },
+   "source": [
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "2:50 and 4:06 and 0:42",
+     "quote": "Hog / Run (Ram) rider / Battle Ram lines"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-12",
+   "name": "Firecracker king-activation placements: Monk, Goblin Machine, Mega Knight; Bowler",
+   "group": "3 King tower",
+   "archetype": "Firecracker decks",
+   "cards_needed": [
+    "Firecracker",
+    "Skeletons"
+   ],
+   "available_to_us": "later (arena 12)",
+   "trigger": "enemy Monk, Goblin Machine, Mega Knight, Bowler or Baby Dragon-type target attacks our tower",
+   "steps": [
+    {
+     "do": "Monk: Firecracker on the screen tile gives an easy king activation",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 6:31 (second source after Leviathan pass 1 B6)"
+    },
+    {
+     "do": "Goblin Machine: Firecracker on the screen tile activates the king",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 6:01"
+    },
+    {
+     "do": "Mega Knight: Skeletons assist for the activation",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 3:30"
+    },
+    {
+     "do": "Bowler: Firecracker centre kite as in F1, then any card in front of the king tower activates it",
+     "card": "any",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 2:10"
+    }
+   ],
+   "when_not": "tiles are on screen only; transcript says 'placed here / like this'",
+   "numbers": {
+    "tiles": "unsourced"
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "6:31",
+     "quote": "Easy King Tower activation against Monk placed here"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "6:01",
+     "quote": "When Goblin Machine is heading toward your tower, firecracker placed like this can activate your king tower"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "2:10",
+     "quote": "if you want to activate your king tower against Bowler, just deploy any card of your choice in front of the king tower"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "3:30",
+     "quote": "skeletons ... can also activate the king tower against Mega Knight"
+    },
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:38-3:16",
+     "quote": "pass 1 B6"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-13",
+   "name": "Avoiding an unwanted king activation (what is sourced)",
+   "group": "3 King tower",
+   "archetype": "all",
+   "cards_needed": [
+    "Firecracker (source example)"
+   ],
+   "available_to_us": "later",
+   "trigger": "we want chip damage on a building or a clean trade without waking the enemy king",
+   "steps": [
+    {
+     "do": "snipe a building from the bridge only when it is 3 tiles or closer to the bridge; at 4 tiles the shot goes on into their king and activates it",
+     "card": "Firecracker",
+     "tile": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "bridge tile; the 3 / 4 tile numbers are spoken, the bridge tile is ours"
+     },
+     "delay_s": 0.0,
+     "why": "Zenco 3:41-3:56"
+    },
+    {
+     "do": "when our Firecracker stands close to our own king tower, enemy Arrows or Poison on her would hit the king tower and wake it, so they hold the spell",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 4:17 (our own king activation, not avoidance)"
+    }
+   ],
+   "when_not": "no general rule is sourced: no source says how far from the king a card must be to avoid a wake-up, nor how to avoid a Hog pull",
+   "numbers": {
+    "building_snipe_tiles_from_bridge": 3,
+    "building_at_4_tiles_activates_their_king": true,
+    "pass1_B8": "remains unsourced for the Hog pull"
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "3:41-3:56",
+     "quote": "If a building is placed three tiles or closer from the bridge, firecracker can snipe it out ... But if the building is four tiles from the bridge, it'll activate their king tower instead"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "4:17",
+     "quote": "Placing her close to the king tower stops them from throwing arrows or poison on firecracker since it would activate the king tower"
+    },
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:04-0:17",
+     "quote": "pass 1 C2: 3 tiles"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-14",
+   "name": "Golden Knight, Ram Rider, Monk, Tornado activation tiles",
+   "group": "3 King tower",
+   "archetype": "various",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: Golden Knight activation not found in any read source; Ram Rider only as a Fisherman target; Tornado only in pass 1 (Abdod); Monk only as Firecracker target; no exact tiles anywhere",
+   "steps": [],
+   "when_not": "Nothing numeric for tiles; two king-activation YouTube videos found in search had no captions (6Ee6X29zyrk) or were unavailable (M-PdzH_gc5Y)",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "",
+     "quote": "tiles only on screen"
+    },
+    {
+     "id": "V_IAN77_KDEACT",
+     "ts": "",
+     "quote": "not about activation tiles"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-15",
+   "name": "Firecracker 5-tile rule: second source",
+   "group": "4 Firecracker",
+   "archetype": "Hog EQ / bridge spam",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later (arena 12)",
+   "trigger": "enemy mini tank or big tank (Pekka, Skeleton Giant) crossed the bridge",
+   "steps": [
+    {
+     "do": "place Firecracker in the middle, 5 tiles from the bridge",
+     "card": "Firecracker",
+     "tile": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre",
+      "note": "row 21 is our conversion of 5 tiles below the river; same as pass 1 C1"
+     },
+     "delay_s": 0.0,
+     "why": "tower and Firecracker kill the unit as it walks to the centre; recoil keeps it away"
+    }
+   ],
+   "when_not": "Cannon / Arrows / Fireball in their hand; Archer Queen / E-Wizard placements are on screen only",
+   "numbers": {
+    "tiles_from_bridge": 5,
+    "applies_to": "any mini tank; big tanks such as Skeleton Giant and Pekka",
+    "dataset_range": 6.0
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "1:35-1:56",
+     "quote": "Five tiles from the bridge in the middle. Any mini tank, doesn't matter which ... Same rule applies to big tanks like skeleton giant or Pekka"
+    },
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:17-0:30",
+     "quote": "pass 1 C1"
+    }
+   ],
+   "confidence": "high"
+  },
+  {
+   "id": "P2-16",
+   "name": "Swarms: Firecracker head-on, never in the middle",
+   "group": "4 Firecracker",
+   "archetype": "defence",
+   "cards_needed": [
+    "Firecracker",
+    "Skeletons"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy Minion Horde, Goblin Gang, Goblin Barrel, Goblin Drill",
+   "steps": [
+    {
+     "do": "place Firecracker directly facing the swarm (not on the centre line used for tanks)",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "swarms split apart, so a centre placement hits few; head-on hits all at once"
+    },
+    {
+     "do": "vs Goblin Barrel: Skeletons first, then Firecracker behind the tower line; Firecracker alone behind lets one goblin hit the tower",
+     "card": "Skeletons",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 3:14-3:30"
+    },
+    {
+     "do": "vs Goblin Drill: the shown placement gives zero damage to the tower",
+     "card": "Firecracker",
+     "tile": null,
+     "delay_s": 0.0,
+     "why": "Zenco 3:07"
+    }
+   ],
+   "when_not": "tile only on screen; Arrows kill her",
+   "numbers": {
+    "goblin_barrel_behind_tower_goblin_hits": 1,
+    "with_skeletons_first_goblin_hits": 0,
+    "bat_combos": "kill the Bats first (Zenco 4:25)"
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "2:22-2:44",
+     "quote": "While facing swarm cards, always deploy her headon ... If you place her in the middle like other tank cards, that's a blunder"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "3:14-3:30",
+     "quote": "placed behind allows one goblin hit on the tower. But if you place skeletons too ... they take no hits at all"
+    },
+    {
+     "id": "V_LEV_FC24",
+     "ts": "0:30-0:38",
+     "quote": "pass 1 C3"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-17",
+   "name": "Graveyard: in front of or behind the king tower (second source)",
+   "group": "4 Firecracker",
+   "archetype": "defence",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later",
+   "trigger": "enemy Graveyard",
+   "steps": [
+    {
+     "do": "place Firecracker in front of the king tower or behind it",
+     "card": "Firecracker",
+     "tile": {
+      "col": 8.5,
+      "row": 27,
+      "from_river": 11,
+      "lane": "centre",
+      "note": "row 27 is ours, same as pass 1 C3; Zenco states only 'in front of or behind the king tower'"
+     },
+     "delay_s": 0.0,
+     "why": "hits most skeletons at once and avoids spell value since a spell at her hits the king tower"
+    }
+   ],
+   "when_not": "none stated",
+   "numbers": {
+    "king_tower_footprint": "rows 27-30 (tiles.py king, ASSUMED); front tile row 26, back row 31 is hidden; placing 'behind' may be outside the visible grass: unchecked"
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "3:56-4:17",
+     "quote": "The most effective spot against graveyard is either in front of the king tower or behind it"
+    },
+    {
+     "id": "V_LEV_FC24",
+     "ts": "2:30-2:38",
+     "quote": "pass 1 C3"
+    }
+   ],
+   "confidence": "medium"
+  },
+  {
+   "id": "P2-18",
+   "name": "Firecracker knockback distance, recoil timing, bridge-spam and air tile tables, 'hug the tower' technique",
+   "group": "4 Firecracker",
+   "archetype": "Firecracker",
+   "cards_needed": [
+    "Firecracker"
+   ],
+   "available_to_us": "later",
+   "trigger": "UNSOURCED: no read source states knockback in tiles, recoil timing, or any tile for Bandit, Battle Ram, Ram Rider, Minion Horde vs air; the phrase 'hug the tower' was not found in any source",
+   "steps": [],
+   "when_not": "Qualitative only: knockback cancels Bandit's dash (Zenco 1:18); her long range avoids Arrows and snipes across the bridge (Zenco 0:36); Minion Horde 'face to face' (2:44); counters: Arrows, Royal Delivery, Barbarian Barrel (8:00-8:09); closest to 'hug the tower' is Zenco 4:17 (close to the king tower makes enemy spells activate it)",
+   "numbers": {
+    "dataset_range_tiles": 6.0,
+    "dataset_hit_speed_s": 3.0,
+    "dataset_hp_L11": 304
+   },
+   "source": [
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "0:36-1:35",
+     "quote": "knockback cancels Bandit's dash"
+    },
+    {
+     "id": "V_ZENCO_FC",
+     "ts": "8:00-8:09",
+     "quote": "best counter has to be arrows. Royal Delivery ... Barbarian Barrow"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-19",
+   "name": "Fireball + Log double spell, spell-bait order, Inferno reset timing, Zap/Log reset windows",
+   "group": "5 Spell tricks",
+   "archetype": "all",
+   "cards_needed": [
+    "Fireball",
+    "The Log",
+    "Zap"
+   ],
+   "available_to_us": "partly now (Fireball)",
+   "trigger": "UNSOURCED: searches for these returned no video with a transcript that we could read that states the technique",
+   "steps": [],
+   "when_not": "Only a search-result snippet of a YouTube Short claims Zap stuns for 0.5 s (unverified, video not opened); dataset has no stun field. Official 2026: Zap and Log crown-tower damage cut on 2026-06-01. Log-before-Barrel bait stays pass 1 E8",
+   "numbers": {
+    "zap_stun_s_unverified": 0.5,
+    "zap_crown_tower": "58 -> 48",
+    "log_crown_tower": "41 -> 35"
+   },
+   "source": [
+    {
+     "id": "SC_JUN26",
+     "ts": "June 1",
+     "quote": "Zap 58 -> 48; The Log 41 -> 35"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-20",
+   "name": "Pocket: definition and tile reading (not measured)",
+   "group": "6 Pocket",
+   "archetype": "Royal Giant / Golem / Giant; Barbarian Hut",
+   "cards_needed": [
+    "any building or tank"
+   ],
+   "available_to_us": "now for Giant",
+   "trigger": "an enemy princess tower has fallen and we want to place in their half beside it",
+   "steps": [
+    {
+     "do": "the enemy-half princess footprint in tiles.py terms is cols 2-4 (left) or 13-15 (right), rows 5-7 (mirror of our rows 24-26, ASSUMED); the pocket is the strip of their half next to that fallen footprint; how many rows it reaches is NOT measured",
+     "card": "n/a",
+     "tile": {
+      "col": 3,
+      "row": 7,
+      "lane": "left",
+      "note": "footprint rows from mirror arithmetic only; reach unverified"
+     },
+     "delay_s": 0.0,
+     "why": "definition only"
+    }
+   ],
+   "when_not": "do not use tile numbers for the pocket reach in the executor; no frame was measured and no video states a tile count",
+   "numbers": {
+    "reach_rows": "unsourced",
+    "footprint": "cols 2-4 / 13-15, rows 5-7 (assumed mirror)"
+   },
+   "source": [
+    {
+     "id": "TILES",
+     "ts": "docstring",
+     "quote": "a card can also be placed in the enemy half on the side where one of their princess towers has fallen ... not measured"
+    },
+    {
+     "id": "V_DELTTIE_MINER",
+     "ts": "9:15",
+     "quote": "Barbarian Hut in the pocket"
+    },
+    {
+     "id": "PASS1",
+     "ts": "F1",
+     "quote": "Sweaty Clash: Royal Giant / Golem are the pocket players"
+    }
+   ],
+   "confidence": "low"
+  },
+  {
+   "id": "P2-21",
+   "name": "Hand shuffling at match start, opening plays by archetype, elixir-trade target",
+   "group": "7 Opening and benchmarks",
+   "archetype": "all",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "n/a",
+   "trigger": "UNSOURCED: no read source describes hand shuffling; no source gives a trade target in elixir",
+   "steps": [],
+   "when_not": "Datapoints only: opening plays seen: Efbox 'in single elixir I go for the miner back at the bridge'; Boss CR opponent opened with Pekka in the back (1:15) and 'Kamikaze Giant' opened Giant (7:36); SupremeP quotes per-defence trades +1 to +5 elixir (Fisherman videos) but that is an example not a pro target",
+   "numbers": {
+    "example_trades_supremep": "+1 Hog, +2 Ram Rider, +3 Pekka with skeletons, +4 Mega Knight, +5 Golem"
+   },
+   "source": [
+    {
+     "id": "V_SUPREMEP_FISH",
+     "ts": "0:25-3:47",
+     "quote": "positive 1 to 5 elixir trade lines"
+    },
+    {
+     "id": "V_EFBOX_MA",
+     "ts": "22:05",
+     "quote": "single elixir ... miner back at the bridge"
+    }
+   ],
+   "confidence": "unsourced"
+  },
+  {
+   "id": "P2-22",
+   "name": "Overtime and last-second tower finishing",
+   "group": "8 Overtime",
+   "archetype": "all",
+   "cards_needed": [
+    "n/a"
+   ],
+   "available_to_us": "n/a",
+   "trigger": "UNSOURCED: search found only gameplay clips (simultaneous tower takes, comebacks), no guide transcript read",
+   "steps": [],
+   "when_not": "Efbox 38:33 mentions Miner in triple elixir because elixir is generated faster (line truncated in our window); nothing else",
+   "numbers": {},
+   "source": [
+    {
+     "id": "V_EFBOX_MA",
+     "ts": "38:33",
+     "quote": "minor in triple elixir where um you generate elixir faster like more and you can have elixir back on defense"
+    }
+   ],
+   "confidence": "unsourced"
+  }
+ ],
+ "unsourced": [
+  "P2-6: Mighty Miner bomb: damage, radius, fuse, tower damage, bomb-pull, bomb vs Hog, bomb on bridge spam",
+  "P2-9: Miner behind the tower, Miner from the king, Miner vs buildings, Miner + bomb/poison cycle timing, hits-to-kill a tower",
+  "P2-14: Golden Knight, Ram Rider, Monk, Tornado activation tiles",
+  "P2-18: Firecracker knockback distance, recoil timing, bridge-spam and air tile tables, 'hug the tower' technique",
+  "P2-19: Fireball + Log double spell, spell-bait order, Inferno reset timing, Zap/Log reset windows",
+  "P2-21: Hand shuffling at match start, opening plays by archetype, elixir-trade target",
+  "P2-22: Overtime and last-second tower finishing"
+ ]
+}

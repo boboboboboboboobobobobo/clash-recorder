@@ -1,0 +1,95 @@
+{
+  "started_epoch": 1795661280.7011228,
+  "started_local": "2026-11-25 21:48:00",
+  "budget_minutes": 45,
+  "iterations": 6,
+  "videos_read": [
+    {
+      "id": "gCQvDfqbKyg",
+      "title": "24 PROVEN Rules (Not Satoshi, 2026-09-26)",
+      "by": "main"
+    },
+    {
+      "id": "kBjoiF34t44",
+      "title": "Why 97% Get 1x Elixir Wrong (MiyagiCR, 2026-10-09)",
+      "by": "main"
+    },
+    {
+      "id": "FUK3yrAfHMY",
+      "by": "agent"
+    },
+    {
+      "id": "sPqE_o8JNHw",
+      "by": "agent"
+    },
+    {
+      "id": "8Av84btGjnk",
+      "by": "agent"
+    },
+    {
+      "id": "kA1_06F7Ov4",
+      "by": "agent"
+    },
+    {
+      "id": "abf17SSKtKw",
+      "by": "agent"
+    },
+    {
+      "id": "QlX76lxMXdo",
+      "by": "main (relevant lines only)"
+    },
+    {
+      "id": "(Ian77 Electro Giant 44-0, 2026-11-21)",
+      "by": "agent"
+    },
+    {
+      "id": "29bkD_ifu74",
+      "by": "agent"
+    },
+    {
+      "id": "e8IhSWpaRug",
+      "by": "agent"
+    },
+    {
+      "id": "cmqrx5dRmRo",
+      "by": "agent"
+    },
+    {
+      "id": "S97fiDTHQZs",
+      "by": "agent"
+    },
+    {
+      "id": "GLC5gt9xcrA",
+      "by": "agent"
+    },
+    {
+      "id": "Ian77 defensive deck",
+      "by": "agent"
+    },
+    {
+      "id": "Not Satoshi never lose",
+      "by": "agent"
+    },
+    {
+      "id": "Innvader beat any player",
+      "by": "agent"
+    }
+  ],
+  "changes": [
+    "advise.py v2: Arrows on clumps from y>=290, never Mini PEKKA on swarm-like groups, lone small unit held when tower>=0.7, double-lane pressure at cap",
+    "advise.py v3: staggered support, support only vs big/group, Arrows finish on tower<=8%, cheap opposite-lane pressure vs enemy Giant build-up",
+    "advise.py v4: defence cap vs their last play, hp-aware support, counter-push, lane alternation, cheap punish"
+  ],
+  "agents_launched": "21:55 five agents: Miyagi+Hypo (kBjoiF34t44,e8IhSWpaRug); Abdod counters (QlX76lxMXdo); Bowler+Abdod placement (kA1_06F7Ov4,abf17SSKtKw); Not Satoshi+Vlakx (FUK3yrAfHMY,sPqE_o8JNHw,8Av84btGjnk); Ian77 giant beatdown commentary",
+  "agent_results": {
+    "af7660fa88c45b141": "failed: stripped page in agent tab",
+    "a628e2abd55e8b20f": "failed: stripped page in agent tab"
+  },
+  "agent_note": "agents work only if they tabs_select (front) their own tab; two of five failed without it",
+  "agents_round2": "launched 22:02: Hypo+Innvader, Vlakx x2; Abdod buildings done",
+  "agents_round3": "launched 22:12: Not Satoshi 'never lose' + Innvader beat any player; Ian77 defensive deck",
+  "elapsed_min_at_22_12": 24.0,
+  "stopped_at": "22:14:35",
+  "elapsed_min": 26.6,
+  "reason_stopped": "new videos mostly repeat earlier ones; advisor changes are tested; remaining work needs a live match"
+}

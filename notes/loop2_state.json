@@ -1,0 +1,23 @@
+{
+ "started_epoch": 1795665528.9084253,
+ "started_local": "2026-11-25 22:58:48",
+ "deadline_epoch": 1795681728.9084253,
+ "deadline_local": "2026-11-26 03:28:48",
+ "budget_minutes": 270,
+ "round": 1,
+ "workstreams": {
+  "A_stats": "real card/unit stats dataset + trade calculator (data/, clash_recorder/cardstats.py)",
+  "B_tiles": "tile grid geometry (clash_recorder/tiles.py)",
+  "C_opponent_deck": "opponent hand/cycle + elixir model (clash_recorder/opponent_deck.py)",
+  "E_recorder": "deploy-clock detection, more unit types, data capture (recorder.py, units.py, unit_types.py)",
+  "H_research2": "targeted video research (notes/research_round2.md)"
+ },
+ "log": [
+  "23:04 A_stats done: data/cards_all.json 120 cards (source cr-api-data, last commit 2023-10-18), cardstats.py, 142 tests pass",
+  "23:05 lead: advise.py now uses cardstats.fastest_killer for typed non-swarm attackers (data/account_levels.json holds our levels); 165 tests pass; waiting for B tiles, C opponent_deck, E recorder, H research",
+  "23:08 C_opponent_deck done (opponent_deck.py, 19 tests, notes/opponent_model.md); lead fixed deploy over-counting in clash_recorder/opponent.py with persistent unit tracks (logs: 256 -> 161 deploys over 7 matches); integration of OpponentTracker into recorder/advise waits for agent E to release recorder.py",
+  "23:14 advise.py now uses tiles.py geometry (RIVER_Y 386, CENTER_X 290.7, KITE_Y 476.2); H research done (notes/research_round2.md); agent F launched to implement research rules in advise.py; E (recorder) still running",
+  "23:19 E done (deploy clocks, 92 troop exemplars); F done (rules 4,6,9-12,16 in advise.py); recorder feeds OpponentTracker, writes opponent.deck/cycle; advisor waits +1 elixir when cycle verdict risky. 227 tests pass",
+  "23:27 reviewer fixes applied (lane_of, stale, rule1c, executor); 240 pass 3 xfail; notes updated; loop stopped at saturation: further progress needs live data"
+ ]
+}

@@ -1,0 +1,14 @@
+# recorded matches, logs, backups, live state
+state/
+# screenshots of the game (may show the account)
+data/screens/
+data/screens_draft/
+data/screens_deck/
+tests/fixtures/
+# caches and scratch
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pkl
+*.out
+.claude/

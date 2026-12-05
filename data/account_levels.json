@@ -1,0 +1,7 @@
+{
+  "source": "the user's own screenshots of the Battle Deck and Card Collection screens, 2026-11-25 about 22:00, plus the two Goblin Cage upgrades done through menu.py afterwards (level 5)",
+  "levels": {"Knight": 4, "Archers": 5, "Minions": 3, "Arrows": 1, "Spear Goblins": 4, "Giant": 3, "Musketeer": 4,
+             "Mini P.E.K.K.A": 5, "Skeletons": 1, "Fireball": 3, "Goblin Cage": 5},
+  "enemy_level_default": 4,
+  "enemy_level_note": "ASSUMPTION: the enemy level is not read by the recorder yet (the badge shows the digit but nothing parses it); 4 is a guess for a low-trophy account"
+}

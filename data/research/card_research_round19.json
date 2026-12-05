@@ -1,0 +1,808 @@
+{
+ "meta": {
+  "date_compiled": "2026-11-27",
+  "level": 11,
+  "method": "clashroyale.fandom.com, royaleapi.com, deckshop.pro, statsroyale.com, noff.gg and liquipedia refused automated fetches (402/403). Data taken from Wayback Machine snapshots of the Fandom wiki card pages; snapshot date is in each note. Changes after a snapshot date are not reflected."
+ },
+ "cards": {
+  "Goblin Demolisher": {
+   "level": 11,
+   "cost": 4,
+   "rarity": "Rare",
+   "type": "troop",
+   "targets": "ground",
+   "hitpoints": 1300,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "area_damage": 186,
+    "death_damage": 404
+   },
+   "hit_speed_s": 1.2,
+   "first_hit_s": 0.5,
+   "movement_speed": "medium (60)",
+   "range_tiles": 5,
+   "splash_radius_tiles": 1.5,
+   "projectile_speed": 400,
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "radius_tiles": null,
+   "splash": true,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "phase2": {
+    "name": "Kamikaze Goblin Demolisher",
+    "activation": "below 50% hp",
+    "speed": "very fast (120)",
+    "targets": "buildings",
+    "range": "melee short (0.5)",
+    "lifetime_s": 10,
+    "hp_lost_per_s": 65,
+    "death_damage_radius_tiles": 2.5
+   },
+   "special_mechanic": "Throws dynamite (area damage, 5 tiles); below 50% HP he becomes a very fast building-targeting kamikaze that charges the nearest building and explodes for 404 death damage (2.5-tile radius, knockback); kamikaze form loses 65 hp/s and lasts up to 10 s.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Goblin_Demolisher",
+    "https://web.archive.org/web/20260212070931/https://clashroyale.fandom.com/wiki/Goblin_Demolisher"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-02-12. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Kamikaze lifetime raised to 10 s on 3/6/2025."
+  },
+  "Goblin Machine": {
+   "level": 11,
+   "cost": 5,
+   "rarity": "Legendary",
+   "type": "troop",
+   "targets": "ground (melee arms); rocket launcher targets air & ground",
+   "hitpoints": 2150,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "melee": 212,
+    "rocket_area": 304,
+    "rocket_crown_tower": 152
+   },
+   "hit_speed_s": 1.2,
+   "first_hit_s": 0.5,
+   "rocket_hit_speed_s": 3.5,
+   "rocket_first_hit_s": 1.5,
+   "movement_speed": "medium (60)",
+   "range_tiles": "melee medium (1.2); rocket 2.5-5 (blind spot inside 2.5)",
+   "rocket_splash_radius_tiles": 1.5,
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "radius_tiles": null,
+   "splash": "rocket only",
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "Melee mech plus an independent back-mounted rocket launcher (3.5 s interval, 2.5-5 tile range with a minimum-range blind spot) that deals area damage.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Goblin_Machine",
+    "https://web.archive.org/web/20260218155825/https://clashroyale.fandom.com/wiki/Goblin_Machine"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-02-18. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Last listed change 6/10/2025 (-7% hp, -22% rocket dmg)."
+  },
+  "Rune Giant": {
+   "level": 11,
+   "cost": 4,
+   "rarity": "Epic",
+   "type": "troop",
+   "targets": "buildings only",
+   "hitpoints": 2662,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "melee": 120,
+    "enchant_bonus_damage": 220
+   },
+   "hit_speed_s": 1.5,
+   "first_hit_s": 0.5,
+   "movement_speed": "medium (60) per attributes table (intro text says slow)",
+   "range_tiles": "melee medium (1.2)",
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "radius_tiles": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "enchant": {
+    "range_tiles": 8.5,
+    "max_enchanted": 2,
+    "every_nth_attack": 3,
+    "persists_after_death_s": 5
+   },
+   "special_mechanic": "Enchants up to 2 nearest allied troops (within 8.5 tiles) so every 3rd attack deals +220 bonus damage (split across multi-projectile attacks); enchant lasts 5 s after she dies.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Rune_Giant",
+    "https://web.archive.org/web/20251105055908/https://clashroyale.fandom.com/wiki/Rune_Giant"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2025-11-05. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Snapshot is Nov 2025; 2026 balance changes not captured. Intro calls her slow but attribute table says Medium (60)."
+  },
+  "Goblinstein": {
+   "level": 11,
+   "cost": 5,
+   "rarity": "Champion",
+   "type": "champion",
+   "ability": {
+    "name": "Lightning Link",
+    "elixir_cost": 2,
+    "duration_s": 4,
+    "tick_s": 0.5,
+    "radius_tiles": 2,
+    "cast_time_s": 0.933,
+    "cooldown_s": 17,
+    "damage_per_tick": 107,
+    "crown_tower_damage_per_tick": 23
+   },
+   "deploy_time_s": 1,
+   "unit_count": "2 (Doctor + Monster)",
+   "doctor": {
+    "targets": "air & ground",
+    "hitpoints": 721,
+    "damage": 92,
+    "hit_speed_s": 1.8,
+    "first_hit_s": 0.5,
+    "movement_speed": "medium (60)",
+    "range_tiles": 5.5,
+    "stun_s": 0.5
+   },
+   "monster": {
+    "targets": "buildings only",
+    "hitpoints": 2393,
+    "damage": 128,
+    "hit_speed_s": 1.5,
+    "first_hit_s": 0.8,
+    "movement_speed": "medium (60)",
+    "range_tiles": "melee medium (1.2)"
+   },
+   "hitpoints": null,
+   "shield_hp": null,
+   "lifetime_s": null,
+   "splash": "ability only",
+   "death_spawn": "Monster drops an antenna on death that the ability can still link to",
+   "periodic_spawn": null,
+   "special_mechanic": "Ranged Doctor (hits stun 0.5 s) plus building-targeting Monster; 2-elixir Lightning Link creates an electric link Doctor-to-Monster/antenna that hits units within 2 tiles every 0.5 s for 4 s.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Goblinstein",
+    "https://web.archive.org/web/20260207190935/https://clashroyale.fandom.com/wiki/Goblinstein"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-02-07. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Stun listed under Doctor attributes; whether Monster hits stun is not stated."
+  },
+  "Boss Bandit": {
+   "level": 11,
+   "cost": 6,
+   "rarity": "Champion",
+   "type": "champion",
+   "targets": "ground",
+   "hitpoints": 2624,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "melee": 268,
+    "dash": 537
+   },
+   "hit_speed_s": 1.2,
+   "first_hit_s": 0.4,
+   "movement_speed": "fast (90)",
+   "range_tiles": "melee short (0.8)",
+   "dash": {
+    "range_tiles": "3.5-6",
+    "dash_time_s": 0.8,
+    "dash_speed": 500
+   },
+   "ability": {
+    "name": "Getaway Grenade",
+    "elixir_cost": 1,
+    "cast_time_s": 0.933,
+    "cooldown_s": 3,
+    "uses": 2,
+    "effect": "invisible ~1 s then teleports 6 tiles back"
+   },
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "Dashes at ground units 3.5-6 tiles away for double damage (537); 1-elixir Getaway Grenade (2 uses, 3 s cooldown) makes her invisible and teleports her 6 tiles back.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Boss_Bandit",
+    "https://web.archive.org/web/20251114161702/https://clashroyale.fandom.com/wiki/Boss_Bandit"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2025-11-14. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Snapshot Nov 2025; 2026 changes not captured."
+  },
+  "Little Prince": {
+   "level": 11,
+   "cost": 3,
+   "rarity": "Champion",
+   "type": "champion",
+   "targets": "air & ground",
+   "hitpoints": 698,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "shot": 104
+   },
+   "hit_speed_s": {
+    "stage1": 1.2,
+    "stage2": 0.6,
+    "stage3": 0.4,
+    "note": "advances a stage every 3 attacks"
+   },
+   "first_hit_s": 0.4,
+   "movement_speed": "medium (60)",
+   "range_tiles": 5.5,
+   "projectile_speed": 800,
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "ability": {
+    "name": "Royal Rescue",
+    "elixir_cost": 3,
+    "dash_range_tiles": 4,
+    "cast_time_s": 0.944,
+    "cooldown_s": "30 per table; history says the 4/8/2026 update made the ability single-use with no cooldown",
+    "damage": 256,
+    "pushback_tiles": 2.5
+   },
+   "guardienne": {
+    "hitpoints": 1600,
+    "damage": 217,
+    "hit_speed_s": 1.2,
+    "first_hit_s": 0.5,
+    "movement_speed": "medium (60)",
+    "deploy_time_s": 0.3,
+    "range_tiles": "melee medium (1.2)",
+    "targets": "ground"
+   },
+   "special_mechanic": "Ranged champion whose fire rate ramps 1.2 -> 0.6 -> 0.4 s; 3-elixir Royal Rescue summons Guardienne (tank) who dashes in, damaging and knocking back enemies.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Little_Prince",
+    "https://web.archive.org/web/20261114174522/https://clashroyale.fandom.com/wiki/Little_Prince"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-11-14. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). History lists +5% LP damage (12/1/2026) and +7% Guardian damage (4/8/2026); unclear whether the level-11 table includes these."
+  },
+  "Spirit Empress": {
+   "level": 11,
+   "cost": "6 if you have >=6 elixir (air form), otherwise 3 (ground form)",
+   "rarity": "Legendary",
+   "type": "troop",
+   "targets": "air form: air & ground; ground form: ground",
+   "hitpoints": 1121,
+   "shield_hp": null,
+   "damage_per_hit": 320,
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "air_form": {
+    "cost": 6,
+    "hit_speed_s": 1.4,
+    "first_hit_s": 0.6,
+    "movement_speed": "medium (60)",
+    "range_tiles": 5,
+    "transport": "air"
+   },
+   "ground_form": {
+    "cost": 3,
+    "hit_speed_s": 1.2,
+    "first_hit_s": 0.3,
+    "movement_speed": "fast (90)",
+    "range_tiles": "melee medium (1.2)",
+    "transport": "ground"
+   },
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "One card, two forms: played with 6+ elixir it costs 6 and deploys as a flying ranged dragon rider; otherwise it costs 3 and deploys as a fast melee ground troop.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Spirit_Empress",
+    "https://web.archive.org/web/20261109051553/https://clashroyale.fandom.com/wiki/Spirit_Empress"
+   ],
+   "confidence": "low",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-11-09. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Wiki table has a single Hitpoints (1121) and Damage (320) column for both forms, but history lists separate per-form hp changes (latest 4/5/2026) and +4% damage (8/9/2026); table likely simplified/stale. Per-form hp not confirmed."
+  },
+  "Suspicious Bush": {
+   "level": 11,
+   "cost": 2,
+   "rarity": "Rare",
+   "type": "troop",
+   "targets": "buildings only (bush); Bush Goblins target ground",
+   "hitpoints": 81,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "bush": null,
+    "bush_goblin": 256
+   },
+   "movement_speed": "medium (60)",
+   "range_tiles": "bush: 0.5 per table (history: 1.6 since 6/4/2026)",
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": {
+    "unit": "Bush Goblin",
+    "count": 2,
+    "hitpoints": 304,
+    "damage": 256,
+    "hit_speed_s": 1.4,
+    "speed": "medium (60)",
+    "range": "melee short (0.8)",
+    "targets": "ground"
+   },
+   "periodic_spawn": null,
+   "special_mechanic": "Invisible bush walks to the nearest building; when it reaches it or is destroyed it releases 2 Bush Goblins.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Suspicious_Bush",
+    "https://web.archive.org/web/20261107070822/https://clashroyale.fandom.com/wiki/Suspicious_Bush"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-11-07. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Bush itself lists no damage. History: Bush Goblin hp +11% on 4/8/2026 - unclear if 304 includes it."
+  },
+  "Berserker": {
+   "level": 11,
+   "cost": 2,
+   "rarity": "Common",
+   "type": "troop",
+   "targets": "ground",
+   "hitpoints": 896,
+   "shield_hp": null,
+   "damage_per_hit": 102,
+   "hit_speed_s": 0.6,
+   "first_hit_s": 0.2,
+   "movement_speed": "fast (90)",
+   "range_tiles": "melee short (0.8)",
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "Cheap melee troop with a very fast 0.6 s hit speed.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Berserker",
+    "https://web.archive.org/web/20261108045259/https://clashroyale.fandom.com/wiki/Berserker"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-11-08. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified)."
+  },
+  "Ronin": {
+   "level": 11,
+   "cost": 5,
+   "rarity": "Legendary",
+   "type": "troop",
+   "targets": "ground",
+   "hitpoints": 1779,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "hit": 371,
+    "parry_reflect": "200%"
+   },
+   "hit_speed_s": 1.4,
+   "first_hit_s": 0.3,
+   "movement_speed": "fast (90)",
+   "range_tiles": "melee medium (1.2)",
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": false,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "parry_cooldown_s": 3.5,
+   "special_mechanic": "Parries one incoming melee attack every 3.5 s, blocking it and reflecting 200% damage; no effect on ranged attacks.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Ronin",
+    "https://web.archive.org/web/20260710204540/https://clashroyale.fandom.com/wiki/Ronin"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-07-10. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Released 6 July 2026; snapshot from 10 July 2026, later balance changes not captured."
+  },
+  "Terry": {
+   "level": 11,
+   "cost": 4,
+   "rarity": "Champion",
+   "type": "champion",
+   "targets": "buildings only",
+   "hitpoints": 2300,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "hit": 350,
+    "ability_slam": 500
+   },
+   "hit_speed_s": 1.6,
+   "first_hit_s": 0.6,
+   "movement_speed": "very fast (120)",
+   "range_tiles": "melee short (0.8)",
+   "sight_range_tiles": 9.5,
+   "ability": {
+    "name": "Hoggy Heights",
+    "elixir_cost": 1,
+    "cast_time_s": 0.766,
+    "cooldown_s": 7,
+    "effect": "jumps and slams for area damage with knockback"
+   },
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": "ability only",
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "Temporary event-only hog-riding champion; 1-elixir jump slam deals 500 area damage with knockback.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Terry",
+    "https://web.archive.org/web/20251118130117/https://clashroyale.fandom.com/wiki/Terry"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2025-11-18. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Event-only card (Super Champion Battle, May 2023), removed 9/5/2023; not in normal play."
+  },
+  "Heal Spirit": {
+   "level": 11,
+   "cost": 1,
+   "rarity": "Rare",
+   "type": "troop",
+   "targets": "air & ground",
+   "hitpoints": 230,
+   "shield_hp": null,
+   "damage_per_hit": {
+    "area": 110
+   },
+   "hit_speed_s": null,
+   "movement_speed": "very fast (120)",
+   "range_tiles": 2.5,
+   "splash_radius_tiles": 1.5,
+   "unit_count": 1,
+   "deploy_time_s": 1,
+   "lifetime_s": null,
+   "splash": true,
+   "death_spawn": {
+    "heal_zone": {
+     "radius_tiles": 2.5,
+     "pulses": 4,
+     "pulse_interval_s": 0.25,
+     "heal_per_pulse": 100.25,
+     "heal_total": 401
+    }
+   },
+   "periodic_spawn": null,
+   "special_mechanic": "Kamikaze spirit: jumps on its target for small area damage, then leaves a 2.5-tile heal zone healing about 401 hp over 1 s.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Heal_Spirit",
+    "https://web.archive.org/web/20250917013525/https://clashroyale.fandom.com/wiki/Heal_Spirit"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2025-09-17. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Snapshot Sep 2025."
+  },
+  "Vines": {
+   "level": 11,
+   "cost": 3,
+   "rarity": "Epic",
+   "type": "spell",
+   "targets": "air & ground (3 highest-hp targets)",
+   "hitpoints": null,
+   "damage_per_hit": {
+    "per_tick": 153,
+    "ticks": 2,
+    "total": 306,
+    "crown_tower_per_tick": 38,
+    "crown_tower_total": 76
+   },
+   "radius_tiles": 2.5,
+   "lifetime_s": 2,
+   "unit_count": "affects up to 3 targets",
+   "deploy_time_s": null,
+   "splash": true,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "Entangles the 3 highest-hp enemies in its radius, holding them unable to move or attack for 2 s while damaging them; air troops are pulled to the ground.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Vines",
+    "https://web.archive.org/web/20251114002927/https://clashroyale.fandom.com/wiki/Vines"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2025-11-14. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Snapshot Nov 2025; duration 2 s since 8/10/2025."
+  },
+  "Void": {
+   "level": 11,
+   "cost": 3,
+   "rarity": "Epic",
+   "type": "spell",
+   "targets": "air & ground",
+   "hitpoints": null,
+   "damage_per_hit": {
+    "strikes": 3,
+    "strike_interval_s": "1 (since 4/3/2025)",
+    "single_target": 340,
+    "single_target_crown_tower": 48,
+    "2_to_4_targets": 160,
+    "2_to_4_crown_tower": 25,
+    "5_plus_targets": 76,
+    "5_plus_crown_tower": 17
+   },
+   "radius_tiles": 2.5,
+   "lifetime_s": 4,
+   "unit_count": null,
+   "deploy_time_s": null,
+   "splash": true,
+   "death_spawn": null,
+   "periodic_spawn": null,
+   "special_mechanic": "3 strikes during its 4 s duration; damage per target depends on how many enemies are inside (1 / 2-4 / 5+).",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Void",
+    "https://web.archive.org/web/20260217004145/https://clashroyale.fandom.com/wiki/Void"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-02-17. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Cost is 3. Level-11 single-target value (340) is inconsistent with L10 291 / L12 351 in the same table (partial edit after the +6% buff on 1/12/2025); treat as approximate."
+  },
+  "Goblin Curse": {
+   "level": 11,
+   "cost": 2,
+   "rarity": "Epic",
+   "type": "spell",
+   "targets": "air & ground",
+   "hitpoints": null,
+   "damage_per_hit": {
+    "per_second": 35,
+    "ticks": 6,
+    "total": 210,
+    "crown_tower_per_tick": 10,
+    "crown_tower_total": 60
+   },
+   "radius_tiles": 3,
+   "lifetime_s": 6,
+   "deploy_time_s": null,
+   "splash": true,
+   "death_spawn": {
+    "unit": "Goblin (one per enemy troop that dies while cursed)",
+    "hitpoints": 202,
+    "damage": 120,
+    "hit_speed_s": 1.1,
+    "speed": "very fast (120)",
+    "range": "melee short (0.5)"
+   },
+   "periodic_spawn": null,
+   "special_mechanic": "Damage over time for 6 s; enemy troops killed while cursed turn into Goblins on your side (damage amplification removed 1/9/2025; a slow added 4/8/2026).",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Goblin_Curse",
+    "https://web.archive.org/web/20261107234544/https://clashroyale.fandom.com/wiki/Goblin_Curse"
+   ],
+   "confidence": "medium",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-11-07. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). Slow amount from the 4/8/2026 update not given."
+  },
+  "Elixir Collector": {
+   "level": 11,
+   "cost": 6,
+   "rarity": "Rare",
+   "type": "building",
+   "targets": null,
+   "hitpoints": 1070,
+   "hp_lost_per_s": 11.5,
+   "shield_hp": null,
+   "damage_per_hit": null,
+   "deploy_time_s": 1,
+   "lifetime_s": 93,
+   "elixir_rate": {
+    "interval_s": 13,
+    "on_death": 1,
+    "total_per_description": 8
+   },
+   "splash": false,
+   "death_spawn": "+1 elixir on destruction",
+   "periodic_spawn": "1 elixir every 13 s",
+   "special_mechanic": "Produces 1 elixir every 13 s over a 93 s lifetime plus 1 on death (8 total); never in the starting hand.",
+   "sources": [
+    "https://clashroyale.fandom.com/wiki/Elixir_Collector",
+    "https://web.archive.org/web/20260701112453/https://clashroyale.fandom.com/wiki/Elixir_Collector"
+   ],
+   "confidence": "high",
+   "notes": "Fandom wiki blocked direct fetches (HTTP 402/403); numbers read from the Wayback Machine snapshot dated 2026-07-01. Level 11 row of the wiki's Card Statistics table. Speeds in wiki units (Slow=45, Medium=60, Fast=90, Very Fast=120); tiles/s not given on page (commonly unit/60 tiles per second - memory, unverified). 13 s / 93 s since 3/11/2025."
+  }
+ },
+ "verify": {
+  "Tesla lifetime": {
+   "value": "25 s (reduced from 30 s on 1/6/2026, +3% hp); L11 hp 1152, damage 220, hit speed 1.1 s, range 5.5",
+   "source": "https://web.archive.org/web/20261109201406/https://clashroyale.fandom.com/wiki/Tesla"
+  },
+  "Goblin Hut": {
+   "value": {
+    "cost": 4,
+    "hitpoints_L11": 1228,
+    "lifetime_s": 30,
+    "spawn": "1 Spear Goblin per wave, only while an enemy is within 6 tiles",
+    "spawn_interval_s": 2.2,
+    "spawn_delay_s": 0.5,
+    "death_spawn": "1 Spear Goblin",
+    "spear_goblin_L11": {
+     "hp": 133,
+     "damage": 81,
+     "hit_speed_s": 1.7,
+     "range": 5
+    }
+   },
+   "source": "https://web.archive.org/web/20261113044555/https://clashroyale.fandom.com/wiki/Goblin_Hut",
+   "note": "Reworked 5/5/2025 (5 -> 4 elixir); interval 2.2 s since 6/4/2026."
+  },
+  "Firecracker": {
+   "value": {
+    "hp_L11": 304,
+    "damage": "64 per shrapnel x5 (320 total)",
+    "hit_speed_s": 3,
+    "range": 6,
+    "split": "rocket bursts on hitting its target into 5 shrapnel that keep travelling (projectile range 11, radius 0.4), piercing enemies; she recoils 1 tile after firing"
+   },
+   "source": "https://web.archive.org/web/20260227062759/https://clashroyale.fandom.com/wiki/Firecracker"
+  },
+  "Hunter": {
+   "value": {
+    "hp_L11": 885,
+    "damage": "84 per pellet x10 (840 total)",
+    "hit_speed_s": 2.2,
+    "range": 4
+   },
+   "source": "https://web.archive.org/web/20251213085758/https://clashroyale.fandom.com/wiki/Hunter",
+   "note": "Snapshot Dec 2025."
+  },
+  "Guards shield hp": {
+   "value": {
+    "L11_shield": 256,
+    "L11_hp": 81,
+    "damage": 117,
+    "count": 3
+   },
+   "source": "https://web.archive.org/web/20260722163430/https://clashroyale.fandom.com/wiki/Guards"
+  },
+  "Dark Prince shield hp": {
+   "value": {
+    "L11_shield": 240,
+    "L11_hp": 1200,
+    "area_damage": 266,
+    "charge_damage": 532,
+    "charge_after_tiles": 3
+   },
+   "source": "https://web.archive.org/web/20260222141325/https://clashroyale.fandom.com/wiki/Dark_Prince"
+  },
+  "Royal Recruits shield hp": {
+   "value": {
+    "L11_shield": 240,
+    "L11_hp": 547,
+    "damage": 133,
+    "count": 6,
+    "cost": 7
+   },
+   "source": "https://web.archive.org/web/20260717065209/https://clashroyale.fandom.com/wiki/Royal_Recruits"
+  },
+  "Battle Ram": {
+   "value": {
+    "dies_on_first_building_hit": true,
+    "detail": "breaks when it reaches a building (after its hit) or is destroyed, releasing 2 Barbarians",
+    "L11_hp": 967,
+    "damage": 286,
+    "charge_damage": 573,
+    "barbarians_L11": {
+     "hp": 670,
+     "damage": 192,
+     "hit_speed_s": 1.3
+    }
+   },
+   "source": "https://web.archive.org/web/20260312040406/https://clashroyale.fandom.com/wiki/Battle_Ram"
+  },
+  "Goblin Cage": {
+   "value": {
+    "L11_hp": 780,
+    "lifetime_s": 20,
+    "brawler_L11": {
+     "hp": 1080,
+     "damage": 337,
+     "hit_speed_s": 1.1,
+     "speed": "fast (90)"
+    }
+   },
+   "source": "https://web.archive.org/web/20261106233602/https://clashroyale.fandom.com/wiki/Goblin_Cage"
+  },
+  "Tombstone": {
+   "value": {
+    "spawn": "2 Skeletons per wave (0.5 s apart)",
+    "spawn_interval_s": "3.5 per intro text and history (4/4/2022); attribute table says 4 s - conflicting",
+    "death_spawn": "4 Skeletons per intro text (history shows a cut to 3 in 2018 with no later change listed - conflicting)",
+    "L11_hp": 529,
+    "lifetime_s": 30,
+    "skeleton_L11": {
+     "hp": 81,
+     "damage": 81
+    }
+   },
+   "source": "https://web.archive.org/web/20261115163323/https://clashroyale.fandom.com/wiki/Tombstone",
+   "note": "Conflicting values on the same page; low confidence."
+  },
+  "Furnace": {
+   "value": {
+    "note": "Furnace is now a TROOP (since 4/8/2025): walks and attacks, no death spawn",
+    "spawn_interval_s": 7,
+    "L11_hp": 727,
+    "L11_damage": 179,
+    "hit_speed_s": 1.8,
+    "range": 6,
+    "fire_spirit_L11": {
+     "hp": 230,
+     "area_damage": 207
+    }
+   },
+   "source": "https://web.archive.org/web/20260527065402/https://clashroyale.fandom.com/wiki/Furnace"
+  },
+  "Bomb Tower lifetime": {
+   "value": {
+    "lifetime_s": 30,
+    "L11_hp": 1356,
+    "area_damage": 222,
+    "death_bomb": 222,
+    "hit_speed_s": 1.8
+   },
+   "source": "https://web.archive.org/web/20260210173736/https://clashroyale.fandom.com/wiki/Bomb_Tower"
+  },
+  "Cannon lifetime": {
+   "value": {
+    "lifetime_s": 30,
+    "L11_hp": 824,
+    "damage": 212,
+    "hit_speed_s": 1.0
+   },
+   "source": "https://web.archive.org/web/20260128155959/https://clashroyale.fandom.com/wiki/Cannon"
+  },
+  "Inferno Tower": {
+   "value": {
+    "lifetime_s": 30,
+    "L11_hp": 1748,
+    "tick_s": 0.4,
+    "stage_damage_per_tick": [
+     43,
+     158,
+     847
+    ],
+    "stage_dps": [
+     107,
+     395,
+     2117
+    ],
+    "stage_duration_s": "2 s per stage - inferred from the Evolution text ('charge speed +100%, for a total of 1 second'), not stated directly"
+   },
+   "source": "https://web.archive.org/web/20261111170822/https://clashroyale.fandom.com/wiki/Inferno_Tower"
+  },
+  "Mega Knight": {
+   "value": {
+    "L11_hp": 3993,
+    "area_damage": 268,
+    "spawn_damage": 430,
+    "jump_damage": 537,
+    "jump_range_tiles": "3.5-5",
+    "jump_splash_radius": 2.2
+   },
+   "source": "https://web.archive.org/web/20260209001723/https://clashroyale.fandom.com/wiki/Mega_Knight"
+  },
+  "Giant sight range": {
+   "value": {
+    "tiles": 7.5
+   },
+   "source": "https://web.archive.org/web/20251114140914/https://clashroyale.fandom.com/wiki/Giant",
+   "note": "From history: reduced to 7.5 from 8 on 29/2/2016; no later change seen."
+  },
+  "Hog Rider sight range": {
+   "value": {
+    "tiles": 9.5
+   },
+   "source": "https://web.archive.org/web/20260128115738/https://clashroyale.fandom.com/wiki/Hog_Rider"
+  },
+  "Building deploy time / targetable while deploying": {
+   "value": {
+    "deploy_time_s": 1,
+    "decay": "buildings start losing hp only after their deploy time ends",
+    "targetable_while_deploying": null
+   },
+   "source": "https://web.archive.org/web/20260701112453/https://clashroyale.fandom.com/wiki/Basics_of_Battle",
+   "note": "Deploy time is 1 s for Tesla, Cannon, Bomb Tower, Inferno, Goblin Hut, Tombstone, Goblin Cage and Elixir Collector per their pages. Targetable during deploy is not stated on fetched pages; memory, unverified: yes, deploying units and buildings can be targeted and damaged."
+  }
+ }
+}

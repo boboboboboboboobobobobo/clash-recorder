@@ -1,0 +1,4553 @@
+{
+ "_meta": {
+  "owner": "spells and buildings knowledge agent",
+  "generated": "2026-11-26",
+  "schema": "per card key = card name; see fields below; tile grid per clash_recorder/tiles.py (18 cols x 32 rows, left lane col 3, right lane col 14, centre between cols 8 and 9; from_river = row - 16 on your side, negative on the enemy side)",
+  "wiki_check_date": "2026-11-26 (card roster from RoyaleAPI docs/json/cards.json fetched 2026-11-26 + 2026 patch trackers; Fandom and RoyaleAPI/StatsRoyale pages returned HTTP 402/403 so no wiki cross-check)",
+  "level_convention": "Supercell 2026 notes quote values at level 11 (tournament standard): verified by Fireball CT 207 = 30% of 689 (cards_all L11). Values marked DERIVED use cards_all level tables / base-level buff data scaled by the Knight hp level multiplier; they are estimates.",
+  "tower_damage_2025_2026": "CT damage is quoted per card per patch (S_SC_JUN26): 1 Jun 2026 blanket CT reduction on Arrows 93->75, Fireball 207->172 (->159 in Sep 2026), Rocket 371->342, Lightning 286->265, Zap 58->48, Log 41->35, Giant Snowball 54->45, Freeze 45->37, Poison 184->168, Earthquake 159->147, Rage 54->45, Vines 76->70; earlier: Arrows CT 111->93 Aug 2024, Arrows radius 4->3.5 and Log CT 58->44 Mar 2025.",
+  "arena_note": "arena_unlock uses the 2023 numbering from RoyaleAPI (Arena 0 = Training Camp); the 2026 ladder has about 32 arenas, so these are legacy values. Cards released after Oct 2023 (Goblin Curse, Vines, Void) have no value.",
+  "not_cards": {
+   "Skeleton Tower": "not found as a card in the RoyaleAPI list or any 2026 source retrieved (skipped)",
+   "Cannoneer": "troop, skipped as instructed",
+   "Ronin": "5-elixir Legendary troop (Jul 2026), not a spell or building",
+   "Minion Giant": "4-elixir troop (Sep 2026)",
+   "Goblin Machine, Suspicious Bush, Heal Spirit, Skeleton Barrel": "troops"
+  },
+  "evolutions": {
+   "note": "From elixirdeck.org list (page dated 2 Nov 2026, 44 evolutions) and Supercell notes; the page gives no cycles or effects.",
+   "spells_and_buildings_with_evolution": {
+    "Zap": "Evolution (listed)",
+    "Giant Snowball": "Evolution: roll range 4 tiles (Aug 2026), slowdown 3 s (May 2026)",
+    "Goblin Barrel": "Evolution: decoy goblin damage 66 (Aug 2026)",
+    "Cannon": "Evolution: barrage damage 261 (Oct 2026)",
+    "Mortar": "Evolution: hit speed 4.7 s, goblin deploy 0.5 s",
+    "Tesla": "Evolution: pulse damage 148 (May 2026)",
+    "Furnace": "Evolution: hot spawn speed 2.4 s (Sep 2025)",
+    "Goblin Cage": "Evolution: 2 cycles, dps 366, capture cooldown 0.3 s (Aug 2026)",
+    "Goblin Drill": "Evolution: resurface goblins (1 on second since May 2026)"
+   },
+   "hero_forms": {
+    "Tombstone": "Hero (Jun 2026): Regal Revival (5 elixir) summons Tomb Queen",
+    "Barbarian Barrel": "Hero (Mar 2026): reroll range 3 tiles (May 2026)"
+   },
+   "no_evolution_found": [
+    "Arrows",
+    "Fireball",
+    "The Log",
+    "Rocket",
+    "Lightning",
+    "Poison",
+    "Freeze",
+    "Rage",
+    "Tornado",
+    "Earthquake",
+    "Graveyard",
+    "Clone",
+    "Royal Delivery",
+    "Inferno Tower",
+    "Bomb Tower",
+    "X-Bow",
+    "Tombstone (hero only)",
+    "Goblin Hut",
+    "Barbarian Hut",
+    "Elixir Collector",
+    "Vines",
+    "Void",
+    "Goblin Curse",
+    "Mirror (Evo Mirror reported, unverified)"
+   ]
+  },
+  "level_scale_multipliers_vs_L1": {
+   "1": 1.0,
+   "2": 1.1,
+   "3": 1.2087,
+   "4": 1.329,
+   "5": 1.4594,
+   "6": 1.6,
+   "7": 1.7594,
+   "8": 1.929,
+   "9": 2.1188,
+   "10": 2.329,
+   "11": 2.5594,
+   "12": 2.8087,
+   "13": 3.0899,
+   "14": 3.3899,
+   "15": 3.7188
+  },
+  "unverified_notice": "Nothing here was verified in a live match."
+ },
+ "sources": {
+  "S_DATASET": {
+   "name": "RoyaleAPI cr-api-data via data/cards_all.json (stats, arena, rarity)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "last upstream commit 2023-10-18; local file fetched 2026-11-25; docs/json/cards.json arena table re-fetched 2026-11-26",
+   "type": "dataset (STALE for 2024-2026 balance)"
+  },
+  "S_RAWSPELL": {
+   "name": "data/raw/crapi_micro cards_stats_spell/projectile.json (same repo)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "2023-10-18",
+   "type": "dataset"
+  },
+  "S_RAWBUFF": {
+   "name": "cards_stats_character_buff.json (Poison, Tornado, Earthquake, Rage buffs) downloaded to data/raw/buffs_dl/ and read with python -I",
+   "url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-data/master/docs/json/cards_stats_character_buff.json",
+   "date": "fetched 2026-11-26",
+   "type": "dataset (base-level values, 2023)"
+  },
+  "S_RAWBLD": {
+   "name": "cards_stats_building.json (spawn intervals, 2023)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "2023-10-18",
+   "type": "dataset"
+  },
+  "S_SC_JUN26": {
+   "name": "Supercell, Balance Update June 1st 2026",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-balance-changes-2026",
+   "date": "2026-06-01; fetched 2026-11-26",
+   "type": "official patch notes"
+  },
+  "S_SC_JUNUPD": {
+   "name": "Supercell, June Update 2026 release notes (Princess Evolution, Hero Tombstone)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/june-update-2026/",
+   "date": "2026-05-21; fetched 2026-11-26",
+   "type": "official"
+  },
+  "S_SC_AUG26": {
+   "name": "Supercell, Final August balance changes 8/26 (Void, Royal Delivery, X-Bow, Mortar, Goblin Cage evo, Hero Tombstone)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+   "date": "2026-08-26; fetched 2026-11-26",
+   "type": "official patch notes"
+  },
+  "S_SC_AUG26W": {
+   "name": "Supercell, August balance changes 26 (work in progress incl. Void rework rationale)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+   "date": "2026-08; fetched 2026-11-26",
+   "type": "official"
+  },
+  "S_SC_VINES": {
+   "name": "Supercell, Vines and Goblin Giant evolution nerfs (Vines DPS 162 -> 134)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/vines-and-goblin-giant-evolution-nerfs/",
+   "date": "2025-09-05; fetched 2026-11-26",
+   "type": "official"
+  },
+  "S_SC_DROOL": {
+   "name": "Supercell, New season Back to Drool (Vines description)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/new-season-back-to-drool",
+   "date": "2025-09; fetched 2026-11-26",
+   "type": "official"
+  },
+  "S_SEEMETA": {
+   "name": "SeeMeta balance changes page (May-Oct 2026 entries)",
+   "url": "https://seemeta.com/en/clash-royale/balance-changes",
+   "date": "updated 2026-11-26; fetched 2026-11-26",
+   "type": "third-party tracker"
+  },
+  "S_ELIXD_UPD": {
+   "name": "ElixirDeck, spell and building changes Sept 2025 - Nov 2026 (internally inconsistent in places: Void hit speed, Graveyard count)",
+   "url": "https://www.elixirdeck.org/en/updates/",
+   "date": "fetched 2026-11-26",
+   "type": "third-party tracker"
+  },
+  "S_ELIXD_EVO": {
+   "name": "ElixirDeck evolutions and heroes list (44 evolutions, 18 heroes)",
+   "url": "https://www.elixirdeck.org/en/cards/evolutions-and-heroes.html",
+   "date": "page dated 2026-11-02; fetched 2026-11-26",
+   "type": "third-party list"
+  },
+  "S_MM_VINES": {
+   "name": "MobileMatters Vines stats (Level 15 values)",
+   "url": "https://mobilematters.gg/guides/clash-royale/vines-spell-abilities-stats",
+   "date": "2025-2026; fetched 2026-11-26",
+   "type": "article"
+  },
+  "S_SRCH_TOWER": {
+   "name": "Web search summary: Arrows radius 4 -> 3.5 and Log CT 58 -> 44 (Mar 2025), Arrows CT 111 -> 93 (Aug 2024), 2020 tower-damage nerf",
+   "url": "search results citing Supercell release notes (march-balance-changes etc.)",
+   "date": "search 2026-11-26",
+   "type": "search summary (unfetched pages)"
+  },
+  "S_SRCH_ARROWS": {
+   "name": "Web search summary: Arrows nerfs Aug 2024, Mar 2025, Jun 2026 (DeckShop page)",
+   "url": "https://www.deckshop.pro/card/detail/arrows",
+   "date": "fetched 2026-11-26",
+   "type": "article"
+  },
+  "S_SRCH_CURSE": {
+   "name": "Web search summaries: Goblin Curse stats (Sportskeeda, RoyaleAPI blog), 2 elixir epic",
+   "url": "https://royaleapi.com/blog/goblin-curse-new-card-2024-summer-update",
+   "date": "2024-2026 mixed",
+   "type": "search summary"
+  },
+  "S_SRCH_EVO": {
+   "name": "Web search summaries on Evo Mirror (Season 89) and evolution rosters",
+   "url": "search results",
+   "date": "2026-11-26",
+   "type": "search summary (unverified)"
+  },
+  "S_SPORTSKEEDA": {
+   "name": "Sportskeeda/PocketGamer spell guides (search summaries only; pages 405)",
+   "url": "https://www.sportskeeda.com/esports/all-spell-cards-clash-royale-everything-must-know",
+   "date": "2016-2026 mixed",
+   "type": "search summary"
+  },
+  "TC_BEAT": {
+   "name": "TrophyCoach, How to play beatdown decks",
+   "url": "https://trophycoach.com/guides/how-to-play-beatdown-decks",
+   "date": "2026; fetched 2026-11-26",
+   "type": "article"
+  },
+  "PLC": {
+   "name": "data/placements.json and data/card_playbooks.json (earlier agents; placement registry)",
+   "url": "local",
+   "date": "2026-11-26",
+   "type": "internal"
+  },
+  "V_Hypo22": {
+   "name": "Hypo Gaming, How to PROPERLY Counter All 22 Win Conditions (transcript, secondhand via earlier agent)",
+   "url": "notes/research_round2.md",
+   "date": "about 2026-11",
+   "type": "transcript secondhand"
+  },
+  "V_BD100": {
+   "name": "BrainDead, 100 Clash Royale Tips (secondhand)",
+   "url": "notes/research_round2.md",
+   "date": "about 2025-10",
+   "type": "transcript secondhand"
+  },
+  "V_BD13": {
+   "name": "BrainDead, 13 Things You're Doing Wrong (secondhand)",
+   "url": "notes/learned_from_videos.md",
+   "date": "2024-08-30",
+   "type": "transcript secondhand"
+  },
+  "V_BDWC": {
+   "name": "BrainDead, How to Properly Use Every Win Condition (secondhand)",
+   "url": "notes/research_round2.md",
+   "date": "about 2026-01",
+   "type": "transcript secondhand"
+  },
+  "K": {
+   "name": "Author game knowledge (unverified in this session): placements, timing, matchup judgments, mechanics not in a dataset (e.g. Log length, Clone 1 hp, Snowball slow, Tesla hiding)",
+   "url": "n/a",
+   "date": "2026-11-26",
+   "type": "unverified expertise"
+  }
+ },
+ "cards": {
+  "Arrows": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": "0 (2023 numbering: available from start)",
+   "type": "spell",
+   "radius_tiles": 3.5,
+   "radius_note": "3.5 since Supercell Mar 2025 (4.0 before; PLC card_playbooks cites it). The 1.4 in cards_all.json is the radius of ONE arrow volley, not the spell footprint.",
+   "dmg_l11": 366,
+   "dmg_note": "122 per volley x 3 volleys (L11, cards_all.json; 3-volley mechanic is K, consistent with CT 111 = 30% of 366 before the 2024 nerf). A fast unit can leave before volleys 2 and 3.",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 75,
+    "pct_of_unit_dmg": 20.5,
+    "history": "111 (2023) -> 93 (Aug 2024) -> 75 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_ELIXD_UPD",
+     "S_SRCH_ARROWS"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, area",
+   "range_tiles": "anywhere on the map (card range is the whole arena), ~1 s projectile flight",
+   "role": [
+    "swarm eraser",
+    "anti-air splash",
+    "cheap chip on towers (minor)",
+    "cycle spell"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Skeleton Army / Goblin Gang / Minion Horde / Bats / Spear Goblins clustered and approaching a tower or your Musketeer-type",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Fire as the group commits to the tower or support (do not wait to see all of them), lead 1 tile ahead of a moving group",
+     "support": "Hold Arrows in hand during your push; cast the moment a swarm lands on the push",
+     "elixir_note": "3 vs Skeleton Army (3) is even, vs Goblin Gang (3) even, vs Minion Horde (5) +2, vs Bats (2) -1 (use Zap)"
+    },
+    {
+     "situation": "Finish a princess tower",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left or right"
+     },
+     "timing": "Only when the last volley kills (tower under about 75 CT damage at L11)",
+     "support": "-",
+     "elixir_note": "3 elixir for a tower finish is acceptable only in overtime"
+    },
+    {
+     "situation": "Kill a clump behind a tank in your push (Wizard/Witch/Executioner support)",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Right after the tank is dealt with or while the support walks, so the support dies before it attacks",
+     "support": "Pair with Fireball for 2-spell cycle against 2 supports",
+     "elixir_note": "Fine at 3 vs 5+ of support value"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spread units / never clump 3+ squishy units within 3.5 tiles",
+     "placement": "n/a (play-around)",
+     "why": "Arrows only kills what is inside the footprint and low in HP (Skeletons, Goblins L1-5, Minions L1-5, Archers at low levels)",
+     "trade_elixir": "+1 to +2 when they waste it on 1-2 units"
+    },
+    {
+     "counter_card": "High-HP support (Knight, Valkyrie, Mini P.E.K.K.A, Giant)",
+     "placement": "in front of the squishies",
+     "why": "Arrows barely scratches them (366 total at L11)",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "tanky units (Giant, Golem, Knight, Mega Knight, P.E.K.K.A)",
+    "spreading cheap cards one at a time"
+   ],
+   "soft_counters": [
+    "Fire Spirit / Ice Spirit (fast, volley 1 may miss)",
+    "units that arrive after volley 3"
+   ],
+   "what_it_counters": [
+    "Skeleton Army",
+    "Goblin Gang / Goblins / Spear Goblins",
+    "Minion Horde / Minions",
+    "Bats",
+    "Archers (low level)",
+    "Barbarians at very low level"
+   ],
+   "synergies": [
+    "Giant (kill the swarm that lands on Giant)",
+    "Musketeer / Archers behind a tank",
+    "Fireball (2-spell cycle)",
+    "Mini P.E.K.K.A (cover vs Skeleton Army)"
+   ],
+   "weaknesses": [
+    "no tower pressure (CT 75)",
+    "3 volleys miss fast movers",
+    "does nothing to tanks"
+   ],
+   "bait_notes": "Bait it with Skeleton Army / Goblin Gang / Minion Horde; bots that keep Arrows for swarms will fire at the first cluster, so play your swarm card first, then the real threat.",
+   "bot_arena_note": "The account's own deck has Arrows (level 1: 48 x3 = 144 total). At level 1 it kills only the weakest units; see one_shots_by_level for the computed list. Keep it for swarms that hit your Musketeer/Archers.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD",
+    "S_SRCH_ARROWS",
+    "PLC",
+    "V_BDWC",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium-high (numbers) / medium (placement)",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: 3 volleys x per-volley table, assumes all 3 volleys land. ",
+    "levels_1_to_5": [
+     {
+      "level": 1,
+      "damage": 144,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 2,
+      "damage": 156,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 3,
+      "damage": 174,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 189,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 210,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 366,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Spear Goblins",
+      "Minion Horde",
+      "Princess",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Bats",
+      "Wall Breakers",
+      "Firecracker",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Fireball": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": "0 (first level 3)",
+   "type": "spell",
+   "radius_tiles": 2.5,
+   "radius_note": "2.5 (cards_all.json; PLC)",
+   "dmg_l11": 689,
+   "dmg_note": "689 at L11 (cards_all.json); knockback 1.0 tile",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 159,
+    "pct_of_unit_dmg": 23.1,
+    "history": "207 (2023-Jun 2026) -> 172 (1 Jun 2026) -> 159 (8/23 Sep 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_SEEMETA",
+     "S_ELIXD_UPD"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, area, knockback",
+   "range_tiles": "whole arena, slow-ish projectile (10 tiles/s from cards_stats_projectile)",
+   "role": [
+    "medium spell",
+    "kills mid-HP ranged support",
+    "mini-tower damage"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Enemy Wizard / Witch / Musketeer / Executioner / Archers / Minions clump supporting a tank or defending",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Hit when units stop to attack (not on first sight); lead 1 tile if they are walking",
+     "support": "Combine with Arrows/Zap for Musketeer + Wizard style double support",
+     "elixir_note": "4 vs Wizard (5) +1, vs Musketeer (4) 0, vs Executioner (5) +1, vs Minions (3) -1, vs Bomber/Skeleton cluster usually bad"
+    },
+    {
+     "situation": "Finish a princess tower or chip king-tower activation range",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "Last 159 hp (tower at L11) or overtime; never first",
+     "support": "-",
+     "elixir_note": "Value only when it kills a tower"
+    },
+    {
+     "situation": "Protect your Giant push by killing defenders (Archers/Bomber/Wizard stack)",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "lane of push"
+     },
+     "timing": "As the defenders target your tank, not before",
+     "support": "Giant + Mini P.E.K.K.A behind",
+     "elixir_note": "Good when it hits 2+ cards"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not stack ranged units at the same tile; keep a tank 2.5+ tiles in front",
+     "placement": "n/a",
+     "why": "Fireball kills Wizard/Witch/Musketeer only if L is high; one Fireball taking two cards is the failure case",
+     "trade_elixir": "-"
+    },
+    {
+     "counter_card": "Bait with a Skeleton Army / Goblin Barrel first",
+     "placement": "far side",
+     "why": "bots keep Fireball for clumps",
+     "trade_elixir": "+1 to +2"
+    }
+   ],
+   "hard_counters": [
+    "tanks (Giant, Golem, Lava Hound, Knight)",
+    "spread ranged units 3+ tiles apart"
+   ],
+   "soft_counters": [
+    "Valkyrie (survives, clears swarm)",
+    "units that Fireball cannot reach (it is long range, so only spread helps)"
+   ],
+   "what_it_counters": [
+    "Wizard (L11)",
+    "Witch",
+    "Archers",
+    "Musketeer (only at level parity or higher)",
+    "Minions / Minion Horde (L11)",
+    "Goblin Gang",
+    "Bomber",
+    "Barbarians (at low level)",
+    "building at 25-40 percent HP"
+   ],
+   "synergies": [
+    "Giant / Golem beatdown (clears support)",
+    "Log (2 spell cycle)",
+    "Hog Rider cycle (tower chip on a 2 + 4 finish)",
+    "Poison"
+   ],
+   "weaknesses": [
+    "does not kill tanks",
+    "CT damage low after 2026 nerfs (159)",
+    "4 elixir for 1 card is a loss"
+   ],
+   "bait_notes": "Bait with Goblin Barrel/Skeleton Army then play Wizard/Witch; or put two ranged units apart so Fireball can only hit one.",
+   "bot_arena_note": "Owned at account level (L3 325 dmg, L4 357, L5 393). Kills Archers/Minions/Goblins/Spear Goblins/Barbarians/Bomber at equal level; not Musketeer, Wizard, Witch or Valkyrie (see one_shots_by_level). An enemy 1-2 levels higher can survive.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "PLC",
+    "V_BD13",
+    "V_BD100",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium-high",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: cards_all.json table. ",
+    "levels_1_to_5": [
+     {
+      "level": 3,
+      "damage": 325,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 357,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 393,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 689,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Barbarians",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Spear Goblins",
+      "Minion Horde",
+      "Ice Wizard",
+      "Princess",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Bats",
+      "Zappies",
+      "Skeleton Barrel",
+      "Flying Machine",
+      "Wall Breakers",
+      "Magic Archer",
+      "Firecracker",
+      "Skeleton Dragons",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Zap": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": "5 (2023 numbering)",
+   "type": "spell",
+   "radius_tiles": 2.5,
+   "radius_note": "2.5 (cards_all.json)",
+   "dmg_l11": 192,
+   "dmg_note": "192 at L11; stun 0.5 s (buff_time 500 ms in raw spell data); instant",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 48,
+    "pct_of_unit_dmg": 25.0,
+    "history": "58 (until 1 Jun 2026) -> 48",
+    "source": [
+     "S_SC_JUN26",
+     "S_ELIXD_UPD"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, stuns and resets attack",
+   "range_tiles": "whole arena (instant)",
+   "role": [
+    "reset",
+    "small swarm kill",
+    "cycle",
+    "kill-the-last-HP"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Reset an Inferno Tower / Inferno Dragon / Sparky / Electro Wizard charge or a Hog Rider's tower attack",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Before the Inferno reaches full ramp (about 4 s) or just when Sparky starts charging",
+     "support": "Troops behind finish it",
+     "elixir_note": "2 for a 5-6 elixir threat is +3 to +4"
+    },
+    {
+     "situation": "Kill Bats / Spear Goblins / Skeletons / Goblins (L1-5) and stun a Mini P.E.K.K.A or Prince for a free tower hit",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "As soon as the group enters range",
+     "support": "Often paired with Log or Arrows",
+     "elixir_note": "2 vs 2-3 even to +1"
+    },
+    {
+     "situation": "Finish a tower with the last 48 CT hp",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "Only for the last hp",
+     "support": "-",
+     "elixir_note": "-"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not rely on a single Bats/Skeleton Army/Goblin Barrel; keep at least 1 cheap card behind",
+     "placement": "any",
+     "why": "Zap kills the 1-2 hp swarm and resets Inferno",
+     "trade_elixir": "-1 to +1"
+    },
+    {
+     "counter_card": "Use troops with more than 192 hp each",
+     "placement": "n/a",
+     "why": "Zap only kills low-HP units",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "anything with more than ~200 hp per unit"
+   ],
+   "soft_counters": [
+    "Skeleton Army (31+ units still needs Arrows)",
+    "Goblin Gang at high level"
+   ],
+   "what_it_counters": [
+    "Bats",
+    "Skeletons",
+    "Spear Goblins",
+    "Goblins (low level)",
+    "Fire Spirit",
+    "Ice Spirit",
+    "Electro Spirit",
+    "Inferno Tower/Dragon charge",
+    "Sparky charge",
+    "Dart Goblin (low level)"
+   ],
+   "synergies": [
+    "Log",
+    "Tornado",
+    "Fireball",
+    "Hog Rider / Battle Ram cycle",
+    "Evolution (Evo Zap)"
+   ],
+   "weaknesses": [
+    "no killing power for >192 hp",
+    "no tower value (48)"
+   ],
+   "bait_notes": "Cheap and always in cycle, so it is rarely baited; bait Zap with Bats / Goblin Barrel (Zap on the barrel is the usual loss for them).",
+   "bot_arena_note": "Not owned (not in deck list). Common, so easy to get. L1 = 75 dmg, L5 = 115.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium-high",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: cards_all.json table. ",
+    "levels_1_to_5": [
+     {
+      "level": 1,
+      "damage": 75,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 2,
+      "damage": 82,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 3,
+      "damage": 90,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 99,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 109,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 192,
+     "kills_every_unit_of": [
+      "Skeletons",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Bats"
+     ]
+    }
+   }
+  },
+  "The Log": {
+   "cost": 2,
+   "rarity": "legendary",
+   "arena_unlock": "11 (2023 numbering; first level 9)",
+   "type": "spell",
+   "radius_tiles": 1.95,
+   "radius_note": "1.95 tile wide rolling projectile (cards_all radius); length: rolls about 11 tiles from your bank (K, not in dataset); ground only",
+   "dmg_l11": 290,
+   "dmg_note": "DERIVED: rolling log damage 240 at L9 (cards_stats_projectile LogProjectileRolling, base = first level 9) x (L11/L9 multiplier 1.208) = 290; knockback 0.7 tiles. CT 58 -> 44 (Mar 2025) -> 41 -> 35 (Jun 2026).",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 35,
+    "pct_of_unit_dmg": 12.1,
+    "history": "58 (2023) -> 44 (Mar 2025) -> 41 -> 35 (1 Jun 2026)",
+    "source": [
+     "S_SRCH_TOWER",
+     "S_SC_JUN26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "ground only; knocks back, can hit towers/buildings only by rolling into them",
+   "range_tiles": "rolls ~11 tiles; cannot hit air",
+   "role": [
+    "swarm clear (ground)",
+    "knockback / reset",
+    "Princess/Dart Goblin answer",
+    "cycle"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Skeleton Army / Goblin Gang / Barbarians / Goblin Barrel landing on your tower, Princess or Dart Goblin sniping",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Place the log so it rolls through the group; cast from behind your princess tower so it reaches the group at the bridge",
+     "support": "Zap/Arrows for air",
+     "elixir_note": "2 for 3 is +1; Log on Goblin Barrel is +1"
+    },
+    {
+     "situation": "Knock back a Hog / Ram / Prince / Mini P.E.K.K.A just before it hits the tower",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre line"
+     },
+     "timing": "As the target is about to attack, to waste its attack time",
+     "support": "Cannon / Tesla to finish",
+     "elixir_note": "Tempo gain only"
+    },
+    {
+     "situation": "Reset Sparky / Inferno charge and push troops back",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Mid-charge",
+     "support": "Cheap troop in front",
+     "elixir_note": "Strong"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Use air troops (Minions, Bats, Baby Dragon)",
+     "placement": "any",
+     "why": "Log cannot hit air",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Use troops with more than ~290 hp each or have a splitting unit",
+     "placement": "n/a",
+     "why": "Log only kills what it rolls through and leaves tanks",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "flying units (Minions, Bats, Baby Dragon, Balloon)",
+    "tanks (Giant, Golem)"
+   ],
+   "soft_counters": [
+    "Knight and other high hp melee"
+   ],
+   "what_it_counters": [
+    "Skeleton Army",
+    "Goblin Gang / Goblins / Spear Goblins",
+    "Barbarians (low level)",
+    "Princess",
+    "Dart Goblin",
+    "Goblin Barrel"
+   ],
+   "synergies": [
+    "Fireball (2-spell cycle)",
+    "Hog Rider cycle",
+    "Miner poison",
+    "Giant / Golem beatdown (for swarms landing on the tank)"
+   ],
+   "weaknesses": [
+    "ground only",
+    "CT 35 so no pressure",
+    "can miss moving targets"
+   ],
+   "bait_notes": "Players keep Log for Princess/Goblin Barrel. Bait it with Goblin Barrel, then play Princess; or use air swarm (Minion Horde) which Log cannot hit.",
+   "bot_arena_note": "Legendary, L9 minimum; will not be seen against the account's low-level opponents, if ever.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SRCH_TOWER",
+    "S_SC_JUN26",
+    "S_SPORTSKEEDA",
+    "K"
+   ],
+   "confidence": "medium (damage derived)",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: 240 at L9 x level multiplier (derived). Card cannot exist at levels 1-5 (first level 9); computed at first level instead.",
+    "levels_1_to_5": [
+     {
+      "level": 9,
+      "damage": 240,
+      "kills_every_unit_of": [
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Skeleton Army",
+       "Spear Goblins",
+       "Minion Horde",
+       "Princess",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 290,
+     "kills_every_unit_of": [
+      "Goblins",
+      "Minions",
+      "Skeletons",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Minion Horde",
+      "Princess",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Bats",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Rocket": {
+   "cost": 6,
+   "rarity": "rare",
+   "arena_unlock": "5",
+   "type": "spell",
+   "radius_tiles": 2.0,
+   "radius_note": "2.0, knockback 1.8 (cards_all.json)",
+   "dmg_l11": 1484,
+   "dmg_note": "1484 at L11 (cards_all.json); slow projectile 5.83 tiles/s so mobile units can step out",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 342,
+    "pct_of_unit_dmg": 23.0,
+    "history": "371 (2023 - May 2026) -> 342 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_ELIXD_UPD"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, small area, large damage",
+   "range_tiles": "whole arena",
+   "role": [
+    "tower finisher",
+    "kills one high-value or building",
+    "combo with Hog/Miner"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Kill an X-Bow, Mortar, Inferno or Sparky, or a Wizard/Executioner/Witch cluster",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Place on the target; for a building ahead of its second hit since it cannot move",
+     "support": "-",
+     "elixir_note": "6 vs X-Bow 6 even; vs Tesla etc negative"
+    },
+    {
+     "situation": "Tower finish after Hog/Giant chip (last 342 CT hp at L11)",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "When the tower hp <= 342 and a tank will keep attacking",
+     "support": "Support troops",
+     "elixir_note": "Only good when it ends the tower"
+    },
+    {
+     "situation": "Punish a Princess / Wizard sniper stack",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "When elixir lead >= 3 for you",
+     "support": "-",
+     "elixir_note": "Often even"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Keep units moving / do not stack 2+ high-value units in 2 tiles",
+     "placement": "n/a",
+     "why": "Rocket is slow and small; units walking can leave",
+     "trade_elixir": "-"
+    },
+    {
+     "counter_card": "Put a decoy building (Tombstone/Cannon) in the Rocket's path so it hits the cheap target",
+     "placement": "any",
+     "why": "Bots often Rocket first target",
+     "trade_elixir": "+2 to +3"
+    }
+   ],
+   "hard_counters": [
+    "moving units",
+    "cheap decoys"
+   ],
+   "soft_counters": [
+    "units with 1500+ hp (Golem at higher levels)"
+   ],
+   "what_it_counters": [
+    "X-Bow",
+    "Mortar",
+    "Inferno Tower",
+    "Sparky",
+    "Wizard",
+    "Witch",
+    "Executioner",
+    "Elixir Collector (one-shot)",
+    "Goblin Hut",
+    "Princess"
+   ],
+   "synergies": [
+    "Miner/Hog/Ram chip (tower finish)",
+    "Tornado + Rocket (pull then hit)",
+    "Poison cycle"
+   ],
+   "weaknesses": [
+    "6 elixir",
+    "slow flight",
+    "small area",
+    "CT 342"
+   ],
+   "bait_notes": "Players with Rocket often fire it at your first expensive building; place a Tombstone first, then your real X-Bow.",
+   "bot_arena_note": "Rare; L3 min. Level 3 Rocket does 700.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "medium-high",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: cards_all.json table. ",
+    "levels_1_to_5": [
+     {
+      "level": 3,
+      "damage": 700,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Musketeer",
+       "Wizard",
+       "Mini P.E.K.K.A",
+       "Spear Goblins",
+       "Minion Horde",
+       "Three Musketeers",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Battle Ram",
+       "Ice Golem",
+       "Mega Minion",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Elite Barbarians",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Royal Hogs",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 770,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Musketeer",
+       "Wizard",
+       "Mini P.E.K.K.A",
+       "Spear Goblins",
+       "Minion Horde",
+       "Three Musketeers",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Battle Ram",
+       "Ice Golem",
+       "Mega Minion",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Elite Barbarians",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Royal Hogs",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 847,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Bomber",
+       "Musketeer",
+       "Wizard",
+       "Mini P.E.K.K.A",
+       "Spear Goblins",
+       "Minion Horde",
+       "Three Musketeers",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Battle Ram",
+       "Ice Golem",
+       "Mega Minion",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Elite Barbarians",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Royal Hogs",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 1484,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Witch",
+      "Barbarians",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Musketeer",
+      "Baby Dragon",
+      "Wizard",
+      "Mini P.E.K.K.A",
+      "Spear Goblins",
+      "Minion Horde",
+      "Ice Wizard",
+      "Princess",
+      "Three Musketeers",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Miner",
+      "Sparky",
+      "Lumberjack",
+      "Battle Ram",
+      "Inferno Dragon",
+      "Ice Golem",
+      "Mega Minion",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Electro Wizard",
+      "Elite Barbarians",
+      "Hunter",
+      "Executioner",
+      "Bandit",
+      "Night Witch",
+      "Bats",
+      "Royal Ghost",
+      "Zappies",
+      "Cannon Cart",
+      "Skeleton Barrel",
+      "Flying Machine",
+      "Wall Breakers",
+      "Royal Hogs",
+      "Fisherman",
+      "Magic Archer",
+      "Electro Dragon",
+      "Firecracker",
+      "Skeleton Dragons",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Lightning": {
+   "cost": 6,
+   "rarity": "epic",
+   "arena_unlock": "8",
+   "type": "spell",
+   "radius_tiles": 3.5,
+   "radius_note": "3.5 area; hits the 3 highest-HP targets (troops, buildings, towers) inside; 3 bolts over 1.5 s",
+   "dmg_l11": 1056,
+   "dmg_note": "1056 per target at L11 (cards_all), 3 targets, each stunned 0.5 s (K)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 265,
+    "pct_of_unit_dmg": 25.1,
+    "history": "286 -> 265 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 1.5,
+   "targets": "air and ground, highest HP x3",
+   "range_tiles": "whole arena",
+   "role": [
+    "3-target heavy hit",
+    "kills Inferno Tower/Sparky/Executioner/Witch clusters",
+    "reset"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Enemy has 3 valuable cards in a 3.5-tile circle (Wizard + Witch + tank, Sparky + Inferno pair)",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast only for 4+ elixir targets (TrophyCoach); aim to cover all three at once",
+     "support": "-",
+     "elixir_note": "6 for 10+ elixir is +4"
+    },
+    {
+     "situation": "Tower finish plus trailing support",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "Cast on a tower with troops around so the three highest-HP are tower + 2 troops",
+     "support": "-",
+     "elixir_note": "-"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spread valuable cards, keep only 2 expensive cards per circle, add a cheap decoy troop (Skeleton) which Lightning ignores because it targets the highest HP",
+     "placement": "any",
+     "why": "Lightning picks the three highest-HP targets, not the cheapest",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "spreading",
+    "cheap decoys do not help (it ignores them)"
+   ],
+   "soft_counters": [
+    "Inferno Tower with 1749 hp (not one-shot, 1056 only)"
+   ],
+   "what_it_counters": [
+    "Executioner",
+    "Wizard",
+    "Witch",
+    "Musketeer",
+    "Mother Witch",
+    "Sparky",
+    "X-Bow (1600 hp at L11 survives)",
+    "any 3 of 4-5 elixir ranged"
+   ],
+   "synergies": [
+    "Golem/Lava beatdown",
+    "Royal Giant + support (Lightning on defenders)"
+   ],
+   "weaknesses": [
+    "6 elixir",
+    "cannot one-shot Inferno Tower (1056 vs 1749)",
+    "CT 265"
+   ],
+   "bait_notes": "Lightning bot behaviour: it holds until 3 units cluster; keep cards 3.5+ tiles apart.",
+   "bot_arena_note": "Epic L6 min; unlikely in the opponent decks at arenas the account sees.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: per target (hits 3 highest-HP). Card cannot exist at levels 1-5 (first level 6); computed at first level instead.",
+    "levels_1_to_5": [
+     {
+      "level": 6,
+      "damage": 660,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Witch",
+       "Barbarians",
+       "Skeletons",
+       "Skeleton Army",
+       "Bomber",
+       "Musketeer",
+       "Wizard",
+       "Spear Goblins",
+       "Minion Horde",
+       "Three Musketeers",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Battle Ram",
+       "Mega Minion",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Hunter",
+       "Bats",
+       "Zappies",
+       "Cannon Cart",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Wall Breakers",
+       "Royal Hogs",
+       "Electro Dragon",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 1056,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Witch",
+      "Barbarians",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Musketeer",
+      "Wizard",
+      "Spear Goblins",
+      "Minion Horde",
+      "Ice Wizard",
+      "Princess",
+      "Three Musketeers",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Battle Ram",
+      "Mega Minion",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Electro Wizard",
+      "Hunter",
+      "Bandit",
+      "Night Witch",
+      "Bats",
+      "Zappies",
+      "Cannon Cart",
+      "Skeleton Barrel",
+      "Flying Machine",
+      "Wall Breakers",
+      "Royal Hogs",
+      "Fisherman",
+      "Magic Archer",
+      "Electro Dragon",
+      "Firecracker",
+      "Skeleton Dragons",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Poison": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": "9",
+   "type": "spell",
+   "radius_tiles": 3.5,
+   "radius_note": "3.5 (cards_all/raw)",
+   "dmg_l11": null,
+   "dmg_note": "Damage over time: 8 s, tick 0.25 s in raw data. dps base 57 at first level (buff data, base L6, unverified) -> DERIVED L11 about 91/s = about 728 total; CT history (184 total at L11 pre-2026) implies dps about 77 at 30%. Treat 560-728 total as a range. Also slows -15%. CT 184 -> 168 (1 Jun 2026); Aug 2026 bug fix 'correct tower damage'.",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 168,
+    "pct_of_unit_dmg": "about 23-30",
+    "history": "184 -> 168 (1 Jun 2026) plus bug fix 4 Aug 2026",
+    "source": [
+     "S_SC_JUN26",
+     "S_SC_AUG26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 8.0,
+   "targets": "air and ground, ticking, slows",
+   "range_tiles": "whole arena; stacks",
+   "role": [
+    "area denial",
+    "kills swarms/support over time",
+    "tower chip over 8 s"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Enemy counter-push with Wizard / Witch / Musketeer / Archers behind a tank, or Barbarians / Goblin Gang defending",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast as they cross your half so they walk through it (the slow keeps them inside)",
+     "support": "Tank in front so they stay in the circle",
+     "elixir_note": "4 for 8 elixir is +4 if all stay"
+    },
+    {
+     "situation": "Towers: cast so the tower and defenders stand inside the circle (Miner / Hog cycle)",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "On the tower after defenders deploy",
+     "support": "Miner/Hog Rider",
+     "elixir_note": "Good cycle tool"
+    },
+    {
+     "situation": "Defend vs Graveyard or Skeleton Army: place on the Graveyard area",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "As skeletons rise",
+     "support": "Valkyrie",
+     "elixir_note": "Better than Arrows on Graveyard"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not leave troops in the circle: step the unit out, or use fast/high-HP troops that leave quickly",
+     "placement": "any",
+     "why": "Poison slow is only -15%; high HP units survive 8 s",
+     "trade_elixir": "-"
+    },
+    {
+     "counter_card": "Counter with a tank to eat the ticks",
+     "placement": "front",
+     "why": "The ticks land on whatever stays",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "tanks, high HP units that walk out"
+   ],
+   "soft_counters": [
+    "units with 600+ hp"
+   ],
+   "what_it_counters": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde (partially)",
+    "Witch + Skeletons",
+    "Barbarians",
+    "Archers",
+    "Wizard",
+    "Graveyard",
+    "Princess",
+    "Dart Goblin",
+    "Night Witch bats"
+   ],
+   "synergies": [
+    "Miner",
+    "Hog Rider",
+    "Giant/Golem beatdown",
+    "Tornado (gather then poison)"
+   ],
+   "weaknesses": [
+    "slow burst",
+    "8 s covers only one position unless units stay",
+    "low pressure on towers (168 total)"
+   ],
+   "bait_notes": "Poison players wait for a tank or Witch: bait with Skeleton Army to force Poison early.",
+   "bot_arena_note": "Epic. Not expected.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_RAWBUFF",
+    "S_SC_JUN26",
+    "S_SC_AUG26",
+    "K"
+   ],
+   "confidence": "medium-low (dps derived; cross-check range given)",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Freeze": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": "8",
+   "type": "spell",
+   "radius_tiles": 3.0,
+   "radius_note": "3.0 (cards_all/raw)",
+   "dmg_l11": 148,
+   "dmg_note": "148 at L11 after the Dec 2025 buff (115 before, cards_all gives 115 at L11); duration 3.5 s since Sep 2026 (4.0 before); freezes troops and buildings",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 37,
+    "pct_of_unit_dmg": 25.0,
+    "history": "45 -> 37 (1 Jun 2026); duration 4 -> 3.5 s (Sep 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_SEEMETA",
+     "S_ELIXD_UPD"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 3.5,
+   "targets": "air and ground, towers too",
+   "range_tiles": "whole arena",
+   "role": [
+    "push amplifier",
+    "defense stall",
+    "tower damage window"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "With a push at the bridge: freeze the defending tower and units to kill the tower / big units",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "When your tank/Hog is at the tower and the defender is about to react",
+     "support": "Giant/Golem, P.E.K.K.A., Hog",
+     "elixir_note": "4 to remove a defence worth 6+"
+    },
+    {
+     "situation": "Defense: freeze the attacking tank/clump near your tower",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "When it is at your tower so the tower plus ranged units can kill it",
+     "support": "Princess / tower",
+     "elixir_note": "Marginal"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Vary threat order: bait Freeze with a smaller push",
+     "placement": "any",
+     "why": "bots/players freeze the first big push",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "no hard counter; it is a utility"
+   ],
+   "soft_counters": [
+    "spreading units across both lanes"
+   ],
+   "what_it_counters": [
+    "Inferno Tower/Inferno Dragon (stall)",
+    "Sparky",
+    "defenders of a Hog/Giant push",
+    "Elixir Golem",
+    "Royal Ghost"
+   ],
+   "synergies": [
+    "Hog Rider (Freeze Hog)",
+    "Balloon",
+    "Lava Hound",
+    "P.E.K.K.A",
+    "Giant/Golem beatdown"
+   ],
+   "weaknesses": [
+    "3.5 s window is short",
+    "it does not kill by itself",
+    "freeze affects only the circle"
+   ],
+   "bait_notes": "Players hold Freeze for the finishing push; bait with a smaller push to make them spend it early.",
+   "bot_arena_note": "Epic L6 min; not owned.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SC_JUN26",
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "medium-high (numbers) / medium (use)",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: dataset table x148/115 (Dec 2025 buff). Card cannot exist at levels 1-5 (first level 6); computed at first level instead.",
+    "levels_1_to_5": [
+     {
+      "level": 6,
+      "damage": 93,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Skeleton Army",
+       "Spear Goblins",
+       "Bats"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 148,
+     "kills_every_unit_of": [
+      "Skeletons",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Bats"
+     ]
+    }
+   }
+  },
+  "Rage": {
+   "cost": 2,
+   "rarity": "epic",
+   "arena_unlock": "14",
+   "type": "spell",
+   "radius_tiles": 3.0,
+   "radius_note": "3.0, duration 6 s (raw spell)",
+   "dmg_l11": null,
+   "dmg_note": "Buff: +35 percent speed and attack speed (hit_speed_multiplier 135 in raw buff data). Also a tiny damage hit (RageDamage 120 at base L6 -> about 192 at L11, DERIVED); CT 54 -> 45 (1 Jun 2026) so it hits enemies.",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 45,
+    "pct_of_unit_dmg": "about 23",
+    "history": "54 -> 45 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_RAWSPELL"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 6.0,
+   "targets": "own troops (buff); enemies take the small hit",
+   "range_tiles": "whole arena",
+   "role": [
+    "push amplifier",
+    "tower killer for Hog/Balloon",
+    "defensive speed-up (rare)"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Boost your push at the bridge so all troops get 35 percent speed/attack for 6 s",
+     "placement": {
+      "col": 8.5,
+      "row": 14,
+      "from_river": -2,
+      "lane": "centre"
+     },
+     "timing": "Cast as the push crosses the river / reaches defenders",
+     "support": "Giant/Balloon/Barbarians/Hog",
+     "elixir_note": "2 for +35% on 8+ elixir is good only when the push connects"
+    },
+    {
+     "situation": "Defence: cast on defenders near your tower when enemy has a big tank",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left"
+     },
+     "timing": "As the tank crosses your bridge",
+     "support": "Cannon/Knight",
+     "elixir_note": "Rarely better than a normal defence"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Kill the rage-buffed troops while they are in the circle: Fireball / Poison / Log",
+     "placement": "centroid",
+     "why": "Rage only lasts 6 s",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Stall with cheap cards for 6 s",
+     "placement": "front",
+     "why": "rage runs out",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "time (it wears off)",
+    "swarm clear spells"
+   ],
+   "soft_counters": [
+    "tanky defenders"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Balloon",
+    "Lava Hound",
+    "Giant+Skeletons",
+    "Barbarians",
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "no effect on its own",
+    "costs tempo if the push fails",
+    "circle small"
+   ],
+   "bait_notes": "Rage players save it for the big push; respond when they cast it.",
+   "bot_arena_note": "Epic, arena 14 in 2023 numbering; unlikely.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_RAWBUFF",
+    "S_SC_JUN26",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Tornado": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": "15",
+   "type": "spell",
+   "radius_tiles": 5.5,
+   "radius_note": "5.5, duration 1.05 s (raw spell)",
+   "dmg_l11": null,
+   "dmg_note": "Pulls all troops toward the centre; dps 106 at base L6 -> about 169 per second at L11 (DERIVED) so about 177 total; CT -83 percent in buff data",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": "not published in the 2026 notes (Tornado not in Jun 2026 tower-nerf list)",
+    "pct_of_unit_dmg": "17 (buff data -83)",
+    "history": "unchanged in 2026 notes",
+    "source": [
+     "S_RAWBUFF"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 1.05,
+   "targets": "air and ground, pulls",
+   "range_tiles": "whole arena",
+   "role": [
+    "clump creator",
+    "resets Inferno and king activation",
+    "moves tanks"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Pull a defender off a Hog/Giant so it hits the tower; or pull the enemy's Executioner/Wizard together for Poison/Fireball",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast on the defender cluster just before your tank is attacked; for Inferno reset, cast before it reaches full ramp",
+     "support": "Fireball/Poison/Hog",
+     "elixir_note": "3 for a swing is usually +1"
+    },
+    {
+     "situation": "Defence: pull enemy units into range of Inferno Tower/Cannon",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "As they enter your tower range",
+     "support": "Tower/building",
+     "elixir_note": "Even"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spread units, do not stack 2+ expensive ranged",
+     "placement": "any",
+     "why": "Tornado makes clumps for Fireball/Poison",
+     "trade_elixir": "-"
+    },
+    {
+     "counter_card": "Keep your own tank/king-tower activation in mind: Tornado can drag units onto the king tower and wake it",
+     "placement": "n/a",
+     "why": "a pulled unit near the king activates it (K)",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "spacing"
+   ],
+   "soft_counters": [
+    "flying tanks"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Executioner",
+    "Fireball",
+    "Poison",
+    "Hog Rider",
+    "Miner",
+    "Inferno"
+   ],
+   "weaknesses": [
+    "low damage",
+    "short"
+   ],
+   "bait_notes": "Use Tornado on your own tank to pull it out of Inferno range.",
+   "bot_arena_note": "Epic.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_RAWBUFF",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Earthquake": {
+   "cost": 3,
+   "rarity": "rare",
+   "arena_unlock": "12",
+   "type": "spell",
+   "radius_tiles": 3.5,
+   "radius_note": "3.5; ground only; 3 s",
+   "dmg_l11": null,
+   "dmg_note": "Pulsing damage: dps 39 at base L3 -> about 83 per second at L11 (DERIVED) x 3 s = about 248 total; building damage +350 percent (about 1100 to buildings), slows -50 percent. CT 159 -> 147 (1 Jun 2026)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 147,
+    "pct_of_unit_dmg": "about 59",
+    "history": "159 -> 147 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_RAWBUFF"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 3.0,
+   "targets": "ground only, buildings take 4.5x",
+   "range_tiles": "whole arena",
+   "role": [
+    "building killer",
+    "slow",
+    "tower chip"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Kill or severely damage Cannon/Tesla/Inferno/X-Bow/Furnace/Goblin Hut near the tower",
+     "placement": {
+      "col": 3,
+      "row": 8,
+      "from_river": -8,
+      "lane": "left"
+     },
+     "timing": "Hit the building so your Hog/Giant survives",
+     "support": "Giant/Hog",
+     "elixir_note": "3 vs 3-4 even"
+    },
+    {
+     "situation": "Hit the tower and a defending group together for 147 CT plus slow",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "With your push",
+     "support": "Hog + Skeletons",
+     "elixir_note": "Good chip"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Place buildings together with a troop; or use air units which Earthquake cannot hit",
+     "placement": "any",
+     "why": "Earthquake is ground only",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "flying units (Balloon, Minions)"
+   ],
+   "soft_counters": [
+    "spread buildings"
+   ],
+   "what_it_counters": [
+    "Cannon",
+    "Tesla (hides then pops)",
+    "Inferno Tower",
+    "X-Bow",
+    "Mortar",
+    "Goblin Cage",
+    "Furnace",
+    "Tombstone"
+   ],
+   "synergies": [
+    "Giant/Golem",
+    "Royal Giant",
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "ground only",
+    "low unit damage"
+   ],
+   "bait_notes": "Players use Earthquake on a Cannon/Tombstone; place one cheap building first.",
+   "bot_arena_note": "Rare; L3 min.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_RAWBUFF",
+    "S_SC_JUN26",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Graveyard": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": "12",
+   "type": "spell",
+   "radius_tiles": 4.0,
+   "radius_note": "4.0; lasts 9.5 s; first skeleton after 2.2 s then every 0.4 s (raw spawn_time 400, initial delay 2.2)",
+   "dmg_l11": null,
+   "dmg_note": "Spawns Skeletons over time: 12 since 1 Jun 2026 (13 before; Jan 2026 notes mention 14, sources conflict) - official Supercell June note says 13 -> 12. Skeleton dmg/HP per card level.",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": "n/a (skeletons attack)",
+    "pct_of_unit_dmg": "n/a",
+    "history": "skeleton count 13 -> 12 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 9.5,
+   "targets": "spawns ground Skeletons (they target towers/troops)",
+   "range_tiles": "anywhere on the map",
+   "role": [
+    "win condition",
+    "tower killer with tank support",
+    "split push"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Place on a tower with a tank (Knight/Valkyrie/Bandit/Giant) in front to protect the skeletons",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left or right"
+     },
+     "timing": "Cast when their defenders are busy or elixir is low; tank placed first",
+     "support": "Poison/Tornado/Freeze or Miner",
+     "elixir_note": "5 for a tower is great only if defenders are removed"
+    },
+    {
+     "situation": "Cast behind the king tower to threaten the king with 9.5 s",
+     "placement": {
+      "col": 8.5,
+      "row": 3,
+      "from_river": -13,
+      "lane": "centre"
+     },
+     "timing": "When they have no splash/Arrows",
+     "support": "Tornado/Valkyrie",
+     "elixir_note": "-"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows / Zap / Log / Valkyrie / Wizard / Bomb Tower / Poison",
+     "placement": "next to the target tower",
+     "why": "Skeletons die to any splash; Poison on the spawn area hits all",
+     "trade_elixir": "+2 to +3"
+    },
+    {
+     "counter_card": "Spells at the right time: Arrows after the first 6 skeletons spawn",
+     "placement": "centroid",
+     "why": "Spawn takes 2.2-9.5 s",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Log/Arrows/Poison/Valkyrie/Bomb Tower/Wizard"
+   ],
+   "soft_counters": [
+    "Fireball, Zap"
+   ],
+   "what_it_counters": [
+    "Giant/Golem (skeletons chew)",
+    "Inferno Tower (many targets)",
+    "P.E.K.K.A (not good)"
+   ],
+   "synergies": [
+    "Tornado",
+    "Freeze",
+    "Poison",
+    "Bowler",
+    "Knight",
+    "Baby Dragon/Valkyrie",
+    "Miner"
+   ],
+   "weaknesses": [
+    "5 elixir",
+    "splash kills it"
+   ],
+   "bait_notes": "Graveyard players bait Arrows/Log first; keep one splash after they play it.",
+   "bot_arena_note": "Legendary, L9 min.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Barbarian Barrel": {
+   "cost": 2,
+   "rarity": "epic",
+   "arena_unlock": "9",
+   "type": "spell",
+   "radius_tiles": 1.3,
+   "radius_note": "1.3 (rolling barrel, cards_all raw); ground only; rolls then a Barbarian spawns",
+   "dmg_l11": 215,
+   "dmg_note": "215 at L11 since 6 Oct 2026 (232 before; 240->230 Dec 2025; BarbLogProjectileRolling base 151 at L6 = about 241 L11 derived); Barbarian deploy 1 s since Dec 2025",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": "not stated in notes",
+    "pct_of_unit_dmg": "n/a",
+    "history": "damage 240 -> 230 -> 232 -> 215",
+    "source": [
+     "S_ELIXD_UPD",
+     "S_SEEMETA"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "ground only, knockback, then a Barbarian appears",
+   "range_tiles": "rolls about 5-6 tiles (K)",
+   "role": [
+    "cheap swarm kill",
+    "chip",
+    "knockback",
+    "cycle"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Kill Goblins/Spear Goblins/Skeleton Army fragments on your tower",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Roll through the group; the Barbarian then tanks for a moment",
+     "support": "Arrows for air",
+     "elixir_note": "2 for 2-3 is +1"
+    },
+    {
+     "situation": "Offensive: Barbarian lands at the tower as a mini-push",
+     "placement": {
+      "col": 3,
+      "row": 8,
+      "from_river": -8,
+      "lane": "left"
+     },
+     "timing": "When their defence is empty",
+     "support": "Hog/Miner",
+     "elixir_note": "Cheap cycle"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Use air units",
+     "placement": "any",
+     "why": "Cannot hit air",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": "any",
+     "why": "kills the Barbarian",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "air units"
+   ],
+   "soft_counters": [
+    "bigger units"
+   ],
+   "what_it_counters": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Spear Goblins",
+    "Princess",
+    "Dart Goblin"
+   ],
+   "synergies": [
+    "Hog",
+    "Miner",
+    "Log (2 cheap spells)"
+   ],
+   "weaknesses": [
+    "ground only",
+    "small radius 1.3"
+   ],
+   "bait_notes": "Bait it with Skeleton Army.",
+   "bot_arena_note": "Epic.",
+   "source": [
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "S_RAWSPELL",
+    "K"
+   ],
+   "confidence": "medium-low",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: 215 at L11 x level multiplier (derived). Card cannot exist at levels 1-5 (first level 6); computed at first level instead.",
+    "levels_1_to_5": [
+     {
+      "level": 6,
+      "damage": 134,
+      "kills_every_unit_of": [
+       "Goblins",
+       "Skeletons",
+       "Skeleton Army",
+       "Spear Goblins",
+       "Goblin Gang",
+       "Bats"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 215,
+     "kills_every_unit_of": [
+      "Goblins",
+      "Skeletons",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Goblin Gang",
+      "Bats"
+     ]
+    }
+   }
+  },
+  "Goblin Curse": {
+   "cost": 2,
+   "rarity": "epic",
+   "arena_unlock": "not in 2023 dataset (released Jun-Jul 2024); arena unknown",
+   "type": "spell",
+   "radius_tiles": 3.0,
+   "radius_note": "3.0 since July 2024 (4.0 launch); lasts 6 s",
+   "dmg_l11": null,
+   "dmg_note": "Current (Aug 2026): damage amplification 0 percent (20 percent before Sep 2025), slowdown 15 percent, DPS 35 (was 30), CT DPS 10 (was 6); enemy troops that die inside become your Goblins. 2 elixir (Sportskeeda, RoyaleAPI at launch).",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": "10 per second x 6 s = about 60 (assumed L11)",
+    "pct_of_unit_dmg": "about 29",
+    "history": "CT DPS 6 -> 10 (Sep 2025)",
+    "source": [
+     "S_ELIXD_UPD",
+     "S_SRCH_CURSE"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 6.0,
+   "targets": "enemy troops (not buildings)",
+   "range_tiles": "whole arena",
+   "role": [
+    "swarm creator",
+    "defensive value",
+    "chip"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cast on a high-HP group you plan to kill (Knight, Valkyrie, Giant escorts) so the dead turn into Goblins",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast on defenders then support with troops or tower",
+     "support": "Tower/Fireball",
+     "elixir_note": "2 for 2-4 Goblins is positive"
+    },
+    {
+     "situation": "Offence: curse the defenders before a Hog/Giant hits",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "When the defence arrives",
+     "support": "Hog/Giant",
+     "elixir_note": "Cheap"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not engage while cursed; kill with spells (Zap/Arrows) the Goblins",
+     "placement": "any",
+     "why": "Goblins are weak",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows/Log on the resulting Goblins"
+   ],
+   "soft_counters": [
+    "tank units"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Goblin Barrel decks",
+    "Hog Rider",
+    "Goblin Giant"
+   ],
+   "weaknesses": [
+    "low dps",
+    "needs kills to give value"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Not expected at low levels.",
+   "source": [
+    "S_ELIXD_UPD",
+    "S_SRCH_CURSE",
+    "S_SC_AUG26",
+    "K"
+   ],
+   "confidence": "low-medium (several numbers from search summaries)",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Vines": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": "not in 2023 dataset (released 1 Sep 2025, Season 75)",
+   "type": "spell",
+   "radius_tiles": 2.5,
+   "radius_note": "2.5 (MobileMatters L15 listing; 2025 launch)",
+   "dmg_l11": 306,
+   "dmg_note": "Total about 306 over 2 s (Oct 2025 notes, DPS 134 after Sep 2025 nerf from 162; duration 2.5 -> 2 s); deploy delay 0.9 s since Mar 2026; roots the 3 highest-HP targets (troops or buildings) and grounds air troops; CT 76 -> 70 (1 Jun 2026)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 70,
+    "pct_of_unit_dmg": 22.9,
+    "history": "76 -> 70 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26",
+     "S_SC_VINES",
+     "S_ELIXD_UPD"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 2.0,
+   "targets": "3 highest-HP troops/buildings, air grounded",
+   "range_tiles": "whole arena",
+   "role": [
+    "anti-tank lockdown",
+    "counter to Firecracker/Balloon-style air",
+    "defense tool"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Root the tank and its two top supports while your tower/troops hit them",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Place right after the targets are inside the circle (0.9 s delay)",
+     "support": "Tower + cheap DPS",
+     "elixir_note": "3 for pulling 3 targets 8+ elixir is good"
+    },
+    {
+     "situation": "Offence: root the defending tower's defenders so Hog/Giant connects",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left"
+     },
+     "timing": "When the defender arrives",
+     "support": "Hog/Giant",
+     "elixir_note": "OK"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not send 3 buildings/troops into a cluster; keep one cheap high-HP decoy",
+     "placement": "n/a",
+     "why": "Vines picks highest HP",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "swarms",
+    "spacing"
+   ],
+   "soft_counters": [
+    "air units still need the root"
+   ],
+   "what_it_counters": [
+    "Firecracker",
+    "Balloon",
+    "Giant",
+    "Golem",
+    "Inferno Dragon"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Giant",
+    "Graveyard"
+   ],
+   "weaknesses": [
+    "short root 2 s",
+    "low CT"
+   ],
+   "bait_notes": "Players aim Vines at tanks; play cheap swarm to make them miss.",
+   "bot_arena_note": "Epic; recent card.",
+   "source": [
+    "S_SC_VINES",
+    "S_SC_DROOL",
+    "S_MM_VINES",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "medium-low (mixed levels in sources)",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Clone": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": "15",
+   "type": "spell",
+   "radius_tiles": 3.0,
+   "radius_note": "3.0, instant (raw)",
+   "dmg_l11": null,
+   "dmg_note": "No damage. Duplicates friendly troops (not buildings); clones have 1 hp (K, not verified here). Clones do not pay elixir.",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 0,
+    "pct_of_unit_dmg": 0,
+    "history": "-",
+    "source": [
+     "S_RAWSPELL"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "own troops",
+   "range_tiles": "whole arena",
+   "role": [
+    "push amplifier",
+    "counter-push tool"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Clone a Giant + Witch/Musketeer, or Skeletons / Ice Spirit group",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "own half"
+     },
+     "timing": "Cast on your own pushing group, on a lane",
+     "support": "Giant/Balloon",
+     "elixir_note": "3 for doubling a 5+ push"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Splash spell (Arrows/Log/Fireball) on the clones",
+     "placement": "dynamic",
+     "why": "clones die in one hit",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "splash"
+   ],
+   "soft_counters": [
+    "tower"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Giant Skeleton",
+    "Skeleton Army",
+    "Royal Hogs",
+    "Goblin Barrel"
+   ],
+   "weaknesses": [
+    "clones are fragile",
+    "needs tank in front"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Epic, arena 15 in 2023 numbering; not seen early.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "K"
+   ],
+   "confidence": "low-medium",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Giant Snowball": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": "8",
+   "type": "spell",
+   "radius_tiles": 2.5,
+   "radius_note": "2.5, knockback 1.8 (cards_all)",
+   "dmg_l11": 192,
+   "dmg_note": "192 at L11 (same as Zap); slow about -35 percent for 2.5 s (K, not in dataset); Evolution: roll range 4 tiles, slow 3 s (Aug/May 2026)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 45,
+    "pct_of_unit_dmg": 23.4,
+    "history": "54 -> 45 (1 Jun 2026)",
+    "source": [
+     "S_SC_JUN26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, slow, knockback",
+   "range_tiles": "whole arena",
+   "role": [
+    "cheap swarm kill",
+    "knockback/slow",
+    "cycle",
+    "tower chip"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Knock back a Hog/Battle Ram/Prince just before it attacks, kill Goblins/Spear Goblins/Bats",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast right as the target is about to hit",
+     "support": "Cannon/Tesla",
+     "elixir_note": "2 vs 2-4 is +1"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not rely on 1 low-HP unit; use units with >192 hp",
+     "placement": "n/a",
+     "why": "Snowball only kills small units",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "tanky units"
+   ],
+   "soft_counters": [
+    "air with 200+ hp"
+   ],
+   "what_it_counters": [
+    "Bats",
+    "Spear Goblins",
+    "Goblins (L1-5)",
+    "Skeletons",
+    "Fire Spirit",
+    "Ice Spirit"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Miner",
+    "Log"
+   ],
+   "weaknesses": [
+    "low damage"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Common, starts L1.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "S_SC_AUG26",
+    "S_SEEMETA",
+    "K"
+   ],
+   "confidence": "medium",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: cards_all.json table. ",
+    "levels_1_to_5": [
+     {
+      "level": 1,
+      "damage": 75,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 2,
+      "damage": 82,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 3,
+      "damage": 90,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 99,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 109,
+      "kills_every_unit_of": [
+       "Skeletons",
+       "Spear Goblins",
+       "Bats"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 192,
+     "kills_every_unit_of": [
+      "Skeletons",
+      "Skeleton Army",
+      "Spear Goblins",
+      "Bats"
+     ]
+    }
+   }
+  },
+  "Royal Delivery": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": "14",
+   "type": "spell",
+   "radius_tiles": 3.0,
+   "radius_note": "3.0; lands after 2 s then a Royal Recruit spawns; hits air and ground troops, ignores buildings/towers",
+   "dmg_l11": 384,
+   "dmg_note": "384 at L11 since 4 Aug 2026 (437 before); L1 171 in 2023 dataset -> about 150 if the same -12 percent applies (assumption)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 0,
+    "pct_of_unit_dmg": 0,
+    "history": "raw RoyalDeliveryArea ignore_buildings true",
+    "source": [
+     "S_RAWSPELL",
+     "S_SC_AUG26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": 2.0,
+   "targets": "air and ground troops only",
+   "range_tiles": "own half or anywhere? (K: only own half)",
+   "role": [
+    "defence spell",
+    "cheap area damage plus a recruit"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a swarm / ranged clump near your tower",
+     "placement": {
+      "col": 8.5,
+      "row": 22,
+      "from_river": 6,
+      "lane": "centre"
+     },
+     "timing": "Drop 2 s ahead of where the target will stand (delay)",
+     "support": "Tower",
+     "elixir_note": "3 for troops plus a recruit is good"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Do not stand still on the marker",
+     "placement": "n/a",
+     "why": "2 s delay can be dodged",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "moving units"
+   ],
+   "soft_counters": [
+    "tanks"
+   ],
+   "what_it_counters": [
+    "Minion Horde",
+    "Goblin Gang",
+    "Skeleton Army",
+    "Wizard (low level)"
+   ],
+   "synergies": [
+    "Giant defence"
+   ],
+   "weaknesses": [
+    "delay",
+    "no tower damage"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Common.",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SC_AUG26",
+    "K"
+   ],
+   "confidence": "low-medium",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: dataset table x384/437 (Aug 2026 nerf). ",
+    "levels_1_to_5": [
+     {
+      "level": 1,
+      "damage": 150,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 2,
+      "damage": 165,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 3,
+      "damage": 181,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 4,
+      "damage": 199,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     },
+     {
+      "level": 5,
+      "damage": 219,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Skeletons",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Firecracker",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 384,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Spear Goblins",
+      "Minion Horde",
+      "Princess",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Bats",
+      "Wall Breakers",
+      "Firecracker",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Void": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": "not in 2023 dataset (new card, arena unknown)",
+   "type": "spell",
+   "radius_tiles": null,
+   "radius_note": "radius and duration NOT verified (no source retrieved)",
+   "dmg_l11": 696,
+   "dmg_note": "Aug 2026 rework: 5 elixir (was 3); hits once per second; damage per hit 696 (1 target), 294 -> 307 (2-4 targets, buff 19 Oct 2026), 153 (5+ targets); CT 97 / 51 / 35 per hit. Meant to kill tanky ranged units (Bowler, Executioner, Hunter).",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": "97 (1 target) per hit",
+    "pct_of_unit_dmg": 13.9,
+    "history": "48 -> 97 (4 Aug 2026)",
+    "source": [
+     "S_SC_AUG26"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "air and ground, falls with number of targets",
+   "range_tiles": "whole arena",
+   "role": [
+    "answer to ranged tanks",
+    "single-target burst"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cast on a lone high-HP ranged unit (Executioner, Bowler, Hunter, Sparky)",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "either"
+     },
+     "timing": "Cast when the unit is alone, 696 per hit",
+     "support": "-",
+     "elixir_note": "5 vs 5-6 elixir is even"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spread out so a big group does not benefit; but damage per target falls with groups",
+     "placement": "n/a",
+     "why": "With 5+ targets only 153 each",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "groups (damage per target falls)"
+   ],
+   "soft_counters": [
+    "-"
+   ],
+   "what_it_counters": [
+    "Executioner",
+    "Bowler",
+    "Hunter",
+    "Sparky",
+    "Dart Goblin"
+   ],
+   "synergies": [
+    "-"
+   ],
+   "weaknesses": [
+    "5 elixir",
+    "damage depends on number of targets"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Very new, not expected.",
+   "source": [
+    "S_SC_AUG26",
+    "S_SC_AUG26W",
+    "S_SEEMETA"
+   ],
+   "confidence": "low-medium (radius unverified)",
+   "one_shots_by_level": {
+    "assumptions": "Spell level = enemy unit level (equal-level matchup, low-arena assumption). Unit hp from cards_all.json (2023, shields and death-spawn excluded; shielded cards Guards/Dark Prince/Royal Recruits and champions/special cards left out). Cards whose first level is above L (e.g. epics at level 3) are omitted because they cannot exist at that level. 'kills_every_unit_of' = card whose largest unit hp <= damage, so a group dies only if every unit is inside the radius. Damage scaling: 696 at L11 x level multiplier (derived; single target). Card cannot exist at levels 1-5 (first level 6); computed at first level instead.",
+    "levels_1_to_5": [
+     {
+      "level": 6,
+      "damage": 435,
+      "kills_every_unit_of": [
+       "Archers",
+       "Goblins",
+       "Minions",
+       "Barbarians",
+       "Skeletons",
+       "Skeleton Army",
+       "Bomber",
+       "Spear Goblins",
+       "Minion Horde",
+       "Ice Spirit",
+       "Fire Spirit",
+       "Dart Goblin",
+       "Goblin Gang",
+       "Bats",
+       "Zappies",
+       "Skeleton Barrel",
+       "Flying Machine",
+       "Wall Breakers",
+       "Firecracker",
+       "Skeleton Dragons",
+       "Electro Spirit"
+      ]
+     }
+    ],
+    "level_11_vs_level_11": {
+     "level": 11,
+     "damage": 696,
+     "kills_every_unit_of": [
+      "Archers",
+      "Goblins",
+      "Minions",
+      "Barbarians",
+      "Skeletons",
+      "Skeleton Army",
+      "Bomber",
+      "Spear Goblins",
+      "Minion Horde",
+      "Ice Wizard",
+      "Princess",
+      "Ice Spirit",
+      "Fire Spirit",
+      "Dart Goblin",
+      "Goblin Gang",
+      "Bats",
+      "Zappies",
+      "Skeleton Barrel",
+      "Flying Machine",
+      "Wall Breakers",
+      "Magic Archer",
+      "Firecracker",
+      "Skeleton Dragons",
+      "Electro Spirit"
+     ]
+    }
+   }
+  },
+  "Mirror": {
+   "cost": 1,
+   "rarity": "epic",
+   "arena_unlock": "15",
+   "type": "spell",
+   "radius_tiles": null,
+   "radius_note": "no area",
+   "dmg_l11": null,
+   "dmg_note": "Replays the last card you played at +1 elixir (displayed cost 1 is the base; real cost = last card cost + 1) (K). An Evolution of Mirror is reported for Season 89 (search summary, unverified).",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 0,
+    "pct_of_unit_dmg": 0,
+    "history": "-",
+    "source": [
+     "S_DATASET",
+     "S_SRCH_EVO"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "copies your last card",
+   "range_tiles": "n/a",
+   "role": [
+    "double a push",
+    "double a defence"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Mirror a Giant or P.E.K.K.A. after the first copy survives the first defence",
+     "placement": {
+      "col": "dynamic",
+      "row": "dynamic",
+      "from_river": "dynamic",
+      "lane": "own half"
+     },
+     "timing": "Right after the first card deploys and the opponent has committed",
+     "support": "tank",
+     "elixir_note": "Total cost = card + (card + 1)"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Counter the mirrored card the same way",
+     "placement": "any",
+     "why": "same card",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "-"
+   ],
+   "soft_counters": [
+    "-"
+   ],
+   "what_it_counters": [
+    "-"
+   ],
+   "synergies": [
+    "Giant",
+    "Golem",
+    "Balloon"
+   ],
+   "weaknesses": [
+    "costs 1 more",
+    "needs a card to copy"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Epic; arena 15 (2023).",
+   "source": [
+    "S_DATASET",
+    "S_SRCH_EVO",
+    "K"
+   ],
+   "confidence": "low",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Goblin Barrel": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": "6",
+   "type": "spell",
+   "radius_tiles": 1.5,
+   "radius_note": "landing radius 1.5 (raw GoblinBarrelSpell); drops 3 Goblins anywhere on the map; first hit 0.4 -> 0.3 s (6 Oct 2026)",
+   "dmg_l11": null,
+   "dmg_note": "No area damage; spawns 3 Goblins (3 Goblins at card level)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": 0,
+    "pct_of_unit_dmg": 0,
+    "history": "-",
+    "source": [
+     "S_RAWSPELL"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "spawns ground Goblins",
+   "range_tiles": "anywhere (can land right on the tower)",
+   "role": [
+    "win condition",
+    "bait",
+    "cycle"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Throw it on the tower when the opponent lacks Log/Arrows/Zap/Barbarian Barrel in cycle",
+     "placement": {
+      "col": 3,
+      "row": 6,
+      "from_river": -10,
+      "lane": "left or right"
+     },
+     "timing": "When their small spells are in the cycle (just used)",
+     "support": "Zap/Log in your hand to protect",
+     "elixir_note": "3 for ~6-9 hp worth; +2 if they spend 2+"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Log/Arrows/Zap/Snowball/Barbarian Barrel or Valkyrie",
+     "placement": "next to the tower",
+     "why": "Goblins die to any splash",
+     "trade_elixir": "+1 to +2"
+    }
+   ],
+   "hard_counters": [
+    "Log, Arrows, Barbarian Barrel, Valkyrie"
+   ],
+   "soft_counters": [
+    "Fireball"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Goblin Gang",
+    "Princess",
+    "Giant Snowball (Evo)",
+    "Goblin Curse"
+   ],
+   "weaknesses": [
+    "dies to 1 splash"
+   ],
+   "bait_notes": "Bait their small spells then play Barrel.",
+   "bot_arena_note": "Epic arena 6 (2023).",
+   "source": [
+    "S_DATASET",
+    "S_RAWSPELL",
+    "S_SEEMETA",
+    "K"
+   ],
+   "confidence": "medium-low",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Party Rocket": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": "15 (2023 numbering; event card)",
+   "type": "spell",
+   "radius_tiles": null,
+   "radius_note": "no stats in dataset",
+   "dmg_l11": null,
+   "dmg_note": "A party/event card; no stats and not verified in the live game (the dataset lists it with missing stats)",
+   "tower_damage_pct": {
+    "crown_tower_dmg_l11": null,
+    "pct_of_unit_dmg": null,
+    "history": "-",
+    "source": [
+     "S_DATASET"
+    ]
+   },
+   "hp_l11": null,
+   "lifetime_s": null,
+   "targets": "unknown",
+   "range_tiles": null,
+   "role": [
+    "event card"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Not covered: no source",
+     "placement": {
+      "col": "n/a",
+      "row": "n/a",
+      "from_river": "n/a",
+      "lane": "n/a"
+     },
+     "timing": "n/a",
+     "support": "n/a",
+     "elixir_note": "n/a"
+    }
+   ],
+   "how_to_defend_it": [],
+   "hard_counters": [],
+   "soft_counters": [],
+   "what_it_counters": [],
+   "synergies": [],
+   "weaknesses": [],
+   "bait_notes": "-",
+   "bot_arena_note": "Not expected in ladder.",
+   "source": [
+    "S_DATASET"
+   ],
+   "confidence": "very low (stub)",
+   "one_shots_by_level": {
+    "assumptions": "Not an instant-damage spell (damage over time, buff, or summon) or no verified damage number; no one-shot table computed.",
+    "levels_1_to_5": [],
+    "level_11_vs_level_11": null
+   }
+  },
+  "Cannon": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": "3 (2023 numbering)",
+   "type": "building",
+   "dmg_l11": 202,
+   "dmg_note": "Apr 2026: 212 -> 202 per hit at L11 (cards_all L11 = 212); hit speed 0.9 s; range 5.5; ground only",
+   "lifetime_s": 30.0,
+   "hp_l11": 824,
+   "targets": "ground only",
+   "range_tiles": 5.5,
+   "role": [
+    "defensive building",
+    "tank/Hog/Ram puller",
+    "cheap DPS"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Enemy Hog Rider / Battle Ram / Ram Rider crossing the bridge",
+     "placement": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror col 10 on the right)"
+     },
+     "timing": "Place when the Hog reaches the river so the Hog is already in range and still targets the Cannon",
+     "support": "Skeleton/Ice Spirit/Zap for Hog edge cases",
+     "elixir_note": "3 vs Hog (4) = +1; 3 vs Giant (5) = +2"
+    },
+    {
+     "situation": "Hog edge: Cannon one tile to the inside to catch the Hog before the tower",
+     "placement": {
+      "col": 6,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror col 11)"
+     },
+     "timing": "As above",
+     "support": "-",
+     "elixir_note": "Same"
+    },
+    {
+     "situation": "Vs Giant / Golem / Royal Giant push",
+     "placement": {
+      "col": 8.5,
+      "row": 20,
+      "from_river": 4,
+      "lane": "centre (cols 8/9)"
+     },
+     "timing": "Place to pull the tank out of the tower line",
+     "support": "Tower + troops",
+     "elixir_note": "+2"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Minions / Baby Dragon / any air",
+     "placement": "any",
+     "why": "Cannon cannot hit air",
+     "trade_elixir": "+1 to +2"
+    },
+    {
+     "counter_card": "Musketeer, Wizard, Archers, Mortar, Fireball",
+     "placement": "outside range 5.5",
+     "why": "Range 5.5 is outranged by Musketeer 6 and every siege/ranged card; a spell hits the 824 hp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Spell + tank to take the Cannon down in 30 s",
+     "placement": "any",
+     "why": "expires after 30 s",
+     "trade_elixir": "-"
+    }
+   ],
+   "hard_counters": [
+    "air units",
+    "ranged units with range > 5.5",
+    "Fireball plus a tank"
+   ],
+   "soft_counters": [
+    "Lightning, Earthquake (x4.5 to buildings)"
+   ],
+   "what_it_counters": [
+    "Hog Rider",
+    "Battle Ram",
+    "Ram Rider",
+    "Giant",
+    "Golem",
+    "Royal Giant (not vs range 5)",
+    "Prince/Bandit pulls",
+    "Barbarians",
+    "Knight",
+    "Valkyrie"
+   ],
+   "synergies": [
+    "Skeletons / Ice Spirit",
+    "Knight",
+    "Wizard behind",
+    "Musketeer behind",
+    "Evo Cannon (Barrage dmg 261 since Oct 2026)"
+   ],
+   "weaknesses": [
+    "no air",
+    "short life 30 s",
+    "dies to a spell + tank"
+   ],
+   "bait_notes": "Place early: a Cannon draws their Fireball/Rocket; follow with the Wizard.",
+   "bot_arena_note": "Common; start L1; starter-arena opponents may play it as a Hog/Giant counter. The account does not own it (own cards 11).",
+   "source": [
+    "S_DATASET",
+    "S_ELIXD_UPD",
+    "PLC",
+    "V_Hypo22",
+    "V_BD100",
+    "TC_BEAT"
+   ],
+   "confidence": "medium-high",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Goblin Hut": {
+   "cost": 5,
+   "rarity": "rare",
+   "arena_unlock": "1",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Spawner. Dataset (2023): 3 Spear Goblins per 10 s burst and 1 on death; current: spawn speed 2.2 s (Apr 2026, one at a time), so the 2023 pattern is STALE. Spear Goblin: 32 dmg per hit L1, range 5.5, 2 spawn per death? unverified.",
+   "lifetime_s": 29.0,
+   "hp_l11": 1180,
+   "hp_note": "1180 after Oct 2025 (1228 before), versus cards_all L11 848: dataset is stale or the notes use another level. Use 1180 as best current guess.",
+   "targets": "spawns ground+air Spear Goblins",
+   "range_tiles": null,
+   "role": [
+    "spawner",
+    "pressure/siege",
+    "tank distraction (4 s)"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Counter-push or siege at the bridge to trade for the enemy tower",
+     "placement": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "lane": "own lane"
+     },
+     "timing": "With your push",
+     "support": "Knight/Giant",
+     "elixir_note": "5 for continuous 1 Spear Goblin per 2.2 s over 29 s"
+    },
+    {
+     "situation": "Defend with the 4-3 pull and DPS while spawning",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "When a tank arrives",
+     "support": "-",
+     "elixir_note": "Even"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball/Log/Arrows on the Spear Goblins",
+     "placement": "any",
+     "why": "Spear Goblins are 32 hp each (L1)",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Fire at the Hut with a tank",
+     "placement": "any",
+     "why": "Hut has about 1180 hp",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Earthquake",
+    "Rocket",
+    "Fireball + tank"
+   ],
+   "soft_counters": [
+    "Arrows (kills the goblins)"
+   ],
+   "what_it_counters": [
+    "not a defensive counter"
+   ],
+   "synergies": [
+    "Rage",
+    "Giant"
+   ],
+   "weaknesses": [
+    "slow ROI",
+    "Spear Goblins squishy"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Arena 1 card; likely at low levels.",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "low-medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Mortar": {
+   "cost": 4,
+   "rarity": "common",
+   "arena_unlock": "5",
+   "type": "building",
+   "dmg_l11": 266,
+   "dmg_note": "266 at L11 (cards_all), splash 2.0, hit speed 4.7 s since 4 Aug 2026 (5.0 before), min range 3.5 (K)",
+   "lifetime_s": 30.0,
+   "hp_l11": 1369,
+   "targets": "ground only, range 11.5, splash 2.0",
+   "range_tiles": 11.5,
+   "role": [
+    "siege",
+    "tower pressure from your side",
+    "defence vs slow tanks"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Siege: place so the tower is in range (needs about 3-4 rows from the river on your side)",
+     "placement": {
+      "col": 8.5,
+      "row": 18,
+      "from_river": 2,
+      "lane": "centre-left"
+     },
+     "timing": "When the opponent is out of elixir or has no air/spell",
+     "support": "Tank/Skeletons to distract",
+     "elixir_note": "4 vs counters 3-4 even"
+    },
+    {
+     "situation": "Defence vs Golem/Giant: place and shoot",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "As the tank crosses",
+     "support": "Tower",
+     "elixir_note": "Even"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spell (Rocket/Fireball + tank), Miner/Hog/Balloon to ignore it, or Earthquake",
+     "placement": "any",
+     "why": "Mortar cannot hit air and is slow",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fast cheap units in its blind range",
+     "placement": "close",
+     "why": "min range 3.5",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Balloon / air",
+    "Hog Rider cycle",
+    "Earthquake",
+    "Rocket"
+   ],
+   "soft_counters": [
+    "Giant, Golem at high level"
+   ],
+   "what_it_counters": [
+    "Giant",
+    "Golem",
+    "Royal Giant",
+    "Barbarian Hut"
+   ],
+   "synergies": [
+    "Knight",
+    "Tesla"
+   ],
+   "weaknesses": [
+    "very slow",
+    "min range",
+    "ground only"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Common.",
+   "source": [
+    "S_DATASET",
+    "S_SC_AUG26",
+    "S_SC_JUN26",
+    "K"
+   ],
+   "confidence": "medium",
+   "pull_placements": null
+  },
+  "Inferno Tower": {
+   "cost": 5,
+   "rarity": "rare",
+   "arena_unlock": "4",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Ramping beam; cards_all L11 = 42 per 0.4 s at stage 1 (about 105 dps), grows over 4 s to full; range 6; hits air and ground; 1749 hp at L11 (TrophyCoach 1748)",
+   "lifetime_s": 30.0,
+   "hp_l11": 1749,
+   "targets": "air and ground, single target ramp",
+   "range_tiles": 6.0,
+   "role": [
+    "tank killer",
+    "air killer",
+    "lock defence"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend vs Giant/Golem/Lava Hound/P.E.K.K.A/Balloon",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre (4-3 or centre)"
+     },
+     "timing": "Place before the tank crosses the bridge so it locks for 4 s",
+     "support": "Cheap tank for distraction",
+     "elixir_note": "5 vs 5-8 elixir is +1 to +3"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Zap/Tornado/Freeze to reset ramp (before 4 s); Skeleton run next to it",
+     "placement": "any",
+     "why": "Reset restarts the ramp",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Swarm (Skeleton Army, Goblins)",
+     "placement": "any",
+     "why": "Inferno has one target",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "swarms",
+    "Zap/Tornado reset",
+    "Earthquake"
+   ],
+   "soft_counters": [
+    "Lightning (1056 vs 1749)"
+   ],
+   "what_it_counters": [
+    "Giant",
+    "Golem",
+    "Lava Hound",
+    "P.E.K.K.A",
+    "Balloon",
+    "Mega Knight",
+    "Royal Giant"
+   ],
+   "synergies": [
+    "Fireball support",
+    "Skeleton Barrel"
+   ],
+   "weaknesses": [
+    "swarms",
+    "resets"
+   ],
+   "bait_notes": "Play small swarm; it wastes lock.",
+   "bot_arena_note": "Rare arena 4.",
+   "source": [
+    "S_DATASET",
+    "TC_BEAT",
+    "K"
+   ],
+   "confidence": "medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Bomb Tower": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": "4",
+   "type": "building",
+   "dmg_l11": 222,
+   "dmg_note": "222 splash radius 1.5 per bomb, hit speed 1.6 s, range 6, ground only; death bomb (cards_all)",
+   "lifetime_s": 30.0,
+   "hp_l11": 1356,
+   "targets": "ground only, splash",
+   "range_tiles": 6.0,
+   "role": [
+    "anti-swarm building",
+    "ground defence"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend vs Skeleton Army, Goblin Gang, Barbarians, Hog escorts",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "Place before the swarm crosses; death bomb at end",
+     "support": "Knight/tower",
+     "elixir_note": "4 vs 3-5 swarm +0 to +2"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Air units, Fireball + tank",
+     "placement": "any",
+     "why": "No air hit",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "air",
+    "Rocket"
+   ],
+   "soft_counters": [
+    "Balloon"
+   ],
+   "what_it_counters": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Barbarians",
+    "Hog (partial)",
+    "Valkyrie"
+   ],
+   "synergies": [
+    "Knight",
+    "Giant"
+   ],
+   "weaknesses": [
+    "no air",
+    "slow"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Rare arena 4.",
+   "source": [
+    "S_DATASET",
+    "K"
+   ],
+   "confidence": "medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Barbarian Hut": {
+   "cost": 6,
+   "rarity": "rare",
+   "arena_unlock": "9",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Spawner. 2023 data: 3 Barbarians per 14 s burst, plus 1 on death (stale). hp 1166",
+   "lifetime_s": 30.0,
+   "hp_l11": 1166,
+   "targets": "spawns ground Barbarians",
+   "range_tiles": null,
+   "role": [
+    "spawner",
+    "pressure"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Siege or defence for beatdown",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "With a tank",
+     "support": "Skeletons",
+     "elixir_note": "6 for multiple Barbarians"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball/Arrows/Log on Barbarians",
+     "placement": "any",
+     "why": "Barbarians at low HP",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Earthquake",
+    "Rocket"
+   ],
+   "soft_counters": [
+    "Poison"
+   ],
+   "what_it_counters": [
+    "not a defensive counter"
+   ],
+   "synergies": [
+    "Rage"
+   ],
+   "weaknesses": [
+    "6 elixir slow ROI"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Arena 9 (2023).",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "K"
+   ],
+   "confidence": "low",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Tesla": {
+   "cost": 4,
+   "rarity": "common",
+   "arena_unlock": "10",
+   "type": "building",
+   "dmg_l11": 230,
+   "dmg_note": "230 per 1.1 s, range 5.5, hits air and ground; hides underground until enemies are in range (K); 1182 hp since 1 Jun 2026 (1152 before, matches cards_all); lifetime 25 s since 1 Jun 2026 (30 s before); Evo pulse dmg 148 (May 2026)",
+   "lifetime_s": 25.0,
+   "hp_l11": 1182,
+   "targets": "air and ground",
+   "range_tiles": 5.5,
+   "role": [
+    "all-round defence",
+    "air defence",
+    "ambusher"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend vs Balloon/Minions/Hog; place near the king tower line",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "Before the threat arrives (it pops when something enters range)",
+     "support": "Knight",
+     "elixir_note": "4 vs 4-5 even to +1"
+    },
+    {
+     "situation": "Tesla pull for Hog: in line",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror col 14)"
+     },
+     "timing": "At the river",
+     "support": "-",
+     "elixir_note": "-"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Out-range it with Mortar/X-Bow/Musketeer/Archers; Earthquake/Rocket; Zap resets",
+     "placement": "any",
+     "why": "Range 5.5 and 25 s lifetime",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Earthquake",
+    "Rocket",
+    "Mortar siege"
+   ],
+   "soft_counters": [
+    "swarms"
+   ],
+   "what_it_counters": [
+    "Balloon",
+    "Minions",
+    "Baby Dragon",
+    "Hog Rider",
+    "Ram Rider",
+    "Giant"
+   ],
+   "synergies": [
+    "Knight",
+    "Mortar",
+    "Fireball"
+   ],
+   "weaknesses": [
+    "short life 25 s",
+    "range 5.5"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Common arena 10.",
+   "source": [
+    "S_DATASET",
+    "S_SC_JUN26",
+    "S_SEEMETA",
+    "K"
+   ],
+   "confidence": "medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Elixir Collector": {
+   "cost": 6,
+   "rarity": "rare",
+   "arena_unlock": "15",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "No attack. Since 6 Oct 2026: lifetime 110 s and 1 Elixir every 15 s (before 93 s and 13 s); about 7 elixir over its life, plus 1 on death (K)",
+   "lifetime_s": 110.0,
+   "hp_l11": null,
+   "hp_note": "hp not in cards_all (listed as missing)",
+   "targets": "none",
+   "range_tiles": null,
+   "role": [
+    "economy",
+    "bait"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Play when ahead on elixir and the opponent has no immediate threat",
+     "placement": {
+      "col": 8.5,
+      "row": 28,
+      "from_river": 12,
+      "lane": "behind towers"
+     },
+     "timing": "First 10 s of double elixir or when opponent is out",
+     "support": "-",
+     "elixir_note": "6 for 7 elixir over 110 s: positive only if it survives 90+ s"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Pressure while they spend 6 and are behind",
+     "placement": "other lane",
+     "why": "They spent 6 elixir with no tempo",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Rocket (one-shot at low levels)",
+    "Tempo"
+   ],
+   "soft_counters": [
+    "-"
+   ],
+   "what_it_counters": [
+    "-"
+   ],
+   "synergies": [
+    "Golem/Giant"
+   ],
+   "weaknesses": [
+    "6 elixir"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Arena 15 (2023).",
+   "source": [
+    "S_DATASET",
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "low-medium",
+   "pull_placements": null
+  },
+  "X-Bow": {
+   "cost": 6,
+   "rarity": "epic",
+   "arena_unlock": "10",
+   "type": "building",
+   "dmg_l11": 61,
+   "dmg_note": "Oct 2026: 61 per hit (58 Aug 2026; cards_all 41), hit speed 0.4 s since 4 Aug 2026 (0.3 before), range 11.5, deploy 3.5 s, ground only; 1600 hp at L11",
+   "lifetime_s": 30.0,
+   "hp_l11": 1600,
+   "targets": "ground troops, buildings, towers",
+   "range_tiles": 11.5,
+   "role": [
+    "siege",
+    "tower killer",
+    "cycle building"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Siege the princess tower from your bridge-bank side (range 11.5 reaches the tower from row ~19-20)",
+     "placement": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "lane": "left or right (opposite to their strong lane)"
+     },
+     "timing": "When the opponent is low on elixir or has just spent; cheap defenders ready",
+     "support": "Tesla/Archers/Knight/Skeletons",
+     "elixir_note": "6 elixir; wins if it deals 2 shots of tower damage before dying"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Rocket/Lightning/Earthquake; or a fast cheap troop (Hog/Miner) forcing the X-Bow to retarget",
+     "placement": "any",
+     "why": "X-Bow locks first target; deploy 3.5 s is vulnerable",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A/Hog Rider to attack its buildings",
+     "placement": "front",
+     "why": "ground units must reach it in 3.5 s",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Rocket",
+    "Earthquake",
+    "Lightning (partial)"
+   ],
+   "soft_counters": [
+    "Hog Rider"
+   ],
+   "what_it_counters": [
+    "Giant (slow kill)",
+    "Golem",
+    "Royal Giant"
+   ],
+   "synergies": [
+    "Tesla",
+    "Archers",
+    "Skeletons",
+    "Ice Spirit"
+   ],
+   "weaknesses": [
+    "3.5 s deploy",
+    "ground only",
+    "squishy early"
+   ],
+   "bait_notes": "Bait Rocket with another card.",
+   "bot_arena_note": "Epic arena 10; X-Bow decks are rare at low levels.",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "S_SC_AUG26",
+    "S_SEEMETA",
+    "K"
+   ],
+   "confidence": "medium",
+   "pull_placements": null
+  },
+  "Tombstone": {
+   "cost": 3,
+   "rarity": "rare",
+   "arena_unlock": "2",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Spawner: 2023 data 2 Skeletons per 3.5 s plus 4 on death (stale), hp 530 L11; Hero Tombstone (Jun 2026): Regal Revival ability raises Tomb Queen (building-targeting attacker), cost 5 elixir (Jul 2026), hp 4224, damage 422, sight range 7 (Aug 2026)",
+   "lifetime_s": 30.0,
+   "hp_l11": 530,
+   "targets": "spawns Skeletons",
+   "range_tiles": null,
+   "role": [
+    "cheap defender",
+    "pull building",
+    "bait"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence for the other lane while your push is running",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "When they attack the opposite lane",
+     "support": "Cheap card",
+     "elixir_note": "3 vs tank 4-5 is +1 to +2"
+    },
+    {
+     "situation": "Hog pull: in line",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror 14)"
+     },
+     "timing": "At the river",
+     "support": "-",
+     "elixir_note": "+1"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows/Log on the skeleton pack; Fireball on the Tombstone; Earthquake",
+     "placement": "any",
+     "why": "Skeletons squishy",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Earthquake",
+    "Arrows"
+   ],
+   "soft_counters": [
+    "-"
+   ],
+   "what_it_counters": [
+    "Hog",
+    "Giant",
+    "Ram"
+   ],
+   "synergies": [
+    "Knight",
+    "Cannon"
+   ],
+   "weaknesses": [
+    "low hp",
+    "skeletons die to splash"
+   ],
+   "bait_notes": "Tombstone baits Rocket/Earthquake.",
+   "bot_arena_note": "Arena 2; likely seen at low level.",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "S_SC_JUNUPD",
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "TC_BEAT"
+   ],
+   "confidence": "medium-low",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Furnace": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": "10",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Spawns Fire Spirits (area suicide), 2023 data one pair per 6 s, lifetime 28 s; now range 5.5 (1 Jun 2026, 6 before), hit speed 1.7 s (Jan 2026); speed Medium (Oct 2025). hp 848 L11 in cards_all",
+   "lifetime_s": 28.0,
+   "hp_l11": 848,
+   "targets": "spawns Fire Spirits (ground+air)",
+   "range_tiles": 5.5,
+   "role": [
+    "spawner",
+    "siege",
+    "pressure"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Counter-push with a tank to break the tower",
+     "placement": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "lane": "lane"
+     },
+     "timing": "Behind the tank",
+     "support": "Knight/Giant",
+     "elixir_note": "4"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows/Log kill the spirits; Fireball + tank on Furnace",
+     "placement": "any",
+     "why": "Fire Spirits die to anything",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Log",
+    "Zap"
+   ],
+   "soft_counters": [
+    "Fireball"
+   ],
+   "what_it_counters": [
+    "not a defensive counter"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight"
+   ],
+   "weaknesses": [
+    "spirits die to splash"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Arena 10.",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "S_SC_JUN26",
+    "S_ELIXD_UPD"
+   ],
+   "confidence": "low-medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Goblin Cage": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": "1",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Does not attack; releases a Goblin Brawler when destroyed or expired (lifetime 20 s); Brawler hp 1121 since Sep 2026 (1080 before). Cage hp 742 at L11 (cards_all). Evo: 2 cycles, DPS 366, capture cooldown 0.3 s (Aug 2026).",
+   "lifetime_s": 20.0,
+   "hp_l11": 742,
+   "targets": "none; pulls",
+   "range_tiles": 5.0,
+   "role": [
+    "tank puller",
+    "counter-pusher",
+    "pull building"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Vs Hog Rider/Battle Ram: in line with the princess tower",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror col 14)"
+     },
+     "timing": "As the Hog reaches the river",
+     "support": "-",
+     "elixir_note": "4 vs Hog 4 even but the Brawler is free"
+    },
+    {
+     "situation": "Vs Giant/Golem: 4-3",
+     "placement": {
+      "col": 7,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left (mirror col 10)"
+     },
+     "timing": "As the tank enters the tower line",
+     "support": "-",
+     "elixir_note": "Pulls it through both towers"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Spell or ranged to kill the Brawler; swarms ignore it",
+     "placement": "any",
+     "why": "Brawler is a 3 elixir equivalent",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "swarms",
+    "ranged tanks"
+   ],
+   "soft_counters": [
+    "Fireball"
+   ],
+   "what_it_counters": [
+    "Hog",
+    "Giant",
+    "Ram",
+    "Golem",
+    "Mega Knight (pull)"
+   ],
+   "synergies": [
+    "Skeletons"
+   ],
+   "weaknesses": [
+    "no damage until the Brawler"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Owned by the account (arena 1 card, level 3-5). Playbook entries exist in data/card_playbooks.json.",
+   "source": [
+    "S_DATASET",
+    "S_SC_AUG26",
+    "S_SEEMETA",
+    "PLC",
+    "V_Hypo22",
+    "V_BD100"
+   ],
+   "confidence": "medium",
+   "pull_placements": {
+    "4-3 (building-targeters Giant/Golem)": {
+     "col": 7,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 10
+    },
+    "in line (Hog/Ram)": {
+     "col": 3,
+     "row": 20,
+     "from_river": 4,
+     "mirror_col_for_right_lane": 14
+    },
+    "centre": {
+     "col": 8.5,
+     "row": 20,
+     "from_river": 4
+    },
+    "source": "PLC data/placements.json, V_Hypo22, V_BD100 (inherited, unverified in a live match)"
+   }
+  },
+  "Goblin Drill": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": "14",
+   "type": "building",
+   "dmg_l11": null,
+   "dmg_note": "Spawns Goblins at intervals for 9 s (1.1 s spawn in cards_all); since Oct 2026 spawn hits the tower for 20 (removed Aug 2026); Goblins +4% dmg (Aug 2026); first spawn 1 s (Oct 2025). hp 1440 at L11; placed anywhere (K)",
+   "lifetime_s": 9.0,
+   "hp_l11": 1440,
+   "targets": "spawns Goblins",
+   "range_tiles": 2.0,
+   "role": [
+    "win condition",
+    "split pressure",
+    "cycle"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Place at the tower on the lane the opponent cannot answer",
+     "placement": {
+      "col": 3,
+      "row": 8,
+      "from_river": -8,
+      "lane": "left or right"
+     },
+     "timing": "When their small spell is out of cycle",
+     "support": "Log/Zap behind",
+     "elixir_note": "4"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Log/Arrows/Barbarian Barrel/Valkyrie",
+     "placement": "next to the tower",
+     "why": "Goblins die to splash",
+     "trade_elixir": "+1 to +2"
+    }
+   ],
+   "hard_counters": [
+    "Log",
+    "Arrows",
+    "Barbarian Barrel"
+   ],
+   "soft_counters": [
+    "Fireball"
+   ],
+   "what_it_counters": [
+    "not a counter"
+   ],
+   "synergies": [
+    "Goblin Gang",
+    "Tornado"
+   ],
+   "weaknesses": [
+    "short 9 s",
+    "splash"
+   ],
+   "bait_notes": "-",
+   "bot_arena_note": "Arena 14.",
+   "source": [
+    "S_DATASET",
+    "S_RAWBLD",
+    "S_SC_AUG26",
+    "S_SEEMETA",
+    "S_ELIXD_UPD",
+    "K"
+   ],
+   "confidence": "low-medium",
+   "pull_placements": null
+  },
+  "Party Hut": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": "10 (event card)",
+   "type": "building",
+   "dmg_l11": 131,
+   "dmg_note": "Event card; 131 per 0.7 s, range 11 (cards_all). Not verified in the live game 2026",
+   "lifetime_s": 20.0,
+   "hp_l11": 851,
+   "targets": "air and ground",
+   "range_tiles": 11.0,
+   "role": [
+    "event card"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Not covered: no verified source",
+     "placement": {
+      "col": "n/a",
+      "row": "n/a",
+      "from_river": "n/a",
+      "lane": "n/a"
+     },
+     "timing": "n/a",
+     "support": "n/a",
+     "elixir_note": "n/a"
+    }
+   ],
+   "how_to_defend_it": [],
+   "hard_counters": [],
+   "soft_counters": [],
+   "what_it_counters": [],
+   "synergies": [],
+   "weaknesses": [],
+   "bait_notes": "-",
+   "bot_arena_note": "Not expected",
+   "source": [
+    "S_DATASET"
+   ],
+   "confidence": "very low (stub)",
+   "pull_placements": null
+  }
+ }
+}

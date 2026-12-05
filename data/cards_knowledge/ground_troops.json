@@ -1,0 +1,5968 @@
+{
+ "meta": {
+  "schema_version": 1,
+  "generated": "2026-11-26",
+  "owner": "ground troops agent",
+  "card_list_note": "Card list from alviran table dated 2026-11-07 (127 cards). Ground, walking, non-champion troop cards. Excluded: air (Minions, Minion Horde, Mega Minion, Baby Dragon, Balloon, Bats, Skeleton Dragons, Phoenix, Inferno/Electro Dragon, Lava Hound, Flying Machine, Skeleton Barrel, Minion Giant), champions, buildings, spells, tower troops. Little Prince etc. are champions.",
+  "placement_note": "tiles.py grid: left lane col 3, right lane col 14, centre col 8.5; own half rows 17..31; from_river = row - 16.5. Placements are interpretations, not measured in a match. lane 'either' = mirror the column to 17-col for the right lane.",
+  "arena_note": "arena_unlock copied from the alviran table (0 = starter arena); other sites number arenas differently.",
+  "validated_in_live_match": false,
+  "confidence_key": "medium = cost/rarity/HP sourced and mechanics stable and well known; low = thin, mostly Claude knowledge, or new/uncertain. No entry is high: gameplay advice was not verified against transcripts or matches.",
+  "trade_elixir_note": "trade_elixir is a rough estimate of the net elixir for the defender (+ = defender gains).",
+  "not_done": "No YouTube transcript was read (time); fandom, royaleapi, noff.gg, statsroyale returned 402/403. Many entries from #27 onward are thin templates."
+ },
+ "sources": {
+  "S_DECK": {
+   "name": "Deckshop hitpoints table, friendly level 11",
+   "url": "https://www.deckshop.pro/card/hitpoints",
+   "date": "fetched 2026-11-26",
+   "type": "stats page"
+  },
+  "S_API": {
+   "name": "RoyaleAPI cr-api-data (data/cards_all.json)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "upstream 2023-10-18 (STALE: damage/speed/range may have changed)",
+   "type": "dataset"
+  },
+  "S_ALV": {
+   "name": "Alviran Clash Royale cards release order (cost, rarity, arena, 127 cards)",
+   "url": "https://alviran.net/blog/clash-royale-cards-release-order-every-card-2026/",
+   "date": "table as of 2026-11-07, fetched 2026-11-26",
+   "type": "article"
+  },
+  "S_LDS": {
+   "name": "LDShop Ronin deck guide (Season 85): stats, parry, counters, synergies",
+   "url": "https://www.ldshop.gg/blog/clash-royale-gp/best-ronin-deck-guide.html",
+   "date": "2026, fetched 2026-11-26",
+   "type": "article"
+  },
+  "S_SKD": {
+   "name": "Sportskeeda Berserker / Suspicious Bush / Rune Giant stat snippets (via web search, pages not opened)",
+   "url": "https://www.sportskeeda.com/esports/suspicious-bush-clash-royale-ability-stats",
+   "date": "2024-2025, snippet read 2026-11-26",
+   "type": "search snippet"
+  },
+  "S_DEMO": {
+   "name": "Deckshop Goblin Demolisher page (balance history only)",
+   "url": "https://www.deckshop.pro/card/detail/goblin-demolisher",
+   "date": "fetched 2026-11-26",
+   "type": "stats page"
+  },
+  "S_SUP": {
+   "name": "Supercell March 2026 release notes: troops no longer switch lanes when a princess tower falls",
+   "url": "https://supercell.com/en/games/clashroyale/blog/release-notes/march-update-2026/",
+   "date": "2026-03, fetched 2026-11-26",
+   "type": "patch notes"
+  },
+  "S_PB": {
+   "name": "Existing project playbooks (TrophyCoach Giant guide etc.)",
+   "url": "data/card_playbooks.json",
+   "date": "2026-11-26",
+   "type": "project file"
+  },
+  "S_K": {
+   "name": "Claude knowledge / arithmetic (no source read); low-to-medium confidence",
+   "url": "",
+   "date": "2026-11-26",
+   "type": "knowledge"
+  }
+ },
+ "cards": {
+  "Knight": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.2,
+   "range_tiles": 1.2,
+   "hp_l11": 1766,
+   "dmg_l11": 202,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "mini-tank",
+    "cheap defender",
+    "cycle"
+   ],
+   "threats": [
+    "chips a tower for ~200 per hit",
+    "soaks damage for ranged support"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "After defending a push, keep the Knight alive and walk him over",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "place at the centre pull on defence, let him follow the enemy back over the bridge",
+     "support": "Musketeer or Archers behind him",
+     "elixir_note": "3 elixir; profit only if he survives to hit the tower"
+    },
+    {
+     "situation": "Tank for a ranged card when you have no Giant",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop in front of your princess tower in the same lane as the support",
+     "support": "Musketeer/Archers one tile behind",
+     "elixir_note": "dies fast to Mini P.E.K.K.A or Valkyrie"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "melee mirror; the tower decides the fight",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kite him so the tower hits for free",
+     "trade_elixir": "+2 for you"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "Mini out-damages him (720 vs ~200 per hit)",
+     "trade_elixir": "about even"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A",
+    "Valkyrie",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Musketeer",
+    "Wizard"
+   ],
+   "countered_by_spells": [
+    "Fireball only with other damage"
+   ],
+   "synergies": [
+    "Archers",
+    "Musketeer",
+    "Giant"
+   ],
+   "weaknesses": [
+    "low DPS",
+    "no air targeting",
+    "dies to Mini P.E.K.K.A and Valkyrie"
+   ],
+   "bot_arena_note": "Very common in arena 1-3 bots; targets the nearest building, easy to kite with Skeletons.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Archers": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.9,
+   "range_tiles": 5.0,
+   "hp_l11": 304,
+   "dmg_l11": 107,
+   "dmg_level": 11,
+   "count": 2,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "ranged DPS",
+    "support",
+    "anti-air"
+   ],
+   "threats": [
+    "kills Minions/Bats",
+    "chips towers from 5 tiles"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support behind a Giant or Knight push",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place so they come into range when the tank crosses the river",
+     "support": "Giant or Knight ahead",
+     "elixir_note": "3 elixir for 2 units"
+    },
+    {
+     "situation": "Defence versus air or low-HP ground",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "centre pull, a tile behind your tower",
+     "support": "tower fires too",
+     "elixir_note": "even vs 3-elixir cards"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills both (304 hp each)",
+     "trade_elixir": "even, usually +"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "surrounds and splashes both",
+     "trade_elixir": "about +1"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "walks into them; the tower helps",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Fireball",
+    "Valkyrie"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Fireball",
+    "Zap (stun only)"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Valkyrie"
+   ],
+   "weaknesses": [
+    "fragile 304 hp",
+    "any splash kills them",
+    "low damage"
+   ],
+   "bot_arena_note": "Common in arena 1-3 bots; Arrows or Valkyrie.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Goblins": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": 1,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.1,
+   "range_tiles": 0.5,
+   "hp_l11": 202,
+   "dmg_l11": 120,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "dataset has no damage for Goblins; values copied from the Goblin Gang goblin entry (same unit), assumption",
+   "role": [
+    "cheap swarm",
+    "cycle",
+    "tower chipper"
+   ],
+   "threats": [
+    "fast chip damage (3 goblins)"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cheap punish when the opponent is tapped out",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop at the bridge in the lane where their push just died",
+     "support": "none needed",
+     "elixir_note": "2 elixir for 3 very fast daggers"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills all three",
+     "trade_elixir": "+0 to +1 for you"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash kills the group",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "out-count them",
+     "trade_elixir": "-1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Valkyrie",
+    "Wizard",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Goblin Barrel",
+    "Spear Goblins",
+    "Goblin Gang"
+   ],
+   "weaknesses": [
+    "very low HP",
+    "any splash"
+   ],
+   "bot_arena_note": "Arena 1-3 bots drop 3-goblin groups; Valkyrie or Arrows clears them.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Spear Goblins": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": 1,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.7,
+   "range_tiles": 5.5,
+   "hp_l11": 133,
+   "dmg_l11": 81,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "cheap ranged",
+    "air defence",
+    "cycle"
+   ],
+   "threats": [
+    "chip from 5.5 range",
+    "distract tanks"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle card to chip the tower",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop at the bridge after their elixir is spent",
+     "support": "none",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills all three",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills them one by one",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Valkyrie",
+    "Wizard"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Goblin Barrel",
+    "Goblins",
+    "Giant"
+   ],
+   "weaknesses": [
+    "tiny HP",
+    "any splash"
+   ],
+   "bot_arena_note": "Arena 1-3 bots love them; they also shoot your air units.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Giant": {
+   "cost": 5,
+   "rarity": "rare",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.2,
+   "hp_l11": 3968,
+   "dmg_l11": 254,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "dataset hp L11 4091 vs deckshop 3968 current; damage may have shifted",
+   "role": [
+    "tank",
+    "win condition",
+    "beatdown core"
+   ],
+   "threats": [
+    "walks to the tower ignoring troops",
+    "absorbs damage for support"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Elixir lead (8+) and opponent just spent in the other lane: back-line Giant",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place behind the princess tower so support arrives together",
+     "support": "Musketeer/Mini P.E.K.K.A behind, Knight in front",
+     "elixir_note": "5 elixir; commit support only after he crosses the river"
+    },
+    {
+     "situation": "Opposite-lane punish when they overspend in one lane",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop at the bridge, add support about 3 s later",
+     "support": "Archers behind",
+     "elixir_note": "wasted if answered by Mini P.E.K.K.A"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "high single-target DPS",
+     "trade_elixir": "+1 for you"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "tower plus Knight",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "pull him to the centre so the tower hits",
+     "trade_elixir": "+4"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A",
+    "P.E.K.K.A",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Barbarians"
+   ],
+   "countered_by_spells": [
+    "Fireball with support",
+    "Poison"
+   ],
+   "synergies": [
+    "Musketeer",
+    "Mini P.E.K.K.A",
+    "Witch",
+    "Wizard"
+   ],
+   "weaknesses": [
+    "slow",
+    "ignores troops",
+    "alone he dies to Mini P.E.K.K.A"
+   ],
+   "bot_arena_note": "Arena 1-3 bots play him often; pull to the middle with Skeletons then kill with Mini P.E.K.K.A.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K",
+    "S_PB"
+   ],
+   "confidence": "medium"
+  },
+  "Mini P.E.K.K.A": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.6,
+   "range_tiles": 0.8,
+   "hp_l11": 1390,
+   "dmg_l11": 720,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp 1390 deckshop vs 1361 dataset",
+   "role": [
+    "tank killer",
+    "high DPS",
+    "defence"
+   ],
+   "threats": [
+    "kills tanks in 4-5 hits",
+    "chips towers ~720 per hit"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Counter-push after killing a tank",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "keep him alive after defending and walk him over",
+     "support": "Musketeer behind",
+     "elixir_note": "4 elixir; each tower hit ~720"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "mirror; the later drop gets the first hit",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "1-elixir kite",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "tank plus splash with tower",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Skeletons",
+    "Cannon",
+    "Inferno Tower",
+    "P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Valkyrie",
+    "Knight",
+    "Barbarians"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Rocket"
+   ],
+   "synergies": [
+    "Musketeer",
+    "Archers",
+    "Knight"
+   ],
+   "weaknesses": [
+    "swarms",
+    "slow swing (1.6 s)",
+    "no air"
+   ],
+   "bot_arena_note": "Arena 1-3 bots drop him at the bridge; Skeletons or Knight in the middle.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Musketeer": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 6.0,
+   "hp_l11": 721,
+   "dmg_l11": 218,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "ranged DPS",
+    "anti-air",
+    "support"
+   ],
+   "threats": [
+    "kills air",
+    "chips towers from 6 range"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place behind the princess tower, step forward when the tank crosses",
+     "support": "Giant/Knight ahead",
+     "elixir_note": "4 elixir; 721 hp"
+    },
+    {
+     "situation": "Anti-air defence",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "1-2 tiles behind the tower on the attacked side",
+     "support": "tower",
+     "elixir_note": "trades well vs Minions/Balloon"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "688 damage leaves her at ~33 hp; pair with Zap/Arrows",
+     "trade_elixir": "+0 to +1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "dives and kills",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "tank for a Musketeer",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Mini P.E.K.K.A",
+    "Hog Rider"
+   ],
+   "soft_counters": [
+    "Valkyrie",
+    "Prince",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Valkyrie"
+   ],
+   "weaknesses": [
+    "721 hp",
+    "single target"
+   ],
+   "bot_arena_note": "Frequent in arena 1-3 bots.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Bomber": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": 2,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.8,
+   "range_tiles": 4.5,
+   "hp_l11": 304,
+   "dmg_l11": 222,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "splash support",
+    "anti-swarm",
+    "cheap"
+   ],
+   "threats": [
+    "splash kills Skeletons/Goblins/Spear Goblins"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a Knight to clear swarms",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the tower; he throws over a tank",
+     "support": "tank ahead",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills him",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "tower plus Knight",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "outranges",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Musketeer",
+    "Arrows",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight"
+   ],
+   "weaknesses": [
+    "304 hp",
+    "no air",
+    "slow throw 1.8 s"
+   ],
+   "bot_arena_note": "Arena 1-3 bots drop it behind tanks.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Skeletons": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 2,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 0.5,
+   "hp_l11": 81,
+   "dmg_l11": 81,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "cycle",
+    "kite",
+    "distract"
+   ],
+   "threats": [
+    "3 units, 81 hp each",
+    "distract Giant/Mini P.E.K.K.A"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Kite a tank to the centre",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "drop when the tank is 2-3 tiles past the river",
+     "support": "none",
+     "elixir_note": "1 elixir, up to +4 versus Giant"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills all",
+     "trade_elixir": "-2 for you"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills slowly",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Valkyrie",
+    "Bomber",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Skeleton Army",
+    "Ice Spirit",
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "tiny HP",
+    "any splash"
+   ],
+   "bot_arena_note": "Rarely alone in arena 1-3.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Valkyrie": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 2,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.2,
+   "hp_l11": 1907,
+   "dmg_l11": 267,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "melee splash",
+    "mini-tank",
+    "swarm counter"
+   ],
+   "threats": [
+    "splash wipes Skeleton Army/Goblins/Barbarians"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend and counter-push with the tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place in the lane facing the push",
+     "support": "Musketeer behind",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "single-target DPS",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "ranged",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "building",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A",
+    "P.E.K.K.A",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Musketeer",
+    "Archers",
+    "Minions"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Musketeer",
+    "Archers",
+    "Giant"
+   ],
+   "weaknesses": [
+    "no air",
+    "high-DPS single target"
+   ],
+   "bot_arena_note": "Bots use it for lane defence.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Barbarians": {
+   "cost": 5,
+   "rarity": "common",
+   "arena_unlock": 3,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 0.7,
+   "hp_l11": 716,
+   "dmg_l11": 192,
+   "dmg_level": 11,
+   "count": 5,
+   "stats_note": "hp 716 deckshop vs 670 dataset",
+   "role": [
+    "5-unit DPS",
+    "swarm",
+    "pressure"
+   ],
+   "threats": [
+    "~960 combined DPS"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence into offence at the bridge",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "place at the centre pull then walk over",
+     "support": "Archers behind",
+     "elixir_note": "5 elixir; good vs Knight, bad vs Valkyrie"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash kills the group",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "hits most",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Valkyrie",
+    "Wizard",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Arrows",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Arrows"
+   ],
+   "synergies": [
+    "Archers",
+    "Wizard"
+   ],
+   "weaknesses": [
+    "no air",
+    "splash"
+   ],
+   "bot_arena_note": "Arena 1-3 bots drop Barbarians; Valkyrie or Fireball.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Wizard": {
+   "cost": 5,
+   "rarity": "rare",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.4,
+   "range_tiles": 5.5,
+   "hp_l11": 755,
+   "dmg_l11": 281,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp 755 deckshop vs 720 dataset",
+   "role": [
+    "splash ranged",
+    "support",
+    "anti-swarm"
+   ],
+   "threats": [
+    "splash vs groups"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the princess tower and step up",
+     "support": "Giant/Knight ahead",
+     "elixir_note": "5 elixir; 755 hp"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "688 plus any chip kills him",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "dives",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "tank",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Mini P.E.K.K.A",
+    "Hog Rider"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning",
+    "Poison"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Valkyrie"
+   ],
+   "weaknesses": [
+    "low HP",
+    "expensive"
+   ],
+   "bot_arena_note": "Bots use it behind Giant.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Hog Rider": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 5,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.6,
+   "range_tiles": 0.8,
+   "hp_l11": 1697,
+   "dmg_l11": 318,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "win condition",
+    "fast",
+    "cycle"
+   ],
+   "threats": [
+    "fast 2-3 tower hits per push"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle at the bridge when their counters are not in hand",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop when they spend on defence",
+     "support": "Ice Spirit or Skeletons",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "distract",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "pulls and kills",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills fast",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Cannon",
+    "Tesla",
+    "Mini P.E.K.K.A",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Skeletons",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Zap (stun)",
+    "Fireball with support"
+   ],
+   "synergies": [
+    "Ice Spirit",
+    "Fireball",
+    "Musketeer"
+   ],
+   "weaknesses": [
+    "building pull",
+    "no tower control"
+   ],
+   "bot_arena_note": "Bots drop it at the bridge.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "P.E.K.K.A": {
+   "cost": 7,
+   "rarity": "epic",
+   "arena_unlock": 6,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 1.8,
+   "range_tiles": 1.2,
+   "hp_l11": 3760,
+   "dmg_l11": 816,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "heavy tank killer",
+    "beatdown",
+    "expensive defence"
+   ],
+   "threats": [
+    "816 per hit"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Back-line P.E.K.K.A when ahead in elixir",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the princess tower",
+     "support": "Bandit/Battle Ram",
+     "elixir_note": "7 elixir; wants 10 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "burns hp",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "pull",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Inferno Tower",
+    "Barbarians"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball"
+   ],
+   "synergies": [
+    "Bandit",
+    "Battle Ram",
+    "Wizard"
+   ],
+   "weaknesses": [
+    "slow",
+    "swarms",
+    "no air"
+   ],
+   "bot_arena_note": "Rare in arena 1-3.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Skeleton Army": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": 6,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 0.5,
+   "hp_l11": 81,
+   "dmg_l11": 81,
+   "dmg_level": 11,
+   "count": 15,
+   "stats_note": "15 x skeleton 81 hp (deckshop Skeletons); 2023 dataset lists 51 hp, treat as stale",
+   "role": [
+    "swarm",
+    "tank killer",
+    "high DPS"
+   ],
+   "threats": [
+    "15 skeletons, 81 hp each"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence versus a tank",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "put them 5-6 tiles from the tower in the middle",
+     "support": "tower",
+     "elixir_note": "3 elixir, +3 versus tank"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills all",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Wizard",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "splash",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Valkyrie",
+    "Wizard",
+    "Fireball",
+    "Bomber"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Goblin Barrel",
+    "Bomber"
+   ],
+   "weaknesses": [
+    "any splash"
+   ],
+   "bot_arena_note": "Arena 1-3 bots may use it versus your Giant.",
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Witch": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 6,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.1,
+   "range_tiles": 5.5,
+   "hp_l11": 839,
+   "dmg_l11": 134,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "splash support",
+    "spawner",
+    "pressure"
+   ],
+   "threats": [
+    "spawns skeletons, splash"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind princess",
+     "support": "tank ahead",
+     "elixir_note": "5 elixir; kill her first"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "damages Witch plus skeletons",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "dives",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Valkyrie",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Arrows"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Golem",
+    "Knight"
+   ],
+   "weaknesses": [
+    "low HP",
+    "slow"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Prince": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.4,
+   "range_tiles": 1.6,
+   "hp_l11": 1920,
+   "dmg_l11": 392,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "charge tank",
+    "win condition",
+    "heavy hitter"
+   ],
+   "threats": [
+    "charge hit about 392"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge charge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place at the bridge",
+     "support": "support",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "reset the charge",
+     "trade_elixir": "+4"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills him",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "pull",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Mini P.E.K.K.A",
+    "Cannon",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Valkyrie"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Dark Prince",
+    "Musketeer"
+   ],
+   "weaknesses": [
+    "distraction resets charge"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Giant Skeleton": {
+   "cost": 6,
+   "rarity": "epic",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.4,
+   "range_tiles": 0.8,
+   "hp_l11": 3361,
+   "dmg_l11": 267,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp 3361 deckshop vs 3424 dataset",
+   "role": [
+    "tank",
+    "bomb carrier",
+    "beatdown"
+   ],
+   "threats": [
+    "death bomb about 600+ splash on your support/tower"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Beatdown tank with support behind",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the princess tower, support follows over the bridge",
+     "support": "Wizard/Witch behind",
+     "elixir_note": "6 elixir; do not leave him alone"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills him before the bomb matters",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melts",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "pull away from tower line",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Skeleton Army",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Barbarians"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball"
+   ],
+   "synergies": [
+    "Wizard",
+    "Witch",
+    "Balloon"
+   ],
+   "weaknesses": [
+    "bomb damages own troops",
+    "slow",
+    "ground only"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Golem": {
+   "cost": 8,
+   "rarity": "epic",
+   "arena_unlock": 10,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 2.5,
+   "range_tiles": 0.75,
+   "hp_l11": 5120,
+   "dmg_l11": 312,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp 5120 deckshop",
+   "role": [
+    "super tank",
+    "beatdown core"
+   ],
+   "threats": [
+    "splits into two Golemites + death damage"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Double-elixir beatdown: Golem at the back",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place on the king-side corner behind the tower",
+     "support": "Baby Dragon, Night Witch, Mega Minion behind",
+     "elixir_note": "8 elixir; needs 10 elixir and a counterpush"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melts Golem",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills pieces",
+     "trade_elixir": "-1"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Inferno Dragon",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A",
+    "Barbarians"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Lightning"
+   ],
+   "synergies": [
+    "Night Witch",
+    "Baby Dragon",
+    "Lumberjack"
+   ],
+   "weaknesses": [
+    "very slow",
+    "expensive",
+    "ground only",
+    "punishable on the opposite lane"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Dark Prince": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.2,
+   "hp_l11": 1200,
+   "dmg_l11": 248,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "charge splash",
+    "mini tank",
+    "support"
+   ],
+   "threats": [
+    "splash charge, shield absorbs first hits"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge charge together with a tank",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place just behind a Giant/Golem as it crosses",
+     "support": "Giant ahead",
+     "elixir_note": "4 elixir; charge splash kills swarms"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "single target kills him",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "reset charge",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "air bypasses shield value",
+     "trade_elixir": "+0"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A",
+    "Skeletons",
+    "P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Musketeer"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "charge reset",
+    "low dps without charge"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Royal Giant": {
+   "cost": 6,
+   "rarity": "common",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 1.7,
+   "range_tiles": 5.0,
+   "hp_l11": 3164,
+   "dmg_l11": 307,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp 3164 deckshop vs 3072",
+   "role": [
+    "ranged tank",
+    "win condition",
+    "siege"
+   ],
+   "threats": [
+    "shoots tower from 5 tiles"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge push to hit tower from range",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place at the bridge; he fires at the tower from outside tower range edge",
+     "support": "Fisherman/Lightning/Hunter",
+     "elixir_note": "6 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "pull him",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melts him",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills him",
+     "trade_elixir": "even"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Mini P.E.K.K.A",
+    "Cannon"
+   ],
+   "soft_counters": [
+    "Skeleton Army"
+   ],
+   "countered_by_spells": [
+    "Lightning",
+    "Fireball"
+   ],
+   "synergies": [
+    "Hunter",
+    "Furnace",
+    "Lightning"
+   ],
+   "weaknesses": [
+    "slow",
+    "ground only"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "medium"
+  },
+  "Three Musketeers": {
+   "cost": 9,
+   "rarity": "rare",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 6.0,
+   "hp_l11": 906,
+   "dmg_l11": 218,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp 906 for three combined? deckshop 906 per unit; dataset 720",
+   "role": [
+    "triple ranged DPS",
+    "pressure",
+    "split lanes"
+   ],
+   "threats": [
+    "three Musketeers 906 hp total each"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Pressure split-lane push",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "one Musketeer in each lane then follow",
+     "support": "Battle Ram or Hog",
+     "elixir_note": "9 elixir; most expensive card"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "damages multiple",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash around them",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "poor",
+     "trade_elixir": "n/a"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Valkyrie",
+    "Hog Rider"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Lightning"
+   ],
+   "synergies": [
+    "Battle Ram"
+   ],
+   "weaknesses": [
+    "9 elixir",
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Princess": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 3.0,
+   "range_tiles": 9.0,
+   "hp_l11": 261,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "damage unavailable in dataset (null); not guessed",
+   "role": [
+    "long-range chipper",
+    "tower sniper"
+   ],
+   "threats": [
+    "9 tile range, splash arrows"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank or across the river",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the princess tower",
+     "support": "tank ahead",
+     "elixir_note": "3 elixir; hits tower from beyond range"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "walk in",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "-1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Fireball",
+    "Knight"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight"
+   ],
+   "weaknesses": [
+    "low hp",
+    "slow"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Ice Wizard": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.7,
+   "range_tiles": 5.5,
+   "hp_l11": 688,
+   "dmg_l11": 90,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "slow aura",
+    "support",
+    "cheap splash"
+   ],
+   "threats": [
+    "slows enemies"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support behind tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind the tower",
+     "support": "Hog or Giant",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "walks in",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "no (688 hp)",
+     "trade_elixir": "n/a"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Fire Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.0,
+   "hp_l11": 215,
+   "dmg_l11": 207,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "suicide splash",
+    "cycle"
+   ],
+   "threats": [
+    "kills swarms with 207 splash"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Chip tower",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "drop at bridge to clear Skeletons/Goblins",
+     "support": "none",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "absorb",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "tiny hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Guards": {
+   "cost": 3,
+   "rarity": "epic",
+   "arena_unlock": 6,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 1.6,
+   "hp_l11": 81,
+   "dmg_l11": 121,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "swarm",
+    "shielded"
+   ],
+   "threats": [
+    "three guards with shields"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Distraction/defense",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "centre pull",
+     "support": "tower",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "breaks shield + kills",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "removes shields partly",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Valkyrie",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Arrows"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Miner": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.2,
+   "range_tiles": 1.2,
+   "hp_l11": 1210,
+   "dmg_l11": 193,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "win condition",
+    "chip",
+    "cycle"
+   ],
+   "threats": [
+    "spawns anywhere, 40 tower damage per hit"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Chip a tower or distract",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "can be placed on the enemy tower (use lane)",
+     "support": "Wall Breakers",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kite",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "pull",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Knight",
+    "Cannon",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Poison",
+    "Balloon"
+   ],
+   "weaknesses": [
+    "tower damage low"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Sparky": {
+   "cost": 6,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 4.0,
+   "range_tiles": 5.0,
+   "hp_l11": 1451,
+   "dmg_l11": 1331,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "charge tank-killer",
+    "pressure"
+   ],
+   "threats": [
+    "1331 splash after 4 s charge"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind your tower",
+     "support": "Knight ahead",
+     "elixir_note": "6 elixir; reset with Zap"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Zap",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "reset charge",
+     "trade_elixir": "+4"
+    },
+    {
+     "counter_card": "Electro Wizard",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "reset",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "-1"
+    }
+   ],
+   "hard_counters": [
+    "Zap",
+    "Electro Wizard",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Zap",
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight"
+   ],
+   "weaknesses": [
+    "slow charge reset"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Ice Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.5,
+   "hp_l11": 215,
+   "dmg_l11": 110,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "freeze",
+    "cycle"
+   ],
+   "threats": [
+    "freezes 1.1s"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Freeze support",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "with Hog",
+     "support": "Hog Rider",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "absorb",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "tiny hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Bowler": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 2.5,
+   "range_tiles": 4.0,
+   "hp_l11": 2081,
+   "dmg_l11": 288,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "push-back splash",
+    "support"
+   ],
+   "threats": [
+    "pushes troops back"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Giant ahead",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "dive",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Fireball"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Golem"
+   ],
+   "weaknesses": [
+    "slow",
+    "no air"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Lumberjack": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.8,
+   "range_tiles": 0.7,
+   "hp_l11": 1282,
+   "dmg_l11": 242,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "fast DPS",
+    "rage on death"
+   ],
+   "threats": [
+    "drops Rage when killed"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge push",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place at bridge",
+     "support": "Ram Rider",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Valkyrie"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Ram Rider",
+    "Hog"
+   ],
+   "weaknesses": [
+    "rage helps enemy push"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Ice Golem": {
+   "cost": 2,
+   "rarity": "rare",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 2.5,
+   "range_tiles": 0.75,
+   "hp_l11": 1228,
+   "dmg_l11": 84,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "cheap tank",
+    "kite"
+   ],
+   "threats": [
+    "slow aura on death"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cheap tank in front of ranged support",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "in front of tower",
+     "support": "Musketeer",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kill",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Musketeer"
+   ],
+   "weaknesses": [
+    "low damage"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Elite Barbarians": {
+   "cost": 6,
+   "rarity": "common",
+   "arena_unlock": 10,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.4,
+   "range_tiles": 1.2,
+   "hp_l11": 1341,
+   "dmg_l11": 384,
+   "dmg_level": 11,
+   "count": 2,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "fast duo",
+    "pressure"
+   ],
+   "threats": [
+    "very high DPS two units"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge spam",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place at bridge",
+     "support": "Hog",
+     "elixir_note": "6 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+3"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "-1"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kill",
+     "trade_elixir": "-1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Cannon",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Valkyrie"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "expensive"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Electro Wizard": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.8,
+   "range_tiles": 5.0,
+   "hp_l11": 714,
+   "dmg_l11": 110,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "stun",
+    "support"
+   ],
+   "threats": [
+    "resets charges"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence vs Sparky/Inferno",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "centre",
+     "support": "tower",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Dart Goblin": {
+   "cost": 3,
+   "rarity": "rare",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.7,
+   "range_tiles": 6.5,
+   "hp_l11": 261,
+   "dmg_l11": 131,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "fast ranged",
+    "tower chip"
+   ],
+   "threats": [
+    "fast chip"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle chip",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Executioner": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.9,
+   "range_tiles": 4.5,
+   "hp_l11": 1280,
+   "dmg_l11": 169,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "splash axe",
+    "support"
+   ],
+   "threats": [
+    "splash line"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Giant",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "slow"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Battle Ram": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 3,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.4,
+   "range_tiles": 0.5,
+   "hp_l11": 967,
+   "dmg_l11": 286,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "fast charge",
+    "win condition"
+   ],
+   "threats": [
+    "spawns two barbarians"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "place at bridge",
+     "support": "support",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kite",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Cannon",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Cannon",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "pull"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Goblin Gang": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.1,
+   "range_tiles": 0.5,
+   "hp_l11": 202,
+   "dmg_l11": 120,
+   "dmg_level": 11,
+   "count": 6,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "swarm",
+    "cycle"
+   ],
+   "threats": [
+    "3 goblins + 3 spear goblins"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge chip",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Valkyrie"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Goblin Barrel"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Bandit": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 0.75,
+   "hp_l11": 906,
+   "dmg_l11": 193,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "dash",
+    "mini tank"
+   ],
+   "threats": [
+    "dash damage x2"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Dash on a tower",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "support",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kite",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Knight"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "dash can be avoided"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Night Witch": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.6,
+   "hp_l11": 906,
+   "dmg_l11": 314,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "spawner",
+    "support"
+   ],
+   "threats": [
+    "bats"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Golem",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Golem"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Cannon Cart": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 5.5,
+   "hp_l11": 1809,
+   "dmg_l11": 212,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "shield cart",
+    "support"
+   ],
+   "threats": [
+    "breaks into cannon"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "support",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kill",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "pull"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Mega Knight": {
+   "cost": 7,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.7,
+   "range_tiles": 1.2,
+   "hp_l11": 3993,
+   "dmg_l11": 268,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "jump tank",
+    "splash"
+   ],
+   "threats": [
+    "landing splash"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence jump",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "centre",
+     "support": "tower",
+     "elixir_note": "7 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melt",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "expensive"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Hunter": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": 10,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 2.2,
+   "range_tiles": 4.0,
+   "hp_l11": 885,
+   "dmg_l11": 84,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "shotgun",
+    "tank killer"
+   ],
+   "threats": [
+    "close range burst"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "centre",
+     "support": "tower",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "short range"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Zappies": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 10,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 2.1,
+   "range_tiles": 4.5,
+   "hp_l11": 529,
+   "dmg_l11": 116,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "stun",
+    "chip"
+   ],
+   "threats": [
+    "three stunners"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Giant",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Royal Ghost": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.8,
+   "range_tiles": 1.2,
+   "hp_l11": 1152,
+   "dmg_l11": 261,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "invisible bruiser",
+    "bridge pressure"
+   ],
+   "threats": [
+    "invisible when not attacking"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge push",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "support",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Valkyrie",
+    "Knight"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "splash"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Magic Archer": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.1,
+   "range_tiles": 7.0,
+   "hp_l11": 529,
+   "dmg_l11": 134,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "piercing shots",
+    "tower chip"
+   ],
+   "threats": [
+    "shoots through troops at the tower"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Giant",
+     "elixir_note": "4 elixir; 7 tile range"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Rascals": {
+   "cost": 5,
+   "rarity": "common",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 0.8,
+   "hp_l11": 1940,
+   "dmg_l11": 133,
+   "dmg_level": 11,
+   "count": 3,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "tank plus ranged",
+    "pressure"
+   ],
+   "threats": [
+    "boy tank, two girls ranged"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills the girls",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "girls fragile"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Royal Hogs": {
+   "cost": 5,
+   "rarity": "rare",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.2,
+   "range_tiles": 0.75,
+   "hp_l11": 837,
+   "dmg_l11": 74,
+   "dmg_level": 11,
+   "count": 4,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "four fast hogs",
+    "river jump"
+   ],
+   "threats": [
+    "jump river"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "splash",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Valkyrie",
+    "Cannon",
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Royal Recruits": {
+   "cost": 7,
+   "rarity": "common",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": null,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.6,
+   "hp_l11": 547,
+   "dmg_l11": 133,
+   "dmg_level": 11,
+   "count": 8,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "eight shield troops",
+    "lane push"
+   ],
+   "threats": [
+    "split lanes"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Both lanes",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "7 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "expensive"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Goblin Giant": {
+   "cost": 6,
+   "rarity": "epic",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.2,
+   "hp_l11": 3110,
+   "dmg_l11": 176,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "tank",
+    "spear goblin carrier"
+   ],
+   "threats": [
+    "spear goblins on back"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Beatdown",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Wizard",
+     "elixir_note": "6 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melt",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Wizard"
+   ],
+   "weaknesses": [
+    "expensive"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Ram Rider": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.8,
+   "range_tiles": 0.8,
+   "hp_l11": 1766,
+   "dmg_l11": 266,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "charge",
+    "snare"
+   ],
+   "threats": [
+    "snare on rider"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "support",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "swarm",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Cannon"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Lumberjack"
+   ],
+   "weaknesses": [
+    "pull"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Wall Breakers": {
+   "cost": 2,
+   "rarity": "epic",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.2,
+   "range_tiles": 0.5,
+   "hp_l11": 330,
+   "dmg_l11": 392,
+   "dmg_level": 11,
+   "count": 2,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "suicide",
+    "tower"
+   ],
+   "threats": [
+    "two kamikaze units"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Tower chip",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeletons",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Skeletons"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Fisherman": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.2,
+   "hp_l11": 870,
+   "dmg_l11": 193,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "hook",
+    "tank pull"
+   ],
+   "threats": [
+    "pulls enemies"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "tank",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Elixir Golem": {
+   "cost": 3,
+   "rarity": "rare",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 1.1,
+   "range_tiles": 0.8,
+   "hp_l11": 1569,
+   "dmg_l11": 254,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "cheap tank",
+    "elixir gain"
+   ],
+   "threats": [
+    "splits into elixir blobs"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Early push",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Knight",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kill",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Knight"
+   ],
+   "soft_counters": [
+    "Valkyrie"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "gives elixir"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Battle Healer": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.6,
+   "hp_l11": 1920,
+   "dmg_l11": 148,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "support healer",
+    "tank"
+   ],
+   "threats": [
+    "heals nearby"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "Giant",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low damage"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Firecracker": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 3.0,
+   "range_tiles": 6.0,
+   "hp_l11": 304,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "dataset damage null; not guessed",
+   "role": [
+    "ranged splash",
+    "knockback"
+   ],
+   "threats": [
+    "fireworks"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "tank",
+     "elixir_note": "3 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Heal Spirit": {
+   "cost": 1,
+   "rarity": "rare",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 215,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "no unit stats in dataset",
+   "role": [
+    "heal",
+    "cycle"
+   ],
+   "threats": [
+    "heals troops"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Electro Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.5,
+   "hp_l11": 215,
+   "dmg_l11": 99,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "stun",
+    "cycle"
+   ],
+   "threats": [
+    "stuns on contact"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Stun support",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "Hog",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Electro Giant": {
+   "cost": 7,
+   "rarity": "epic",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 2.1,
+   "range_tiles": 1.2,
+   "hp_l11": 3952,
+   "dmg_l11": 163,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "reflecting tank",
+    "beatdown"
+   ],
+   "threats": [
+    "zaps attackers"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Beatdown",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "support",
+     "elixir_note": "7 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 6.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "melt",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Poison"
+   ],
+   "synergies": [
+    "Witch"
+   ],
+   "weaknesses": [
+    "expensive"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Mother Witch": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 5.5,
+   "hp_l11": 529,
+   "dmg_l11": 133,
+   "dmg_level": 11,
+   "count": 1,
+   "stats_note": "hp = deckshop L11 (current); damage, speed, range, hit speed = 2023 RoyaleAPI dataset (stale); speed tiles/s = raw/60 convention",
+   "role": [
+    "curse",
+    "support"
+   ],
+   "threats": [
+    "turns enemies to hogs"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "tank",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_API",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Goblin Demolisher": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 1300,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "hp from deckshop; damage not in any source read; nerf/buff history: nerfed Jul+Oct 2024, buffed Jan+Jun+Dec 2025 (deckshop)",
+   "role": [
+    "ranged splash",
+    "kamikaze below half"
+   ],
+   "threats": [
+    "splash towers"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_DEMO",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Goblin Machine": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 2265,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "hp from deckshop only",
+   "role": [
+    "tank",
+    "dual attack"
+   ],
+   "threats": [
+    "fist + rocket"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "pull"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_ALV",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Suspicious Bush": {
+   "cost": 2,
+   "rarity": "rare",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 81,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "bush hp 81 (deckshop); death spawn 2 Bush Goblins hp 304, dmg 227, hit 1.4 s (Sportskeeda search snippet)",
+   "role": [
+    "sneaky tower chip",
+    "cheap"
+   ],
+   "threats": [
+    "spawns 2 bush goblins on death"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Tower chip",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Arrows"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Arrows"
+   ],
+   "synergies": [
+    "Hog"
+   ],
+   "weaknesses": [
+    "low hp"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_SKD",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Rune Giant": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 2816,
+   "dmg_l11": 120,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "hp deckshop current; dmg 120 from a pre-release Sportskeeda preview, may be stale",
+   "role": [
+    "tank",
+    "buff"
+   ],
+   "threats": [
+    "buffs allies"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "support",
+     "elixir_note": "4 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "pull"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_SKD",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Berserker": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": null,
+   "hit_speed_s": 0.6,
+   "range_tiles": 0.8,
+   "hp_l11": 896,
+   "dmg_l11": 102,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "hp deckshop; dmg 102, hit 0.6 from Sportskeeda search snippet (older hp listed 832); range unverified",
+   "role": [
+    "fast cheap DPS",
+    "support"
+   ],
+   "threats": [
+    "0.6 s attacks"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 10.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "behind tower",
+     "support": "tank",
+     "elixir_note": "2 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Valkyrie",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "kills",
+     "trade_elixir": "+2"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "no, 896 hp",
+     "trade_elixir": "n/a"
+    }
+   ],
+   "hard_counters": [
+    "Valkyrie",
+    "Skeleton Army"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "swarms"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_SKD",
+    "S_K"
+   ],
+   "confidence": "low"
+  },
+  "Spirit Empress": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": null,
+   "hit_speed_s": null,
+   "range_tiles": null,
+   "hp_l11": 1121,
+   "dmg_l11": null,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "only hp (deckshop); cost 3 or 6 (alviran); no ability read",
+   "role": [
+    "spirit summoner",
+    "variable cost"
+   ],
+   "threats": [
+    "cost 3 or 6 per alviran"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Bridge",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 0.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "timing": "bridge",
+     "support": "none",
+     "elixir_note": "3 or 6 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "unknown"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_ALV"
+   ],
+   "confidence": "low"
+  },
+  "Ronin": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": null,
+   "hit_speed_s": 1.4,
+   "range_tiles": null,
+   "hp_l11": 1779,
+   "dmg_l11": 337,
+   "dmg_level": 11,
+   "count": null,
+   "stats_note": "ldshop guide: 337 dmg, 1.4 s, fast speed, 3.5 s parry cooldown (another source says 371 dmg); range short melee",
+   "role": [
+    "melee duelist",
+    "defence",
+    "counter-push"
+   ],
+   "threats": [
+    "parries one melee hit per 3.5 s"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend first: hold Ronin for melee threats (P.E.K.K.A, Mega Knight, Prince), then counter-push",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "timing": "place so that the first melee hit lands on him (starts charged), parry reflects 2x damage",
+     "support": "Ram Rider or Hog behind",
+     "elixir_note": "5 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "high damage beats parry",
+     "trade_elixir": "even"
+    },
+    {
+     "counter_card": "Mini P.E.K.K.A",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 3.5,
+      "lane": "either (mirror col 17-col for the right lane)"
+     },
+     "why": "dps",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": {
+      "col": 8.5,
+      "row": 20.5,
+      "from_river": 4.0,
+      "lane": "centre"
+     },
+     "why": "ranged ignores parry",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "P.E.K.K.A",
+    "Mega Knight",
+    "Mini P.E.K.K.A",
+    "Prince"
+   ],
+   "soft_counters": [
+    "Valkyrie",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Rocket",
+    "Lightning"
+   ],
+   "synergies": [
+    "Ram Rider",
+    "Golem",
+    "Ice Wizard"
+   ],
+   "weaknesses": [
+    "swarms",
+    "ranged troops",
+    "air"
+   ],
+   "bot_arena_note": null,
+   "source": [
+    "S_DECK",
+    "S_LDS",
+    "S_K"
+   ],
+   "confidence": "medium"
+  }
+ }
+}

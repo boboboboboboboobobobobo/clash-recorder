@@ -1,0 +1,1393 @@
+{
+ "note": "Card art for data/draft cards; see tools/build_card_art.py",
+ "count": 136,
+ "total_bytes": 5769852,
+ "cards": [
+  {
+   "slug": "archer-queen",
+   "name": "Archer Queen",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "archer-queen.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/archer-queen.png",
+   "bytes": 44410
+  },
+  {
+   "slug": "archers",
+   "name": "Archers",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "archers.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/archers.png",
+   "bytes": 46200
+  },
+  {
+   "slug": "arrows",
+   "name": "Arrows",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "arrows.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/arrows.png",
+   "bytes": 41300
+  },
+  {
+   "slug": "baby-dragon",
+   "name": "Baby Dragon",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "baby-dragon.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/baby-dragon.png",
+   "bytes": 41956
+  },
+  {
+   "slug": "baby-goblins",
+   "name": "Baby Goblins",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "baby-goblins.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/baby-goblins.png",
+   "bytes": 36607,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "balloon",
+   "name": "Balloon",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "balloon.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/balloon.png",
+   "bytes": 46174
+  },
+  {
+   "slug": "bandit",
+   "name": "Bandit",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "bandit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/bandit.png",
+   "bytes": 43910,
+   "alt_files": [
+    "bandit-game2026.png"
+   ],
+   "alt_source": "tools/build_alt_art.py from data/screens_draft/cards/_unknown/20261127-115826_p6_2.png"
+  },
+  {
+   "slug": "barbarian-barrel",
+   "name": "Barbarian Barrel",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "barbarian-barrel.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/barbarian-barrel.png",
+   "bytes": 46069
+  },
+  {
+   "slug": "barbarian-hut",
+   "name": "Barbarian Hut",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "barbarian-hut.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/barbarian-hut.png",
+   "bytes": 46369
+  },
+  {
+   "slug": "barbarian-launcher",
+   "name": "Barbarian Launcher",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "barbarian-launcher.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/barbarian-launcher.png",
+   "bytes": 41565,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "barbarians",
+   "name": "Barbarians",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "barbarians.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/barbarians.png",
+   "bytes": 38253
+  },
+  {
+   "slug": "bats",
+   "name": "Bats",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "bats.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/bats.png",
+   "bytes": 42018
+  },
+  {
+   "slug": "battle-healer",
+   "name": "Battle Healer",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "battle-healer.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/battle-healer.png",
+   "bytes": 40674
+  },
+  {
+   "slug": "battle-ram",
+   "name": "Battle Ram",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "battle-ram.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/battle-ram.png",
+   "bytes": 42110
+  },
+  {
+   "slug": "berserker",
+   "name": "Berserker",
+   "elixir": 2,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "berserker.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/berserker.png",
+   "bytes": 41430
+  },
+  {
+   "slug": "bomb-tower",
+   "name": "Bomb Tower",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "bomb-tower.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/bomb-tower.png",
+   "bytes": 41769
+  },
+  {
+   "slug": "bomber",
+   "name": "Bomber",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "bomber.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/bomber.png",
+   "bytes": 44132
+  },
+  {
+   "slug": "boss-bandit",
+   "name": "Boss Bandit",
+   "elixir": 6,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "boss-bandit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/boss-bandit.png",
+   "bytes": 41143
+  },
+  {
+   "slug": "bowler",
+   "name": "Bowler",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "bowler.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/bowler.png",
+   "bytes": 41470
+  },
+  {
+   "slug": "cannon",
+   "name": "Cannon",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "cannon.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/cannon.png",
+   "bytes": 41775
+  },
+  {
+   "slug": "cannon-cart",
+   "name": "Cannon Cart",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "cannon-cart.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/cannon-cart.png",
+   "bytes": 45082
+  },
+  {
+   "slug": "cannoneer",
+   "name": "Cannoneer",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "cannoneer.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/cannoneer.png",
+   "bytes": 36457,
+   "playable": false,
+   "exclude_reason": "tower troop, never in a hand"
+  },
+  {
+   "slug": "clone",
+   "name": "Clone",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "clone.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/clone.png",
+   "bytes": 36082
+  },
+  {
+   "slug": "dagger-duchess",
+   "name": "Dagger Duchess",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "dagger-duchess.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/dagger-duchess.png",
+   "bytes": 35830,
+   "playable": false,
+   "exclude_reason": "tower troop, never in a hand"
+  },
+  {
+   "slug": "dark-prince",
+   "name": "Dark Prince",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "dark-prince.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/dark-prince.png",
+   "bytes": 42790
+  },
+  {
+   "slug": "dart-goblin",
+   "name": "Dart Goblin",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "dart-goblin.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/dart-goblin.png",
+   "bytes": 43078
+  },
+  {
+   "slug": "earthquake",
+   "name": "Earthquake",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "earthquake.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/earthquake.png",
+   "bytes": 37873
+  },
+  {
+   "slug": "electro-dragon",
+   "name": "Electro Dragon",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "electro-dragon.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/electro-dragon.png",
+   "bytes": 39690
+  },
+  {
+   "slug": "electro-giant",
+   "name": "Electro Giant",
+   "elixir": 7,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "electro-giant.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/electro-giant.png",
+   "bytes": 42210
+  },
+  {
+   "slug": "electro-spirit",
+   "name": "Electro Spirit",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "electro-spirit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/electro-spirit.png",
+   "bytes": 38813
+  },
+  {
+   "slug": "electro-wizard",
+   "name": "Electro Wizard",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "electro-wizard.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/electro-wizard.png",
+   "bytes": 46860
+  },
+  {
+   "slug": "elite-barbarians",
+   "name": "Elite Barbarians",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "elite-barbarians.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/elite-barbarians.png",
+   "bytes": 42389
+  },
+  {
+   "slug": "elixir-collector",
+   "name": "Elixir Collector",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "elixir-collector.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/elixir-collector.png",
+   "bytes": 41918
+  },
+  {
+   "slug": "elixir-golem",
+   "name": "Elixir Golem",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "elixir-golem.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/elixir-golem.png",
+   "bytes": 34546
+  },
+  {
+   "slug": "executioner",
+   "name": "Executioner",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "executioner.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/executioner.png",
+   "bytes": 41438
+  },
+  {
+   "slug": "fire-spirit",
+   "name": "Fire Spirit",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "fire-spirit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/fire-spirit.png",
+   "bytes": 41466
+  },
+  {
+   "slug": "fireball",
+   "name": "Fireball",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "fireball.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/fireball.png",
+   "bytes": 38913
+  },
+  {
+   "slug": "firecracker",
+   "name": "Firecracker",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "firecracker.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/firecracker.png",
+   "bytes": 40449
+  },
+  {
+   "slug": "fisherman",
+   "name": "Fisherman",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "fisherman.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/fisherman.png",
+   "bytes": 44900
+  },
+  {
+   "slug": "flying-machine",
+   "name": "Flying Machine",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "flying-machine.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/flying-machine.png",
+   "bytes": 47834
+  },
+  {
+   "slug": "freeze",
+   "name": "Freeze",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "freeze.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/freeze.png",
+   "bytes": 43709
+  },
+  {
+   "slug": "furnace",
+   "name": "Furnace",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "furnace.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/furnace.png",
+   "bytes": 44760
+  },
+  {
+   "slug": "giant",
+   "name": "Giant",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "giant.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/giant.png",
+   "bytes": 42880
+  },
+  {
+   "slug": "giant-skeleton",
+   "name": "Giant Skeleton",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "giant-skeleton.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/giant-skeleton.png",
+   "bytes": 48409
+  },
+  {
+   "slug": "giant-snowball",
+   "name": "Giant Snowball",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "giant-snowball.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/giant-snowball.png",
+   "bytes": 35762
+  },
+  {
+   "slug": "goblin-barrel",
+   "name": "Goblin Barrel",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblin-barrel.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-barrel.png",
+   "bytes": 44228
+  },
+  {
+   "slug": "goblin-cage",
+   "name": "Goblin Cage",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblin-cage.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-cage.png",
+   "bytes": 43004
+  },
+  {
+   "slug": "goblin-curse",
+   "name": "Goblin Curse",
+   "elixir": 2,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "goblin-curse.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-curse.png",
+   "bytes": 38533
+  },
+  {
+   "slug": "goblin-demolisher",
+   "name": "Goblin Demolisher",
+   "elixir": 4,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "goblin-demolisher.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-demolisher.png",
+   "bytes": 44962
+  },
+  {
+   "slug": "goblin-drill",
+   "name": "Goblin Drill",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblin-drill.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-drill.png",
+   "bytes": 45649
+  },
+  {
+   "slug": "goblin-gang",
+   "name": "Goblin Gang",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblin-gang.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-gang.png",
+   "bytes": 47867
+  },
+  {
+   "slug": "goblin-giant",
+   "name": "Goblin Giant",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblin-giant.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-giant.png",
+   "bytes": 44034
+  },
+  {
+   "slug": "goblin-hut",
+   "name": "Goblin Hut",
+   "elixir": 4,
+   "cost_source": "read off the in-game elixir drop (4 real hand crops, 2026-12-04); data/cards_all.json (2023) says 5",
+   "draftable": true,
+   "file": "goblin-hut.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-hut.png",
+   "bytes": 47225
+  },
+  {
+   "slug": "goblin-machine",
+   "name": "Goblin Machine",
+   "elixir": 5,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "goblin-machine.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblin-machine.png",
+   "bytes": 45083
+  },
+  {
+   "slug": "goblins",
+   "name": "Goblins",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "goblins.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblins.png",
+   "bytes": 41277
+  },
+  {
+   "slug": "goblinstein",
+   "name": "Goblinstein",
+   "elixir": 5,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "goblinstein.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/goblinstein.png",
+   "bytes": 43050
+  },
+  {
+   "slug": "golden-knight",
+   "name": "Golden Knight",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "golden-knight.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/golden-knight.png",
+   "bytes": 42452
+  },
+  {
+   "slug": "golem",
+   "name": "Golem",
+   "elixir": 8,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "golem.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/golem.png",
+   "bytes": 39497
+  },
+  {
+   "slug": "graveyard",
+   "name": "Graveyard",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "graveyard.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/graveyard.png",
+   "bytes": 43326
+  },
+  {
+   "slug": "guards",
+   "name": "Guards",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "guards.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/guards.png",
+   "bytes": 41915
+  },
+  {
+   "slug": "heal",
+   "name": "Heal",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "heal.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/heal.png",
+   "bytes": 35934,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "heal-spirit",
+   "name": "Heal Spirit",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "heal-spirit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/heal-spirit.png",
+   "bytes": 38197
+  },
+  {
+   "slug": "hog-rider",
+   "name": "Hog Rider",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "hog-rider.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/hog-rider.png",
+   "bytes": 42460
+  },
+  {
+   "slug": "hunter",
+   "name": "Hunter",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "hunter.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/hunter.png",
+   "bytes": 43577
+  },
+  {
+   "slug": "ice-golem",
+   "name": "Ice Golem",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "ice-golem.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/ice-golem.png",
+   "bytes": 38921
+  },
+  {
+   "slug": "ice-spirit",
+   "name": "Ice Spirit",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "ice-spirit.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/ice-spirit.png",
+   "bytes": 43078
+  },
+  {
+   "slug": "ice-wizard",
+   "name": "Ice Wizard",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "ice-wizard.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/ice-wizard.png",
+   "bytes": 43951
+  },
+  {
+   "slug": "inferno-dragon",
+   "name": "Inferno Dragon",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "inferno-dragon.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/inferno-dragon.png",
+   "bytes": 45485
+  },
+  {
+   "slug": "inferno-tower",
+   "name": "Inferno Tower",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "inferno-tower.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/inferno-tower.png",
+   "bytes": 39131
+  },
+  {
+   "slug": "knight",
+   "name": "Knight",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "knight.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/knight.png",
+   "bytes": 46447
+  },
+  {
+   "slug": "lava-hound",
+   "name": "Lava Hound",
+   "elixir": 7,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "lava-hound.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/lava-hound.png",
+   "bytes": 41642
+  },
+  {
+   "slug": "lightning",
+   "name": "Lightning",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "lightning.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/lightning.png",
+   "bytes": 44914
+  },
+  {
+   "slug": "little-prince",
+   "name": "Little Prince",
+   "elixir": 3,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "little-prince.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/little-prince.png",
+   "bytes": 41002
+  },
+  {
+   "slug": "lumberjack",
+   "name": "Lumberjack",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "lumberjack.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/lumberjack.png",
+   "bytes": 44838
+  },
+  {
+   "slug": "magic-archer",
+   "name": "Magic Archer",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "magic-archer.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/magic-archer.png",
+   "bytes": 44050
+  },
+  {
+   "slug": "mega-knight",
+   "name": "Mega Knight",
+   "elixir": 7,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mega-knight.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mega-knight.png",
+   "bytes": 42817
+  },
+  {
+   "slug": "mega-minion",
+   "name": "Mega Minion",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mega-minion.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mega-minion.png",
+   "bytes": 46564
+  },
+  {
+   "slug": "mighty-miner",
+   "name": "Mighty Miner",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mighty-miner.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mighty-miner.png",
+   "bytes": 41875
+  },
+  {
+   "slug": "miner",
+   "name": "Miner",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "miner.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/miner.png",
+   "bytes": 43800
+  },
+  {
+   "slug": "mini-pekka",
+   "name": "Mini P.E.K.K.A",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mini-pekka.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mini-pekka.png",
+   "bytes": 44202
+  },
+  {
+   "slug": "minion-horde",
+   "name": "Minion Horde",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "minion-horde.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/minion-horde.png",
+   "bytes": 45106
+  },
+  {
+   "slug": "minions",
+   "name": "Minions",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "minions.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/minions.png",
+   "bytes": 42601
+  },
+  {
+   "slug": "mirror",
+   "name": "Mirror",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mirror.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mirror.png",
+   "bytes": 29018
+  },
+  {
+   "slug": "monk",
+   "name": "Monk",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "monk.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/monk.png",
+   "bytes": 37650
+  },
+  {
+   "slug": "mortar",
+   "name": "Mortar",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mortar.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mortar.png",
+   "bytes": 45369
+  },
+  {
+   "slug": "mother-witch",
+   "name": "Mother Witch",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "mother-witch.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/mother-witch.png",
+   "bytes": 44320
+  },
+  {
+   "slug": "musketeer",
+   "name": "Musketeer",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "musketeer.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/musketeer.png",
+   "bytes": 43811
+  },
+  {
+   "slug": "night-witch",
+   "name": "Night Witch",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "night-witch.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/night-witch.png",
+   "bytes": 41731
+  },
+  {
+   "slug": "party-hut",
+   "name": "Party Hut",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "party-hut.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/party-hut.png",
+   "bytes": 45152
+  },
+  {
+   "slug": "party-rocket",
+   "name": "Party Rocket",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "party-rocket.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/party-rocket.png",
+   "bytes": 48833
+  },
+  {
+   "slug": "pekka",
+   "name": "P.E.K.K.A",
+   "elixir": 7,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "pekka.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/pekka.png",
+   "bytes": 41641
+  },
+  {
+   "slug": "phoenix",
+   "name": "Phoenix",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "phoenix.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/phoenix.png",
+   "bytes": 41310
+  },
+  {
+   "slug": "poison",
+   "name": "Poison",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "poison.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/poison.png",
+   "bytes": 39001
+  },
+  {
+   "slug": "prince",
+   "name": "Prince",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "prince.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/prince.png",
+   "bytes": 46733
+  },
+  {
+   "slug": "princess",
+   "name": "Princess",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "princess.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/princess.png",
+   "bytes": 48609
+  },
+  {
+   "slug": "rage",
+   "name": "Rage",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "rage.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/rage.png",
+   "bytes": 37851
+  },
+  {
+   "slug": "raging-prince",
+   "name": "Raging Prince",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": false,
+   "file": "raging-prince.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/raging-prince.png",
+   "bytes": 46521,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "ram-rider",
+   "name": "Ram Rider",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "ram-rider.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/ram-rider.png",
+   "bytes": 47195
+  },
+  {
+   "slug": "rascals",
+   "name": "Rascals",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "rascals.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/rascals.png",
+   "bytes": 44070
+  },
+  {
+   "slug": "rocket",
+   "name": "Rocket",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "rocket.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/rocket.png",
+   "bytes": 42248
+  },
+  {
+   "slug": "rocket-silo",
+   "name": "Rocket Silo",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "rocket-silo.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/rocket-silo.png",
+   "bytes": 42303,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "royal-chef",
+   "name": "Royal Chef",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "royal-chef.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-chef.png",
+   "bytes": 35084,
+   "playable": false,
+   "exclude_reason": "tower troop, never in a hand"
+  },
+  {
+   "slug": "royal-delivery",
+   "name": "Royal Delivery",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "royal-delivery.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-delivery.png",
+   "bytes": 41300
+  },
+  {
+   "slug": "royal-ghost",
+   "name": "Royal Ghost",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "royal-ghost.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-ghost.png",
+   "bytes": 43737
+  },
+  {
+   "slug": "royal-giant",
+   "name": "Royal Giant",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "royal-giant.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-giant.png",
+   "bytes": 41905
+  },
+  {
+   "slug": "royal-hogs",
+   "name": "Royal Hogs",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "royal-hogs.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-hogs.png",
+   "bytes": 44803
+  },
+  {
+   "slug": "royal-recruits",
+   "name": "Royal Recruits",
+   "elixir": 7,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "royal-recruits.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/royal-recruits.png",
+   "bytes": 47044
+  },
+  {
+   "slug": "rune-giant",
+   "name": "Rune Giant",
+   "elixir": 4,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "rune-giant.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/rune-giant.png",
+   "bytes": 42748
+  },
+  {
+   "slug": "santa-hog-rider",
+   "name": "Santa Hog Rider",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": false,
+   "file": "santa-hog-rider.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/santa-hog-rider.png",
+   "bytes": 43341,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "skeleton-army",
+   "name": "Skeleton Army",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "skeleton-army.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/skeleton-army.png",
+   "bytes": 44105
+  },
+  {
+   "slug": "skeleton-barrel",
+   "name": "Skeleton Barrel",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "skeleton-barrel.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/skeleton-barrel.png",
+   "bytes": 44355
+  },
+  {
+   "slug": "skeleton-dragons",
+   "name": "Skeleton Dragons",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "skeleton-dragons.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/skeleton-dragons.png",
+   "bytes": 46037
+  },
+  {
+   "slug": "skeleton-king",
+   "name": "Skeleton King",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "skeleton-king.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/skeleton-king.png",
+   "bytes": 40765
+  },
+  {
+   "slug": "skeletons",
+   "name": "Skeletons",
+   "elixir": 1,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "skeletons.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/skeletons.png",
+   "bytes": 40585
+  },
+  {
+   "slug": "sparky",
+   "name": "Sparky",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "sparky.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/sparky.png",
+   "bytes": 47888
+  },
+  {
+   "slug": "spear-goblins",
+   "name": "Spear Goblins",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "spear-goblins.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/spear-goblins.png",
+   "bytes": 45534
+  },
+  {
+   "slug": "spirit-empress",
+   "name": "Spirit Empress",
+   "elixir": 6,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "spirit-empress.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/spirit-empress.png",
+   "bytes": 43844
+  },
+  {
+   "slug": "suspicious-bush",
+   "name": "Suspicious Bush",
+   "elixir": 2,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "suspicious-bush.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/suspicious-bush.png",
+   "bytes": 41392
+  },
+  {
+   "slug": "terry",
+   "name": "Terry",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "terry.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/terry.png",
+   "bytes": 45331
+  },
+  {
+   "slug": "tesla",
+   "name": "Tesla",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "tesla.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/tesla.png",
+   "bytes": 40639
+  },
+  {
+   "slug": "the-log",
+   "name": "The Log",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "the-log.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/the-log.png",
+   "bytes": 46190
+  },
+  {
+   "slug": "three-musketeers",
+   "name": "Three Musketeers",
+   "elixir": 9,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "three-musketeers.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/three-musketeers.png",
+   "bytes": 48057
+  },
+  {
+   "slug": "tombstone",
+   "name": "Tombstone",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "tombstone.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/tombstone.png",
+   "bytes": 38279
+  },
+  {
+   "slug": "tornado",
+   "name": "Tornado",
+   "elixir": 3,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "tornado.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/tornado.png",
+   "bytes": 43143
+  },
+  {
+   "slug": "valkyrie",
+   "name": "Valkyrie",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "valkyrie.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/valkyrie.png",
+   "bytes": 45960
+  },
+  {
+   "slug": "vines",
+   "name": "Vines",
+   "elixir": 3,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "vines.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/vines.png",
+   "bytes": 36886
+  },
+  {
+   "slug": "void",
+   "name": "Void",
+   "elixir": 5,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "void.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/void.png",
+   "bytes": 36668
+  },
+  {
+   "slug": "wall-breakers",
+   "name": "Wall Breakers",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "wall-breakers.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/wall-breakers.png",
+   "bytes": 45902
+  },
+  {
+   "slug": "warmth",
+   "name": "Warmth",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "warmth.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/warmth.png",
+   "bytes": 32987,
+   "playable": false,
+   "exclude_reason": "not a real card (user)"
+  },
+  {
+   "slug": "witch",
+   "name": "Witch",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "witch.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/witch.png",
+   "bytes": 45533
+  },
+  {
+   "slug": "wizard",
+   "name": "Wizard",
+   "elixir": 5,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "wizard.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/wizard.png",
+   "bytes": 41247
+  },
+  {
+   "slug": "wizard-trio",
+   "name": "Wizard Trio",
+   "elixir": null,
+   "cost_source": "unverified",
+   "draftable": false,
+   "file": "wizard-trio.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/wizard-trio.png",
+   "bytes": 45324,
+   "playable": false,
+   "exclude_reason": "removed card (user)"
+  },
+  {
+   "slug": "x-bow",
+   "name": "X-Bow",
+   "elixir": 6,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "x-bow.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/x-bow.png",
+   "bytes": 41757
+  },
+  {
+   "slug": "zap",
+   "name": "Zap",
+   "elixir": 2,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "zap.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/zap.png",
+   "bytes": 43839
+  },
+  {
+   "slug": "zappies",
+   "name": "Zappies",
+   "elixir": 4,
+   "cost_source": "data/cards_all.json",
+   "draftable": true,
+   "file": "zappies.png",
+   "source_url": "https://raw.githubusercontent.com/RoyaleAPI/cr-api-assets/master/cards-150/zappies.png",
+   "bytes": 43939
+  },
+  {
+   "slug": "ronin",
+   "name": "Ronin",
+   "elixir": 5,
+   "cost_source": "deckshop.pro",
+   "draftable": true,
+   "file": "ronin.png",
+   "source_url": "https://www.deckshop.pro/img/card_ed/Ronin.png",
+   "bytes": 24172
+  }
+ ]
+}

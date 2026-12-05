@@ -1,0 +1,809 @@
+{
+  "_provenance": {
+    "written": "2026-11-26",
+    "purpose": "Card synergy pairs/triples with weights, anti-synergies, hard-counter relationships and the cards the advisor has rules for. Cards are limited to those in data/unlocks.json.",
+    "weights": "0.0 to 1.0 = my judgment of how much the pair matters in a Giant-style low-level deck. Not fitted to results; nothing was tested in a match.",
+    "confidence": "high = repeated by 2+ transcripts or the wiki; medium = one transcript or a deck list that several sites repeat; low = general game knowledge only (source K).",
+    "sources": {
+      "V2": "Hypo Gaming, Counter All 22 Win Conditions (Nov 2026), transcript read, notes/research_round2.md topic 5",
+      "V3": "Sweep, Learn Giant (late 2025) and OJ+Sweep beatdown coaching, notes/research_round2.md topics 6-7",
+      "V1": "Vlakx, How Long Does It Take to Beat EVERY Arena (Nov 2026), notes/research_round2.md topic 8",
+      "V4": "Not Satoshi, How to Beat Overleveled Players (Oct 2025), notes/research_round2.md item 12",
+      "DB": "clash_recorder/deckbuilder.py hard rules (heuristic)",
+      "V5": "Miyagi, Cycle Masterclass Skeletons (Sep 2026), notes/research_round2.md",
+      "RT": "royaletracker.gg/best-decks/arena-1..8 (fetched 2026-11-26): hand-picked decks recur with these pairs",
+      "LV": "notes/learned_from_videos.md (Goblin Cage as the one building that counter-pushes; Musketeer main damage source)",
+      "K": "Claude's general game knowledge, not verified in this session"
+    }
+  },
+  "pairs": [
+    {
+      "a": "Giant",
+      "b": "Mini P.E.K.K.A",
+      "weight": 0.95,
+      "type": "tank_support",
+      "confidence": "high",
+      "reason": "Giant soaks tower fire, Mini P.E.K.K.A (very high single-target damage) kills what defends. Mini P.E.K.K.A is also the named answer to the enemy Giant, so the same card defends and pushes. Giant Mini P.E.K.K.A is the headline deck of RoyaleTracker arenas 1, 2, 3 and 5.",
+      "sources": [
+        "V2",
+        "V3",
+        "RT"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Musketeer",
+      "weight": 0.9,
+      "type": "tank_support",
+      "confidence": "high",
+      "reason": "Musketeer shoots from behind the Giant out of melee reach, hits air, and is the main damage source in this deck. Sweep: the second strong troop goes right behind the tank.",
+      "sources": [
+        "V3",
+        "LV",
+        "RT"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Archers",
+      "weight": 0.65,
+      "type": "tank_support",
+      "confidence": "medium",
+      "reason": "Cheap ranged damage behind the Giant, air cover. Fragile: dies to Arrows/Fireball/Valkyrie so keep them behind and never both Archers and Musketeer into a splash troop.",
+      "sources": [
+        "RT",
+        "K"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Valkyrie",
+      "weight": 0.7,
+      "type": "tank_support",
+      "confidence": "medium",
+      "reason": "Valkyrie (360-degree splash) walks next to the Giant and clears swarms/Barbarians/Goblins that would otherwise shred the Giant. Used with Giant in RoyaleTracker arena 3 and 5 decks. advise.py has no rule for Valkyrie yet.",
+      "sources": [
+        "RT",
+        "V1"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Fireball",
+      "weight": 0.55,
+      "type": "spell_support",
+      "confidence": "medium",
+      "reason": "Fireball removes the ranged/swarm defenders (Archers, Wizard, Goblins, Musketeer) that kill the Giant's support. Sweep: keep the spell for the support, not for the first troop that appears.",
+      "sources": [
+        "V3",
+        "RT"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Arrows",
+      "weight": 0.45,
+      "type": "spell_support",
+      "confidence": "medium",
+      "reason": "Arrows clears Skeleton/Goblin/Minion defenders off the Giant cheaply. This account's Arrows is level 1, so the value is lower than the pairing suggests until levelled.",
+      "sources": [
+        "RT",
+        "K"
+      ]
+    },
+    {
+      "a": "Giant",
+      "b": "Goblin Cage",
+      "weight": 0.4,
+      "type": "defence_to_offence",
+      "confidence": "medium",
+      "reason": "Cage defends cheaply, its Brawler survives the building and counter-pushes; the surviving troop plus the tower buys time to build a Giant push in the back. Not a push partner itself (it is a building).",
+      "sources": [
+        "LV",
+        "RT"
+      ]
+    },
+    {
+      "a": "Goblin Cage",
+      "b": "Mini P.E.K.K.A",
+      "weight": 0.5,
+      "type": "defence_pair",
+      "confidence": "medium",
+      "reason": "Cage and Mini P.E.K.K.A are the two cheap-ish answers to Hog/Ram/Giant. Hypo: a building that spawns troops must be placed IN LINE with the tower, not centred; Mini P.E.K.K.A must land two shots before the Hog connects.",
+      "sources": [
+        "V2",
+        "LV"
+      ]
+    },
+    {
+      "a": "Skeletons",
+      "b": "Mini P.E.K.K.A",
+      "weight": 0.5,
+      "type": "cycle_decoy",
+      "confidence": "medium",
+      "reason": "Skeletons are a 1-elixir decoy that make enemy melee units retarget and kite them while Mini P.E.K.K.A attacks; also the cycle card.",
+      "sources": [
+        "V5",
+        "V2"
+      ]
+    },
+    {
+      "a": "Skeletons",
+      "b": "Giant",
+      "weight": 0.3,
+      "type": "defence_vs_building_targeters",
+      "confidence": "low",
+      "reason": "Weak link. Hypo's advice is about answering the ENEMY Giant: a building takes a hit, add Skeletons. As a partner for our own Giant, Skeletons only distract melee troops that target it.",
+      "sources": [
+        "V2"
+      ]
+    },
+    {
+      "a": "Knight",
+      "b": "Musketeer",
+      "weight": 0.5,
+      "type": "tank_support_defence",
+      "confidence": "medium",
+      "reason": "A cheap sturdy melee unit in front of a ranged damage dealer on defence (the Giant + Musketeer shape at 3 elixir instead of 5); also kills Goblins/Skeletons if placed in front.",
+      "sources": [
+        "RT",
+        "K"
+      ]
+    },
+    {
+      "a": "Knight",
+      "b": "Archers",
+      "weight": 0.45,
+      "type": "tank_support_defence",
+      "confidence": "low",
+      "reason": "Cheap front-line plus ranged DPS; two 3-elixir cards for a balanced low-cost defence (RoyaleTracker arena-1 deck 4 runs both).",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "a": "Valkyrie",
+      "b": "Musketeer",
+      "weight": 0.6,
+      "type": "tank_support_defence",
+      "confidence": "medium",
+      "reason": "Valkyrie (hp + splash) shields Musketeer from Barbarians/Goblins/Skeleton swarms; the RoyaleTracker arena-3 and 5 decks run both.",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "a": "Valkyrie",
+      "b": "Mini P.E.K.K.A",
+      "weight": 0.5,
+      "type": "double_ground_push",
+      "confidence": "low",
+      "reason": "Two durable ground troops: Mini P.E.K.K.A kills the tank, Valkyrie the swarm. Both lose to Inferno Tower and spells that hit groups are bad for them (Arrows does not kill either).",
+      "sources": [
+        "RT",
+        "K"
+      ]
+    },
+    {
+      "a": "Fireball",
+      "b": "Hog Rider",
+      "weight": 0.75,
+      "type": "spell_wincon",
+      "confidence": "medium",
+      "reason": "Fireball removes the defenders (Musketeer, Archers, Goblins) that stop the Hog; the standard Hog deck pairing in RoyaleTracker arena 5, 6 and 8 lists. Hog unlocks in arena 5; advise.py has Hog logic as a pull target.",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "a": "Hog Rider",
+      "b": "Skeletons",
+      "weight": 0.4,
+      "type": "cycle",
+      "confidence": "medium",
+      "reason": "Hog cycle decks (2.8-2.9 average) use Skeletons as the 1-elixir cycle card; Skeletons also answer Wall Breakers.",
+      "sources": [
+        "RT",
+        "V2"
+      ]
+    },
+    {
+      "a": "Wizard",
+      "b": "Giant",
+      "weight": 0.7,
+      "type": "tank_support",
+      "confidence": "medium",
+      "reason": "RoyaleTracker arena-4 headline deck; splash behind the Giant kills Goblins/Skeleton defenders. Vlakx: everyone runs a Wizard in arena 4, so your own Wizard's counter is Fireball, not more troops.",
+      "sources": [
+        "RT",
+        "V1"
+      ]
+    },
+    {
+      "a": "Witch",
+      "b": "Giant",
+      "weight": 0.75,
+      "type": "tank_support",
+      "confidence": "medium",
+      "reason": "RoyaleTracker arena-5 headline (the Witch unlocks in arena 6 in the 2023 table, so that deck needs verifying). The Witch's skeletons and splash stay behind the Giant.",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "a": "Mini P.E.K.K.A",
+      "b": "Fireball",
+      "weight": 0.3,
+      "type": "counter_push_cover",
+      "confidence": "low",
+      "reason": "After a defence, Mini P.E.K.K.A crosses the bridge and Fireball takes out the Archers/Musketeer that would kill it. Low weight: the pair is a pattern, not a recurring named combo.",
+      "sources": [
+        "K"
+      ]
+    },
+    {
+      "a": "Spear Goblins",
+      "b": "Skeletons",
+      "weight": 0.35,
+      "type": "cheap_cycle",
+      "confidence": "low",
+      "reason": "The two cheapest cards; a 1+2 elixir cycle pair that gets back to the Giant quickly. Spear Goblins' range lets them hit air and ground from behind.",
+      "sources": [
+        "K",
+        "RT"
+      ]
+    },
+    {
+      "a": "Musketeer",
+      "b": "Archers",
+      "weight": 0.3,
+      "type": "double_ranged",
+      "confidence": "low",
+      "reason": "Two ranged units give high DPS but share one weakness (Arrows/Fireball/Valkyrie/Wizard). Overstacking the same ranged type is flagged in the advisor's notes: Arrows plus Musketeer spammed on one swarm cost the bot.",
+      "sources": [
+        "K"
+      ]
+    },
+    {
+      "a": "Minions",
+      "b": "Giant",
+      "weight": 0.3,
+      "type": "air_support",
+      "confidence": "low",
+      "reason": "Minions (air) fly over the Giant's front-line, 3 elixir, hit ground and air. Dies to Arrows and any splash; keep behind the Giant.",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "a": "Arrows",
+      "b": "Minions",
+      "weight": -0.25,
+      "type": "anti_self",
+      "confidence": "low",
+      "reason": "Your own Minions and Archers are the cards the enemy Arrows/Fireball kill; the common error is stacking them in one clump.",
+      "sources": [
+        "K"
+      ]
+    }
+  ],
+  "triples": [
+    {
+      "cards": [
+        "Giant",
+        "Mini P.E.K.K.A",
+        "Musketeer"
+      ],
+      "weight": 0.95,
+      "confidence": "high",
+      "reason": "Tank + high-damage ground + ranged air. This is this account's core and the shape of the headline decks of RoyaleTracker arenas 1-3.",
+      "sources": [
+        "RT",
+        "V3"
+      ]
+    },
+    {
+      "cards": [
+        "Giant",
+        "Valkyrie",
+        "Musketeer"
+      ],
+      "weight": 0.7,
+      "confidence": "medium",
+      "reason": "RoyaleTracker arena-3 and arena-5 shape: Valkyrie handles swarms, Musketeer handles air, Giant leads.",
+      "sources": [
+        "RT"
+      ]
+    },
+    {
+      "cards": [
+        "Goblin Cage",
+        "Mini P.E.K.K.A",
+        "Fireball"
+      ],
+      "weight": 0.55,
+      "confidence": "low",
+      "reason": "A cheap defensive package against Hog/Ram/Giant: Cage first (pulls and spawns the Brawler), Mini P.E.K.K.A if the push is big, Fireball for the support behind it. Not tested.",
+      "sources": [
+        "V2",
+        "LV",
+        "K"
+      ]
+    },
+    {
+      "cards": [
+        "Skeletons",
+        "Spear Goblins",
+        "Knight"
+      ],
+      "weight": 0.35,
+      "confidence": "low",
+      "reason": "Three cheap cards the advisor already uses as KITERS (advise.py KITERS) for cycling and kiting; a cheap defence while Giant elixir rebuilds.",
+      "sources": [
+        "V5"
+      ]
+    }
+  ],
+  "bait_packages": [
+    {
+      "cards": [
+        "Fireball",
+        "Archers",
+        "Musketeer"
+      ],
+      "weight": 0.2,
+      "confidence": "low",
+      "reason": "Fireball-bait: the enemy Fireball/Arrows is spent on one ranged troop, so the next Musketeer/Archers survives. Low weight: this deck is a beatdown deck, not a bait deck, and the sources describe bait decks built on Goblin Barrel/Princess/Skeleton Army which this account does not have.",
+      "sources": [
+        "K"
+      ]
+    }
+  ],
+  "anti_synergies": [
+    {
+      "cards": [
+        "Giant",
+        "Goblin Cage",
+        "Mini P.E.K.K.A"
+      ],
+      "weight": -0.2,
+      "confidence": "low",
+      "reason": "Three 4-5 elixir cards plus Musketeer is too heavy for the 2.8s/elixir single-elixir phase; Sweep: you usually cannot afford the full Giant + support push in single elixir.",
+      "sources": [
+        "V3"
+      ]
+    },
+    {
+      "cards": [
+        "Archers",
+        "Musketeer",
+        "Minions"
+      ],
+      "weight": -0.3,
+      "confidence": "medium",
+      "reason": "All three die to the same Arrows/Fireball/Valkyrie/Wizard; no splash-proof body in the pair set. Include Knight/Valkyrie.",
+      "sources": [
+        "K",
+        "V1"
+      ]
+    },
+    {
+      "cards": [
+        "Giant",
+        "Golem"
+      ],
+      "weight": -1.0,
+      "confidence": "high",
+      "reason": "One win condition only; two tanks double the elixir and neither is supported (deckbuilder hard rule: exactly one win condition).",
+      "sources": [
+        "DB"
+      ]
+    },
+    {
+      "cards": [
+        "Minions",
+        "Skeletons"
+      ],
+      "weight": -0.15,
+      "confidence": "low",
+      "reason": "Both are 'weak to the same small spell' cards in the same deck: one Arrows answer to both is a free 2-for-1 for the opponent (Miyagi: Skeletons are better against single-target than splash).",
+      "sources": [
+        "V5"
+      ]
+    },
+    {
+      "cards": [
+        "Giant",
+        "Inferno Tower"
+      ],
+      "weight": -0.5,
+      "confidence": "high",
+      "reason": "Inferno Tower (enemy) fully stops Giant; Sweep: against building decks go Giant in the back and bait the building out. Hypo: 'only Inferno Dragon and Minion Horde fully counter' in the air, Inferno tower on the ground.",
+      "sources": [
+        "V2",
+        "V3"
+      ]
+    }
+  ],
+  "counters": [
+    {
+      "card": "Giant",
+      "hard_countered_by": [
+        "Inferno Tower",
+        "Inferno Dragon",
+        "Mini P.E.K.K.A",
+        "P.E.K.K.A",
+        "Elite Barbarians"
+      ],
+      "soft": [
+        "Cannon",
+        "Goblin Cage",
+        "Tombstone (pull)",
+        "Minion Horde"
+      ],
+      "confidence": "high",
+      "sources": [
+        "V2"
+      ],
+      "note": "Giant cannot be pulled by Tornado, only by a building. Swarms are bad against it."
+    },
+    {
+      "card": "Mini P.E.K.K.A",
+      "hard_countered_by": [
+        "Skeletons",
+        "Goblins",
+        "Skeleton Army",
+        "Inferno Tower",
+        "Knight (cheap tank)"
+      ],
+      "soft": [
+        "Valkyrie",
+        "Cannon"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "V2",
+        "V5",
+        "K"
+      ],
+      "note": "Slow attack: lots of cheap hitters beat it on elixir; it still beats any single big target."
+    },
+    {
+      "card": "Musketeer",
+      "hard_countered_by": [
+        "Fireball",
+        "Arrows (with other damage)",
+        "Valkyrie",
+        "Wizard (splash)",
+        "Hog Rider into tower"
+      ],
+      "soft": [
+        "Minions (air)",
+        "Skeletons"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "K"
+      ],
+      "note": "Ranged, fragile."
+    },
+    {
+      "card": "Archers",
+      "hard_countered_by": [
+        "Arrows",
+        "Fireball",
+        "Valkyrie",
+        "Wizard",
+        "Bomber"
+      ],
+      "soft": [
+        "Knight"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "K"
+      ],
+      "note": "Two weak ranged bodies die to any splash."
+    },
+    {
+      "card": "Minions",
+      "hard_countered_by": [
+        "Arrows",
+        "Musketeer",
+        "Archers",
+        "Wizard"
+      ],
+      "soft": [
+        "Fireball"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "K"
+      ],
+      "note": "Air swarm."
+    },
+    {
+      "card": "Skeletons",
+      "hard_countered_by": [
+        "Arrows",
+        "Zap",
+        "Fireball",
+        "Valkyrie",
+        "Bomber",
+        "Wizard"
+      ],
+      "soft": [
+        "Knight"
+      ],
+      "confidence": "high",
+      "sources": [
+        "V5",
+        "V2"
+      ],
+      "note": "Better against single-target than splash (Miyagi). Do not send them into a spell that has cycled back."
+    },
+    {
+      "card": "Knight",
+      "hard_countered_by": [
+        "Mini P.E.K.K.A",
+        "Skeleton Army",
+        "Inferno Tower"
+      ],
+      "soft": [
+        "Archers (kited)"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "K"
+      ],
+      "note": ""
+    },
+    {
+      "card": "Goblin Cage",
+      "hard_countered_by": [
+        "Fireball (on the Brawler)",
+        "any tank that ignores it (Giant)",
+        "Rocket"
+      ],
+      "soft": [
+        "Hog Rider"
+      ],
+      "confidence": "low",
+      "sources": [
+        "V2",
+        "K"
+      ],
+      "note": "Place in line with the tower for Hog (Hypo); Cage does not stop Giant; its Brawler is the real defender."
+    },
+    {
+      "card": "Valkyrie",
+      "hard_countered_by": [
+        "Mini P.E.K.K.A",
+        "Inferno Tower",
+        "Musketeer/Archers behind a tank (kite)"
+      ],
+      "soft": [
+        "Skeletons"
+      ],
+      "confidence": "low",
+      "sources": [
+        "K"
+      ],
+      "note": "RoyaleTracker (2026) card list shows Valkyrie at 46.0% win rate, tier D."
+    },
+    {
+      "card": "Wizard",
+      "hard_countered_by": [
+        "Fireball",
+        "Mini P.E.K.K.A (rush)",
+        "Giant as a distraction + ranged"
+      ],
+      "soft": [
+        "Arrows"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "V1"
+      ],
+      "note": "Vlakx: distract the Wizard with a tank and kill it with ranged or a spell, do not feed all troops into one splash."
+    },
+    {
+      "card": "Hog Rider",
+      "hard_countered_by": [
+        "Cannon",
+        "Goblin Cage",
+        "Tombstone",
+        "Mini P.E.K.K.A",
+        "Inferno Tower"
+      ],
+      "soft": [
+        "Skeletons",
+        "Knight"
+      ],
+      "confidence": "high",
+      "sources": [
+        "V2"
+      ],
+      "note": "Mini P.E.K.K.A must be placed fast enough for two shots (Hypo). Pull toward the middle in arena 5 (Vlakx)."
+    },
+    {
+      "card": "Battle Ram",
+      "hard_countered_by": [
+        "Mini P.E.K.K.A",
+        "Prince",
+        "Zap/Log (stop the charge)"
+      ],
+      "soft": [
+        "Skeletons (only vs Barbarians)"
+      ],
+      "confidence": "medium",
+      "sources": [
+        "V2"
+      ],
+      "note": "Spelling the ram is inefficient (kills the ram stage only)."
+    },
+    {
+      "card": "Barbarians",
+      "hard_countered_by": [
+        "Valkyrie",
+        "Fireball",
+        "Arrows (with others)"
+      ],
+      "soft": [
+        "Skeletons"
+      ],
+      "confidence": "low",
+      "sources": [
+        "K"
+      ],
+      "note": ""
+    },
+    {
+      "card": "Witch",
+      "hard_countered_by": [
+        "Fireball",
+        "Mini P.E.K.K.A",
+        "Arrows (skeletons)"
+      ],
+      "soft": [],
+      "confidence": "low",
+      "sources": [
+        "K"
+      ],
+      "note": ""
+    }
+  ],
+  "advisor_rule_coverage": {
+    "_note": "Read-only scan of advise.py on 2026-11-26: number of source lines naming the card, plus manual reading of the lines. has_card_rule = a rule specific to this card (beyond the generic fastest-killer / cardstats logic that works for any card in hand).",
+    "Giant": {
+      "refs": 7,
+      "has_card_rule": true,
+      "note": "push logic, building/lane rule 6, PULL_TYPES"
+    },
+    "Mini P.E.K.K.A": {
+      "refs": 7,
+      "has_card_rule": true,
+      "note": "answer to RAM_TYPES, counter-push"
+    },
+    "Musketeer": {
+      "refs": 9,
+      "has_card_rule": true,
+      "note": ""
+    },
+    "Knight": {
+      "refs": 8,
+      "has_card_rule": true,
+      "note": "KITERS"
+    },
+    "Archers": {
+      "refs": 8,
+      "has_card_rule": true,
+      "note": "WALL_BREAKER_ANSWERS"
+    },
+    "Minions": {
+      "refs": 7,
+      "has_card_rule": true,
+      "note": "SWARM_TYPES, KITERS"
+    },
+    "Arrows": {
+      "refs": 6,
+      "has_card_rule": true,
+      "note": "SPELLS aim table"
+    },
+    "Spear Goblins": {
+      "refs": 10,
+      "has_card_rule": true,
+      "note": ""
+    },
+    "Skeletons": {
+      "refs": 11,
+      "has_card_rule": true,
+      "note": "decoy/kiter, NO_PULL_CARDS"
+    },
+    "Goblin Cage": {
+      "refs": 8,
+      "has_card_rule": true,
+      "note": "only against Giant/Hog; NO_PULL_CARDS"
+    },
+    "Fireball": {
+      "refs": 2,
+      "has_card_rule": true,
+      "note": "SPELLS aim table (radius 2.5), positive-trade check; deck-builder scan sees only 2 lines"
+    },
+    "Valkyrie": {
+      "refs": 7,
+      "has_card_rule": true,
+      "note": "round 4: surround-melee answer to ground swarms (3+ units) and to a tank's escorts, kept next to the tower; also behind a crossing Giant (FOLLOW_ORDER) and a survivor (SURVIVOR_SUPPORT)"
+    },
+    "Hog Rider": {
+      "refs": 2,
+      "has_card_rule": "partial",
+      "note": "named as an ENEMY pull target and as an enemy dominant card; no rule for PLAYING our own Hog (deckbuilder push_cards = Giant, Hog Rider only because a line contains avail/push)"
+    },
+    "Bomber": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "named only in TOWER_HANDLES (enemy)"
+    },
+    "Wizard": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "SKELETON_TARGETS only"
+    },
+    "Battle Ram": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "RAM_TYPES (enemy answer)"
+    },
+    "Cannon": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "BUILDING_FALLBACK (enemy building detection)"
+    },
+    "Tombstone": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "BUILDING_FALLBACK only"
+    },
+    "Zap": {
+      "refs": 1,
+      "has_card_rule": "partial",
+      "note": "SMALL_SPELLS (enemy spell detection); no own-play rule"
+    },
+    "Mega Minion": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Barbarians": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Witch": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Skeleton Army": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Baby Dragon": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Ice Spirit": {
+      "refs": 0,
+      "has_card_rule": false,
+      "note": ""
+    },
+    "Goblins": {
+      "refs": 3,
+      "has_card_rule": "partial",
+      "note": "SWARM_TYPES / TOWER_HANDLES (enemy)"
+    }
+  }
+}

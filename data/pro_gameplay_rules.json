@@ -1,0 +1,1814 @@
+{
+ "meta": {
+  "created": "2026-11-26",
+  "method": "YouTube auto-generated English transcripts read from the built-in browser's transcript panel; no audio or video analysis.",
+  "independent_videos_counted": 26,
+  "duplicate_not_counted": [
+   "V27 (re-upload of V02's broadcast)"
+  ],
+  "not_read": [
+   "X01 (no transcript control)"
+  ],
+  "limitations": [
+   "Auto captions garble names (Mohamd, Morton, Mooi) and card names; decks are inferred from commentary, not from on-screen cards.",
+   "Elixir numbers are almost never stated; where they are, they are commentators reading the spectator display, not player estimates.",
+   "Tile placements are described as relative ('half a tile low', 'outside tile'); no coordinates exist in the sources.",
+   "V13-V26 and V27 were read as keyword-filtered lines (decision-related words), not in full; V23, V24 and V25 cover only the first 14, 26 and 22 percent.",
+   "how_often_seen counts videos (from the 26) where the pattern was stated or visible in the lines I read, not instances; it is my judgement of the transcript lines, not an automated count.",
+   "Pro decks use evolutions, heroes and champions (Evo Archers, Hero Ice Wizard, Furnace, Minion Giant, etc.) that the account does not own; rules marked partly/no explain how little transfers.",
+   "Nothing here was tested in a match of ours."
+  ],
+  "our_cards": [
+   "Knight",
+   "Archers",
+   "Minions",
+   "Arrows",
+   "Spear Goblins",
+   "Giant",
+   "Musketeer",
+   "Mini P.E.K.K.A",
+   "Skeletons",
+   "Fireball",
+   "Goblin Cage",
+   "Valkyrie"
+  ]
+ },
+ "video_registry": [
+  {
+   "id": "V01",
+   "url": "https://www.youtube.com/watch?v=85ivLqef_D0",
+   "title": "CRL 2026 World Finals - Upper Semifinals: Mohamed Light vs SK Morten",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-09",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:07-8:38 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V02",
+   "url": "https://www.youtube.com/watch?v=h3xKF0jhaXg",
+   "title": "CRL26 World Finals - Grand Final: Mohamed Light vs CAL Pedro",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-09",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:07-46:59 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V03",
+   "url": "https://www.youtube.com/watch?v=qTTnHV0TfBw",
+   "title": "CRL 2026 World Finals: Round 2 - Mohamed Light vs Vitor75",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-10:43 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V04",
+   "url": "https://www.youtube.com/watch?v=Hp4ar0mOvDE",
+   "title": "CRL 2026 World Finals - Lower Bracket Round 2: CAL Sub vs Mugi",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-07",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-13:22 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V05",
+   "url": "https://www.youtube.com/watch?v=gUiSduny_6w",
+   "title": "I Got Ultimate Champion with a 95% WIN Rate",
+   "channel": "Ian77 - Clash Royale",
+   "date": "2026-11-09",
+   "kind": "creator live commentary, Ultimate Champion push, Hog Earthquake",
+   "what_read": "full transcript 0:03-28:14 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V06",
+   "url": "https://www.youtube.com/watch?v=yPSIzFwraBs",
+   "title": "HOW I WIN HARD MATCHUPS on TOP LADDER with GOLEM! | Live Commentary",
+   "channel": "Specter - Clash Royale",
+   "date": "2026-05-26",
+   "kind": "creator live commentary, top ~700 ladder, Golem Night Witch",
+   "what_read": "full transcript 0:00-22:09 (whole video); low information density, rambling auto-captions",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V07",
+   "url": "https://www.youtube.com/watch?v=oa4HleEXfI4",
+   "title": "PRO VS PRO! MOHAMED LIGHT VS SURGICAL GOBLIN!",
+   "channel": "Surgical Goblin [ENG]",
+   "date": "2026-09-16",
+   "kind": "creator vs World Champion best-of-5 with live commentary",
+   "what_read": "full transcript 0:07-17:00 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V08",
+   "url": "https://www.youtube.com/watch?v=tL52EYppR3o",
+   "title": "2.6 Hog Cycle Gameplay Chill Enough to Watch All Day",
+   "channel": "Tyler",
+   "date": "2026-11-19",
+   "kind": "creator ladder gameplay, 2.6 Hog Cycle",
+   "what_read": "full transcript 0:00-13:19 (whole video); mostly banter, few usable decisions",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V09",
+   "url": "https://www.youtube.com/watch?v=Kw5qiXwBqL4",
+   "title": "How one burpy stud got me Top 20 in the world",
+   "channel": "B-rad",
+   "date": "2026-09-13",
+   "kind": "creator top-ladder gameplay (Void/Musketeer deck)",
+   "what_read": "full transcript 0:00-14:55 (whole video); mostly exclamations, almost no reasoning; used only for two minor facts",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V10",
+   "url": "https://www.youtube.com/watch?v=jBUbwKIPWdY",
+   "title": "CRL 2026 World Finals: Round 1 - Clown vs SK Morten",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-13:00 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V11",
+   "url": "https://www.youtube.com/watch?v=dfL_6JOOCDw",
+   "title": "CRL 2026 World Finals: Round 2 - SK Morten vs CAL Sub",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-14:27 (video is 14:32)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V12",
+   "url": "https://www.youtube.com/watch?v=PuHR-ouAO0Q",
+   "title": "CRL 2026 World Finals: Round 1 - Mugi vs Hermit",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "full transcript 0:00-13:03 (whole video)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V13",
+   "url": "https://www.youtube.com/watch?v=tljlvFV1MMY",
+   "title": "The #1 Deck in Clash Royale is DESTROYING Everyone!",
+   "channel": "mortenroyale[ENG]",
+   "date": "2026-11-01",
+   "kind": "creator live commentary, Graveyard Poison/Furnace deck, top ladder",
+   "what_read": "keyword-filtered lines only (about 60 percent of 197 segments), 0:00-19:05 of 24:31",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V14",
+   "url": "https://www.youtube.com/watch?v=b8s227zydNI",
+   "title": "MY NEW MAIN DECK BEATS THE BEST PLAYERS IN CLASH ROYALE!",
+   "channel": "Surgical Goblin [ENG]",
+   "date": "2026-11-24",
+   "kind": "creator live commentary, Mortar / Mother Witch deck",
+   "what_read": "keyword-filtered lines only, 0:10-13:29 of 27:12",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V15",
+   "url": "https://www.youtube.com/watch?v=DC7M9pHeY0E",
+   "title": "Ian77 vs Mugi (2x World Champion) - BEST OF 9",
+   "channel": "Ian77 - Clash Royale",
+   "date": "2025-10-03",
+   "kind": "creator vs World Champion practice set with commentary",
+   "what_read": "keyword-filtered lines only, 0:06-18:03 of 31:04",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V16",
+   "url": "https://www.youtube.com/watch?v=P_bzf5hydrI",
+   "title": "CRL 2026 World Finals: Round 1 - Mohamed Light vs JorZ",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "keyword-filtered lines only, 0:23-13:28 (video 13:52)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V17",
+   "url": "https://www.youtube.com/watch?v=Zwo2ZqgGLeY",
+   "title": "CRL 2026 World Finals - Lower Bracket Round 1: Midnight vs Mugi",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-07",
+   "kind": "official CRL commentary",
+   "what_read": "keyword-filtered lines only, 0:23-15:01 of 15:36",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V18",
+   "url": "https://www.youtube.com/watch?v=VjM2vJdfMF4",
+   "title": "CRL 2026 World Finals - Lower Bracket Round 1: Woo vs Adriel",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-07",
+   "kind": "official CRL commentary",
+   "what_read": "keyword-filtered lines only, 0:00-14:24 of 15:44",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V19",
+   "url": "https://www.youtube.com/watch?v=Q-qQCMSuXl0",
+   "title": "MUGI VS DOMINIK - AUGUST GRAND FINAL - CLASH ROYALE LEAGUE 2026",
+   "channel": "CR Highlights",
+   "date": "2026-08-23",
+   "kind": "CRL monthly final commentary",
+   "what_read": "keyword-filtered lines only, 0:17-18:43 of 21:56",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V20",
+   "url": "https://www.youtube.com/watch?v=y4nuSD7Z1RI",
+   "title": "CRL 2026 World Finals - Lower Bracket Round 1: JorZ vs Ryley",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-07",
+   "kind": "official CRL commentary",
+   "what_read": "keyword-filtered lines only, 0:08-10:19 (video 10:28)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V21",
+   "url": "https://www.youtube.com/watch?v=VWnvGXW563U",
+   "title": "MOHAMED LIGHT vs SANDBOX | Clash Royale League 2026 | April Monthly Finals | Insane BEST OF 5",
+   "channel": "SANJOGinGAME and SANJOGinGAME LIVE",
+   "date": "2026-04-26",
+   "kind": "CRL monthly final commentary",
+   "what_read": "keyword-filtered lines only, 0:04-19:22 of 23:12",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V22",
+   "url": "https://www.youtube.com/watch?v=fGHQv1LNTFo",
+   "title": "RYLEY vs MUGI was ABSOLUTE DOMINATION | May Monthly Finals | Clash Royale League 2026",
+   "channel": "SANJOGinGAME and SANJOGinGAME LIVE",
+   "date": "2026-05-24",
+   "kind": "CRL monthly final commentary",
+   "what_read": "keyword-filtered lines only, 0:01-10:30 (video 10:40)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V23",
+   "url": "https://www.youtube.com/watch?v=7Qrqzwrcnq4",
+   "title": "1 Hour of the Most GOATED Hog EQ Gameplay You'll Ever See!!",
+   "channel": "Ian77 - Clash Royale",
+   "date": "2026-11-22",
+   "kind": "creator live commentary, top ladder, Hog Earthquake",
+   "what_read": "keyword-filtered lines only, first 8:41 of a 1:00:04 video (about 14 percent)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V24",
+   "url": "https://www.youtube.com/watch?v=V0dYv-dAJbE",
+   "title": "Ian77 vs Mohamed Light (GRUDGE Match)",
+   "channel": "Ian77 - Clash Royale",
+   "date": "2025-10-12",
+   "kind": "creator vs World Champion set with commentary",
+   "what_read": "keyword-filtered lines only, first 9:50 of 37:25 (about 26 percent)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V25",
+   "url": "https://www.youtube.com/watch?v=6y4pySWFhZQ",
+   "title": "Pro Player Coaches Me (Beatdown)",
+   "channel": "Orange Juice Gaming (coach: Sweep)",
+   "date": "2025-09-23",
+   "kind": "pro coaching a player live, Beatdown deck",
+   "what_read": "keyword-filtered lines only, first 10:42 of 49:37 (about 22 percent)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V26",
+   "url": "https://www.youtube.com/watch?v=CSpNlVJ_WV8",
+   "title": "CRL 2026 World Finals: Round 1 - CAL Pedro vs Woo",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "keyword-filtered lines only, 0:06-11:43 (video 11:51)",
+   "counted_as_independent": true
+  },
+  {
+   "id": "V27",
+   "url": "https://www.youtube.com/watch?v=RAIsPc2atmw",
+   "title": "I BECAME 4X WORLD CHAMPION OF CLASH ROYALE",
+   "channel": "Mohamed Light",
+   "date": "2026-11-08",
+   "kind": "re-upload of the Grand Final broadcast (same commentary as V02)",
+   "what_read": "keyword-filtered lines only; duplicate of V02, NOT counted as an independent video",
+   "counted_as_independent": false
+  },
+  {
+   "id": "X01",
+   "url": "https://www.youtube.com/watch?v=Tos2PA7icss",
+   "title": "CRL 2026 World Finals: Round 1 - Sandbox vs Midnight",
+   "channel": "Clash Royale Esports",
+   "date": "2026-11-06",
+   "kind": "official CRL commentary",
+   "what_read": "NOT READ: no Show transcript control appeared on the page",
+   "counted_as_independent": false
+  }
+ ],
+ "rules": [
+  {
+   "id": "R01",
+   "name": "Open slowly and scout",
+   "category": "opening",
+   "situation_conditions": [
+    "first 0:00 to about 1:00 (single elixir)",
+    "opponent has shown no win condition yet",
+    "we hold a full 4-card hand"
+   ],
+   "action": "make no play or one cheap low-risk play; do not commit a tank or the win condition before seeing 2 enemy cards; wait for double elixir (from 2:00 elapsed) unless the opponent never commits",
+   "card": "cheapest cycle card (pros: Log, Skeletons, 1-2 elixir cards)",
+   "placement": "behind or next to own tower, not forward",
+   "timing": "first 20 to 60 s: observe; first real push after the opponent has shown 2 plays",
+   "reason": "the first minute is for information; overspending in single elixir gets punished by the counter-push",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V01",
+    "V03",
+    "V04",
+    "V05",
+    "V23",
+    "V24",
+    "V25",
+    "V26"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Giant should not be the first card. First card: Skeletons, Spear Goblins or Knight placed low and central, or nothing; the advisor already holds the Giant until 2 enemy plays (matches).",
+   "evidence": [
+    [
+     "V03",
+     "5:55-6:25",
+     "commentators call Mohamed Light one of the more patient players: slow start, one cannon, miner at the back of the tower, no rush"
+    ],
+    [
+     "V25",
+     "4:21",
+     "coach Sweep: the first minute is for finding out what your deck faces; do not rush"
+    ],
+    [
+     "V23",
+     "2:07",
+     "Ian77: do not play hogs too aggressively in single elixir, it is easy to overspend and be punished by a counter push"
+    ],
+    [
+     "V26",
+     "1:37-1:46",
+     "commentators: experienced pros slow the pace, newcomers push it; rookie tries to control the pace"
+    ]
+   ]
+  },
+  {
+   "id": "R02",
+   "name": "Defend clean, then counter-push with the survivor",
+   "category": "defense",
+   "situation_conditions": [
+    "enemy push crosses the bridge",
+    "after our reply our elixir is equal or higher than theirs",
+    "at least one of our units is alive or can be kept alive"
+   ],
+   "action": "answer with the cheapest sufficient card(s), protect the surviving unit, then add support behind it and cross the bridge in the same lane",
+   "card": "defender then support (pros: Little Prince kept alive by Ice Spirit, Furnace behind Ghost; us: Knight or Valkyrie then Musketeer, Giant, Mini P.E.K.K.A)",
+   "placement": "survivor near the bridge; support one to two tiles behind it",
+   "timing": "start the counter-push the moment the defence ends (within about 2-4 s) while their cycle is still low",
+   "reason": "a cheap defence that turns into an attack is a net elixir gain; an unsupported counter-push dies",
+   "how_often_seen": 10,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V03",
+    "V07",
+    "V12",
+    "V14",
+    "V17",
+    "V18",
+    "V25",
+    "V26"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Direct fit: Knight/Valkyrie defend, then Giant (if 6+ elixir) or Musketeer behind the survivor. Already coded as survivor-at-bridge push; keep it.",
+   "evidence": [
+    [
+     "V25",
+     "3:37-3:44",
+     "coach: keeping troops alive and elixir on the board is very valuable; nine elixir on the board beats nine in hand"
+    ],
+    [
+     "V12",
+     "3:14-4:46",
+     "Royal Ghost placed up high in the corner so the furnace survives, then the counter-push goes through"
+    ],
+    [
+     "V18",
+     "13:20",
+     "clean defence sets up a baby counter-push"
+    ],
+    [
+     "V07",
+     "3:09-3:16",
+     "Surgical Goblin: Mohamed Light's counter-push after a cheap defence was too strong to hold"
+    ]
+   ]
+  },
+  {
+   "id": "R03",
+   "name": "Opposite-lane punish after the opponent spends",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent just placed a 4+ elixir card or a heavy push in one lane (their elixir about 3 or less is the stated reason)",
+    "we hold a cheap pressure card or a win condition that is cheap to defend",
+    "our own tower in that lane is not under threat"
+   ],
+   "action": "send one pressure card down the other lane within seconds; do not dump the whole hand",
+   "card": "pros: Hog Rider, Royal Hogs, Miner, Goblin Barrel; us: Knight, Spear Goblins, Minions, Giant only when we have 9+",
+   "placement": "opposite lane to their last play, crossing the bridge on the side of their weaker tower if towers are even",
+   "timing": "within about 2-4 s of their play, before their elixir regenerates",
+   "reason": "they cannot defend two lanes; the defence of the first lane has already used their elixir",
+   "how_often_seen": 10,
+   "video_ids": [
+    "V02",
+    "V05",
+    "V06",
+    "V10",
+    "V12",
+    "V16",
+    "V17",
+    "V19",
+    "V23",
+    "V25"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already in advise.py (cheap card in other lane after a 4+ elixir play). Evidence says keep it small: one cheap card, not a full push.",
+   "evidence": [
+    [
+     "V02",
+     "20:37-20:42",
+     "Royal Hogs go to the opposite lane right after Pedro invested elsewhere; commentators say that is why he had to invest in the opposite lane"
+    ],
+    [
+     "V12",
+     "3:57-4:27",
+     "Hermit spends elixir in the wrong lane, Mugi punishes; commentators count how much is wasted"
+    ],
+    [
+     "V23",
+     "0:47-1:03",
+     "Ian77 plays his Hog in the other lane because the opponent has to spend Zappies to activate his king; instant damage"
+    ],
+    [
+     "V06",
+     "0:28-0:36",
+     "Golem placed opposite lane when the opponent starts a Goblin Drill push"
+    ]
+   ]
+  },
+  {
+   "id": "R04",
+   "name": "Switch lane when a same-lane push stalls (and stay same lane when the matchup wants it)",
+   "category": "lane",
+   "situation_conditions": [
+    "two or more pushes in one lane were stopped",
+    "the opponent has a defensive building or hero ability set in that lane",
+    "clock is past about 1:30"
+   ],
+   "action": "move the next push to the other lane; keep the support in the same relative position; if our win condition counters their defence only in one lane, repeat that lane instead",
+   "card": "win condition + support",
+   "placement": "other lane, same distance from the river",
+   "timing": "switch after the second failed push or right after their cycle used the key defence",
+   "reason": "their defence and elixir are committed to the first lane; changing lane forces new answers",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V02",
+    "V10",
+    "V13",
+    "V17",
+    "V18",
+    "V21",
+    "V24",
+    "V25"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already coded (alternate lanes unless one tower is much lower). Counter-example V24: Ian77 says to stay same lane in that specific matchup.",
+   "evidence": [
+    [
+     "V02",
+     "33:20-35:21",
+     "Mohamed Light dislikes the macro matchup and changes lane; commentators: Pedro was off offense for about a minute after the switch"
+    ],
+    [
+     "V10",
+     "3:04-3:11",
+     "pros swap between placing behind the crown tower and in front at the bridge for flexibility"
+    ],
+    [
+     "V24",
+     "13:41",
+     "Ian77: in this matchup we want to go same lane (the exception)"
+    ]
+   ]
+  },
+  {
+   "id": "R05",
+   "name": "Keep elixir on the board; do not leak at 10",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "elixir at or near 10",
+    "or just finished a defence and cards are alive on the board"
+   ],
+   "action": "play a card or cycle instead of sitting at full elixir; prefer plays that leave troops alive; ask how much elixir the last interaction returned",
+   "card": "any cheap card",
+   "placement": "behind the tower",
+   "timing": "before reaching 10, not after",
+   "reason": "wasted elixir is lost value; alive troops are stored elixir",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V02",
+    "V13",
+    "V18",
+    "V23",
+    "V25"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Cycle Skeletons/Spear Goblins at the cap (already in advise.py). Track 'elixir returned' with the recorder's opponent estimate.",
+   "evidence": [
+    [
+     "V25",
+     "7:38",
+     "coach: elixir on the board does better than elixir in hand about 90 percent of the time"
+    ],
+    [
+     "V02",
+     "7:45-7:56",
+     "commentators ask how much elixir one elixir spent (Heal Spirit) got back"
+    ],
+    [
+     "V18",
+     "8:42",
+     "did not overspend dropping the Hut because the defence was ready on the other side"
+    ]
+   ]
+  },
+  {
+   "id": "R06",
+   "name": "Hold spells for value, not for the first reflex",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "a unit or swarm is approaching but a second unit is about to join the radius",
+    "or the target is already dying",
+    "or the spell would only trade for a small unit"
+   ],
+   "action": "wait until two or more targets share the radius or the tower is about to be hit; do not spend a spell on a unit that the tower or a cheap card finishes",
+   "card": "Fireball / Arrows (pros: Log, Arrows, Fireball, Poison, Earthquake, Rocket)",
+   "placement": "centre of the cluster, not on the first unit",
+   "timing": "just before the target leaves tower range or just before the first hit lands",
+   "reason": "a spell is the most elixir-efficient answer only when it hits several units",
+   "how_often_seen": 6,
+   "video_ids": [
+    "V01",
+    "V04",
+    "V05",
+    "V16",
+    "V19",
+    "V20"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Fireball: wait for Musketeer/Archers pair or a Giant plus support to share a radius. Arrows: only on Minions/Spear Goblins/Skeleton clusters. Never on a lone unit.",
+   "evidence": [
+    [
+     "V01",
+     "2:55-3:08",
+     "commentator: Morten's early Arrows on the minion horde was the first big mistake; he should have held them and let the rage plus defenders do it"
+    ],
+    [
+     "V05",
+     "1:03-1:10",
+     "Ian77 chooses Earthquake on half-health Zappies rather than spend his Evo Firecracker on them"
+    ],
+    [
+     "V19",
+     "5:31",
+     "fireball is placed only after the Wizard has connected, to keep the damage lead"
+    ],
+    [
+     "V16",
+     "4:31",
+     "commentator: he should have waited for Delivery because the opponent still held Log"
+    ]
+   ]
+  },
+  {
+   "id": "R07",
+   "name": "Predictive and pre-placed spells",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "opponent's likely next play is known from the cycle (a key card must come next)",
+    "we hold the matching spell"
+   ],
+   "action": "place the spell on the spot before the unit arrives (pre-Log, pre-Earthquake, predictive Fireball) when sure; otherwise hold",
+   "card": "Log, Earthquake, Fireball, Arrows",
+   "placement": "on the tile the enemy troop will stop at or spawn on",
+   "timing": "1-2 s before the expected landing",
+   "reason": "wins the interaction without losing a card to a reaction delay",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V02",
+    "V04",
+    "V05",
+    "V16",
+    "V18"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Only our Arrows/Fireball. Use it only against a repeating pattern the recorder has seen at least twice (e.g. Goblin Barrel always from the same side). Otherwise hold.",
+   "evidence": [
+    [
+     "V16",
+     "5:24",
+     "pre-Log on the Berserker/ability moment, goblins arrive late"
+    ],
+    [
+     "V05",
+     "21:36",
+     "pre-Earthquake because the opponent is assumed to hold Cannon"
+    ],
+    [
+     "V04",
+     "7:49",
+     "predictive Cannon placed because the opponent's only option was that push"
+    ],
+    [
+     "V18",
+     "13:37",
+     "save the Log for the barrel ability on the other side"
+    ]
+   ]
+  },
+  {
+   "id": "R08",
+   "name": "Final minute: spells go to the tower, defence stays back",
+   "category": "overtime",
+   "situation_conditions": [
+    "last 20 to 90 s, or sudden death",
+    "tower damage lead is under about 300 HP (stated in V01, V02, V04: 29, about 150 and 44 HP gaps)"
+   ],
+   "action": "use Fireball/Arrows/Lightning on a tower when it will finish or gap-close; keep one spell or the cheapest defender for their last push; do not start a push that cannot connect before the clock",
+   "card": "Fireball, Arrows (pros: also Lightning, Rocket, Poison)",
+   "placement": "on the tower, or on the unit that blocks our last hit",
+   "timing": "5-20 s left, after counting whether a unit can still reach",
+   "reason": "games in this data were decided by 29 HP and 44 HP; spell damage on the tower is the tiebreaker",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V04",
+    "V10",
+    "V11",
+    "V12",
+    "V16",
+    "V20"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our Arrows/Fireball on a tower below about 8 percent is already coded; extend it: if the tower gap is under about 300 HP in the last 30 s, Fireball goes to the tower. Low-level towers: damage numbers differ, use percent.",
+   "evidence": [
+    [
+     "V01",
+     "4:30-5:18",
+     "Morten throws Arrows on the tower at 15 s, loses by 29 HP"
+    ],
+    [
+     "V04",
+     "11:39",
+     "only 44 HP between the towers into sudden death"
+    ],
+    [
+     "V11",
+     "14:00",
+     "5 s left, not enough time for the Lightning cycle"
+    ],
+    [
+     "V20",
+     "4:42",
+     "Fireball needs tower value, 20 s left"
+    ]
+   ]
+  },
+  {
+   "id": "R09",
+   "name": "Overtime and triple elixir: alternate small pushes, be the one who does not make the mistake",
+   "category": "overtime",
+   "situation_conditions": [
+    "sudden death or triple elixir",
+    "scores level or one crown apart"
+   ],
+   "action": "cycle cheap cards, alternate lanes with small pushes, keep defence ready, let the opponent commit first; if behind by a tower go all in with the last 15-30 s only",
+   "card": "cheap cycle cards + one win condition",
+   "placement": "alternate lanes",
+   "timing": "start the all-in push with about 30 s left, not earlier",
+   "reason": "an early all-in loses the counter-push; a patient push is stopped by a prepared defence but costs nothing",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V02",
+    "V03",
+    "V10",
+    "V11",
+    "V16"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Overtime lane-jabbing is on the not-coded list in learned_from_videos.md; this agrees with it (Not Satoshi overtime rule).",
+   "evidence": [
+    [
+     "V03",
+     "10:13",
+     "Mohamed Light 'just has to not make a mistake' for the last 20 s"
+    ],
+    [
+     "V10",
+     "4:39-4:55",
+     "last minute: Morten sends Evo Bats + Knight + Minion Giant all in"
+    ]
+   ]
+  },
+  {
+   "id": "R10",
+   "name": "Track the opponent's cycle and attack when their key counter is out of cycle",
+   "category": "counting",
+   "situation_conditions": [
+    "we have seen the opponent's 8 cards or their last 4",
+    "their answer to our win condition is not in their current 4 (or just used)"
+   ],
+   "action": "play the win condition or a pressure card right after they use the key counter; keep our own key counters (Arrows, Mini P.E.K.K.A) back in the cycle",
+   "card": "win condition",
+   "placement": "lane away from where the counter was used",
+   "timing": "right after the counter card is placed (it needs about 4 cards to return)",
+   "reason": "an out-of-cycle counter means the push connects",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V02",
+    "V04",
+    "V05",
+    "V13",
+    "V18",
+    "V19",
+    "V20",
+    "V23"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Needs the opponent's card recognition (not built). Cheap first step: track only Arrows/Fireball (spell cycle) and any Cannon/Tesla (building) once seen.",
+   "evidence": [
+    [
+     "V05",
+     "22:39",
+     "Ian77: whenever the opponent has no Goblin Gang in cycle, his Hog is annoying for them; earlier, no Cannon in cycle means guaranteed damage"
+    ],
+    [
+     "V02",
+     "36:02-36:22",
+     "commentators: Pedro's Log is out of cycle, so Mohamed Light goes aggressive at the bridge with the Guards"
+    ],
+    [
+     "V13",
+     "3:58",
+     "opponent has no Baron Barrel in hand, so he must answer low"
+    ],
+    [
+     "V04",
+     "7:54",
+     "Sub tracks the cycle and places Cannon predictively"
+    ]
+   ]
+  },
+  {
+   "id": "R11",
+   "name": "Estimate elixir after each interaction",
+   "category": "counting",
+   "situation_conditions": [
+    "after each defence or big play"
+   ],
+   "action": "compare what each side spent: (our elixir) - (their estimate); decide to push if they are about 3 or lower, defend if they are high",
+   "card": "n/a",
+   "placement": "n/a",
+   "timing": "after every interaction",
+   "reason": "the whole elixir plan depends on it",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V12",
+    "V18",
+    "V19"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Our recorder already estimates the opponent; the only addition is the 'how much did it cost them' number from their last play. Commentators here read exact elixir off the spectator display; players estimate.",
+   "evidence": [
+    [
+     "V02",
+     "23:38",
+     "'Mo up three elixir' used to say the opponent cannot get back on offense"
+    ],
+    [
+     "V12",
+     "11:13",
+     "five elixir for the push vs a two elixir tank left behind"
+    ],
+    [
+     "V19",
+     "5:01",
+     "commentator: the opponent has 10 elixir in the tank to defend"
+    ],
+    [
+     "V01",
+     "4:05",
+     "commentators count four elixir, three elixir and a well-timed Ice Wizard ability stopping a big push"
+    ],
+    [
+     "V18",
+     "2:16",
+     "opponent down about 1.5 elixir after the exchange; chip damage follows"
+    ]
+   ]
+  },
+  {
+   "id": "R12",
+   "name": "King tower: do not trigger the enemy king; use a free activation",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "a spell would miss or a lone unit could be pulled to the king",
+    "or a free activation on our side is available"
+   ],
+   "action": "avoid casting a spell next to the enemy king that could be wasted into it; make the opponent activate their own king with a cheap unit; time a Log so the first hog hit is skipped when our king activates",
+   "card": "any",
+   "placement": "centre of the board away from the enemy king when casting",
+   "timing": "when the opponent has just missed a spell",
+   "reason": "an active king helps defence a lot (Ian77: 'could completely save the matchup')",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V02",
+    "V04",
+    "V05",
+    "V13",
+    "V21",
+    "V23",
+    "V24",
+    "V26"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "At arenas 1-3 the king tower hits hard; our Knight/Archers placed so a lone enemy Giant/Hog is pulled by the king does the same. Do not target enemy units standing next to their king with Arrows.",
+   "evidence": [
+    [
+     "V04",
+     "1:57-2:47",
+     "Mugi misses Arrows and wakes his own king; commentators call it a blessing for Sub"
+    ],
+    [
+     "V05",
+     "13:39-16:33",
+     "Ian77: getting the king up in a bad matchup could save it"
+    ],
+    [
+     "V24",
+     "12:53",
+     "Ian77: a Log at the perfect moment skips the first hog hit when the king activates"
+    ],
+    [
+     "V23",
+     "0:47-1:03",
+     "Hog in the other lane forces the opponent to spend Zappies just to activate his king"
+    ]
+   ]
+  },
+  {
+   "id": "R13",
+   "name": "Let low-value chip go (tower tanks it)",
+   "category": "spend_vs_save",
+   "situation_conditions": [
+    "a lone small unit or one wall-breaker/barrel pair would deal about 150-200 damage",
+    "we are ahead in damage or our elixir is lower than their cost to answer"
+   ],
+   "action": "do not respond; let the tower take it",
+   "card": "none",
+   "placement": "n/a",
+   "timing": "n/a",
+   "reason": "a defence that costs more than the damage it saves is a net loss",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V05",
+    "V23",
+    "V26"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already coded (lone small unit left to a tower at 70 percent+). Evidence matches.",
+   "evidence": [
+    [
+     "V05",
+     "10:35",
+     "up in damage, Ian77 lets a Skeleton Barrel go instead of defending everything perfectly"
+    ],
+    [
+     "V23",
+     "4:37",
+     "a Flying Machine kill does not matter, the Firecracker got its shot"
+    ],
+    [
+     "V26",
+     "3:10",
+     "'you can give up damage as long as you take the opponent's tower'"
+    ]
+   ]
+  },
+  {
+   "id": "R14",
+   "name": "Punish a mistake within seconds",
+   "category": "punish",
+   "situation_conditions": [
+    "opponent missed a spell, over-spent in the back, left a lane open, or is visibly low (leaking)"
+   ],
+   "action": "send the win condition or pressure at once in the lane they cannot cover",
+   "card": "win condition + one support",
+   "placement": "lane away from their last play",
+   "timing": "within about 2-4 s of the mistake",
+   "reason": "mistakes cost them elixir; the advantage disappears after their elixir refills",
+   "how_often_seen": 8,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V04",
+    "V05",
+    "V12",
+    "V13",
+    "V19",
+    "V20"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Triggers we can detect: enemy spell cast on nothing; enemy card in the back with 4+ elixir; enemy elixir estimate <= 3. Already partly coded (drained rule).",
+   "evidence": [
+    [
+     "V04",
+     "2:07-2:19",
+     "Mugi misses Arrows; 'immediately Sub goes on the offensive'"
+    ],
+    [
+     "V13",
+     "3:40-3:49",
+     "opponent has to overspend; next Furnace goes down at once"
+    ],
+    [
+     "V12",
+     "4:09-4:31",
+     "Hermit spends in the wrong lane, Mugi takes the damage"
+    ]
+   ]
+  },
+  {
+   "id": "R15",
+   "name": "Behind: trade towers instead of defending a lost lane",
+   "category": "from_behind",
+   "situation_conditions": [
+    "we are behind in damage and cannot defend the push in time",
+    "we hold a win condition and a second lane is open"
+   ],
+   "action": "give up the doomed tower, attack the other lane to trade; use tower HP as a resource",
+   "card": "win condition + support",
+   "placement": "the opposite lane",
+   "timing": "while the enemy push is still crossing, not after",
+   "reason": "the damage you give up is the same either way; the trade gives you a crown",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V02",
+    "V06",
+    "V12",
+    "V19",
+    "V26"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant (6+ elixir) in the other lane while our Knight/Archers trade damage. Matches Not Satoshi rule 'behind on tower HP, one double-elixir push can win a beatdown game'.",
+   "evidence": [
+    [
+     "V02",
+     "24:10",
+     "Pedro should 'sack the tower' and trade; later 'tower HP is a resource' (29:45)"
+    ],
+    [
+     "V12",
+     "12:48",
+     "Hermit: 'give some to get some', draw them into a dog fight"
+    ],
+    [
+     "V19",
+     "1:30-1:37",
+     "tower trade in opposite lanes is called possibly the best play: single-tower situation"
+    ],
+    [
+     "V06",
+     "11:21-11:36",
+     "Specter: playing a tower trade (1-1) against a Royal Giant player is fine"
+    ]
+   ]
+  },
+  {
+   "id": "R16",
+   "name": "Behind: stay patient, build for double and triple elixir",
+   "category": "from_behind",
+   "situation_conditions": [
+    "behind by about 300 to 400 damage in single elixir",
+    "heavy deck"
+   ],
+   "action": "defend with efficient trades, keep your win condition for double elixir, then build one big push",
+   "card": "heavy deck cards",
+   "placement": "behind the tower, push built at the back",
+   "timing": "after 2:00 (double) and 3:00 (triple)",
+   "reason": "heavy decks gain more from the elixir increase",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V11",
+    "V13",
+    "V18",
+    "V19",
+    "V24"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Giant deck is the same shape: wait to 8-9 elixir (already coded, 8 after 1:58).",
+   "evidence": [
+    [
+     "V13",
+     "4:22-4:30",
+     "if you are only 300-400 damage behind in single, you are winning in triple"
+    ],
+    [
+     "V19",
+     "14:47",
+     "a heavy graveyard deck makes its money in double and triple elixir"
+    ],
+    [
+     "V24",
+     "8:48",
+     "Ian77: usually play passive until double, or an aggressive Golem if a good chance"
+    ],
+    [
+     "V18",
+     "4:42",
+     "Woo, the lower tower, just defends until the right opportunity"
+    ]
+   ]
+  },
+  {
+   "id": "R17",
+   "name": "Ahead: control the pace, do not over-commit",
+   "category": "ahead",
+   "situation_conditions": [
+    "we lead on tower HP",
+    "clock in regulation"
+   ],
+   "action": "defend cheaply, keep elixir, play only plays you can support, force them to come to you",
+   "card": "cheap defenders",
+   "placement": "behind the tower",
+   "timing": "whole game",
+   "reason": "the lead is protected by not giving a counter-push",
+   "how_often_seen": 7,
+   "video_ids": [
+    "V04",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V25",
+    "V26"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Ahead: defend with the cheapest card, do not start a Giant push without 9+ elixir.",
+   "evidence": [
+    [
+     "V17",
+     "10:23",
+     "Mugi controls that game 'never getting ahead of himself'"
+    ],
+    [
+     "V25",
+     "9:13",
+     "coach: up a tower, focus on defence"
+    ],
+    [
+     "V18",
+     "8:42",
+     "Adriel does not overspend dropping the Hut because his defence is ready; commentators like it"
+    ]
+   ]
+  },
+  {
+   "id": "R18",
+   "name": "Bait the counter first, then play the real push",
+   "category": "bait",
+   "situation_conditions": [
+    "opponent has one key spell or ability counter",
+    "we hold a cheap card that draws it plus the real card"
+   ],
+   "action": "play the lower-value card first; when the counter is spent, play the real push",
+   "card": "Spear Goblins/Minions/Skeletons first, then Musketeer/Giant support",
+   "placement": "bridge or behind tower",
+   "timing": "right after the bait card, before their cycle returns",
+   "reason": "the spell cannot hit both",
+   "how_often_seen": 6,
+   "video_ids": [
+    "V02",
+    "V13",
+    "V18",
+    "V19",
+    "V21",
+    "V25"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Minions/Spear Goblins bait Arrows before Musketeer or Archers; Archers bait Fireball before Giant.",
+   "evidence": [
+    [
+     "V18",
+     "5:01",
+     "Adriel plays Lumberjack first to bait the ability, then Electro Wizard"
+    ],
+    [
+     "V25",
+     "2:27",
+     "coach: Minions first to bait out the Arrows"
+    ],
+    [
+     "V02",
+     "5:46",
+     "the loss started with baiting out Delivery at the bridge"
+    ],
+    [
+     "V19",
+     "9:55",
+     "Dark Prince placed to soak the Lightning"
+    ]
+   ]
+  },
+  {
+   "id": "R19",
+   "name": "Split ranged and swarm units so one spell misses",
+   "category": "lane",
+   "situation_conditions": [
+    "two or more ranged or swarm cards to place",
+    "opponent holds a spell"
+   ],
+   "action": "place them in two spots instead of one cluster",
+   "card": "Archers, Spear Goblins, Minions",
+   "placement": "one each side, or one centre plus one side",
+   "timing": "when placing the second card, not before",
+   "reason": "one Arrows/Log/Fireball cannot answer both",
+   "how_often_seen": 6,
+   "video_ids": [
+    "V02",
+    "V03",
+    "V04",
+    "V12",
+    "V16",
+    "V19"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Pairs with the stagger rule already in advise.py (35 px off the answer's column). Split Archers behind the king tower (matches BrainDead).",
+   "evidence": [
+    [
+     "V12",
+     "0:26",
+     "Hermit opens by splitting Archers"
+    ],
+    [
+     "V03",
+     "1:03",
+     "Royal Hogs split at the bridge"
+    ],
+    [
+     "V02",
+     "19:43",
+     "commentator: if you do not split, you get the same situation as in the beginning"
+    ]
+   ]
+  },
+  {
+   "id": "R20",
+   "name": "Placement is measured in half tiles",
+   "category": "placement",
+   "situation_conditions": [
+    "any placement near a spell radius or a tower line"
+   ],
+   "action": "place a defender or support on the tile that makes the enemy unit walk through both towers; place ranged units up high enough to get one shot before a spell",
+   "card": "all",
+   "placement": "centre in front of the river for melee; ranged low and close to the tower",
+   "timing": "with the unit arrival, one step ahead",
+   "reason": "one tile decides spell value, tower coverage and first-hit",
+   "how_often_seen": 11,
+   "video_ids": [
+    "V02",
+    "V03",
+    "V05",
+    "V10",
+    "V12",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V26"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Matches Pixen Lab: central tile in front of the river. New: ranged unit placed up high got one shot (V05 3:04-3:27); Berserker placed on top of the troop (V18 6:11).",
+   "evidence": [
+    [
+     "V03",
+     "3:46",
+     "commentators: Vitor misplaces his Tesla by one or two tiles, which is enough against Mohamed Light"
+    ],
+    [
+     "V26",
+     "5:13",
+     "commentator: Miner on the inside tile was a mistake, outside tile better"
+    ],
+    [
+     "V18",
+     "11:50",
+     "Archers a whole tile off the tower"
+    ],
+    [
+     "V05",
+     "3:04-3:27",
+     "Firecracker placed up high got one hit before the Fireball"
+    ]
+   ]
+  },
+  {
+   "id": "R21",
+   "name": "Block the bridge with a building against spam and Hog",
+   "category": "defense",
+   "situation_conditions": [
+    "bridge spam or Hog Rider coming",
+    "a building is in hand"
+   ],
+   "action": "place the building in the middle, on the bridge side; troops cannot pull it; Tornado cannot move it",
+   "card": "Goblin Cage (ours), Tesla, Cannon, Bomb Tower (pros)",
+   "placement": "middle, four tiles from the river (Pixen)",
+   "timing": "just before the push arrives",
+   "reason": "building tanks and cannot be sniped",
+   "how_often_seen": 6,
+   "video_ids": [
+    "V02",
+    "V05",
+    "V19",
+    "V20",
+    "V21",
+    "V23"
+   ],
+   "confidence": "high",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Our Goblin Cage is the only building. Use it against a Giant or Hog Rider, as already coded.",
+   "evidence": [
+    [
+     "V05",
+     "12:56-14:05",
+     "Ian77 places the Tesla high to block the bridge; it is immovable by Tornado"
+    ],
+    [
+     "V20",
+     "9:44",
+     "bridge Bomb Tower stops everything in its tracks"
+    ],
+    [
+     "V19",
+     "11:09",
+     "against spam you want a Goblin Giant and a Bomb Tower"
+    ]
+   ]
+  },
+  {
+   "id": "R22",
+   "name": "Kite with a cheap unit away from the tower line",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "an enemy melee win condition or tank is crossing",
+    "we hold a cheap unit (Spirit, Skeleton, Knight)"
+   ],
+   "action": "place the kiter two or more tiles from the river, so the win condition walks away from the second tower and the tower then hits",
+   "card": "Ice Spirit / Fire Spirit (pros), Skeletons or Spear Goblins (us)",
+   "placement": "two tiles from the river, off-centre",
+   "timing": "just as the unit crosses",
+   "reason": "pulls the unit into the tower for free",
+   "how_often_seen": 6,
+   "video_ids": [
+    "V04",
+    "V05",
+    "V08",
+    "V11",
+    "V16",
+    "V17"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Skeletons or Spear Goblins as a kiter vs Knight, Mini P.E.K.K.A or Giant.",
+   "evidence": [
+    [
+     "V04",
+     "11:24",
+     "Fire Spirit kites the Inferno Dragon"
+    ],
+    [
+     "V17",
+     "1:16",
+     "Battle Ram kites the Bowler"
+    ],
+    [
+     "V11",
+     "7:38",
+     "a nice kite on the Rune Giant"
+    ]
+   ]
+  },
+  {
+   "id": "R23",
+   "name": "Tower pull with a building or Fisherman",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "enemy win condition is about to cross a lane",
+    "a building or pull card is in hand"
+   ],
+   "action": "place the pull in the middle so the target walks through both towers",
+   "card": "Goblin Cage (ours), Cannon/Tesla/Fisherman (pros)",
+   "placement": "middle, 4 tiles from the river",
+   "timing": "before the unit locks onto the tower",
+   "reason": "free damage, saves the princess",
+   "how_often_seen": 4,
+   "video_ids": [
+    "V05",
+    "V08",
+    "V15",
+    "V19"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Goblin Cage vs Giant or Hog Rider.",
+   "evidence": [
+    [
+     "V19",
+     "3:05",
+     "patient Fisherman defends the Hog; also 7:04 'Fish Boy up high to pull'"
+    ],
+    [
+     "V08",
+     "3:39",
+     "Cannon pulls the Balloon back"
+    ],
+    [
+     "V05",
+     "5:02",
+     "Tesla placed far to pull everything as far as possible"
+    ]
+   ]
+  },
+  {
+   "id": "R24",
+   "name": "Pocket: after a tower falls, use the free half of the board",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "we have destroyed an enemy princess tower"
+   ],
+   "action": "place the Giant or Musketeer in the pocket on their side of the river",
+   "card": "Giant, Musketeer",
+   "placement": "the pocket next to their destroyed tower",
+   "timing": "right after the tower falls",
+   "reason": "no travel time, reaches the king quickly",
+   "how_often_seen": 3,
+   "video_ids": [
+    "V06",
+    "V12",
+    "V19"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "The 'pocket' wording is the commentators'; the mechanic is stated from game knowledge, not from the transcripts.",
+   "evidence": [
+    [
+     "V19",
+     "2:29",
+     "'Golem or Valkyrie in the pocket' after the tower falls"
+    ],
+    [
+     "V12",
+     "11:43",
+     "Golem in the pocket, Night Witch undefended"
+    ]
+   ]
+  },
+  {
+   "id": "R25",
+   "name": "Ability use is not reflex (hero and evo abilities)",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "hero or evo ability available"
+   ],
+   "action": "hold the ability for the moment it saves elixir or tower",
+   "card": "heroes only",
+   "placement": "n/a",
+   "timing": "n/a",
+   "reason": "a wasted ability wastes the elixir that powers it",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V01",
+    "V02",
+    "V13",
+    "V16",
+    "V26"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "no",
+   "low_level_adaptation": "We have no heroes or evos. Nothing to adapt.",
+   "evidence": [
+    [
+     "V26",
+     "9:41",
+     "commentator: never always activate the ability no matter what"
+    ],
+    [
+     "V01",
+     "3:50",
+     "Morten holsters the Electro Wizard ability"
+    ]
+   ]
+  },
+  {
+   "id": "R26",
+   "name": "Spell resets (micro tricks)",
+   "category": "micro_trick",
+   "situation_conditions": [
+    "enemy unit is charging or has an ability active"
+   ],
+   "action": "use a Log, Snowball, Spirit or E-Wiz to reset the unit",
+   "card": "Log, Snowball, Ice Spirit, Electro Wizard",
+   "placement": "on the unit",
+   "timing": "before its charge or dash lands",
+   "reason": "denies the first hit",
+   "how_often_seen": 3,
+   "video_ids": [
+    "V02",
+    "V23",
+    "V24"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "no",
+   "low_level_adaptation": "None of our cards reset, except that Arrows can pop Skeleton targets; low-level relevance is small.",
+   "evidence": [
+    [
+     "V02",
+     "13:44-14:50",
+     "Evo Snowball used to reset Evo Bats"
+    ],
+    [
+     "V24",
+     "7:33",
+     "Ice Spirit resets the Mortar"
+    ],
+    [
+     "V24",
+     "9:42",
+     "E-Wiz resets Golden Knight's dash"
+    ],
+    [
+     "V23",
+     "0:33",
+     "Log resets Evo Battle Ram"
+    ]
+   ]
+  },
+  {
+   "id": "R27",
+   "name": "Defend a graveyard-like swarm with cheap ranged troops",
+   "category": "defense",
+   "situation_conditions": [
+    "Graveyard or Skeleton swarm placed near the tower"
+   ],
+   "action": "use a spell on the swarm and a splash/ranged unit behind",
+   "card": "Arrows, Archers, Spear Goblins, Valkyrie",
+   "placement": "low and central",
+   "timing": "before the skeletons reach the tower",
+   "reason": "the swarm dies to one card",
+   "how_often_seen": 4,
+   "video_ids": [
+    "V04",
+    "V13",
+    "V21",
+    "V22"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "partly",
+   "low_level_adaptation": "Arrows, Valkyrie or Archers vs Skeleton Army.",
+   "evidence": [
+    [
+     "V04",
+     "13:52",
+     "Spear Goblins clean up a graveyard, especially with Valkyrie"
+    ],
+    [
+     "V22",
+     "2:21",
+     "Tesla behind for the graveyard defence"
+    ]
+   ]
+  },
+  {
+   "id": "R28",
+   "name": "Defend an air horde with the right spell and units",
+   "category": "defense",
+   "situation_conditions": [
+    "Minion Horde or Minions arrive"
+   ],
+   "action": "use Arrows or ranged troops; do not spend a spell too early",
+   "card": "Arrows, Archers, Musketeer",
+   "placement": "behind the tower",
+   "timing": "when they cluster",
+   "reason": "the horde dies to Arrows",
+   "how_often_seen": 3,
+   "video_ids": [
+    "V01",
+    "V04",
+    "V14"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Arrows and Musketeer.",
+   "evidence": [
+    [
+     "V01",
+     "2:06-2:32",
+     "Arrows vs the evo horde does not kill it alone; heal and fire spirit jumps decide"
+    ],
+    [
+     "V04",
+     "6:02",
+     "Delivery plus Poison make the Minion Horde nearly useless; it has to be split over the middle"
+    ],
+    [
+     "V14",
+     "1:24",
+     "Surgical Goblin: the Minion Horde is hard for a deck without a big spell to answer"
+    ]
+   ]
+  },
+  {
+   "id": "R29",
+   "name": "Hog Rider always gets one extra hit; respond early",
+   "category": "defense",
+   "situation_conditions": [
+    "Hog Rider crosses"
+   ],
+   "action": "answer with a building or high-value defender immediately",
+   "card": "Goblin Cage, Knight, Mini P.E.K.K.A (us)",
+   "placement": "centre",
+   "timing": "as it crosses",
+   "reason": "late defence takes a hit",
+   "how_often_seen": 5,
+   "video_ids": [
+    "V05",
+    "V17",
+    "V19",
+    "V23",
+    "V24"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Place Mini P.E.K.K.A or Knight early and central.",
+   "evidence": [
+    [
+     "V17",
+     "2:11",
+     "commentators: pros always see one extra hit that the Hog gets off"
+    ],
+    [
+     "V05",
+     "3:04-3:27",
+     "one hit made the difference between defending and not defending"
+    ]
+   ]
+  },
+  {
+   "id": "R30",
+   "name": "Stack your support so one spell cannot catch everything",
+   "category": "spell_timing",
+   "situation_conditions": [
+    "we place a push into an enemy with Lightning or Fireball in cycle"
+   ],
+   "action": "stagger or split troops",
+   "card": "support troops",
+   "placement": "off-column",
+   "timing": "as we place the support",
+   "reason": "the big spell hits fewer units",
+   "how_often_seen": 4,
+   "video_ids": [
+    "V02",
+    "V16",
+    "V17",
+    "V24"
+   ],
+   "confidence": "medium",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already coded (35 px off-column).",
+   "evidence": [
+    [
+     "V02",
+     "23:11",
+     "Lightning plus Delivery wrecks the Golem push"
+    ],
+    [
+     "V24",
+     "1:53",
+     "Lightning wrecks the Goblin Hut"
+    ]
+   ]
+  },
+  {
+   "id": "R31",
+   "name": "Push the tank when the opponent has just spent, with support ready",
+   "category": "opening",
+   "situation_conditions": [
+    "opponent has just spent several cards (V24 9:17) or is distracted in the other lane",
+    "we hold the support cards for the tank"
+   ],
+   "action": "play the tank in the back or on the bridge only when the support is in hand; add support behind it",
+   "card": "Giant + Musketeer/Mini P.E.K.K.A (ours); Golem + Golden Knight/Night Witch (pros)",
+   "placement": "tank in the back or at the bridge, support one tile back",
+   "timing": "right after the opponent's spend, not on cooldown",
+   "reason": "the push needs all its support to reach the tower",
+   "how_often_seen": 3,
+   "video_ids": [
+    "V06",
+    "V24",
+    "V25"
+   ],
+   "confidence": "low",
+   "applies_at_low_level": "yes",
+   "low_level_adaptation": "Already coded (Giant at 8-9 elixir). Only 3 videos, partly speculative.",
+   "evidence": [
+    [
+     "V06",
+     "0:28-0:44",
+     "Specter puts the Golem in the lane opposite the opponent's Drill because his Bomber can defend the other lane"
+    ],
+    [
+     "V24",
+     "9:17-9:34",
+     "Ian77 sees the opponent has spent a lot, plays Golem on the bridge with the Golden Knight supporting"
+    ],
+    [
+     "V25",
+     "2:49",
+     "coach: play the slower tank first, the faster one behind (Furnace before Goblin Giant)"
+    ]
+   ]
+  }
+ ],
+ "micro_tricks": [
+  {
+   "trick": "Hog in the other lane to force the enemy king to wake",
+   "video": "V23",
+   "t": "0:47-1:03",
+   "note": "opponent spends Zappies to activate king; instant tower damage"
+  },
+  {
+   "trick": "Log timed so the first hog hit is skipped while our king activates",
+   "video": "V24",
+   "t": "12:53",
+   "note": "Ian77's explanation after a misfire"
+  },
+  {
+   "trick": "Pre-Earthquake on an assumed Cannon",
+   "video": "V05",
+   "t": "21:36",
+   "note": "commentary from the player"
+  },
+  {
+   "trick": "Pre-Log on the Berserker ability moment",
+   "video": "V16",
+   "t": "5:24",
+   "note": "commentators"
+  },
+  {
+   "trick": "Predictive Cannon placement",
+   "video": "V04",
+   "t": "7:49",
+   "note": "Sub tracked the cycle; also V02 32:46"
+  },
+  {
+   "trick": "Ranged unit placed up high to get one shot before a Fireball can kill it",
+   "video": "V05",
+   "t": "3:04-3:27",
+   "note": "one hit decided the defence"
+  },
+  {
+   "trick": "Evo Snowball resets Evo Bats",
+   "video": "V02",
+   "t": "13:44-14:50",
+   "note": "commentators"
+  },
+  {
+   "trick": "Ice Spirit hit resets the Mortar",
+   "video": "V24",
+   "t": "7:33",
+   "note": "Ian77"
+  },
+  {
+   "trick": "E-Wizard resets a Golden Knight dash",
+   "video": "V24",
+   "t": "9:42",
+   "note": "Ian77 complains about it"
+  },
+  {
+   "trick": "Log resets Evo Battle Ram",
+   "video": "V23",
+   "t": "0:33",
+   "note": "Ian77 on why he runs Log"
+  },
+  {
+   "trick": "Tesla up high as a bridge block that Tornado cannot move",
+   "video": "V05",
+   "t": "12:56-14:05",
+   "note": "Ian77"
+  },
+  {
+   "trick": "Bomb Tower at the bridge stops spam",
+   "video": "V20",
+   "t": "9:44",
+   "note": "commentators"
+  },
+  {
+   "trick": "Fire Spirit kites an Inferno Dragon",
+   "video": "V04",
+   "t": "11:24",
+   "note": "commentators"
+  },
+  {
+   "trick": "Battle Ram kites a Bowler",
+   "video": "V17",
+   "t": "1:16",
+   "note": "commentators"
+  },
+  {
+   "trick": "Fisherman pull at the bridge",
+   "video": "V19",
+   "t": "3:05",
+   "note": "commentators; also 7:04"
+  },
+  {
+   "trick": "Cannon pulls a Balloon back",
+   "video": "V08",
+   "t": "3:39",
+   "note": "Tyler"
+  },
+  {
+   "trick": "Mighty Miner bomb placed on the far side as insurance for a lane switch",
+   "video": "V05",
+   "t": "16:56",
+   "note": "Ian77"
+  },
+  {
+   "trick": "Miner chip after the opponent committed to the Mortar",
+   "video": "V03",
+   "t": "9:30",
+   "note": "commentators"
+  },
+  {
+   "trick": "Evo Drill placed on the outside tile instead of the usual front tile",
+   "video": "V20",
+   "t": "7:20",
+   "note": "commentators"
+  },
+  {
+   "trick": "Golem or Valkyrie in the pocket after a tower falls",
+   "video": "V19",
+   "t": "2:29",
+   "note": "also V12 11:43"
+  }
+ ]
+}

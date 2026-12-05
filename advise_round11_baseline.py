@@ -1,0 +1,2692 @@
+"""One-call advisor: read state/latest.json and print a short plan of plays as JSON.
+
+    python advise.py [--state state/latest.json] [--frame-scale 0.7234]
+
+Decision support for a human or for Claude playing through desktop control; it never clicks. It uses
+only the standard library so it starts in about 0.3 s.
+
+The top-level fields are the FIRST play (action, slot, card, from_frame, to_frame, why). A `plan` list
+holds up to three plays that fit the elixir and can be sent in one batch with no screenshot between.
+
+Rules (v1, see notes/playbook.md), all heuristics that have not been tested against real defense:
+answer threats first, using the card table's `answered_by` for the enemy's recognised troop type (or a
+class-level guess when the type is unknown); put ranged support behind a melee answer; push with the
+Giant when the opponent looks drained or elixir is near the cap; never sit at the cap.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+REF_W, REF_H = 524, 868
+from clash_recorder import tiles as _tiles  # noqa: E402
+try:
+    import cardlogic as cl                  # round 6: role-based play engine for any card (data/cards_knowledge); None = the old rules only
+except Exception:                           # a broken data file never stops the advisor
+    cl = None
+RIVER_Y = round(_tiles.RIVER_CENTRE_Y)   # 386, measured by tools/measure_tiles.py; your half is below it
+MY_TOWER_Y = 545       # princess tower row on your side
+LANE_X = {"left": 170, "right": 412}     # princess tower columns (reference px)
+THREAT_Y = 330         # an enemy unit below this is past the bridge or close to it
+SLOT_CENTERS_X = [204, 292, 380, 467]    # card slot centres (reference px), from config.json slots
+SLOT_Y = 778
+RANGED = ("Musketeer", "Archers", "Spear Goblins")
+SUPPORT_ORDER = ("Spear Goblins", "Archers", "Musketeer")
+MAX_PLAN = 3
+# ---- round 7 (run 20261126-203539: a hand the recorder could not name was never played and the bot sat at 10 elixir while its towers fell)
+GENERIC_COST_UNKNOWN = 5.0    # ASSUMPTION: an unnamed card whose drop digit is unreadable is planned as a 5 elixir card (a drag of a dearer one is simply not confirmed)
+GENERIC_IDLE_S = 8.0          # nothing played for this long with an unnamed card affordable (and 3 elixir spare): play it as a generic unit
+GENERIC_SPARE = 3.0           # an idle play keeps this much elixir (a cap play does not)
+GENERIC_CAP = 9.3             # "at the cap" (same as the old never-sit-at-the-cap rule)
+GENERIC_TOWER_Y = 110         # a threat this close to our tower row (or nearer) is "at the tower"
+GENERIC_COST_SLACK = 3.0      # an unnamed card may cost up to the group's value + this when the threat is at the tower
+CENTER_X = round(_tiles.CENTRE_X, 1)   # 290.7, the measured arena centre line (not REF_W/2: the arena is offset in the window)
+TILE_PX = _tiles.ROW_PITCH   # one arena row in reference px (18.05 measured; columns are 22.08 wide)
+KITE_Y = round(_tiles.KEY_PLACEMENTS["centre_pull"]["y"], 1)   # four tiles below the river, the centre placement from the Pixen Lab video
+KITE_TYPES = {"Mini P.E.K.K.A", "P.E.K.K.A", "Prince", "Dark Prince", "Giant Skeleton", "Bandit"}  # single-target heavy hitters that a cheap decoy in the middle drags into both towers (round 8: the big ones too)
+BIG_HITTERS = KITE_TYPES | {"Valkyrie", "Hog Rider", "Giant", "Mega Knight", "Royal Giant", "Battle Ram", "Golem"}   # out-damage a tower: never "let the tower tank it", never a same-group wait
+LOSS_RATE_HOT = 150.0         # our tower losing at least this many hit points per second (abs, over ~1.5 s): the group is winning, no waiting rule applies
+LOCK_TANKS = {"Giant", "Hog Rider", "Golem", "Balloon", "Royal Giant", "Goblin Giant", "Battle Ram", "Ram Rider"}   # building-targeting attackers: troops never pull them
+NO_DAMAGE_VS_TANK = {"Skeletons", "Ice Spirit", "Fire Spirit", "Skeleton Army", "Bats", "Goblin Gang"}   # cheap swarms / spirits: no pull, no damage worth the elixir against a tank
+R8_LOCK_Y = 440.0             # a Giant this deep is (about) at the pull row (KITE_Y 458 minus a margin): it has locked onto the tower
+R8_DECOY_LATE_Y = 433.0       # a kite target already this deep (KITE_Y - 25): the centre tile no longer pulls it, the decoy goes right in front of it
+KITERS = ("Skeletons", "Spear Goblins", "Knight", "Minions")   # Skeletons first: a 1-elixir decoy that also trades well with Mini P.E.K.K.A
+ARROW_Y = 290                 # watch for swarms from here (a few tiles before the bridge), not only once they have crossed
+ARROWS_ECHO_S = 7.0           # no second Arrows on the same spot this soon: the red arrow shafts left on the ground are read as units
+ARROWS_ECHO_PX = 130
+CLUMP_PX = 70                 # units this close together are one clump (about the Arrows radius)
+SWARM_TYPES = {"Skeletons", "Goblins", "Minions"}
+TOWER_HANDLES = {"Skeletons", "Goblins", "Bomber"}   # a lone one of these is left to a healthy princess tower (round 10: an UNTYPED lone unit is not: see group_value)
+R10_LONE_UNTYPED_VALUE = 3.0  # a lone untyped enemy unit is planned as a 3 elixir card (14 of 17 typed-later lone tracks cost 3-5)
+R10_RANGED_RATE = 80.0        # round 10: our lane tower losing at least this many hp/s with an enemy past the river = the enemy is AT the tower (ranged attackers stand at y ~400)
+R10_INCOMING_Y = 250.0        # round 10: an enemy unit below this row on their half is a push on its way (the cap spread waits for it)
+HOLD_TOWER_HP = 0.7
+DOUBLE_ELIXIR_S = 118      # match time (s) after which elixir regenerates twice as fast (2:00 of a 3:00 game; the recorder clock may be a few s behind)
+PUSH_ELIXIR = 9.0          # elixir to start a Giant push when nothing else triggers it
+PUSH_ELIXIR_DOUBLE = 8.0   # in double elixir we refill quickly, so a beatdown deck can start pushes sooner (Not Satoshi rule 18, Vlakx)
+SWARM_ANSWERS = ("Knight", "Archers", "Spear Goblins", "Musketeer", "Minions")   # never Mini P.E.K.K.A: slow hit; cheapest sufficient first, Knight in front of a ground swarm (can_hit drops it against air)
+SPREADERS = ("Archers", "Spear Goblins", "Musketeer", "Knight", "Minions", "Valkyrie")
+STAGGER_PX = 35                  # place support off the answer's column so one spell cannot hit both (Not Satoshi rule 7)
+TOWER_FINISH_HP = 0.08           # an enemy princess tower this low can be finished with a spell (rule 21)
+ENEMY_TOWER_XY = {"left": (180, 195), "right": (432, 195)}   # tower centres in reference px, measured by eye on two frames
+PRESSURE_CARDS = ("Spear Goblins", "Knight", "Minions", "Skeletons")    # Skeletons last: the researched deck has neither Spear Goblins nor Minions
+SWARM_ANSWERS_BIG = ("Valkyrie",) + SWARM_ANSWERS     # a group of this many ground units (or more) is Valkyrie's job: it surrounds them (round 4)
+VALKYRIE_SWARM_MIN = 3
+SINGLE_ANSWERS = ("Knight", "Musketeer", "Archers", "Spear Goblins", "Minions", "Valkyrie", "Mini P.E.K.K.A")
+ESCORT_MIN = 2                # a tank with this many other units (swarm-sized) around it also gets a surround card (Valkyrie) near the tower
+RANGED_Y = MY_TOWER_Y - 10     # ranged support goes low and next to the tower, not forward where it is hit first (Innvader Oct 2025, 7:07)
+SUPPORT_Y = MY_TOWER_Y - 20
+FINISHED_HP = 0.3              # attackers this weak are left to the tower: a late card is wasted elixir (Innvader 3:35)
+EARLY_INFO_S = 45          # the first seconds are for information: no Giant push before we have seen two plays (Innvader May 2025, 1:30)
+SURVIVOR_SUPPORT = ("Musketeer", "Valkyrie", "Mini P.E.K.K.A", "Archers", "Knight")   # behind a survivor when there is no Giant: a 3 elixir defence becomes a 6 elixir push
+PULL_TYPES = {"Giant", "Hog Rider"}     # building-targeting attackers that a building in the middle drags through both towers
+PUSH_ORDER = ("Knight", "Minions", "Musketeer", "Archers", "Spear Goblins")   # a cheap push when the opponent is drained and we have no Giant
+DEFENSE_SLACK = 2          # a defence may cost up to what they spent on the push, plus this (Not Satoshi: "did I spend more than they did?")
+COUNTER_PUSH_ZONE = (RIVER_Y - 130, RIVER_Y + 90)   # a friendly unit this close to the bridge is a counter-push waiting for a tank
+TIE_TOWER_DIFF = 0.15      # enemy towers this close in health count as even when choosing a push lane
+
+# ---- spell aim and swarm play (user report from live play: Arrows/Fireball landed off-centre; Arrows plus Musketeer spammed on one swarm)
+# Spell radii in tiles: the user's figures (Arrows 4, Fireball 2.5). The 2023 dataset lists Arrows at 1.4, which looks like the
+# per-volley projectile radius, so it is NOT used here. travel_s is an ASSUMPTION (time from the drop to the hit; not measured);
+# waves is the known game fact that Arrows hit three times (the dataset damage is per wave).
+SPELLS = {"Arrows": {"radius_t": 4.0, "travel_s": 0.5, "waves": 3}, "Fireball": {"radius_t": 2.5, "travel_s": 0.9, "waves": 1}}
+DRAG_LATENCY_S = 0.4          # the round-4 robust drag (inputs.drag_schedule) takes about 0.39 s from press to release (the old one 0.12 s: median act_ms 0.216 s of which 0.1 s was the sleep after it); play.py replaces this with its measured drag time
+MAX_LEAD_S = 1.6
+VELOCITY_TRUST = 0.7          # fraction of the measured velocity extrapolated: on state/units.jsonl full trust was worse than standing still
+                              # for the fastest units (units retarget and stop at 3 Hz sampling); 0.5-0.75 was best (tools/aim_replay.py)
+SPELL_MARGIN_T = 0.4          # aim error allowance (detection jitter, speed changes): cover with a radius this much smaller
+UNIT_COUNT_FIX = {"Goblins": 3}   # cards.json: "Three fast goblins"; the stats table lists one
+DEFENSE_WAIT_S = 2.5          # after a defensive play wait this long for it to engage before adding cards to the same group
+ENGAGE_S = 1.5                # only after this long may "they are still winning" override the wait
+GROUP_MATCH_PX = 220          # a group within this of the answered one (same lane) is the same group
+RESERVE_RISKY = 4.0           # elixir kept back for extras when the opponent cycle verdict is risky
+
+# ---- research round 2 rules (notes/research_round2.md, "Proposed rules"); every pixel below comes from tiles.py, none is guessed
+_LANE_COL = {"left": _tiles.BRIDGE_COLS[0], "right": _tiles.BRIDGE_COLS[1]}   # the princess-tower / bridge columns
+
+
+def _lane_pt(lane: str, row: float) -> tuple[float, float]:
+    x, y = _tiles.tile_to_ref(_LANE_COL[lane], row)
+    return round(x, 1), round(y, 1)
+
+
+HOG_CAGE_ROW = _tiles.KEY_PLACEMENTS["centre_pull"]["row"]            # 20.5 = four tiles below the river (rule 9)
+MK_CAGE_ROW = _tiles.FIRST_OWN_ROW - 0.5 + 2.0                        # 18.5 = two tiles below the river (rule 9, Sleepy)
+RAM_TYPES = {"Battle Ram", "Royal Giant"}                             # rule 10: answered by walking Mini P.E.K.K.A in, never pulled
+NO_PULL_CARDS = {"Goblin Cage", "Skeletons"}                          # rule 10: "Cage and Skeleton pulls do not work"
+RAM_ANSWERS = ("Mini P.E.K.K.A", "Knight")
+CART_CLASS = {"Cannon Cart"}                                          # Skeletons pull a cart-class unit (it targets troops, unlike Hog/Giant)
+SKELETON_TARGETS = {"Mini P.E.K.K.A", "Musketeer", "Spear Goblins", "Wizard"}   # rule 4 (ARCTO, Hypo, BrainDead, Miyagi)
+SMALL_SPELLS = ("Zap", "The Log", "Arrows", "Fireball")               # rule 4: what kills a 1-elixir Skeletons play
+WALL_BREAKER_ANSWERS = ("Skeletons", "Archers", "Musketeer", "Spear Goblins")   # rule 16: cheap or ranged, in the middle
+SIEGE_BUILDINGS = {"Mortar", "X-Bow"}                                 # rule 11
+BUILDING_FALLBACK = {"Cannon", "Tesla", "Inferno Tower", "Bomb Tower", "Mortar", "X-Bow", "Goblin Cage", "Furnace",
+                     "Tombstone", "Barbarian Hut", "Goblin Hut", "Elixir Collector"}   # used when cardstats is unavailable
+SIEGE_MIN_ELIXIR = 7.0     # Giant 5 plus a support card (rule 11)
+
+# ---- round 3 (notes/play_analysis.md: what the recorded matches showed). Every number below is measured there, taken from
+# cardstats, or labelled ASSUMPTION.
+ENEMY_PRINCESS_HP = 1750   # ASSUMPTION: princess tower hit points at tower level 4 (the default enemy level). Not in the dataset, not measured;
+                           # a larger value only makes the tower-spell rules MORE cautious (more hp left for a given bar)
+TOWER_BAR_PX = 52          # measured: the princess-tower bar is about 52 px long (config.json provenance), so one pixel is 1/52 of the bar
+TOWER_SPELL_FOLLOW_S = 3.0           # seconds of fire from units already at the tower that count as the "small follow-up"
+FRIENDLY_UNIT_DPS = 60.0             # ASSUMPTION: one of our untyped units near their tower deals about this much per second (Knight 87, Archers 68)
+TOWER_CHIP_FACTOR = 3.0              # chip: tower hp left <= this many spells, opponent drained, nothing to answer
+TANK_HP = 1200                       # a typed enemy unit with at least this many hit points (cardstats, enemy level) is a tank: answer IT, not its swarm
+TANK_TRIGGER_Y = RIVER_Y - 15        # a tank is answered when it reaches the river: the defender then meets it inside the towers' range
+TOWER_TANK_VALUE = 2.5               # a group worth this many elixir or less (and no tank) is left to a healthy tower ...
+TOWER_TANK_HP = 0.75                 # ... when the tower is at least this healthy ...
+TOWER_TANK_PATIENCE_S = 4.0          # ... for this long; a group still alive after that is answered
+DEFENSIVE_RESERVE = 3.0              # elixir kept back from optional plays (support, pressure, chip) so the next enemy play can be answered
+GIANT_DRAINED_MIN = 6.0              # a Giant into a (verified) drained opponent keeps 1 elixir; below it the Giant waits
+GIANT_COUNTER_MIN = 9.5              # a Giant behind a survivor only with elixir that would otherwise leak; otherwise a support card first
+FOLLOW_ORDER = ("Musketeer", "Valkyrie", "Mini P.E.K.K.A", "Archers", "Spear Goblins", "Knight")   # support behind a crossing tank, best first
+DRAINED_HI = 3.0
+OPP_MIN_PLAY_COST = 2.0              # ASSUMPTION: an average opponent card costs at least this (the cheapest cards cost 1-2); used to test the estimator
+OPP_ESTIMATE_SLACK = 2.0
+GHOST_STILL_S = 20.0                 # a typed non-building enemy unit that has not moved for this long on their half is a detector ghost
+FOLLOW_SUPPORT_MIN_Y = RIVER_Y + 40  # a friendly unit this far up the lane has reached (or crossed) the river: the tank is moving
+FOLLOW_SUPPORT_AFTER_S = 3.0         # ... and at least this long after the tank was played
+BRIDGE_ROW_Y = round(_tiles.tile_to_ref(0, _tiles.FIRST_OWN_ROW + 0.5)[1], 1)   # one and a half rows below the river: bridge spam
+OFFENCE_SPELL_MARGIN = 1.0           # a Fireball at their clump must win at least this much elixir (value - cost)
+
+# ---- round 5, hard override (coordinator, 172930_m6 lost with the enemy tower at 13 HP, Arrows in hand and never cast)
+TOWER_FINISH_MARGIN = 1.5            # a spell finishes a tower when its hit points are <= spell tower damage x this (generous: a wasted 3 elixir is cheap)
+TOWER_LOW_FRAC = 0.12                # a tower bar below this is "low but unknown": chip it with a spell
+TOWER_LOW_MEMORY_S = 5.0             # a low reading is remembered this long when the bar is missing or reads higher (towers never heal)
+TOWER_CAST_REFIRE_S = 3.5            # the same tower is not targeted again this soon (the first spell is still flying)
+
+
+# ---- round 4: data-driven rules (data/placements.json, data/counterattacks.json, clash_recorder/cycle.py). Each loader is stdlib only and
+# degrades to "no data" (the hand-written rules above then apply): a missing or broken file never stops the advisor.
+DATA_DIR = ROOT / "data"
+
+
+def _load_json(name: str) -> dict | None:
+    try:
+        return json.loads((DATA_DIR / name).read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def card_key(name: str | None) -> str:
+    """'Mini P.E.K.K.A' -> 'mini_pekka', 'Goblin Cage' -> 'goblin_cage', 'X-Bow' -> 'xbow' (the vocabulary of data/placements.json)."""
+    return (name or "").lower().replace(".", "").replace("-", "").replace(" ", "_")
+
+
+_CONF_RANK = {"high": 3, "medium": 2, "low": 1}
+STAGGER_TILES = {"Arrows": 7.0, "Fireball": 5.0, "Zap": 5.0, "The Log": 4.0, "Log": 4.0}   # placements.json stagger_vs_* rules (min tile separation)
+STAGGER_UNKNOWN_TILES = 5.0     # no cycle data on their spells: the medium-confidence Fireball/Zap figure
+AVOID_SHIFT_ROWS = 3            # ... and moved this many rows back (toward our tower) from it
+AVOID_RADIUS_T = 1.2            # a placement this close (tiles) to an 'avoid' tile for the same card and enemy is moved away from it
+
+
+def _load_placements() -> list[dict]:
+    doc = _load_json("placements.json")
+    if not doc:
+        return []
+    return [r for r in doc.get("rules", []) if "col" in (r.get("tile") or {}) and "row" in (r.get("tile") or {})
+            and r.get("kind") in ("defence", "pull", "kite", "avoid", "offence")]
+
+
+PLACEMENTS = _load_placements()
+
+
+def placement_rule(card: str, enemy: str | None, lane: str | None, kinds=("defence", "pull", "kite")) -> dict | None:
+    """The best data rule for our `card` against enemy type `enemy` in the enemy's `lane` ('left'/'right'): highest confidence first,
+    a rule for that lane before a lane-independent one. None when the data has nothing (callers keep their hand-written tile)."""
+    if not PLACEMENTS or not card or not enemy:
+        return None
+    ck, ek = card_key(card), card_key(enemy)
+    best, best_k = None, None
+    for r in PLACEMENTS:
+        if r["kind"] not in kinds or r["card"] != ck or r["situation"].get("enemy") != ek:
+            continue
+        rl = r["situation"].get("lane")
+        if rl not in (lane, "any"):
+            continue
+        k = (_CONF_RANK.get(r.get("confidence"), 0), 1 if rl == lane else 0)
+        if best is None or k > best_k:
+            best, best_k = r, k
+    return best
+
+
+def placement_xy(rule: dict) -> tuple[float, float]:
+    t = rule["tile"]
+    x, y = _tiles.tile_to_ref(t["col"], t["row"])
+    return round(x, 1), round(y, 1)
+
+
+def avoided(card: str, enemy: str | None, x: float, y: float) -> dict | None:
+    """The 'avoid' rule (data/placements.json kind 'avoid') that this spot for `card` against `enemy` falls inside, if any."""
+    ck, ek = card_key(card), card_key(enemy)
+    for r in PLACEMENTS:
+        if r["kind"] != "avoid" or r["card"] != ck or r["situation"].get("enemy") != ek:
+            continue
+        ax, ay = placement_xy(r)
+        if math.hypot((x - ax) / _tiles.TILE_W, (y - ay) / _tiles.ROW_PITCH) <= AVOID_RADIUS_T:
+            return r
+    return None
+
+
+def place_card(card: str, enemy: str | None, lane: str, default_x: float, default_y: float,
+               kinds=("defence", "pull", "kite")) -> tuple[float, float, str]:
+    """Where to put `card` against `enemy` in `lane`: the data tile when there is one, else the hand-written default, and never on a tile
+    the data says to avoid (then the lane's own column four rows down). Returns (x, y, note) with the note for the `why` text."""
+    rule = placement_rule(card, enemy, lane, kinds)
+    if rule is not None:
+        x, y = placement_xy(rule)
+        return x, y, f" [tile ({rule['tile']['col']},{rule['tile']['row']}) {rule['id']}, {rule['confidence']}]"
+    bad = avoided(card, enemy, default_x, default_y)
+    if bad is not None:
+        ax, ay = placement_xy(bad)
+        return ax, round(ay + AVOID_SHIFT_ROWS * _tiles.ROW_PITCH, 1), f" [moved off the avoid tile {bad['id']}]"
+    return default_x, default_y, ""
+
+
+def stagger_tiles(opp: dict) -> float:
+    """Minimum separation (tiles) between two of our troops so one enemy spell cannot hit both (placements.json stagger_vs_*): the widest
+    radius among the spells they have shown (Arrows 7, Fireball/Zap 5, Log 4); 5 when we know nothing about their spells; the old 1.6
+    tiles only when four or more of their cards are known and none is a spell."""
+    deck = opp.get("deck") if isinstance(opp.get("deck"), dict) else opp
+    seen = deck.get("seen")
+    if seen is None:
+        return STAGGER_UNKNOWN_TILES
+    found = [STAGGER_TILES[s] for s in seen if s in STAGGER_TILES]
+    if found:
+        return max(found)
+    return STAGGER_PX / _tiles.TILE_W if len(seen) >= 4 else STAGGER_UNKNOWN_TILES
+
+
+def staggered_x(answer_x: float, lane: str, tiles: float) -> float:
+    """Support column `tiles` tiles from the answer's column (the field edge limits it): on the lane's outer side first, else the other side."""
+    d = tiles * _tiles.TILE_W
+    lo, hi = _tiles.FIELD_LEFT_X + 12.0, _tiles.FIELD_RIGHT_X - 12.0
+    outer = -1.0 if lane == "left" else 1.0
+    cands = [min(hi, max(lo, answer_x + outer * d)), min(hi, max(lo, answer_x - outer * d))]
+    return max(cands, key=lambda c: abs(c - answer_x))
+
+
+# ---- card roles. A deck swap must not leave a card without a rule: every card of cards.json gets a role here (explicit for the ones this
+# advisor plays, generic from the stats dataset for the rest), and the generic fallbacks below pick a defender by role.
+CARD_ROLES = {
+    "Giant": "tank", "Hog Rider": "tank", "Royal Giant": "tank", "Golem": "tank", "Balloon": "tank", "Battle Ram": "tank",
+    "Mini P.E.K.K.A": "tank_killer", "P.E.K.K.A": "tank_killer", "Prince": "tank_killer", "Dark Prince": "melee",
+    "Valkyrie": "surround_melee", "Knight": "melee", "Mega Knight": "surround_melee",
+    "Musketeer": "ranged", "Archers": "ranged", "Spear Goblins": "ranged", "Wizard": "ranged", "Dart Goblin": "ranged",
+    "Electro Wizard": "ranged", "Ice Wizard": "ranged", "Bomber": "ranged",
+    "Minions": "air", "Bats": "air",
+    "Skeletons": "swarm", "Goblins": "swarm", "Goblin Gang": "swarm", "Fire Spirit": "swarm",
+    "Miner": "melee", "Goblin Barrel": "spell_like",
+    "Arrows": "spell_swarm", "Zap": "spell_swarm", "The Log": "spell_swarm", "Fireball": "spell_splash", "Poison": "spell_splash",
+    "Lightning": "spell_splash", "Rocket": "spell_splash",
+    "Goblin Cage": "building_pull", "Cannon": "building_pull", "Tombstone": "building_pull", "Tesla": "building_pull",
+    "Inferno Tower": "building_pull", "Bomb Tower": "building_pull", "Furnace": "building_pull", "Mortar": "building_siege",
+}
+GENERIC_DEFENDER_ROLES = ("melee", "surround_melee", "ranged", "air", "tank_killer")    # roles that may answer a plain ground attacker when nothing listed fits
+SPELL_ROLES = ("spell_swarm", "spell_splash", "spell_like")
+
+
+def _cl_role(name: str) -> str | None:
+    """Legacy role word for a card the explicit table does not list, from cardlogic's data-derived profile (None when the card has no data at all)."""
+    try:
+        p = cl.profile(name)
+    except Exception:
+        return None
+    if p.source == "generic":
+        return None
+    if p.kind == "spell":
+        return {"spell_small": "spell_swarm", "spell_area": "spell_splash", "spell_big": "spell_splash"}.get(p.role, "spell_like")
+    if p.kind == "building":
+        return "building_siege" if p.building_kind in ("siege", "eco") else "building_pull"
+    if p.is_wincon or "tank" in p.roles and p.buildings_only:
+        return "tank"
+    if "tank_killer" in p.roles:
+        return "tank_killer"
+    if "air" in p.roles and not p.is_wincon:
+        return "air" if p.hits_air else "melee"
+    if "ranged_dps" in p.roles:
+        return "ranged"
+    if "swarm" in p.roles:
+        return "swarm"
+    return "melee"
+
+
+def card_role(name: str | None) -> str:
+    """Role of a card: explicit table first, then from the stats dataset (spell / building / tank by hit points), else 'melee'."""
+    if not name:
+        return "unknown"
+    r = CARD_ROLES.get(name)
+    if r:
+        return r
+    if cl is not None:
+        mapped = _cl_role(name)
+        if mapped:
+            return mapped
+    if _STATS is not None:
+        cs = _STATS[0]
+        try:
+            if cs.card(name).get("spell"):
+                return "spell_splash"
+        except Exception:
+            pass
+        try:
+            if cs.is_building(name):
+                return "building_pull"
+            hp = cs.hp(name, _STATS[2])
+            if hp is not None and hp >= TANK_HP:
+                return "tank"
+        except Exception:
+            pass
+    return "melee"
+
+
+def is_spell_card(name: str | None) -> bool:
+    return card_role(name) in SPELL_ROLES
+
+
+# ---- counter-attack rules (data/counterattacks.json; reference matcher = tests/test_counterattacks_data.py load_rules / rule_matches / best_rule)
+COUNTER = _load_json("counterattacks.json")
+COUNTER_RULES: list[dict] = list((COUNTER or {}).get("rules", []))
+# rules the round-3 numeric code already decides better (tower damage in hit points, Fireball value in elixir): the data rule is not executed
+COUNTER_SKIP = {"arrows_finish_low_tower", "fireball_wait_for_second_target", "arrows_on_swarm_defender_now", "lane_alternate_after_push",
+                "lane_opposite_when_nothing_survived", "lane_survivor_lane_default", "lane_lower_tower_when_even_state", "two_pushes_failed_change_lane",
+                "tank_then_support_delay"}      # the last one: rule 1e (support behind the tank) is the richer version of it
+CHIP_RULES = {"punish_giant_class_cheap_only", "punish_big_back_cheap_opposite", "punish_after_cheap_defence_swap_lane"}   # cheap-card chips
+COUNTER_MIN_PRIORITY = 60       # below this (phase / lane advice) the hand-written logic decides
+COUNTER_REFIRE_S = 6.0          # the same rule does not fire again this soon
+COUNTER_PUSH_LEAD = 1.0         # elixir that must be left after a rule's first card (so the next enemy play can still be met)
+OVERTIME_S = 180
+BAIT_WINDOW_S = 8.0             # after a bait card the Giant is not delayed again for this long
+
+
+def ca_rule_matches(rule: dict, st: dict) -> bool:
+    """tests/test_counterattacks_data.py::rule_matches, plus the suffix rule for numeric keys that file leaves to equality
+    (`enemy_tower_hp_max` reads st['enemy_tower_hp'], `opp_other_plays_since_key_max` reads st['opp_other_plays_since_key'], ...).
+    An input missing from `st` FAILS the clause: unknown is never a yes."""
+    w = rule["when"]
+    hand = set(st.get("hand", []))
+    for k, v in w.items():
+        if k == "stage":
+            if st.get("stage") not in v:
+                return False
+        elif k == "phase":
+            if st.get("phase") not in v:
+                return False
+        elif k == "survivor":
+            sv = st.get("survivor")
+            if not (("none" in v and sv is None) or ("any" in v and sv is not None) or (sv in v)):
+                return False
+        elif k == "hand_has":
+            if not set(v) <= hand:
+                return False
+        elif k == "hand_has_any":
+            if not set(v) & hand:
+                return False
+        elif k in ("opp_card_known", "opp_last_play_types", "enemy_types", "last_push_lane"):
+            have = st.get({"opp_card_known": "opp_cards_known", "opp_last_play_types": "opp_last_types", "enemy_types": "enemy_types",
+                           "last_push_lane": "last_push_lane"}[k])
+            if have is None:
+                return False
+            have = have if isinstance(have, (list, set, tuple)) else [have]
+            if not set(v) & set(have):
+                return False
+        elif k == "opp_last_play_lane":
+            if st.get("opp_last_lane") != v:
+                return False
+        elif k == "opp_style":
+            if st.get("opp_style") != v:
+                return False
+        elif k.endswith(("_min", "_max", "_min_s", "_max_s")):
+            suffix = next(s for s in ("_min_s", "_max_s", "_min", "_max") if k.endswith(s))
+            base = k[: -len(suffix)]
+            alias = {"opp_last_play_cost": "opp_last_cost", "opp_play_age": "opp_play_age_s", "match_time": "match_time_s",
+                     "opp_elixir": "opp_elixir", "our_elixir": "our_elixir", "opp_plays_seen": "opp_plays_seen",
+                     "our_tank_placed_age": "our_tank_placed_age_s", "opp_play_age_s": "opp_play_age_s"}
+            val = st.get(alias.get(base, base))
+            if val is None:
+                val = st.get(base + "_s")
+            if val is None:
+                return False
+            if suffix.startswith("_min") and val < v:
+                return False
+            if suffix.startswith("_max") and val > v:
+                return False
+        else:                                   # boolean / informational keys: must equal the supplied value; missing = fail
+            if st.get(k) != v:
+                return False
+    return True
+
+
+def ca_best_rules(st: dict, min_priority: int = 0) -> list[dict]:
+    """All matching counter-attack rules, highest priority first."""
+    hits = [r for r in COUNTER_RULES if r.get("priority", 0) >= min_priority and ca_rule_matches(r, st)]
+    return sorted(hits, key=lambda r: -r["priority"])
+
+
+try:
+    from clash_recorder import cycle as _cycle
+except Exception:           # the cycle helpers are optional
+    _cycle = None
+
+
+def sync_our_cycle(state: dict, memory: dict, kb: dict, hand_names: list[str | None]):
+    """Keep an OurCycle in `memory` in step with the hand the recorder reads; None until the 8-card deck is known. The deck is the one in
+    cards.json (`your_deck_inferred`) when every card seen in hand belongs to it, else the 8 distinct cards seen so far (so a swapped deck
+    works). A new match (state['match'] changes) starts over. A card that left the hand is passed to OurCycle.play so the queue order is learned."""
+    if _cycle is None:
+        return None
+    mk = state.get("match")
+    if memory.get("cycle_match") != mk:
+        for k in ("our_cycle", "deck_seen", "prev_hand"):
+            memory.pop(k, None)
+        memory["cycle_match"] = mk
+    names = [c for c in hand_names if c]
+    seen: set = memory.setdefault("deck_seen", set())
+    seen.update(names)
+    oc = memory.get("our_cycle")
+    if oc is None:
+        deck = list(dict.fromkeys(kb.get("your_deck_inferred") or []))
+        if not (len(deck) == 8 and seen <= set(deck)):
+            deck = sorted(seen) if len(seen) == 8 else []
+        if len(deck) != 8:
+            return None
+        costs = {c: ((kb["cards"].get(c) or {}).get("cost") if (kb["cards"].get(c) or {}).get("cost") is not None
+                     else (cl.cost_of(c, kb) if cl is not None else 3)) for c in deck}
+        try:
+            oc = _cycle.OurCycle(deck, costs)
+        except Exception:
+            return None
+        memory["our_cycle"] = oc
+    if not set(names) <= set(oc.deck):
+        memory.pop("our_cycle", None)           # a card outside the deck: the deck changed, rebuild once 8 are known
+        return None
+    for c in [c for c in (memory.get("prev_hand") or []) if c and c not in names]:
+        oc.play(c)
+    oc.sync(names, state.get("next_card"))
+    memory["prev_hand"] = list(names)
+    return oc
+
+
+RULE_AFTER_DEFENCE_S = 15.0     # we count as "after a defence" this long after our last answer
+BACK_Y = RIVER_Y - 5 * _tiles.ROW_PITCH      # an opponent deploy further up the field than this was played in their back
+RANGED_ENEMY = {"Archers", "Musketeer", "Wizard", "Bomber", "Spear Goblins", "Electro Wizard", "Dart Goblin"}
+
+
+def counter_state(*, now_t: float, elixir: float, hand_names: list[str], opp: dict, towers: dict, friendly: list[dict],
+                  enemies: list[dict], memory: dict, tr: dict | None, kb: dict) -> dict:
+    """The flat dict the data/counterattacks.json rules read (key names as in the file's `when`). A value we cannot know stays None, so a
+    clause that needs it fails: the unknown is never a yes (notes/counterattack_research.md, integration hints). Opponent elixir is given only
+    when the estimate is consistent (opponent_estimate_trusted); opp_counter_in_cycle is True for the cycle verdict 'risky', False for
+    'safe' and None for 'unknown', so a Giant push that needs 'no counter in their hand' does not fire on a guess."""
+    trusted = opp.get("elixir_est") is not None and opponent_estimate_trusted(opp, now_t)
+    ans = sorted((a for a in (memory.get("answers") or []) if 0 <= now_t - a["t"] <= RULE_AFTER_DEFENCE_S), key=lambda a: -a["t"])
+    stage = "push_in_progress" if tr is not None else ("after_defence" if ans else "idle")
+    phase = "single" if now_t < DOUBLE_ELIXIR_S else ("double" if now_t < OVERTIME_S else "overtime")
+    surv = [u for u in friendly if COUNTER_PUSH_ZONE[0] <= u.get("y", 0) <= COUNTER_PUSH_ZONE[1] and u.get("hp", 1.0) >= 0.3
+            and not (tr is not None and lane_of(u["x"]) == tr["lane"])]
+    sv = sv_hp = sv_near = sv_lane = None
+    if surv:
+        u = min(surv, key=lambda v: v["y"])
+        sv_lane = lane_of(u["x"])
+        name = u.get("type") or next((a["cards"][0] for a in ans if a["lane"] == sv_lane and a.get("cards")), None)
+        sv, sv_hp, sv_near = name or "unknown", u.get("hp", 1.0), u["y"] <= RIVER_Y + 60
+    deck = opp.get("deck") if isinstance(opp.get("deck"), dict) else {}
+    last = list(deck.get("last_plays") or [])
+    counters = set((kb["cards"].get("Giant") or {}).get("answered_by", []))
+    since = next((len(last) - 1 - i for i in range(len(last) - 1, -1, -1) if last[i] in counters), None)
+    verdict = (opp.get("cycle") or {}).get("verdict")
+    lx, ly, lt = opp.get("last_deploy_x"), opp.get("last_deploy_y"), opp.get("last_deploy_t")
+    bl = {lane_of(b["x"]) for b in live_buildings(enemies)}
+    lane_i = sv_lane or (ans[0]["lane"] if ans else None) or (tr["lane"] if tr else None) or (lane_of(lx) if lx is not None else None)
+    el, er = towers.get("enemy_left"), towers.get("enemy_right")
+    ours = [towers.get("your_left"), towers.get("your_right")]
+    tank_units = [u for u in friendly if tr is not None and abs(u.get("x", -999) - LANE_X[tr["lane"]]) <= 110]
+    near_tank = [u for u in enemies if tank_units and any(abs(u["x"] - t["x"]) <= 120 and abs(u["y"] - t["y"]) <= 120 for t in tank_units)]
+    st = {
+        "stage": stage, "phase": phase, "our_elixir": elixir, "hand": list(hand_names), "match_time_s": now_t,
+        "survivor": sv, "survivor_hp": sv_hp, "survivor_near_bridge": sv_near,
+        "opp_elixir": float(opp["elixir_est"]) if trusted else None,
+        "opp_plays_seen": opp.get("deploys_seen"), "opp_last_cost": opp.get("last_deploy_cost"),
+        "opp_last_lane": ("back" if (ly is not None and ly < BACK_Y) else (lane_of(lx) if lx is not None else None)),
+        "opp_play_age_s": (now_t - lt) if lt is not None else None,
+        "opp_last_types": list(opp.get("last_deploy_types") or []) or None, "opp_cards_known": list(deck.get("seen") or []) or None,
+        "opp_building_in_lane": (lane_i in bl) if lane_i else bool(bl),
+        "opp_counter_in_cycle": {"risky": True, "safe": False}.get(verdict),
+        "opp_key_counter_just_played": (since is not None and since <= 1) if last else None,
+        "opp_other_plays_since_key": since,
+        "our_tank_placed_age_s": (now_t - tr["t"]) if tr is not None else None,
+        "enemy_swarm_near_our_tank": (sum(1 for u in near_tank if u.get("type") in SWARM_TYPES or not u.get("type")) >= 3) if tr is not None else None,
+        "enemy_ranged_defender_near_tower": (any(u.get("type") in RANGED_ENEMY and u["y"] < RIVER_Y - 100 for u in enemies)) if tr is not None else None,
+        "enemy_tower_hp": min([v for v in (el, er) if v is not None], default=None),
+        "enemy_tower_hp_diff": abs(el - er) if el is not None and er is not None else None,
+        "last_push_lane": memory.get("push_lane"),
+        "our_tower_hp_behind": ((sum(v for v in ours if v is not None) < sum(v for v in (el, er) if v is not None) - 0.15)
+                                if None not in ours and el is not None and er is not None else None),
+    }
+    return st
+
+
+def regen_total(t: float) -> float:
+    """Most elixir an opponent can have produced by recorder time t: 5 at the start, 1 per 2.8 s, 1 per 1.4 s from 120 s."""
+    return 5.0 + min(t, DOUBLE_ELIXIR_S) / 2.8 + max(0.0, t - DOUBLE_ELIXIR_S) / 1.4
+
+
+def opponent_estimate_trusted(opp: dict, t: float) -> bool:
+    """False when the opponent estimate cannot be right: the deploy counter says they spent more elixir than they could have had.
+    Measured on the 10 recorded bot matches (notes/play_analysis.md): deploys are over-counted 2.2-3.5 times, so `elixir_high <= 3`
+    held for 55-94 % of every match. With no deploy count the estimate is taken as given (old behaviour)."""
+    n = opp.get("deploys_seen")
+    if not n:
+        return True
+    ob = opp.get("over_budget") or 0
+    if ob >= 4 and ob > 0.35 * n:        # round 4 estimator: most deployments exceeded what they could afford, so the detections are noisy
+        return False
+    return n * OPP_MIN_PLAY_COST <= regen_total(t) + OPP_ESTIMATE_SLACK
+
+
+def opponent_drained(opp: dict, t: float) -> bool:
+    """The opponent really has little elixir: the estimate says so AND the estimate is consistent. When it is not, only a fresh
+    typed 5+ elixir play (they just spent a lot) counts as drained."""
+    hi = opp.get("elixir_high")
+    if hi is None or hi > DRAINED_HI:
+        return False
+    if opponent_estimate_trusted(opp, t):
+        return True
+    ld = opp.get("last_deploy_t")
+    return (opp.get("last_deploy_cost") or 0) >= 5 and ld is not None and 0 <= t - float(ld) <= 7.0
+
+
+def tower_spell_damage(name: str) -> float | None:
+    """Damage a spell does to a crown tower. Round 6: the 2026 per-card value of data/cards_knowledge/spells_buildings.json (Arrows 75, Fireball 159,
+    Zap 48, Log 35, Poison 168, Rocket 342, Lightning 265, Freeze 37; level 11) via cardlogic.tower_damage_info; the old dataset path
+    (damage x waves reduced by crown_tower_damage_percent, 43 for Arrows at our level) only when the data has no value for the card."""
+    if cl is not None:
+        info = cl.tower_damage_info(name)
+        if info is not None:
+            return info[0]
+    if _STATS is None or name not in SPELLS:
+        return None
+    full = _spell_total_damage(name)
+    if full is None:
+        return None
+    try:
+        pct = _STATS[0].card(name)["spell"].get("crown_tower_damage_percent")
+    except Exception:
+        pct = None
+    return full * (1.0 + (pct if pct is not None else 0.0) / 100.0)
+
+
+TOWER_CHIP_MIN_DMG = 100.0          # round 6: only a spell this strong to a crown tower (Fireball 159, Poison 168, Rocket 342, Lightning 265) is thrown as a chip; Zap / Log / Arrows only finish
+
+
+def _tower_spell_names(avail) -> list:
+    """Spells of the hand that damage a crown tower: the old pair first (Fireball, Arrows), then every other spell with a 2026 tower value, cheapest first."""
+    base = [n for n in ("Fireball", "Arrows") if n in avail]
+    if cl is None:
+        return base
+    return base + [n for n in cl.tower_spells(avail) if n not in base]
+
+
+def tower_spell_choice(bar: float, avail: dict, friendly_near: int, drained: bool, elixir: float, reserve: float) -> dict | None:
+    """Which spell (if any) to throw at an enemy princess tower whose bar reads `bar`. Fields: card, kind, dmg, left (hit points).
+    finish: the spell alone takes the rest (one bar pixel of slack); follow-up: the spell plus units already at the tower for
+    TOWER_SPELL_FOLLOW_S finish it; chip: opponent drained and the tower is within TOWER_CHIP_FACTOR spells of dying."""
+    left = float(bar) * ENEMY_PRINCESS_HP
+    slack = ENEMY_PRINCESS_HP / TOWER_BAR_PX
+    best = None
+    for name in _tower_spell_names(avail):
+        if name not in avail:
+            continue
+        dmg = tower_spell_damage(name)
+        if dmg is None or dmg <= 0:
+            continue
+        kind = None
+        if left <= dmg + slack:
+            kind = "finish"
+        elif friendly_near and left <= dmg + friendly_near * FRIENDLY_UNIT_DPS * TOWER_SPELL_FOLLOW_S:
+            kind = "follow-up"
+        elif dmg >= TOWER_CHIP_MIN_DMG and drained and left <= TOWER_CHIP_FACTOR * dmg and elixir - avail[name]["cost"] >= reserve:
+            kind = "chip"
+        if kind is None:
+            continue
+        rank = {"finish": 0, "follow-up": 1, "chip": 2}[kind]
+        if best is None or (rank, avail[name]["cost"]) < (best["rank"], avail[best["card"]]["cost"]):
+            best = {"card": name, "kind": kind, "dmg": dmg, "left": left, "rank": rank}
+    return best
+
+
+def enemy_tower_destroyed(src: str | None, frac, ab) -> bool:
+    """Round 9: the recorder marks a destroyed tower with towers_src 'destroyed' (bar None, hit points 0). A bar of None with exactly 0 hit points is the
+    same thing from a recorder that does not send towers_src."""
+    return src == "destroyed" or (frac is None and isinstance(ab, (int, float)) and ab <= 0)
+
+
+def tower_low_reads(state: dict, memory: dict, now_t: float) -> dict:
+    """Per enemy princess tower ('left'/'right'): {'frac', 'abs', 'hp', 'remembered'} for towers that are (or were within TOWER_LOW_MEMORY_S) low.
+    Absolute hit points come from state['towers_abs'] / state['tower_hp_abs'] (keys 'enemy_left' or 'left') when the recorder supplies them,
+    else fraction x ENEMY_PRINCESS_HP. A missing bar (None) or a bar that reads HIGHER than a low reading of the last 5 s keeps the low value."""
+    towers = state.get("towers") or {}
+    ab_src = state.get("towers_abs") or state.get("tower_hp_abs") or {}
+    src = state.get("towers_src") or {}
+    mem = memory.setdefault("tower_low", {})
+    if "tower_dead" not in memory or memory["tower_dead"].get("match") != state.get("match"):
+        memory["tower_dead"] = {"match": state.get("match")}
+    out: dict = {}
+    for tl in ("left", "right"):
+        frac = towers.get("enemy_" + tl)
+        ab = ab_src.get("enemy_" + tl, ab_src.get(tl))
+        if enemy_tower_destroyed(src.get("enemy_" + tl), frac, ab):
+            # round 9 (farm run 220241: 15 of 22 'finish' Arrows went into rubble, e.g. m10 105.5 / 132.1 / 162.3 s after the left tower died at 66.8 s)
+            mem.pop(tl, None)
+            memory["tower_dead"][tl] = True
+            continue
+        if memory["tower_dead"].get(tl) and frac is None and ab is None:
+            continue                # a destroyed tower never comes back: an unread bar after it is still rubble
+        low = (ab is not None and ab <= TOWER_LOW_FRAC * ENEMY_PRINCESS_HP) or (frac is not None and frac < TOWER_LOW_FRAC)
+        rec = mem.get(tl)
+        fresh = rec is not None and 0 <= now_t - rec["t"] <= TOWER_LOW_MEMORY_S
+        remembered = False
+        if low:
+            if fresh:
+                frac = rec["frac"] if frac is None else (min(frac, rec["frac"]) if rec["frac"] is not None else frac)
+                ab = rec["abs"] if ab is None else (min(ab, rec["abs"]) if rec["abs"] is not None else ab)
+            mem[tl] = {"t": now_t, "frac": frac, "abs": ab}
+        elif fresh and ((frac is None and ab is None) or (frac is not None and rec["frac"] is not None and frac > rec["frac"] + 0.02)
+                        or (ab is not None and rec["abs"] is not None and ab > rec["abs"] + 20)):
+            frac, ab, remembered = rec["frac"], rec["abs"], True
+        else:
+            continue
+        hp = ab if ab is not None else (frac * ENEMY_PRINCESS_HP if frac is not None else None)
+        if hp is not None:
+            out[tl] = {"frac": frac, "abs": ab, "hp": hp, "remembered": remembered}
+    return out
+
+
+def friendly_near_tower(friendly: list[dict], tl: str) -> int:
+    tx, ty = ENEMY_TOWER_XY[tl]
+    return sum(1 for u in friendly if not u.get("stale") and u.get("hp", 1.0) >= 0.3
+               and abs(u.get("x", -999) - tx) <= 6 * _tiles.TILE_W and abs(u.get("y", -999) - ty) <= 6 * _tiles.ROW_PITCH)
+
+
+def group_value(group: list[dict], cards: dict) -> float:
+    """Elixir the group's cards cost the opponent (typed: card cost per unit; untyped: 1 per unit, except a LONE untyped unit: R10_LONE_UNTYPED_VALUE).
+    Round 10 (farm runs 220241-224910): of 17 lone tracks that crossed the river untyped and were typed later, 14 were 3-5 elixir cards (Archers x4,
+    Musketeer x3, Mini P.E.K.K.A x2, Skeleton Army x2, Giant, Golden Knight, Valkyrie), 3 were cheap (Goblins x2, Skeletons); valued at 1 the advisor left
+    them to the tower (224313_m1 71-85 s: an untyped Valkyrie took the left tower 1399 -> 2 while we held at 5-8 elixir)."""
+    if len(group) == 1 and not group[0].get("type"):
+        return R10_LONE_UNTYPED_VALUE
+    return sum(unit_stake(u, cards, "Arrows")[0] for u in group)
+
+
+def tank_of(group: list[dict]) -> dict | None:
+    """The heaviest typed unit if it is a tank (hit points at the assumed enemy level >= TANK_HP)."""
+    if _STATS is None:
+        return None
+    cs, _, enemy_level = _STATS
+    best, best_hp = None, 0.0
+    for u in group:
+        t = u.get("type")
+        if not t or is_building_type(t):
+            continue
+        try:
+            h = cs.hp(t, enemy_level)
+        except Exception:
+            h = None
+        if h is not None and h >= TANK_HP and h > best_hp:
+            best, best_hp = u, h
+    return best
+
+
+def is_ghost(u: dict) -> bool:
+    """A typed non-building enemy unit that has stood still for GHOST_STILL_S seconds on their half (play.py supplies still_s)."""
+    return (float(u.get("still_s") or 0.0) >= GHOST_STILL_S and bool(u.get("type")) and not is_building_type(u.get("type"))
+            and u.get("y", 0) < RIVER_Y - 60)
+
+
+def is_building_type(name: str | None) -> bool:
+    if not name:
+        return False
+    if _STATS is not None:
+        try:
+            r = _STATS[0].is_building(name)
+            if r is not None:
+                return bool(r)
+        except Exception:
+            pass
+    return name in BUILDING_FALLBACK
+
+
+def live_buildings(enemies: list[dict]) -> list[dict]:
+    """Typed enemy buildings on the board (not flagged stale)."""
+    return [u for u in enemies if is_building_type(u.get("type")) and not u.get("stale")]
+
+
+def spell_may_be_in_hand(opp: dict) -> bool | None:
+    """Rule 4: could the opponent still hold a small spell? None when the state has no cycle data (callers degrade to old behaviour).
+
+    Reads the opponent deck snapshot (keys `seen`, `last_plays`, `certainly_out` as written by OpponentDeck.snapshot), either
+    nested under opp['deck'] or flat. A spell seen at all but NOT inside the last four plays has had time to cycle back (Ian77:
+    four other cards played = back in hand), so Skeletons are risky; a spell inside the last four plays is certainly out of hand."""
+    deck = opp.get("deck") if isinstance(opp.get("deck"), dict) else opp
+    seen, last = deck.get("seen"), deck.get("last_plays")
+    if seen is None or last is None:
+        return None
+    out = set(deck.get("certainly_out") or []) | {c for c in last if c}
+    return any(sp in seen and sp not in out for sp in SMALL_SPELLS)
+
+
+def _load_stats():
+    """cardstats plus our card levels, or None when the dataset is unavailable (the advisor then uses its hand-written lists)."""
+    try:
+        from clash_recorder import cardstats as cs
+        cs.load()
+        acct = json.loads((ROOT / "data" / "account_levels.json").read_text(encoding="utf-8"))
+        return cs, acct["levels"], int(acct.get("enemy_level_default", 4))
+    except Exception:
+        return None
+
+
+_STATS = _load_stats()
+TTK_FAST = 4.0       # a card that kills the attacker this quickly is "enough"; among those pick the cheapest
+TTK_OK = 14.0        # slower than this and the card alone will not stop it before it reaches the tower
+
+
+def fastest_killer(enemy: str, avail: dict, enemy_level: int | None = None) -> tuple[str, float] | None:
+    """The card in `avail` that destroys `enemy` best according to the 2023 stats dataset (instant engagement, no tower help).
+
+    Cheapest card killing it within TTK_FAST seconds; otherwise the one with the shortest kill time if it is within TTK_OK.
+    None when the data cannot answer (unknown card, spells, missing fields)."""
+    if _STATS is None:
+        return None
+    cs, levels, default_enemy = _STATS
+    lv_e = enemy_level or default_enemy
+    timed = []
+    for name, slot in avail.items():
+        try:
+            t = cs.time_to_kill(name, enemy, levels.get(name, 4), lv_e)
+        except Exception:
+            t = None
+        if t is not None:
+            timed.append((t, slot["cost"], name))
+    if not timed:
+        return None
+    fast = sorted((c, t, n) for t, c, n in timed if t <= TTK_FAST)
+    if fast:
+        return fast[0][2], fast[0][1]
+    t, _, n = min(timed)
+    return (n, t) if t <= TTK_OK else None
+
+
+def best_clump(units: list[dict]) -> tuple[int, float, float]:
+    """The largest group of units within CLUMP_PX of one another: (count, centre x, centre y)."""
+    best: tuple[int, float, float] = (0, 0.0, 0.0)
+    for u in units:
+        near = [v for v in units if abs(v["x"] - u["x"]) <= CLUMP_PX and abs(v["y"] - u["y"]) <= CLUMP_PX]
+        if len(near) > best[0]:
+            best = (len(near), sum(v["x"] for v in near) / len(near), sum(v["y"] for v in near) / len(near))
+    return best
+
+
+def can_hit(card: str, target: str | None) -> bool | None:
+    """Whether our card can hit the enemy type (flying / ground), None when unknown."""
+    if _STATS is None or not target:
+        return None
+    try:
+        return _STATS[0].can_hit(card, target)
+    except Exception:
+        return None
+
+
+# ---- spell aiming -------------------------------------------------------------------------------------------------
+def _tp(x: float, y: float) -> tuple[float, float]:
+    """Reference px -> tile units (distances are circles in tile space, ellipses on screen)."""
+    return x / _tiles.TILE_W, y / _tiles.ROW_PITCH
+
+
+def _from_tp(p: tuple[float, float]) -> tuple[float, float]:
+    return p[0] * _tiles.TILE_W, p[1] * _tiles.ROW_PITCH
+
+
+def predict(u: dict, lead_s: float) -> tuple[float, float]:
+    """Where unit `u` (reference px) will be `lead_s` seconds from now, from its optional velocity vx, vy (px/s). A unit that
+    already stands at the tower line stops there; without a velocity the unit is assumed to stay."""
+    vx, vy = VELOCITY_TRUST * float(u.get("vx") or 0.0), VELOCITY_TRUST * float(u.get("vy") or 0.0)
+    x, y = u["x"] + vx * lead_s, u["y"] + vy * lead_s
+    if vy > 0:
+        y = min(y, max(u["y"], MY_TOWER_Y - 25))
+    return min(max(x, _tiles.FIELD_LEFT_X), _tiles.FIELD_RIGHT_X), y
+
+
+def _circle3(a, b, c):
+    d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1]))
+    if abs(d) < 1e-9:
+        return None
+    a2, b2, c2 = a[0] ** 2 + a[1] ** 2, b[0] ** 2 + b[1] ** 2, c[0] ** 2 + c[1] ** 2
+    ux = (a2 * (b[1] - c[1]) + b2 * (c[1] - a[1]) + c2 * (a[1] - b[1])) / d
+    uy = (a2 * (c[0] - b[0]) + b2 * (a[0] - c[0]) + c2 * (b[0] - a[0])) / d
+    return (ux, uy), math.hypot(ux - a[0], uy - a[1])
+
+
+def min_enclosing_circle(pts: list[tuple[float, float]]) -> tuple[tuple[float, float], float]:
+    """Smallest circle holding every point (exact, brute force over pairs and triples; fine for the 16 units we pass)."""
+    if len(pts) == 1:
+        return pts[0], 0.0
+    best = None
+    for i in range(len(pts)):
+        for j in range(i + 1, len(pts)):
+            cands = [(((pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2), math.dist(pts[i], pts[j]) / 2)]
+            for k in range(j + 1, len(pts)):
+                t = _circle3(pts[i], pts[j], pts[k])
+                if t is not None:
+                    cands.append(t)
+            for c, r in cands:
+                if (best is None or r < best[1]) and all(math.dist(c, p) <= r + 1e-6 for p in pts):
+                    best = (c, r)
+    return best  # type: ignore[return-value]
+
+
+def best_cover(pts: list[tuple[float, float]], weights: list[float], radius: float) -> tuple[list[int], tuple[float, float]]:
+    """The spell centre (tile space) whose circle of `radius` holds the most weight, and the indexes inside it. Candidates are
+    each point, each pair midpoint and each triple circumcentre (an optimal circle can always be moved onto one of those); of
+    the best sets the tightest wins, and the final centre is the centre of that set's minimum enclosing circle, not its mean."""
+    n = len(pts)
+    cands = list(pts)
+    for i in range(n):
+        for j in range(i + 1, n):
+            if math.dist(pts[i], pts[j]) <= 2 * radius:
+                cands.append(((pts[i][0] + pts[j][0]) / 2, (pts[i][1] + pts[j][1]) / 2))
+                for k in range(j + 1, n):
+                    t = _circle3(pts[i], pts[j], pts[k])
+                    if t is not None and t[1] <= radius:
+                        cands.append(t[0])
+    best_idx: list[int] = []
+    best_w, best_r = -1.0, 0.0
+    seen: set[tuple[int, ...]] = set()
+    for c in cands:
+        idx = tuple(i for i in range(n) if math.dist(c, pts[i]) <= radius + 1e-6)
+        if idx in seen:
+            continue
+        seen.add(idx)
+        w = sum(weights[i] for i in idx)
+        if w < best_w - 1e-9:
+            continue
+        r = min_enclosing_circle([pts[i] for i in idx])[1] if idx else 0.0
+        if w > best_w + 1e-9 or r < best_r:
+            best_idx, best_w, best_r = list(idx), w, r
+    if not best_idx:
+        return [], (0.0, 0.0)
+    return best_idx, min_enclosing_circle([pts[i] for i in best_idx])[0]
+
+
+def _spell_total_damage(name: str) -> float | None:
+    if _STATS is None:
+        return None
+    cs, levels, _ = _STATS
+    try:
+        dmg = cs.card(name)["spell"]["damage"].get(str(levels.get(name, 1)))
+    except Exception:
+        return None
+    return None if dmg is None else float(dmg) * SPELLS[name]["waves"]
+
+
+def unit_stake(u: dict, cards: dict, spell: str) -> tuple[float, float]:
+    """(elixir value of this unit's share of its card, fraction of it the spell destroys). An untyped unit is assumed to be one
+    1-elixir swarm unit that dies (the old behaviour: Arrows on an untyped clump)."""
+    t = u.get("type")
+    if not t:
+        return 1.0, 1.0
+    cost = (cards.get(t) or {}).get("cost")
+    count = UNIT_COUNT_FIX.get(t)
+    hp = None
+    if _STATS is not None:
+        cs, _, enemy_level = _STATS
+        try:
+            cost = cost if cost is not None else cs.cost(t)
+            count = count or cs.count(t)
+            hp = cs.hp(t, enemy_level)
+        except Exception:
+            pass
+    share = float(cost if cost is not None else 3) / max(1, count or 1)
+    dmg = _spell_total_damage(spell)
+    if hp is None or dmg is None:
+        return share, 0.5       # unknown hp: assume half destroyed (labelled assumption)
+    return share, min(1.0, dmg / max(1.0, hp * float(u.get("hp", 1.0) or 1.0)))
+
+
+def plan_spell(name: str, units: list[dict], cards: dict, lead_s: float, max_units: int = 16) -> dict | None:
+    """Aim `name` at the units: predict each `lead_s` + travel time ahead, then centre the spell on the best-covered group.
+    None when nothing worth hitting is left (buildings are skipped). Fields: x, y (aim, ref px), now_x, now_y (where the
+    covered units are now), n (units inside), killed (units mostly destroyed), value (elixir value destroyed), cost, lead_s."""
+    sp = SPELLS[name]
+    us = [u for u in units if not is_building_type(u.get("type"))]
+    if not us:
+        return None
+    stakes = [unit_stake(u, cards, name) for u in us]
+    order = sorted(range(len(us)), key=lambda i: -stakes[i][0] * stakes[i][1])[:max_units]
+    us, stakes = [us[i] for i in order], [stakes[i] for i in order]
+    lead = lead_s + sp["travel_s"]
+    pts = [_tp(*predict(u, lead)) for u in us]
+    idx, centre = best_cover(pts, [s * f + 0.05 for s, f in stakes], sp["radius_t"] - SPELL_MARGIN_T)
+    if not idx:
+        return None
+    ax, ay = _from_tp(centre)
+    cov = [us[i] for i in idx]
+    return {"card": name, "x": ax, "y": ay, "n": len(idx), "killed": sum(1 for i in idx if stakes[i][1] >= 0.5),
+            "value": sum(stakes[i][0] * stakes[i][1] for i in idx), "cost": (cards.get(name) or {}).get("cost", 3),
+            "now_x": sum(u["x"] for u in cov) / len(cov), "now_y": sum(u["y"] for u in cov) / len(cov), "lead_s": lead}
+
+
+def other(lane: str) -> str:
+    return "left" if lane == "right" else "right"
+
+
+def support_x(lane: str) -> float:
+    """Support column: the lane's column nudged toward the centre, so it is not stacked on the answer."""
+    return LANE_X[lane] + (STAGGER_PX if lane == "left" else -STAGGER_PX)
+
+
+def lane_of(x: float) -> str:
+    return "left" if x < CENTER_X else "right"     # the measured centre line, not REF_W/2
+
+
+def to_frame(x_ref: float, y_ref: float, win: dict, frame_scale: float) -> list[int]:
+    """Reference-window px -> the coordinates computer-use clicks expect (screenshot frame px)."""
+    px = win["left"] + x_ref * win["width"] / REF_W
+    py = win["top"] + y_ref * win["height"] / REF_H
+    return [round(px * frame_scale), round(py * frame_scale)]
+
+
+# ---- round 5 (notes/mistakes_round5.md R1-R14, notes/advisor_round5.md). Numbers are the rule values from those notes; anything not measured says so.
+ENEMY_DECK = ("Skeletons", "Goblins", "Bomber", "Archers", "Minions", "Tombstone", "Mini P.E.K.K.A", "Giant")   # R5: all 23 bot matches with deploys
+ENEMY_TANK_TYPES = {"Giant", "Mini P.E.K.K.A", "Hog Rider", "Royal Giant", "Golem", "Prince", "Battle Ram", "Mega Knight", "P.E.K.K.A", "Balloon"}
+DECK_KNOWN_MIN_TYPES = 2          # R5: the deck is "known" once this many of its 8 types were seen (and at most one type outside it)
+# our preferred answers per enemy type of that deck (first affordable, sensible card wins); spells are decided by plan_spell, not here
+DECK_PREFS = {"Minions": ("Spear Goblins", "Archers", "Musketeer"),                   # air: only ranged cards hit it (Knight / Mini P.E.K.K.A cannot)
+              "Bomber": ("Archers", "Spear Goblins", "Musketeer", "Knight", "Valkyrie"),   # out of its 5-tile range, or a melee card that reaches it
+              "Goblins": ("Valkyrie", "Knight", "Archers", "Spear Goblins"),          # ground swarm: melee surround first
+              "Skeletons": ("Valkyrie", "Knight", "Archers", "Spear Goblins"),
+              "Archers": ("Knight", "Skeletons", "Valkyrie", "Musketeer"),
+              "Mini P.E.K.K.A": ("Skeletons", "Spear Goblins", "Knight", "Musketeer")}   # pull at the centre, then shoot; never a 4-elixir answer
+RESERVE_R1 = 3.0                  # R1: elixir kept after any non-urgent play
+RESERVE_R1_TANK = 4.0             # ... while an enemy tank is on the board or was played in the last TANK_RECENT_S (a Mini P.E.K.K.A is 4)
+TANK_RECENT_S = 20.0
+TOWER_URGENT_TILES = 8.0          # R1: a group this close to our tower may be answered below the reserve
+TOWER_LEAVE_VALUE = 2.0           # R1: a group worth this much or less (Skeletons, Bomber, a lone Goblins) is no emergency (an answer is urgent above it) ...
+TOWER_LEAVE_HP = 0.5              # ... and the tower tanks cheap groups (4 s patience) while it is ABOVE this
+COST_SLACK = 1.0                  # R13: our card may cost at most the enemy group's elixir value plus this (not against a tank)
+ELIXIR_BIAS = 0.5                 # R11: the recorder reads a whole-number floor, so the true elixir is about 0.5 higher (Giant thresholds only)
+GIANT_MIN_EST = 8.0               # R4
+GIANT_MIN_EST_LANE_READ = 7.0     # R2 (one-lane opponent read): the Giant in the OTHER lane may start a point earlier
+GIANT_TANK_QUIET_S = 25.0         # R4: no enemy tank in our half this long
+GIANT_LANE_QUIET_S = 20.0         # R4: no enemy deploy in the chosen lane this long
+LANE_READ_WINDOW_S = 40.0         # R2
+LANE_READ_FRAC = 0.8
+LANE_READ_MIN_DEPLOYS = 3
+DEAD_SLOT_S = 45.0                # R7
+GIANT_SUPPORT_WINDOW_S = 6.0      # R8: support only this long after the Giant crossed the river
+GIANT_LOST_WITHOUT_CROSSING_S = 14.0   # R8: a Giant never seen crossing: the whole walk (about 4 s) plus the window, then give up
+CHASE_FROM_S = 100.0              # R14: behind on crowns from here (80 s left of 180): bank elixir, Giant + support at the weakest tower
+CHASE_BANK = 9.0                  # elixir (estimate) at which the chase Giant goes
+TIE_CHIP_FROM_S = 270.0           # overtime's last 30 s with equal crowns: chip the weakest tower (the lowest-HP tower loses the tiebreak)
+TOWER_GONE_S = 3.0                # a tower bar missing this long after it was seen counts as destroyed (a crown)
+
+
+def r5_update(state: dict, memory: dict, now_t: float, enemies: list[dict], opp: dict, hand_names: list[str], towers: dict) -> dict:
+    """Per-match bookkeeping kept in memory['r5']: enemy deploy history (lane, cost, types), enemy types seen, tank sightings, the time each
+    hand card has been waiting unplayed (R7), tower presence (crowns). A new match (state['match'] changes or the clock goes back) starts over."""
+    r5 = memory.get("r5")
+    if r5 is None or r5.get("match") != state.get("match") or now_t < r5.get("t", 0.0) - 5.0:
+        r5 = {"match": state.get("match"), "deploys": [], "types": set(), "tank_half_t": None, "tank_seen_t": None, "tank_played_t": None,
+              "hand_since": {}, "tw": {}, "t": now_t, "giant_cross_t": None}
+        memory["r5"] = r5
+    r5["t"] = now_t
+    ld = opp.get("last_deploy_t")
+    if ld is not None and (not r5["deploys"] or abs(r5["deploys"][-1]["t"] - float(ld)) > 1e-6):
+        lx = opp.get("last_deploy_x")
+        types = [t for t in (opp.get("last_deploy_types") or []) if t]
+        r5["deploys"].append({"t": float(ld), "lane": lane_of(lx) if lx is not None else None, "cost": opp.get("last_deploy_cost"), "types": types})
+        r5["types"].update(types)
+        if any(t in ENEMY_TANK_TYPES for t in types):
+            r5["tank_played_t"] = float(ld)
+    for u in enemies:
+        t = u.get("type")
+        if t:
+            r5["types"].add(t)
+        if t in ENEMY_TANK_TYPES:
+            r5["tank_seen_t"] = now_t
+            if u["y"] >= RIVER_Y:
+                r5["tank_half_t"] = now_t
+    hs = r5["hand_since"]
+    for n in list(hs):
+        if n not in hand_names:
+            hs.pop(n)                       # played (or hidden): the clock restarts when it is drawn again
+    for n in hand_names:
+        hs.setdefault(n, now_t)
+    for k in ("your_left", "your_right", "enemy_left", "enemy_right"):
+        rec = r5["tw"].setdefault(k, {"seen": False, "none_since": None})
+        v = towers.get(k)
+        if v is not None and v > 0.0:
+            rec["seen"], rec["none_since"] = True, None
+        elif rec["seen"] and rec["none_since"] is None:
+            rec["none_since"] = now_t
+    return r5
+
+
+def r5_crowns(r5: dict, now_t: float) -> tuple[int, int]:
+    """(our crowns, their crowns) from princess towers that were seen and then stayed missing for TOWER_GONE_S (the recorder has no crown count)."""
+    def gone(k: str) -> bool:
+        rec = r5["tw"].get(k)
+        return bool(rec and rec["seen"] and rec["none_since"] is not None and now_t - rec["none_since"] >= TOWER_GONE_S)
+    return sum(gone(k) for k in ("enemy_left", "enemy_right")), sum(gone(k) for k in ("your_left", "your_right"))
+
+
+def r5_lane_read(r5: dict, now_t: float) -> str | None:
+    """R2: the lane that holds at least LANE_READ_FRAC of the enemy deploys of the last LANE_READ_WINDOW_S (needs LANE_READ_MIN_DEPLOYS)."""
+    recent = [d["lane"] for d in r5["deploys"] if d["lane"] and 0 <= now_t - d["t"] <= LANE_READ_WINDOW_S]
+    if len(recent) < LANE_READ_MIN_DEPLOYS:
+        return None
+    lane, n = Counter(recent).most_common(1)[0]
+    return lane if n / len(recent) >= LANE_READ_FRAC else None
+
+
+def r5_tank_out(r5: dict, now_t: float, enemies: list[dict]) -> bool:
+    """R1: an enemy tank is on the board now or was played in the last TANK_RECENT_S."""
+    tp, ts = r5["tank_played_t"], r5["tank_seen_t"]      # seen anywhere on the board in the last 20 s (the detector flickers) or seen being deployed
+    return (any(u.get("type") in ENEMY_TANK_TYPES for u in enemies) or (tp is not None and 0 <= now_t - tp <= TANK_RECENT_S)
+            or (ts is not None and 0 <= now_t - ts <= TANK_RECENT_S))
+
+
+def r5_giant_gate(r5: dict, lane: str, now_t: float, elixir_read: float, lane_read: str | None, minimum: float | None = None) -> str | None:
+    """R4: None when a Giant may go in `lane`, else the reason it may not. `minimum` (round 6: a heavy tank other than the Giant) replaces the elixir minimum."""
+    est = elixir_read + ELIXIR_BIAS
+    need = minimum if minimum is not None else (GIANT_MIN_EST_LANE_READ if lane_read is not None and lane == other(lane_read) else GIANT_MIN_EST)
+    if est < need:
+        return f"elixir {elixir_read:.1f} (about {est:.1f}) is under the Giant minimum {need:.0f}"
+    th = r5["tank_half_t"]
+    if th is not None and 0 <= now_t - th <= GIANT_TANK_QUIET_S:
+        return f"an enemy tank was in our half {now_t - th:.0f} s ago (needs {GIANT_TANK_QUIET_S:.0f} s of quiet)"
+    for d in r5["deploys"]:
+        if d["lane"] == lane and 0 <= now_t - d["t"] <= GIANT_LANE_QUIET_S:
+            return f"the enemy deployed in the {lane} lane {now_t - d['t']:.0f} s ago (needs {GIANT_LANE_QUIET_S:.0f} s of quiet)"
+    return None
+
+
+def r5_deck_known(r5: dict) -> bool:
+    seen = r5["types"]
+    return len(seen & set(ENEMY_DECK)) >= DECK_KNOWN_MIN_TYPES and len(seen - set(ENEMY_DECK)) <= 1
+
+
+def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None) -> dict:
+    """`memory` is an optional dict the caller keeps between calls (for example the executor); it holds the lane
+    of the last push so consecutive pushes can alternate lanes (Ian77, Nov 2026)."""
+    memory = memory if memory is not None else {}
+    if state.get("status") != "ok":
+        return {"action": "wait", "why": f"recorder status is {state.get('status')}"}
+    if not state.get("in_match"):
+        return {"action": "wait", "why": "not in a battle"}
+    elixir = state.get("elixir")
+    hand = state.get("hand") or []
+    win = state.get("window")
+    if elixir is None or len(hand) < 4 or not win:
+        return {"action": "wait", "why": "hand or elixir unknown for this frame"}
+
+    cards = kb["cards"]
+    slots = []
+    for h in hand:
+        name = h.get("card") if h.get("state") == "card" else None
+        cost = (cards.get(name) or {}).get("cost") if name else None
+        if name and cost is None and cl is not None and name != "Mirror":
+            cost = cl.cost_of(name, kb)             # round 6: a card cards.json does not list is costed from the research data (else an assumed 4)
+        generic = h.get("state") == "card" and not name
+        if generic:
+            c_read = h.get("cost")                   # round 7: the drop digit the recorder read for a card it could not name (None: unknown)
+            cost = float(c_read) if isinstance(c_read, (int, float)) and not isinstance(c_read, bool) and 1 <= c_read <= 10 else None
+        slots.append({"slot": h["slot"], "name": name, "cost": cost, "ready": h.get("state") == "card", "generic": generic})
+
+    hand_names = [sl["name"] for sl in slots if sl["name"]]
+    foreign_hand = cl is not None and any(n not in cl.LEGACY_CARDS for n in hand_names)    # round 6: a card the original rules do not know is in hand
+    deck_model = None
+    if cl is not None:
+        deck_model = memory.get("cl_deck")
+        if deck_model is None or memory.get("cl_deck_match") != state.get("match"):
+            dk = state.get("deck")
+            deck_model = cl.DeckModel([d.get("card") if isinstance(d, dict) else d for d in dk] if isinstance(dk, (list, tuple)) else None, kb)
+            memory["cl_deck"], memory["cl_deck_match"] = deck_model, state.get("match")
+        deck_model.update(hand_names + [state.get("next_card")])
+    oc = sync_our_cycle(state, memory, kb, [sl["name"] for sl in slots])      # round 4: our own queue (None until the 8-card deck is known)
+
+    plan: list[dict] = []
+    left = {"e": float(elixir)}
+    used: set[int] = set()
+
+    def available() -> dict[str, dict]:
+        return {s["name"]: s for s in slots
+                if s["ready"] and s["name"] and s["cost"] is not None and s["slot"] not in used and s["cost"] <= left["e"]}
+
+    def add(slot: dict, lane: str, why: str, y: float | None = None, x: float | None = None) -> None:
+        tx = LANE_X[lane] if x is None else x
+        ty = (MY_TOWER_Y - 70) if y is None else y
+        if cl is not None and slot["name"] not in cl.LEGACY_CARDS:
+            tx, ty = cl.safe_target(slot["name"], tx, ty, kb)     # round 6: a unit / building never lands on their half or on our own tower
+        plan.append({"action": "play", "slot": slot["slot"], "card": slot["name"], "cost": slot["cost"], "lane": lane,
+                     "from_frame": to_frame(SLOT_CENTERS_X[slot["slot"]], SLOT_Y, win, frame_scale),
+                     "to_frame": to_frame(tx, ty, win, frame_scale), "to_ref": [round(tx), round(ty)],
+                     "why": why})
+        used.add(slot["slot"])
+        left["e"] -= slot["cost"]
+        if cl is not None and slot["name"] not in cl.LEGACY_CARDS and cl.profile(slot["name"], kb).kind == "building":
+            memory.setdefault("cl_bld", {})[slot["name"]] = float(state.get("t") or 0)      # cardlogic does not stack the same building while it stands
+
+    def generic_pool(allow_named: bool) -> list[dict]:
+        """Round 7: slots that can still be played as a generic troop. An UNNAMED ready slot always counts (its read cost, else GENERIC_COST_UNKNOWN);
+        a named troop (not a spell / building) counts only when `allow_named` (the cap rule: the named rules above declined every card)."""
+        out = []
+        gl: dict = memory.setdefault("generic_last", {})
+        for sl in slots:
+            if not sl["ready"] or sl["slot"] in used:
+                continue
+            if sl["generic"]:
+                cst = sl["cost"] if sl["cost"] is not None else GENERIC_COST_UNKNOWN
+            elif allow_named and sl["name"] and sl["cost"] is not None and card_role(sl["name"]) not in SPELL_ROLES + ("building_pull", "building_siege"):
+                if cl is not None and cl.profile(sl["name"], kb).kind in ("spell", "building"):
+                    continue
+                cst = sl["cost"]
+            else:
+                continue
+            if cst <= left["e"] + 1e-9:
+                out.append({**sl, "gcost": cst, "gtried": gl.get(sl["slot"], -1e9)})
+        out.sort(key=lambda c: (c["gcost"], c["gtried"], c["slot"]))        # cheapest first; equal cost: the slot tried longest ago (rotation)
+        return out
+
+    def add_generic(c: dict, lane: str, why: str, x: float | None = None, y: float | None = None) -> None:
+        tx = LANE_X[lane] + 0.35 * (CENTER_X - LANE_X[lane]) if x is None else x
+        ty = (MY_TOWER_Y - 70) if y is None else y
+        if cl is not None:
+            tx, ty = cl.safe_target(c["name"] or "Knight", tx, ty, kb)     # off our own tower, inside our half
+        plan.append({"action": "play", "slot": c["slot"], "card": c["name"], "cost": c["gcost"], "lane": lane,
+                     "from_frame": to_frame(SLOT_CENTERS_X[c["slot"]], SLOT_Y, win, frame_scale),
+                     "to_frame": to_frame(tx, ty, win, frame_scale), "to_ref": [round(tx), round(ty)],
+                     "why": why, "rule": "generic_unnamed" if c["generic"] else "generic_troop", "generic": True,
+                     "cost_assumed": bool(c["generic"] and c["cost"] is None)})
+        used.add(c["slot"])
+        left["e"] -= c["gcost"]
+        memory.setdefault("generic_last", {})[c["slot"]] = float(state.get("t") or 0)
+
+    enemies = [u for u in (state.get("enemy_units") or [])
+               if not u.get("stale") and not is_ghost(u) and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float))]   # ghosts never trigger plays
+    threats = [u for u in enemies if u["y"] >= THREAT_Y]
+    towers = state.get("towers") or {}
+    opp = state.get("opponent") or {}
+
+    now0 = float(state.get("t") or 0)
+    r5 = r5_update(state, memory, now0, enemies, opp, hand_names, towers)
+    lane_read = r5_lane_read(r5, now0)                    # R2: the lane the opponent keeps attacking, or None
+    crowns_us, crowns_them = r5_crowns(r5, now0)
+    r1_reserve = RESERVE_R1_TANK if r5_tank_out(r5, now0, enemies) else RESERVE_R1      # R1
+    if crowns_us > crowns_them:
+        mode = "lead"                                     # R14: ahead by a crown: defend only
+    elif now0 >= CHASE_FROM_S and (crowns_us < crowns_them or now0 >= OVERTIME_S):
+        mode = "chase"                                    # R14: behind (or in overtime, first crown wins): bank elixir, Giant + support at the weakest tower
+    else:
+        mode = "normal"
+    memory["r5_mode"] = mode
+
+    # ---- 0) ROUND 5 HARD OVERRIDE: an enemy princess tower that one spell finishes (or is nearly dead) is hit NOW, before threats, the
+    #          group cooldown, the reserve and the counter-attack rules. 172930_m6 was lost with the enemy tower at 13 HP and Arrows in hand.
+    lows = tower_low_reads(state, memory, now0)
+    cast_t: dict = memory.setdefault("tower_cast", {})
+    for tl, rd in sorted(lows.items(), key=lambda kv: kv[1]["hp"]):
+        if 0 <= now0 - cast_t.get(tl, -1e9) < TOWER_CAST_REFIRE_S:
+            continue
+        av0 = available()
+        fin, chip = [], []
+        slack = 0.0 if rd["abs"] is not None else ENEMY_PRINCESS_HP / TOWER_BAR_PX
+        for nm in _tower_spell_names(av0):
+            dmg = tower_spell_damage(nm) if nm in av0 else None
+            if not dmg:
+                continue
+            if rd["hp"] <= dmg + slack:
+                fin.append((0, av0[nm]["cost"], nm, dmg))                  # the spell alone takes the rest: the cheapest one
+            elif rd["hp"] <= dmg * TOWER_FINISH_MARGIN + slack:
+                fin.append((1, -dmg, nm, dmg))                              # only inside the 1.5 x margin: the STRONGEST spell has the best chance
+            elif (rd["abs"] is None and rd["frac"] is not None and rd["frac"] < TOWER_LOW_FRAC and left["e"] - av0[nm]["cost"] >= 1.0
+                  and (nm in ("Arrows", "Fireball") or dmg >= TOWER_CHIP_MIN_DMG)):
+                chip.append((-dmg, nm, dmg))
+        pick0 = ((min(fin)[2:] if fin else None) or (min(chip)[1:] if chip else None))
+        if pick0 is None:
+            continue
+        nm, dmg = pick0[0], pick0[1]
+        tx, ty = ENEMY_TOWER_XY[tl]
+        cast_t[tl] = now0
+        kind = "finish" if fin else "chip (bar below 12 %, exact hit points unknown)"
+        info = cl.tower_damage_info(nm) if cl is not None else None
+        src = info[1] if info else "old dataset path"
+        add(av0[nm], tl, f"OVERRIDE: enemy {tl} tower has about {rd['hp']:.0f} hp{' (remembered low reading)' if rd['remembered'] else ''}; {nm} does "
+            f"{dmg:.0f} to a crown tower [{src}; finish margin x{TOWER_FINISH_MARGIN}]: {kind}, cast now at the tower ({tx}, {ty}), ahead of defence and reserve rules",
+            y=ty, x=tx)
+        plan[-1]["rule"] = "tower_finish_override"
+        return _finish(plan, left["e"], opp)
+
+    last_cost = opp.get("last_deploy_cost")
+    spent_defending = {"n": 0}
+
+    def defence_budget_left(extra: int) -> bool:
+        """False when adding `extra` elixir would make this defence cost more than their last play plus slack."""
+        if last_cost is None:
+            return True
+        return spent_defending["n"] + extra <= last_cost + DEFENSE_SLACK
+
+    cycle_risky = ((opp.get("cycle") or {}).get("verdict") == "risky")   # a Giant counter is probably in their hand: wait for a full bar so the push has backup
+    waiting: list[str] = []
+
+    def can_spend_extra(cost: float, first: bool = False) -> bool:
+        """An optional card (support, a second answer, a Fireball) must leave RESERVE_RISKY elixir when the cycle verdict is risky."""
+        return first or not cycle_risky or left["e"] - cost >= RESERVE_RISKY
+
+    answers: list[dict] = memory.setdefault("answers", [])
+    tower_wait: dict = memory.setdefault("tower_wait", {})     # lane -> time its current cheap group was first seen
+
+    def recent_answer(lane: str, x: float, y: float, now_t: float) -> dict | None:
+        """The latest defensive play still engaging this group: same lane, near the group, played within the last 12 s."""
+        answers[:] = [a for a in answers if 0 <= now_t - a["t"] <= 12.0]
+        near = [a for a in answers if a["lane"] == lane and abs(a["x"] - x) <= GROUP_MATCH_PX and abs(a["y"] - y) <= GROUP_MATCH_PX]
+        return max(near, key=lambda a: a["t"]) if near else None
+
+    def answer_blocks(rec: dict, group: list[dict], now_t: float) -> bool:
+        """True while the answer is still travelling or fighting. It stops blocking when the group has new types, has grown by 2 or
+        more units, or (after ENGAGE_S) is still healthy and at the tower, i.e. the hp states say the answer is not winning."""
+        el = now_t - rec["t"]
+        if el >= DEFENSE_WAIT_S:
+            return False
+        if {u.get("type") for u in group if u.get("type")} - set(rec["types"]):
+            return False
+        if len(group) >= rec["n"] + 2:
+            return False
+        hp = sum(u.get("hp", 1.0) for u in group) / len(group)
+        near_tower = any(u["y"] >= MY_TOWER_Y - 110 for u in group)
+        return not (el >= ENGAGE_S and near_tower and hp >= 0.85 and len(group) >= rec["n"])
+
+    def note_answer(lane: str, group: list[dict], played: list[dict]) -> None:
+        _, gx, gy = best_clump(group)
+        answers.append({"t": float(state.get("t") or 0), "lane": lane, "x": gx, "y": gy, "n": len(group),
+                        "types": sorted({u.get("type") for u in group if u.get("type")}), "cards": [p["card"] or "unnamed card" for p in played]})
+
+    # ---- 1) threats, most advanced lane first
+    lanes: dict[str, list[dict]] = {}
+    for u in enemies:
+        if u["y"] >= ARROW_Y:
+            lanes.setdefault(lane_of(u["x"]), []).append(u)
+    def handle_lane(lane: str, watch: list[dict]) -> None:
+        avail = available()
+        w_types = Counter(u.get("type") for u in watch if u.get("type"))
+        w_dom = w_types.most_common(1)[0][0] if w_types else None
+        clump_n, kx, ky = best_clump(watch)
+        now_t = float(state.get("t") or 0)
+        # one answer per group per engagement: a card already sent at this group is still travelling / fighting (swarm rule)
+        rec = recent_answer(lane, kx, ky, now_t)
+        losing = (((memory.get("r8") or {}).get("rate") or {}).get(lane) or 0.0) >= LOSS_RATE_HOT      # round 8: our tower in this lane is losing hit points now
+        if rec is not None and answer_blocks(rec, watch, now_t) and not losing:
+            waiting.append(f"{lane} lane: {'+'.join(rec['cards'])} was played {now_t - rec['t']:.1f} s ago against this group; waiting "
+                           f"{DEFENSE_WAIT_S:.1f} s for it to engage before adding more")
+            return
+        # Arrows / Fireball on a clump as soon as it is in range of the bridge, before it reaches the tower, aimed at where
+        # the units WILL be when the spell lands, centred so the most units are inside the radius
+        last_ar = memory.get("last_arrows")          # (t, x, y): the stuck arrows of our own spell look like an enemy clump
+        arrows_echo = (last_ar is not None and 0 <= now_t - last_ar[0] <= ARROWS_ECHO_S
+                       and abs(kx - last_ar[1]) <= ARROWS_ECHO_PX and abs(ky - last_ar[2]) <= ARROWS_ECHO_PX)
+        lead0 = min(MAX_LEAD_S, max(0.0, float(state.get("age_s") or 0.0)) + float(state.get("drag_s", DRAG_LATENCY_S)))
+        best_sp = None
+        wt_hp = towers.get("your_left") if lane == "left" else towers.get("your_right")
+        for sp_name in SPELLS:
+            if sp_name not in avail:
+                continue
+            pl = plan_spell(sp_name, watch, cards, lead0)
+            if pl is None:
+                continue
+            if sp_name == "Arrows":
+                ok = (clump_n >= 3 and pl["killed"] >= 3 and (w_dom in (None,) + tuple(SWARM_TYPES) or pl["killed"] >= 4)
+                      and not (arrows_echo and abs(pl["now_x"] - last_ar[1]) <= ARROWS_ECHO_PX
+                               and abs(pl["now_y"] - last_ar[2]) <= ARROWS_ECHO_PX))
+                # round 3: a 3 elixir spell on 1-2 elixir of Skeletons is a losing trade (the logs: 72 % of our elixir went on such answers);
+                # with a healthy tower in that lane (known) it needs to win the trade, with a hurt or unknown tower it keeps the old rule
+                # round 5 (R10): the trade must be won whenever the (known) tower is not in trouble (12 of 12 Arrows in the losses were
+                # 1-2 units: 3 elixir for 1-2); a hurt tower (< 0.4) keeps the old rule
+                if ok and wt_hp is not None and wt_hp > 0.4 and pl["value"] < pl["cost"] - 0.5:
+                    ok = False
+            else:   # Fireball: positive elixir trade by the cardstats table; a lone unit only when it is worth a lot more than the spell
+                need = pl["cost"] + (1.0 if pl["n"] == 1 else 0.0)
+                ok = pl["value"] >= need and can_spend_extra(pl["cost"], first=not plan)
+            if ok and left["e"] - pl["cost"] < r1_reserve and not any(u["y"] >= MY_TOWER_Y - TOWER_URGENT_TILES * TILE_PX for u in watch):
+                ok = False                                  # R1: a spell below the reserve only when the group is already at the tower
+            if ok and (best_sp is None or (pl["value"] - pl["cost"]) > (best_sp["value"] - best_sp["cost"])):
+                best_sp = pl
+        if best_sp is not None:
+            sp_name = best_sp["card"]
+            if sp_name == "Arrows":
+                memory["last_arrows"] = (now_t, best_sp["x"], best_sp["y"])
+            add(avail[sp_name], lane, f"{best_sp['n']} enemy units ({w_dom or 'type unknown'}) heading down the {lane} lane: {sp_name} "
+                f"aimed at the predicted spot {best_sp['lead_s']:.2f} s ahead, centred so {best_sp['n']} are inside the radius "
+                f"(elixir value {best_sp['value']:.1f} for {best_sp['cost']})", y=best_sp["y"], x=best_sp["x"])
+            plan[-1]["aim"] = {k: best_sp[k] for k in ("x", "y", "now_x", "now_y", "lead_s", "n", "killed", "value")}
+            return
+        cl_grp = None
+        if foreign_hand or (cl is not None and w_dom is not None and w_dom not in cards):
+            cl_grp = cl.analyse_group(watch, group_value(watch, cards), tank_of(watch), clump_n, kb)
+        if foreign_hand:
+            # round 6: spells the old rules do not know (Zap, Log, Poison, Rocket, Lightning, Freeze, Tornado ...): cardlogic's aimed, value-checked defence spell
+            spc = cl.defence_spell({k: v for k, v in avail.items() if k not in SPELLS}, watch, lead0, predict, kb, MY_TOWER_Y, g=cl_grp, hand=hand_names,
+                                   elixir=left["e"])
+            if spc is not None:
+                at_tower = any(u["y"] >= MY_TOWER_Y - TOWER_URGENT_TILES * TILE_PX for u in watch)
+                cst = avail[spc["card"]]["cost"]
+                if (at_tower or left["e"] - cst >= r1_reserve) and can_spend_extra(cst, first=not plan):
+                    add(avail[spc["card"]], lane, f"{len(watch)} enemy units ({w_dom or 'type unknown'}) in the {lane} lane: {spc['card']} aimed at "
+                        f"({spc['x']:.0f}, {spc['y']:.0f}); cardlogic: {spc['why']}", y=spc["y"], x=spc["x"])
+                    plan[-1]["rule"] = "cardlogic_defence_spell"
+                    if "now_x" in spc:
+                        plan[-1]["aim"] = {k: spc[k] for k in ("x", "y", "now_x", "now_y", "lead_s", "n", "killed", "value") if k in spc}
+                    return
+        if w_dom == "Wall Breakers":
+            # rule 16: answer them early (before the bridge); cheap / ranged cards in the middle, so a split pair is covered
+            cand = next((c for c in WALL_BREAKER_ANSWERS if c in avail), None)
+            if cand:
+                px, py, note = place_card(cand, w_dom, lane, CENTER_X, KITE_Y)
+                add(avail[cand], lane, f"Wall Breakers heading down the {lane} lane: {cand} in the middle ({px}, {py}) covers a "
+                    f"split pair (research round 2 rule 16: BrainDead, Hypo){note}", y=py, x=px)
+                return
+        group = [u for u in watch if u["y"] >= THREAT_Y]
+        if not group:
+            tower_wait.pop(lane, None)
+            return                              # still on their side of the bridge: keep watching
+        n = len(group)
+        types = Counter(u.get("type") for u in group if u.get("type"))
+        dominant = types.most_common(1)[0][0] if types else None
+        swarm_like = dominant in SWARM_TYPES or clump_n >= 3 or (dominant is None and n >= 2)
+        tower_hp = (towers.get("your_left") if lane == "left" else towers.get("your_right"))
+        tk = tank_of(group)
+        if tk is not None:
+            # round 3: answer the tank by its hit points, not the swarm around it (a Giant with Skeletons was "swarm-like" and got a Knight)
+            dominant, swarm_like = tk["type"], False
+            if all(u["y"] < TANK_TRIGGER_Y for u in group):
+                waiting.append(f"{lane} lane: {dominant} has not reached the river yet; the defender meets it inside the towers' range")
+                return
+        if n == 1 and dominant in TOWER_HANDLES and tower_hp is not None and tower_hp >= HOLD_TOWER_HP:
+            return                              # conservative: one small unit and a healthy tower, save the elixir
+        g_value = group_value(group, cards)
+        deck_known = r5_deck_known(r5)
+        if all(u.get("type") == "Tombstone" for u in group):
+            waiting.append(f"{lane} lane: only a building (R5: the Tombstone's skeletons are the tower's job)")
+            return
+        if tk is None and tower_hp is not None and tower_hp > TOWER_LEAVE_HP and elixir < 9.3:   # R1 (round 5): the tower holds above 50 %, was 75 %
+            value = group_value(group, cards)
+            if value <= TOWER_TANK_VALUE and not losing and not any(u.get("type") in BIG_HITTERS | PULL_TYPES | RAM_TYPES for u in group):
+                first = tower_wait.setdefault(lane, now_t)
+                if now_t - first < TOWER_TANK_PATIENCE_S:
+                    waiting.append(f"{lane} lane: the group is worth {value:.1f} elixir and the tower is at {tower_hp:.0%}: let the tower "
+                                   f"tank it for {TOWER_TANK_PATIENCE_S:.0f} s before spending a card")
+                    return
+        if all(u.get("hp", 1.0) <= FINISHED_HP for u in group) and (tower_hp is None or tower_hp >= 0.5):
+            return                              # nearly dead already: do not commit a card late, the tower finishes it
+        pick = None
+        if dominant == "Hog Rider" and "Goblin Cage" in avail:
+            # rule 9 (Hypo, BrainDead): in the Hog's lane, in line with the tower, four tiles from the river - NOT the centre
+            px, py = _lane_pt(lane, HOG_CAGE_ROW)
+            px, py, note = place_card("Goblin Cage", "Hog Rider", lane, px, py)
+            add(avail["Goblin Cage"], lane, f"Hog Rider in the {lane} lane: Goblin Cage in line with the {lane} tower, four tiles from "
+                f"the river ({px}, {py}), not the centre (research round 2 rule 9: Hypo, BrainDead){note}", y=py, x=px)
+            return
+        if dominant in PULL_TYPES or dominant in LOCK_TANKS:
+            # round 8 (live screenshot, Giant on our tower at 800 hp, Cage beside the tower, Skeletons dropped on it): a building pulls a Giant / Hog only BEFORE it has
+            # locked onto the tower, so the Cage goes down at the 4-3 tile while the tank is still above the pull row (it is built 1 s later, the walk from the river
+            # takes ~12 s for a Giant); once it is at / past the pull row the Cage is useless and cheap swarms (Skeletons, Ice Spirit ...) neither pull nor hurt it:
+            # the answer is damage on the tank (Mini P.E.K.K.A at its feet, ranged behind the tower)
+            tku = max((u for u in group if u.get("type") == dominant), key=lambda u: u["y"], default=None)
+            locked = tku is not None and tku["y"] >= R8_LOCK_Y
+            if locked and "Goblin Cage" in avail:
+                avail = {k: v for k, v in avail.items() if k != "Goblin Cage"}
+            if dominant in LOCK_TANKS or locked:
+                avail = {k: v for k, v in avail.items() if k not in NO_DAMAGE_VS_TANK}
+        if dominant in PULL_TYPES and "Goblin Cage" in avail:
+            # a building four tiles from the river, centred: the attacker walks into the range of both princess towers
+            # (Pixen Lab #2); it also saves Mini P.E.K.K.A for the counter-push
+            px, py, note = place_card("Goblin Cage", dominant, lane, CENTER_X, KITE_Y)      # Giant: the 4-3 plant (7,20) / (10,20)
+            add(avail["Goblin Cage"], lane, f"{dominant} in the {lane} lane: Goblin Cage at ({px}, {py}) pulls it "
+                f"through both princess towers (Pixen Lab, Feb 2026 placement #2){note}", y=py, x=px)
+            return
+        spell_risk = bool(spell_may_be_in_hand(opp))
+        if dominant in RAM_TYPES:
+            # rule 10: Mini P.E.K.K.A (or Knight) walks in; no building or Skeleton pull (Hypo x2, Pixen comment). Placed in the
+            # lane next to the princess tower so it meets the ram / the Royal Giant as it comes into range
+            avail = {k: v for k, v in avail.items() if k not in NO_PULL_CARDS}
+            cand = next((c for c in RAM_ANSWERS if c in avail), None)
+            if cand:
+                px, py = _lane_pt(lane, _tiles.KEY_PLACEMENTS["front_of_left_princess"]["row"])
+                px, py, note = place_card(cand, dominant, lane, px, py)
+                spent_defending["n"] += avail[cand]["cost"]
+                add(avail[cand], lane, f"{dominant} in the {lane} lane: {cand} walks in beside the tower, no pull "
+                    f"(research round 2 rule 10: Hypo, Pixen Lab comment){note}", y=py, x=px)
+                return
+        if (dominant == "Mini P.E.K.K.A" and "Goblin Cage" in avail
+                and now_t - r5["hand_since"].get("Goblin Cage", now_t) >= DEAD_SLOT_S):
+            # R7: the Cage has sat unplayed for 45 s and this deck's Mini P.E.K.K.A is the other card it can pull: the 4-3 plant in the middle
+            px, py, note = place_card("Goblin Cage", "Giant", lane, CENTER_X, KITE_Y)
+            add(avail["Goblin Cage"], lane, f"Mini P.E.K.K.A in the {lane} lane: R7 dead-slot Goblin Cage (unplayed {now_t - r5['hand_since']['Goblin Cage']:.0f} s) "
+                f"at ({px}, {py}) pulls it through both princess towers{note}", y=py, x=px)
+            return
+        if dominant == "Mega Knight" and "Goblin Cage" in avail:
+            # rule 9 (Sleepy): opposite lane, two tiles from the river, so the Mega Knight jumps away from our tower
+            opp_lane = other(lane)
+            px, py = _lane_pt(opp_lane, MK_CAGE_ROW)
+            px, py, note = place_card("Goblin Cage", dominant, lane, px, py)
+            add(avail["Goblin Cage"], opp_lane, f"Mega Knight in the {lane} lane: Goblin Cage in the {opp_lane} lane two tiles from the "
+                f"river pulls it away (research round 2 rule 9, Sleepy){note}", y=py, x=px)
+            return
+        if dominant in CART_CLASS and "Skeletons" in avail and not spell_risk:
+            k = _tiles.KEY_PLACEMENTS["skeleton_pull_" + lane]
+            px, py, note = place_card("Skeletons", dominant, lane, k["x"], k["y"])
+            add(avail["Skeletons"], lane, f"{dominant} in the {lane} lane: Skeletons at the pull tile ({px}, {py}) drag it off "
+                f"its path (tiles.KEY_PLACEMENTS skeleton_pull_{lane}; cart-class pull, placement is an interpretation){note}",
+                y=py, x=px)
+            return
+        if dominant in SKELETON_TARGETS and dominant not in KITE_TYPES and n <= 2 and "Skeletons" in avail and not spell_risk:
+            k = _tiles.KEY_PLACEMENTS["skeleton_pull_" + lane]
+            known = "their small spells are out of hand" if spell_may_be_in_hand(opp) is False else "no cycle data on their small spells"
+            px, py, note = place_card("Skeletons", dominant, lane, k["x"], k["y"])
+            add(avail["Skeletons"], lane, f"{dominant} in the {lane} lane: Skeletons first, 1 elixir against a 2-4 elixir card "
+                f"(research round 2 rule 4: ARCTO, Hypo, BrainDead; {known}){note}", y=py, x=px)
+            return
+        if spell_risk and dominant in SKELETON_TARGETS:
+            avail = {k: v for k, v in avail.items() if k != "Skeletons"}   # rule 4: no Skeletons into a spell that has cycled back
+        if dominant in KITE_TYPES and n <= 2:
+            for cand in KITERS:
+                if cand == "Skeletons" and spell_risk:
+                    continue                      # rule 4: a spell seen and cycled back would kill the decoy for nothing
+                if cand in avail:
+                    kt = max((u for u in group if u.get("type") == dominant), key=lambda u: u["y"], default=None)
+                    if kt is not None and R8_DECOY_LATE_Y <= kt["y"] <= MY_TOWER_Y - 45:
+                        # round 8 (211008 m1: Mini P.E.K.K.A first seen 63 px past the river, decoy at the centre tile 107 px away was never its nearest target):
+                        # a melee unit attacks the NEAREST target, so a late decoy goes between it and the tower, one row in front of it
+                        px, py = kt["x"], min(MY_TOWER_Y - 20, kt["y"] + 1.2 * TILE_PX)
+                        px, py = (cl.safe_target(cand, px, py, kb) if cl is not None else (px, py))
+                        add(avail[cand], lane, f"{dominant} in the {lane} lane is already at y={kt['y']:.0f} (past the centre pull row): {cand} directly in front of it "
+                            f"({px:.0f}, {py:.0f}) so it is its nearest target (round 8 late decoy)", y=py, x=px)
+                        break
+                    px, py, note = place_card(cand, dominant, lane, CENTER_X, KITE_Y)
+                    add(avail[cand], lane, f"{dominant} in the {lane} lane: put {cand} in the middle ({px}, {py}) so it turns "
+                        f"toward the centre and both princess towers shoot it (Pixen Lab, Feb 2026 placement #1){note}",
+                        y=py, x=px)
+                    break
+            if plan and plan[-1]["why"].startswith(dominant):
+                return
+        avail_all = avail
+        if foreign_hand:
+            avail = {k: v for k, v in avail.items() if k in cl.LEGACY_CARDS}    # the old pick only chooses among the cards its rules know
+        slow_hitters = ("Mini P.E.K.K.A",) if swarm_like else ()
+        if deck_known and dominant in DECK_PREFS and tk is None:
+            # R5: the opponent plays one known 8-card deck: the listed answer for that card, cheapest sensible first
+            for cand in DECK_PREFS[dominant]:
+                if (cand in avail and can_hit(cand, dominant) is not False
+                        and not (card_role(cand) == "surround_melee" and n < VALKYRIE_SWARM_MIN)):
+                    pick = (cand, f"{n} x {dominant} in the {lane} lane; R5 known opponent deck: {cand} is the planned answer to {dominant}")
+                    break
+        if pick is None and dominant and not swarm_like:
+            fk = fastest_killer(dominant, avail)
+            if fk is not None:
+                pick = (fk[0], f"{n} x {dominant} in the {lane} lane; {fk[0]} kills it fastest in the stats ({fk[1]:.0f} s, 2023 data, "
+                               f"our card levels, enemy level assumed)")
+        if pick is None and dominant and dominant in cards:
+            for cand in sorted((c for c in cards[dominant]["answered_by"]
+                                if c in avail and c not in slow_hitters and c not in SPELLS   # spells are decided by plan_spell above, never as a fallback
+                                and not (card_role(c) == "surround_melee" and n < VALKYRIE_SWARM_MIN and tk is None)),   # no 4 elixir surround for one or two units
+                               key=lambda c: avail[c]["cost"]):
+                pick = (cand, f"{n} x {dominant} in the {lane} lane; {cand} is a listed answer to {dominant}")
+                break
+        if pick is None:
+            # Mini P.E.K.K.A is kept for a typed tank; an unknown single unit gets the cheaper card first (Innvader 1:01: save the counter)
+            order = (SWARM_ANSWERS_BIG if (swarm_like and n >= VALKYRIE_SWARM_MIN) else SWARM_ANSWERS) if swarm_like else SINGLE_ANSWERS
+            for cand in order:
+                if cand in avail and can_hit(cand, dominant) is not False:
+                    pick = (cand, f"{n} enemy unit(s) in the {lane} lane; {cand} is the cheapest sensible answer in hand "
+                                  f"(enemy type {'unknown' if not dominant else dominant + ', no listed answer in hand'}"
+                                  f"{'; swarm-like, so not Mini P.E.K.K.A (slow hit)' if swarm_like else ''})")
+                    break
+            if pick is None:
+                # round 4: a card this advisor has no explicit rule for (a swapped deck) still answers by ROLE: the cheapest troop that can hit it
+                fb = sorted((c for c in avail.values() if card_role(c["name"]) in GENERIC_DEFENDER_ROLES and can_hit(c["name"], dominant) is not False
+                             and not (swarm_like and c["name"] == "Mini P.E.K.K.A")), key=lambda c: c["cost"])
+                if fb:
+                    pick = (fb[0]["name"], f"{n} enemy unit(s) in the {lane} lane; {fb[0]['name']} ({card_role(fb[0]['name'])}) is the cheapest "
+                                           f"troop in hand that can hit it (no explicit rule for this card)")
+        avail = avail_all
+        # round 6: cardlogic ranks EVERY affordable card against what the group is (air / ground / swarm / tank / ranged / building-targeter) from the data
+        # (hard and soft counters, how_to_defend_it, targets, cost against the group's value, TTK). Its best card replaces the old pick when the old pick
+        # is not an answer by the data, or when it scores CL_OVERRIDE_MARGIN better. A hand of the original twelve cards against an enemy the old
+        # tables know never reaches this code.
+        cl_on = cl is not None and (foreign_hand or (dominant is not None and dominant not in cards))
+        cl_ranked: list = []
+        cl_place = None
+        if cl_on:
+            grp = cl.analyse_group(group, g_value, tk, clump_n, kb)
+            cl_ranked = cl.rank_defenders(avail, grp, lane, deck_model, kb)
+            top = cl_ranked[0] if cl_ranked else None
+            if top is not None and top.score >= cl.MIN_DEFENDER_SCORE:
+                leg = next((c for c in cl_ranked if pick and c.card == pick[0]), None)
+                if pick is None or leg is None or (top.card != pick[0] and top.score >= leg.score + cl.CL_OVERRIDE_MARGIN):
+                    pick = (top.card, f"{n} x {dominant or 'unit(s)'} in the {lane} lane; cardlogic ({top.prof.role}, cost {top.prof.cost:g}, "
+                                      f"data {top.prof.source}/{top.prof.confidence}): {top.reason()}")
+                    cl_place = top if top.card not in cl.LEGACY_CARDS else None
+        if pick and tk is None:
+            # R13: never pay more than the enemy group's elixir value + COST_SLACK: a cheaper listed/sensible card, else the tower
+            if avail[pick[0]]["cost"] > g_value + COST_SLACK:
+                cheaper = None
+                if cl_on and cl_ranked:
+                    cc = next((c for c in cl_ranked if c.prof.cost <= g_value + COST_SLACK and c.score >= cl.MIN_DEFENDER_SCORE), None)
+                    if cc is not None:
+                        cheaper = avail[cc.card]
+                        cl_place = cc if cc.card not in cl.LEGACY_CARDS else None
+                else:
+                    cheaper = next((c for c in sorted(avail.values(), key=lambda c: c["cost"])
+                                    if c["cost"] <= g_value + COST_SLACK and card_role(c["name"]) in GENERIC_DEFENDER_ROLES + ("swarm",)
+                                    and can_hit(c["name"], dominant) is not False
+                                    and not (swarm_like and c["name"] == "Mini P.E.K.K.A")), None)
+                if cheaper is not None:
+                    pick = (cheaper["name"], f"{n} enemy unit(s) in the {lane} lane worth {g_value:.1f} elixir; R13 {cheaper['name']} "
+                                             f"(cost {cheaper['cost']}) instead of {pick[0]}: never pay more than their cost + {COST_SLACK:.0f}")
+                elif tower_hp is not None and tower_hp >= TOWER_LEAVE_HP:
+                    waiting.append(f"{lane} lane: R13 no card costs at most {g_value + COST_SLACK:.1f} elixir (the group is worth {g_value:.1f}): the tower answers")
+                    return
+        if pick:
+            near_tw = any(u["y"] >= MY_TOWER_Y - TOWER_URGENT_TILES * TILE_PX for u in group)
+            urgent = tk is not None or (near_tw and (g_value > TOWER_LEAVE_VALUE or tower_hp is None or tower_hp < TOWER_LEAVE_HP))
+            if not urgent and left["e"] - avail[pick[0]]["cost"] < r1_reserve:
+                waiting.append(f"{lane} lane: R1 {pick[0]} would leave {left['e'] - avail[pick[0]]['cost']:.1f} elixir (reserve {r1_reserve:.0f}) and the "
+                               f"group is not at the tower yet: hold")
+                return
+        if pick:
+            card, why = pick
+            spent_defending["n"] += avail[card]["cost"]
+            if cl_place is not None and cl_place.card == card:
+                x0, y0 = cl.tile_xy(cl_place.col, cl_place.row)
+                px, py, note = place_card(card, dominant, lane, x0, y0)
+                add(avail[card], lane, why + f"; tile: {cl_place.tile_src}" + note, y=py, x=px)
+                plan[-1]["rule"] = "cardlogic_defence"
+            elif card in RANGED:
+                px, py, note = place_card(card, dominant, lane, LANE_X[lane], RANGED_Y)
+                add(avail[card], lane, why + note, y=py, x=px)
+            elif card_role(card) == "surround_melee":
+                # a surround (splash) melee card waits NEAR the tower so the swarm walks into it under tower fire (round 4, deck research: Valkyrie)
+                kp = _tiles.KEY_PLACEMENTS["front_of_" + lane + "_princess"]
+                px, py, note = place_card(card, dominant, lane, kp["x"], kp["y"])
+                add(avail[card], lane, why + "; kept next to the tower: it surrounds what reaches it" + note, y=py, x=px)
+            else:
+                # melee answers go low and toward the middle so BOTH princess towers engage the attacker
+                # (Pixen Lab #1-#2, Not Satoshi 4:05, Vlakx 2026)
+                mid_x = LANE_X[lane] + 0.5 * (CENTER_X - LANE_X[lane])
+                deep = max(group, key=lambda u: u["y"])
+                if n == 1 and dominant is None and R8_DECOY_LATE_Y <= deep["y"] <= MY_TOWER_Y - 45:
+                    # round 10: a lone untyped attacker already past the pull row (224313_m1 77 s: at (143, 427-456)); the middle tile (230, 476) is
+                    # ~4 tiles from it and it reaches the tower in ~3 s at 1 tile/s: the melee answer goes one row in front of it, between it and the tower
+                    px, py = deep["x"], min(MY_TOWER_Y - 20, deep["y"] + 1.2 * TILE_PX)
+                    px, py = (cl.safe_target(card, px, py, kb) if cl is not None else (px, py))
+                    add(avail[card], lane, why + f"; already at y={deep['y']:.0f}: placed directly in front of it ({px:.0f}, {py:.0f})", y=py, x=px)
+                else:
+                    px, py, note = place_card(card, dominant, lane, mid_x, KITE_Y)
+                    add(avail[card], lane, why + "; placed toward the middle so both towers shoot" + note, y=py, x=px)
+            answer_x = plan[-1]["to_ref"][0]
+            # ranged support behind a melee answer
+            # rule 15 (don't panic and over-defend): add support only against a big unit or a group
+            weakened = all(u.get("hp", 1.0) <= 0.5 for u in group)       # the first card may already be enough (rule 15)
+            ranged_card = card in RANGED or (cl_place is not None and "ranged_dps" in cl_place.prof.roles)
+            if (not ranged_card and len(plan) < MAX_PLAN and (dominant in ("Giant", "Mini P.E.K.K.A") or n >= (5 if swarm_like else 3))
+                    and not weakened):
+                st_tiles = stagger_tiles(opp)
+                escorts = sum(1 for u in group if u is not tk and (u.get("type") in SWARM_TYPES or not u.get("type")))
+                order = (("Valkyrie",) + SUPPORT_ORDER) if (tk is not None and escorts >= ESCORT_MIN and card != "Valkyrie") else SUPPORT_ORDER
+                if cl_on and foreign_hand:
+                    order = order + tuple(c for c in cl.support_order(available(), dominant, kb, exclude=(card,)) if c not in order)   # round 6: any ranged / splash card
+                for sup in order:
+                    if (sup in available() and defence_budget_left(available()[sup]["cost"])
+                            and can_spend_extra(available()[sup]["cost"]) and can_hit(sup, dominant) is not False):
+                        spent_defending["n"] += available()[sup]["cost"]
+                        sx = staggered_x(answer_x, lane, st_tiles)       # one enemy spell must not hit both (placements.json stagger_vs_*)
+                        sy = SUPPORT_Y
+                        if card_role(sup) == "surround_melee":
+                            kp = _tiles.KEY_PLACEMENTS["front_of_" + lane + "_princess"]
+                            sy = kp["y"]
+                        add(available()[sup], lane, f"support behind {card} in the {lane} lane, {st_tiles:.1f} tiles apart"
+                            f"{' (tank with escorts: a surround card next to the tower)' if card_role(sup) == 'surround_melee' else ''}",
+                            y=sy, x=sx)
+                        break
+
+    for ln in list(tower_wait):
+        if ln not in lanes:
+            tower_wait.pop(ln)                  # the cheap group is gone: the next one gets its own patience window
+    for lane, watch in sorted(lanes.items(), key=lambda kv: -max(u["y"] for u in kv[1])):
+        if len(plan) >= MAX_PLAN:
+            break
+        n0 = len(plan)
+        handle_lane(lane, watch)
+        if len(plan) > n0:
+            note_answer(lane, watch, plan[n0:])
+
+    if plan:
+        return _finish(plan, left["e"], opp)
+
+    if threats and not waiting and len(plan) == 0:
+        # ---- 1z) round 7 safety net: the rules above found no answer (an unnamed hand, a card no rule fits, "nothing affordable" at 10 elixir).
+        # An enemy at our tower, or the elixir at the cap, with a troop in hand is never a hold: the cheapest troop goes down in that lane.
+        now_g = float(state.get("t") or 0)
+        top_u = max(threats, key=lambda u: u["y"])
+        g_lane = lane_of(top_u["x"])
+        g_grp = [u for u in threats if lane_of(u["x"]) == g_lane]
+        at_tower = any(u["y"] >= MY_TOWER_Y - GENERIC_TOWER_Y for u in g_grp)
+        if not at_tower:
+            # round 10: ranged attackers (Spear Goblins, Archers, Musketeer) hit the tower from y ~400, short of the y >= 435 line (220241 m4 47-56 s:
+            # 'Goblins' standing at y 407 while the right tower fell 1890 -> 508): a lane tower that is losing hit points with an enemy past the river
+            # counts as 'at the tower'
+            g_rate = max(float(((memory.get("r8") or {}).get("rate") or {}).get(g_lane) or 0.0),
+                         float((state.get("hp_loss_rate") or {}).get("your_" + g_lane) or 0.0))
+            at_tower = g_rate >= R10_RANGED_RATE and any(u["y"] >= RIVER_Y for u in g_grp)
+        g_twr = towers.get("your_left" if g_lane == "left" else "your_right")
+        weak_tower = g_twr is None or g_twr < 0.7
+        at_cap = float(elixir) >= GENERIC_CAP
+        if at_cap or at_tower:
+            pool_g = generic_pool(allow_named=foreign_hand and (at_cap or (at_tower and weak_tower)))     # a hand of the original cards keeps its round-5 rules (tests pin that)
+            if any(u.get("type") in LOCK_TANKS for u in g_grp):
+                pool_g = [c for c in pool_g if c["name"] not in NO_DAMAGE_VS_TANK and c["name"] != "Goblin Cage"]     # round 8: swarms / spirits / a late Cage do nothing to a locked tank
+            _, gkx, gky = best_clump(g_grp)
+            rec_g = recent_answer(g_lane, gkx, gky, now_g)
+            if rec_g is not None and answer_blocks(rec_g, g_grp, now_g):
+                waiting.append(f"{g_lane} lane: {'+'.join(str(c) for c in rec_g['cards'])} was played {now_g - rec_g['t']:.1f} s ago against this group; "
+                               f"waiting {DEFENSE_WAIT_S:.1f} s for it to engage before adding more")
+            else:
+                gv = group_value(g_grp, cards)
+                for c in pool_g:
+                    if at_cap or weak_tower or c["gcost"] <= gv + GENERIC_COST_SLACK:
+                        if at_tower:
+                            gx = LANE_X[g_lane] + 0.3 * (CENTER_X - LANE_X[g_lane])
+                            gy = MY_TOWER_Y + 30                    # behind / beside the tower: it is shot over, not in the attackers' face
+                            where = "behind the tower"
+                        else:
+                            gx = gy = None
+                            where = "in front of the tower, toward the middle"
+                        label = c["name"] or f"unnamed card (cost {'read ' if c['cost'] is not None else 'assumed '}{c['gcost']:.0f})"
+                        add_generic(c, g_lane, f"round 7 generic defence: {len(g_grp)} enemy unit(s) in the {g_lane} lane"
+                                    f"{' at our tower' if at_tower else ''}, elixir {elixir}{' (at the cap)' if at_cap else ''}, tower "
+                                    f"{'gone / unread' if g_twr is None else format(g_twr, '.0%')}; {label} as a generic troop {where}", x=gx, y=gy)
+                        note_answer(g_lane, g_grp, plan[-1:])
+                        return _finish(plan, left["e"], opp)
+    if threats and waiting:
+        return {"action": "hold", "why": waiting[0], "threat_lane": lane_of(threats[0]["x"])}
+    if threats:
+        return {"action": "hold", "why": f"threat in the {lane_of(threats[0]['x'])} lane but nothing affordable; elixir {elixir}",
+                "threat_lane": lane_of(threats[0]["x"])}
+
+    now_t = float(state.get("t") or 0)
+    drained = opponent_drained(opp, now_t)               # round 3: not when the estimator is inconsistent (it over-counts deploys 2-3x)
+    push_at = PUSH_ELIXIR_DOUBLE if now_t >= DOUBLE_ELIXIR_S else PUSH_ELIXIR
+    friendly = [u for u in (state.get("friendly_units") or []) if not u.get("stale")]
+    reserve = RESERVE_RISKY if cycle_risky else DEFENSIVE_RESERVE
+    if _cycle is not None:
+        # round 4: the reserve from clash_recorder/cycle.elixir_reserve (single elixir: the cheapest non-win-condition card in hand; double:
+        # 1; 0 while the opponent is verified drained), never above the old 3 (4 when their counter is probably in hand)
+        try:
+            band = ((opp.get("elixir_low", 0.0), float(opp["elixir_est"]), opp.get("elixir_high", 10.0))
+                    if opp.get("elixir_est") is not None and opponent_estimate_trusted(opp, now_t) else None)
+            wc = next((n for n in hand_names if card_role(n) == "tank"), None)
+            er_ = _cycle.elixir_reserve(elixir, hand_names, {n: (cards.get(n) or {}).get("cost", 3) for n in hand_names}, now_t,
+                                        win_condition=wc, opp_band=band)
+            reserve = min(DEFENSIVE_RESERVE, max(1.0 if not er_["punish"] else 0.0, er_["reserve"])) + (1.0 if cycle_risky else 0.0)
+        except Exception:
+            pass
+
+    reserve = max(reserve, r1_reserve)                     # R1: never below 3 (4 while an enemy tank is out) for an optional play
+    no_push = mode == "lead"                               # R14: ahead by a crown: defend only, cycle cheap, no push / pressure / Giant
+    if mode == "chase":
+        reserve = max(reserve, CHASE_BANK - 1.0)           # R14: banking for the final Giant + support: only answers spend
+
+    # ---- 1b) round 3, rule 21 rebuilt on numbers: a spell at an enemy princess tower when the damage (30 % of the spell against a
+    #          crown tower, tower_spell_damage) finishes it, or finishes it together with units already there, or chips it while
+    #          the opponent is drained
+    best_t = None
+    for tl in ("left", "right"):
+        bar = towers.get("enemy_" + tl)
+        if bar is None:
+            continue
+        ch = tower_spell_choice(bar, available(), friendly_near_tower(friendly, tl), drained, elixir, reserve)
+        if ch is not None and (best_t is None or ch["rank"] < best_t[1]["rank"]):
+            best_t = (tl, ch)
+    if best_t is not None:
+        tl, ch = best_t
+        tx, ty = ENEMY_TOWER_XY[tl]
+        info_ = cl.tower_damage_info(ch["card"]) if cl is not None else None
+        add(available()[ch["card"]], tl, f"enemy {tl} tower is at {towers['enemy_' + tl]:.0%} (about {ch['left']:.0f} hp at the assumed "
+            f"{ENEMY_PRINCESS_HP}): {ch['card']} does {ch['dmg']:.0f} to a crown tower [{info_[1] if info_ else 'old dataset path'}], {ch['kind']}", y=ty, x=tx)
+        return _finish(plan, left["e"], opp)
+
+    # ---- 1b2) round 3: Fireball at a clump on THEIR side (support behind a tank, Musketeer plus friends) when it wins the elixir trade
+    avail = available()
+    if "Fireball" in avail and elixir - avail["Fireball"]["cost"] >= 2.0:
+        lead0 = min(MAX_LEAD_S, max(0.0, float(state.get("age_s") or 0.0)) + float(state.get("drag_s", DRAG_LATENCY_S)))
+        pl = plan_spell("Fireball", [u for u in enemies if 100 <= u["y"] < ARROW_Y], cards, lead0)
+        if pl is not None and pl["killed"] >= 2 and pl["value"] >= pl["cost"] + OFFENCE_SPELL_MARGIN and can_spend_extra(pl["cost"]):
+            add(avail["Fireball"], lane_of(pl["x"]), f"{pl['n']} enemy units clumped on their side ({pl['killed']} would die): Fireball worth "
+                f"{pl['value']:.1f} elixir for {pl['cost']} (trade +{pl['value'] - pl['cost']:.1f})", y=pl["y"], x=pl["x"])
+            plan[-1]["aim"] = {k: pl[k] for k in ("x", "y", "now_x", "now_y", "lead_s", "n", "killed", "value")}
+            return _finish(plan, left["e"], opp)
+
+    # ---- 1b3) round 4: data/counterattacks.json. The highest-priority rule that fits the state decides: a hold / cycle rule (a veto) blocks
+    #           every optional push below, a play rule is executed when its card is in hand and affordable and its lane resolves
+    tr = memory.get("tank")
+    if tr is not None and not (0 <= now_t - tr["t"] <= 30.0):
+        memory.pop("tank", None)
+        tr = None
+    veto: dict | None = None
+    fired: dict = memory.setdefault("rule_fired", {})
+    if COUNTER_RULES:
+        cst = counter_state(now_t=now_t, elixir=elixir, hand_names=hand_names, opp=opp, towers=towers, friendly=friendly,
+                            enemies=enemies, memory=memory, tr=tr, kb=kb)
+        el_, er_t = towers.get("enemy_left"), towers.get("enemy_right")
+        siege_ = next((b for b in live_buildings(enemies) if b.get("type") in SIEGE_BUILDINGS and b["y"] < RIVER_Y), None)
+        mk_ = next((u for u in enemies if u.get("type") == "Mega Knight" and not u.get("stale")), None)
+        bl_ = {lane_of(b["x"]) for b in live_buildings(enemies)}
+        surv_lane = None
+        if cst["survivor"] is not None:
+            surv_lane = lane_of(min((u for u in friendly if COUNTER_PUSH_ZONE[0] <= u.get("y", 0) <= COUNTER_PUSH_ZONE[1]
+                                     and u.get("hp", 1.0) >= 0.3 and not (tr is not None and lane_of(u["x"]) == tr["lane"])),
+                                    key=lambda u: u["y"])["x"])
+        last_ans = max((a for a in (memory.get("answers") or []) if 0 <= now_t - a["t"] <= RULE_AFTER_DEFENCE_S), key=lambda a: a["t"], default=None)
+        last_x_ = opp.get("last_deploy_x")
+
+        def rule_lane(tok: str | None) -> str | None:
+            if tok == "survivor":
+                return surv_lane
+            if tok == "opposite_of_opp_play":
+                return other(lane_of(last_x_)) if last_x_ is not None else None
+            if tok == "lane_where_counter_was_used":
+                return lane_of(last_x_) if last_x_ is not None else None
+            if tok == "defence":
+                return last_ans["lane"] if last_ans else None
+            if tok == "opposite_of_defence":
+                return other(last_ans["lane"]) if last_ans else None
+            if tok == "lower_enemy_tower":
+                return None if el_ is None or er_t is None or abs(el_ - er_t) < 0.02 else ("left" if el_ < er_t else "right")
+            if tok in ("other_than_last_push", "opposite_of_last_push", "opposite_of_push"):
+                pl = memory.get("push_lane")
+                return other(pl) if pl in ("left", "right") else None
+            if tok in ("same_as_tank",):
+                return tr["lane"] if tr else None
+            return None
+
+        def rule_xy(step: dict, lane_: str, card_: str) -> tuple[float, float] | None:
+            place = step.get("place")
+            n_ = float(step.get("tiles_below_river", 1.0))
+            if place == "bridge":
+                return LANE_X[lane_], round(_tiles.tile_to_ref(0, 16 + n_)[1], 1)
+            if place == "back":
+                return LANE_X[lane_], round(_tiles.tile_to_ref(0, min(29, 16 + n_))[1], 1)
+            if place == "centre_pull":
+                return CENTER_X, KITE_Y
+            if place == "behind_survivor":
+                u_ = min((u for u in friendly if COUNTER_PUSH_ZONE[0] <= u.get("y", 0) <= COUNTER_PUSH_ZONE[1] and u.get("hp", 1.0) >= 0.3
+                          and lane_of(u["x"]) == lane_), key=lambda u: u["y"], default=None)
+                if u_ is None:
+                    return None
+                x_ = u_["x"]
+                if card_role(card_) not in ("tank",):          # a support card keeps the spell spacing from the survivor, a tank goes straight behind
+                    x_ = staggered_x(u_["x"], lane_, max(step.get("stagger_tiles", 0.0), stagger_tiles(opp)))
+                return round(x_, 1), round(min(MY_TOWER_Y - 20, u_["y"] + float(step.get("behind_tiles", 1.5)) * _tiles.ROW_PITCH), 1)
+            return None
+
+        def try_rule(r: dict) -> bool:
+            if r["id"] in COUNTER_SKIP or now_t - fired.get(r["id"], -1e9) < COUNTER_REFIRE_S or not r["do"]:
+                return False
+            if mode != "normal":
+                return False                                  # R14: lead = defend only, chase = the dedicated Giant + support below
+            if r["id"] in CHIP_RULES and "Giant" in hand_names and elixir >= push_at:
+                return False                                  # enough elixir for a real Giant push: the push logic below decides, not a chip
+            if "push_in_progress" in r["when"].get("stage", []):
+                # a rule about a push under way waits until our tank has crossed the river and both support cards (rule 1e) are down
+                lx_ = LANE_X[tr["lane"]] if tr is not None else None
+                if tr is None or tr.get("n", 0) < 2 or now_t - tr["t"] < FOLLOW_SUPPORT_AFTER_S or not any(
+                        abs(u.get("x", -999) - lx_) <= 90 and u.get("y", 9999) <= FOLLOW_SUPPORT_MIN_Y and u.get("hp", 1.0) >= 0.3 for u in friendly):
+                    return False
+            step = r["do"][0]
+            if "target" in step or "place" not in step:
+                return False                                  # spells and cycle roles are decided by the numeric rules above / the cap rule below
+            avail_ = available()
+            cands = [step["card"]] if "card" in step else list(step.get("card_any", []))
+            card_ = next((c for c in cands if c in avail_ and left["e"] - avail_[c]["cost"] >= COUNTER_PUSH_LEAD
+                          and left["e"] - avail_[c]["cost"] >= (0.0 if card_role(c) != "tank" else COUNTER_PUSH_LEAD)
+                          and (card_role(c) == "tank" or left["e"] - avail_[c]["cost"] >= r1_reserve)), None)      # R1: a push card keeps the reserve too
+            if card_ is None:
+                return False
+            lane_ = rule_lane(step.get("lane"))
+            if lane_ is None:
+                return False
+            tank_card = card_role(card_) == "tank"
+            if tank_card and (lane_ in bl_ or siege_ is not None or mk_ is not None):
+                return False                                  # rules 6, 11, 12 (a Giant never into a building lane, siege / Mega Knight lanes)
+            if tank_card and r5_giant_gate(r5, lane_, now_t, elixir, lane_read) is not None:
+                return False                                  # R4
+            xy = rule_xy(step, lane_, card_)
+            if xy is None:
+                return False
+            add(avail_[card_], lane_, f"counter-attack rule {r['id']} ({r['confidence']}, priority {r['priority']}): {r['reason']}",
+                y=xy[1], x=xy[0])
+            plan[-1]["rule"] = r["id"]
+            fired[r["id"]] = now_t
+            memory["push_lane"] = lane_
+            if tank_card:
+                memory["tank"] = {"t": now_t, "lane": lane_, "n": 0, "card": card_}
+            return True
+
+        for r in ca_best_rules(cst, COUNTER_MIN_PRIORITY):
+            if r["action"] in ("hold", "cycle"):
+                veto = r
+                break
+            if r["action"] == "play" and try_rule(r):
+                return _finish(plan, left["e"], opp)
+
+    def avail_cost(card: str) -> float:
+        return float(next((sl["cost"] for sl in slots if sl["name"] == card), 0.0))
+
+    def cl_pressure(av: dict) -> tuple:
+        """Round 6: bridge-pressure cards beyond the old four (cheap fast troops of any hand, from cardlogic), only when the hand holds a card the old rules do not know."""
+        if not foreign_hand:
+            return ()
+        return tuple(c for c in cl.pressure_cards({k: v for k, v in av.items() if k not in cl.LEGACY_CARDS}, kb))
+
+    # ---- 1c) rule 14: an enemy tank building up on their side is answered by cheap pressure in the OTHER lane
+    tank = next((u for u in enemies if u.get("type") == "Giant" and u["y"] < RIVER_Y - 20), None)
+    if (tank is not None and elixir >= 5 and now_t >= EARLY_INFO_S and veto is None and not no_push and mode != "chase"
+            and memory.get("pressured_tank") != (round(tank["x"] / 40), round(tank["y"] / 40))
+            and not ("Giant" in available() and elixir >= push_at)):
+        memory["pressured_tank"] = (round(tank["x"] / 40), round(tank["y"] / 40))   # once per Giant position bucket, no spam
+        avail = available()
+        for cand in PRESSURE_CARDS + cl_pressure(avail):
+            if cand in avail and elixir - avail[cand]["cost"] >= reserve:
+                lane_p = other(lane_of(tank["x"]))
+                add(avail[cand], lane_p, f"enemy Giant is building a push in the {lane_of(tank['x'])} lane: {cand} in the {lane_p} lane "
+                    f"forces them to split their elixir (cheap pressure, not a dump)", y=MY_TOWER_Y - 85)
+                return _finish(plan, left["e"], opp)
+
+    # ---- 1d) they just played a 4+ elixir card (about ten elixir, back of their side): cheap pressure on the OTHER lane
+    #          before they can rebuild (Vlakx Sep 2025 5:01, Miyagi 2:06, Not Satoshi Dec 2025 1:02); a drained opponent or a
+    #          full bar is handled by the push below instead
+    ld_t, ld_x = opp.get("last_deploy_t"), opp.get("last_deploy_x")
+    if (veto is None and not no_push and mode != "chase" and not drained and elixir < push_at and elixir >= 5 and (opp.get("last_deploy_cost") or 0) >= 4
+            and ld_t is not None and ld_x is not None and 0 <= now_t - ld_t <= 4.0):
+        avail = available()
+        for cand in PRESSURE_CARDS + cl_pressure(avail):
+            if cand in avail and elixir - avail[cand]["cost"] >= reserve:
+                lane_p = other(lane_of(ld_x))
+                add(avail[cand], lane_p, f"they just spent {opp['last_deploy_cost']} elixir in the {lane_of(ld_x)} lane: {cand} in the "
+                    f"{lane_p} lane before they rebuild (cheap pressure, not a dump)", y=MY_TOWER_Y - 85)
+                return _finish(plan, left["e"], opp)
+
+    # ---- 1e) round 3: the tank is on its way: support goes behind it once it has reached the river, one card at a time
+    tr = memory.get("tank")
+    if tr is not None and not (0 <= now_t - tr["t"] <= 30.0):
+        memory.pop("tank", None)
+        tr = None
+    if tr is not None and tr.get("n", 0) < 2:
+        # R8: support only within GIANT_SUPPORT_WINDOW_S of the Giant crossing the river; a Giant that died or never crossed cancels the push
+        if tr.get("cross_t") is None and any(abs(u.get("x", -999) - LANE_X[tr["lane"]]) <= 90 and u.get("y", 9999) <= RIVER_Y and not u.get("stale")
+                                             for u in friendly):
+            tr["cross_t"] = now_t
+        if (tr.get("cross_t") is not None and now_t - tr["cross_t"] > GIANT_SUPPORT_WINDOW_S) or (
+                tr.get("cross_t") is None and now_t - tr["t"] > GIANT_LOST_WITHOUT_CROSSING_S):
+            tr["n"] = 2                                       # push cancelled: no more cards into a Giant that is already deep or dead
+            tr["cancelled"] = now_t
+    if tr is not None and tr.get("n", 0) < (3 if mode == "chase" else 2) and now_t - tr["t"] >= FOLLOW_SUPPORT_AFTER_S and not tr.get("cancelled"):
+        lx = LANE_X[tr["lane"]]
+        lead_units = [u for u in friendly if abs(u.get("x", -999) - lx) <= 90 and u.get("y", 9999) <= FOLLOW_SUPPORT_MIN_Y
+                      and u.get("hp", 1.0) >= 0.3]
+        avail = available()
+        if lead_units:
+            fy = min(u["y"] for u in lead_units)
+            fol = FOLLOW_ORDER
+            if foreign_hand:
+                fol = FOLLOW_ORDER + tuple(c for c in cl.support_order(avail, tr.get("card"), kb) if c not in FOLLOW_ORDER)   # round 6: any ranged / splash / champion card
+            for cand in fol:
+                if cand in avail and left["e"] - avail[cand]["cost"] >= (0.0 if mode == "chase" else (1.0 if not cycle_risky else RESERVE_RISKY)):
+                    sy = max(min(SUPPORT_Y, fy + 3 * _tiles.ROW_PITCH), round(_tiles.tile_to_ref(0, _tiles.FIRST_OWN_ROW)[1], 1))   # round 6: never on their side of the river (a lead unit past the bridge put it at y 351)
+                    sx, _, snote = place_card(cand, "own_giant_at_bridge", tr["lane"], support_x(tr["lane"]), sy, kinds=("offence",))
+                    add(avail[cand], tr["lane"], f"the tank is at the river in the {tr['lane']} lane ({now_t - tr['t']:.0f} s after it was "
+                        f"played): {cand} right behind it, support only after the tank has crossed (round 3){snote}", y=sy, x=sx)
+                    tr["n"] = tr.get("n", 0) + 1
+                    return _finish(plan, left["e"], opp)
+
+    # ---- 2) push: counter-push survivors, Giant when drained or near the cap, cheap punish, then support behind it
+    el, er = towers.get("enemy_left"), towers.get("enemy_right")
+    lane = "right"
+    if el is not None and er is not None and abs(el - er) < TIE_TOWER_DIFF:
+        # even towers: alternate lanes so the opponent cannot defend the tower and the tank together
+        lane = other(memory["push_lane"]) if memory.get("push_lane") in ("left", "right") else "right"
+    elif el is not None and (er is None or el < er):
+        lane = "left"
+    elif er is None and el is not None:
+        lane = "left"
+    last_x = opp.get("last_deploy_x")
+    if drained and last_x is not None:
+        lane = "left" if lane_of(last_x) == "right" else "right"   # they cannot defend there and push back at once
+    survivors = [u for u in friendly   # our own tank on its way (rule 1e handles its support) is not a survivor
+                 if COUNTER_PUSH_ZONE[0] <= u.get("y", 0) <= COUNTER_PUSH_ZONE[1] and u.get("hp", 1.0) >= 0.3
+                 and not (tr is not None and lane_of(u["x"]) == tr["lane"])]
+    counter = bool(survivors) and not drained
+    if counter:
+        lane = lane_of(survivors[0]["x"])             # push where our survivor already is
+    avail = available()
+    early_info = now_t < EARLY_INFO_S and (opp.get("deploys_seen") or 0) < 2
+    # elixir lead (round 3): ours minus the opponent's estimate when the estimate is consistent; unknown otherwise
+    opp_mid = opp.get("elixir_est")
+    lead = (elixir - float(opp_mid)) if (opp_mid is not None and opponent_estimate_trusted(opp, now_t)) else None
+    # rule 11: Mortar / X-Bow in their back -> tank in the lane opposite it so it stays locked on the tower
+    siege = next((b for b in live_buildings(enemies) if b.get("type") in SIEGE_BUILDINGS and b["y"] < RIVER_Y), None)
+    # rule 12: a Mega Knight on the board -> no stacked push; the win condition goes alone in the lane opposite it
+    mk = next((u for u in enemies if u.get("type") == "Mega Knight" and not u.get("stale")), None)
+    siege_push = siege is not None and elixir >= SIEGE_MIN_ELIXIR and not early_info
+    if siege is not None:
+        lane = other(lane_of(siege["x"]))
+    if mk is not None:
+        lane = other(lane_of(mk["x"]))
+    # rule 6: never send the Giant into a lane that has a live enemy building (Inferno / Cannon / Tesla...): use the other, else wait
+    blocked = {lane_of(b["x"]) for b in live_buildings(enemies)}
+    giant_ok = True
+    if lane in blocked:
+        lane = other(lane)
+        giant_ok = lane not in blocked
+    # a counter-push Giant behind a survivor needs elixir to spare (it would leak otherwise) and no known elixir deficit; below that
+    # the survivor gets a support card first (round 3: the 11 recorded survivor plays; scenario 13)
+    counter_giant = counter and elixir >= GIANT_COUNTER_MIN and (lead is None or lead >= 1.0)
+    if veto is not None or no_push:
+        giant_ok = False                                   # a counter-attack veto (hold / cycle) or a lead to protect outranks every push (round 4, R14)
+    giant_gate_msg = None
+    lane_giant = chase_giant = False
+    if "Giant" in avail and giant_ok:
+        forced = siege is not None or mk is not None
+        if mode == "chase" and not forced and el is not None and er is not None and abs(el - er) >= 0.02:
+            lane = "left" if el < er else "right"          # R14: the weakest enemy tower (lowest read HP)
+        elif lane_read is not None and not forced and not counter and other(lane_read) not in blocked:
+            lane = other(lane_read)                        # R2: the opponent only attacks one lane: the Giant goes in the other
+        giant_gate_msg = r5_giant_gate(r5, lane, now_t, elixir, lane_read)
+        if (giant_gate_msg is not None and not forced and not counter and other(lane) not in blocked
+                and r5_giant_gate(r5, other(lane), now_t, elixir, lane_read) is None):
+            lane, giant_gate_msg = other(lane), None
+        if giant_gate_msg is not None:
+            giant_ok = False                               # R4
+        else:
+            lane_giant = lane_read is not None and lane == other(lane_read) and not early_info and not counter
+            chase_giant = mode == "chase" and elixir + ELIXIR_BIAS >= CHASE_BANK
+    if ("Giant" in avail and giant_ok and ((elixir >= push_at + (1 if cycle_risky else 0) and not early_info and not counter)
+                                           or (drained and elixir >= GIANT_DRAINED_MIN) or counter_giant or siege_push
+                                           or lane_giant or chase_giant)):
+        # round 4: bait the spell that would kill the support before the Giant goes down (cycle.OurCycle.bait_plan on the card we would play next)
+        sup_c = next((c for c in FOLLOW_ORDER if c in hand_names and c != "Giant"), None)
+        bt = memory.get("bait") or {}
+        if oc is not None and sup_c and isinstance(opp.get("deck"), dict) and not (0 <= now_t - bt.get("t", -1e9) <= BAIT_WINDOW_S):
+            try:
+                bp = oc.bait_plan(sup_c, opp["deck"], elixir=left["e"] - avail["Giant"]["cost"])
+            except Exception:
+                bp = None
+            if bp and bp.get("verdict") == "bait" and bp.get("bait") in avail and left["e"] - avail[bp["bait"]]["cost"] >= avail["Giant"]["cost"]:
+                bc = bp["bait"]
+                add(avail[bc], lane, f"before the Giant: {bp['reason']} (the spell would otherwise hit {sup_c} behind it); {bc} at the bridge in the "
+                    f"{lane} lane, the Giant follows", y=BRIDGE_ROW_Y)
+                memory["bait"] = {"t": now_t, "card": bc}
+                return _finish(plan, left["e"], opp)
+        why_pre = (f"R2 the opponent keeps attacking the {lane_read} lane (>= {LANE_READ_FRAC:.0%} of its deploys in {LANE_READ_WINDOW_S:.0f} s): " if lane_giant
+                   else f"R14 behind on crowns ({crowns_us}-{crowns_them}), banked {elixir:.1f}: at the weakest tower; " if chase_giant else "")
+        why = why_pre + ("opponent elixir is low even at the upper bound (and the estimate is consistent), push the lane opposite their last play; "
+                         if drained else f"a surviving unit is at the bridge and we have {elixir:.1f} elixir: Giant behind it; " if counter
+                         else "elixir near cap; ")
+        if siege is not None:
+            why = (f"enemy {siege['type']} in the {lane_of(siege['x'])} lane: tank in the opposite lane keeps it locked on the tower "
+                   f"(research round 2 rule 11: Hypo); ")
+        if mk is not None:
+            why += "Mega Knight on the board: Giant goes alone in the opposite lane, no stacked push (rule 12: Sleepy, BrainDead); "
+        if blocked:
+            why += f"lane chosen away from the enemy building(s) in the {'/'.join(sorted(blocked))} lane (rule 6: BrainDead, Abdod, Hypo); "
+        add(avail["Giant"], lane, why + f"Giant in the {lane} lane, support follows once it is at the river", y=MY_TOWER_Y - 100)
+        memory["push_lane"] = lane
+        memory["tank"] = {"t": now_t, "lane": lane, "n": 0, "card": "Giant"}       # round 3: tank first, support later (rule 1e)
+        return _finish(plan, left["e"], opp)
+    if counter and elixir >= 6 and veto is None and not no_push and mode != "chase":
+        for cand in SURVIVOR_SUPPORT + (tuple(c for c in cl.support_order(avail, None, kb) if c not in SURVIVOR_SUPPORT) if foreign_hand else ()):
+            if cand in avail and elixir - avail[cand]["cost"] >= 1.0:
+                add(avail[cand], lane, f"a surviving unit is at the bridge: {cand} behind it turns the defence into a push", y=SUPPORT_Y,
+                    x=support_x(lane))
+                memory["push_lane"] = lane
+                return _finish(plan, left["e"], opp)
+    if drained and elixir >= 6 and veto is None and not no_push and mode != "chase" and "Giant" not in hand_names:   # R4: with a Giant in hand the elixir is banked for it
+        # no Giant in hand but they are low and the estimate holds: bridge spam in the lane opposite their last play (round 3: one card
+        # at the bridge, not a stack)
+        for cand in PUSH_ORDER + cl_pressure(avail):
+            if cand in avail and elixir - avail[cand]["cost"] >= 2.0:
+                add(avail[cand], lane, f"opponent is drained: {cand} at the bridge in the {lane} lane before they can rebuild (bridge spam)",
+                    y=BRIDGE_ROW_Y)
+                memory["push_lane"] = lane
+                return _finish(plan, left["e"], opp)
+
+    # ---- 2a) round 6: cardlogic offence for the cards the old push rules do not know (Hog Rider, Golem, Balloon, Miner, Rage, Freeze, Graveyard, siege /
+    #          spawner / collector buildings, champions ...). The old Giant, counter-push and pressure rules above ran first and keep their cards.
+    cl_ctx = None
+    if foreign_hand and veto is None:
+        foreign_av = {k: v for k, v in available().items() if k not in cl.LEGACY_CARDS}
+        if foreign_av:
+            lane_pref = lane
+            forced_ = siege is not None or mk is not None
+            if lane_read is not None and not forced_ and not counter and other(lane_read) not in blocked:
+                lane_pref = other(lane_read)
+            punish_ = lane_of(ld_x) if (ld_t is not None and ld_x is not None and (opp.get("last_deploy_cost") or 0) >= 4
+                                        and 0 <= now_t - ld_t <= cl.PUNISH_WINDOW_S) else None
+            cl_ctx = {"avail": foreign_av, "elixir": left["e"], "elixir_read": elixir, "now_t": now_t, "mode": mode, "early_info": early_info,
+                      "drained": drained, "double": now_t >= DOUBLE_ELIXIR_S, "lane": lane_pref, "blocked": blocked, "punish": punish_,
+                      "tank_gate": lambda ln, need: r5_giant_gate(r5, ln, now_t, elixir, lane_read, minimum=need), "reserve": reserve, "kb": kb,
+                      "survivor_lane": lane_of(survivors[0]["x"]) if counter else None,
+                      "deck": deck_model, "friendly": friendly, "enemies": enemies, "safe": not threats, "ahead": crowns_us > crowns_them,
+                      "tower_hp": {"left": towers.get("enemy_left"), "right": towers.get("enemy_right")}, "enemy_tower_xy": ENEMY_TOWER_XY,
+                      "spell_risk": spell_may_be_in_hand(opp), "last_off_t": memory.get("cl_last_off"), "lead_elixir": lead, "predict": predict,
+                      "lead_s": min(MAX_LEAD_S, max(0.0, float(state.get("age_s") or 0.0)) + float(state.get("drag_s", DRAG_LATENCY_S))),
+                      "memory": memory}
+            res = cl.offence_play(cl_ctx)
+            if res is not None and left["e"] - avail_cost(res["card"]) >= 0.0:
+                add(available()[res["card"]], res["lane"], "cardlogic offence: " + res["why"], y=res["y"], x=res["x"])
+                plan[-1]["rule"] = "cardlogic_offence"
+                if res.get("aim"):
+                    plan[-1]["aim"] = res["aim"]
+                if res.get("ability"):
+                    plan[-1]["ability"] = res["ability"]                  # single-use champion ability: needs an executor action (not supported by play.py yet)
+                if res.get("register_tank"):
+                    memory["tank"] = {"t": now_t, "lane": res["lane"], "n": 0, "card": res["card"]}   # rule 1e puts support behind it once it has crossed
+                    memory["push_lane"] = res["lane"]
+                if res["kind"] in ("wincon", "champion"):
+                    memory["cl_last_off"] = now_t
+                return _finish(plan, left["e"], opp)
+
+    # ---- 2b) R14 tie-break: equal crowns in overtime's last 30 s: chip the weakest enemy tower with a spell (the lowest-HP tower loses the tiebreak).
+    #          Damage to a crown tower: Fireball ~24 % of a normal hit (micro_research row 11, 2026 wiki; the 2023 data's -70 % is outdated),
+    #          here tower_spell_damage() = the 30 % princess figure of that same row. Unverified in a live match.
+    if now_t >= TIE_CHIP_FROM_S and crowns_us == crowns_them and veto is None:
+        cands = [(towers.get("enemy_" + tl), tl) for tl in ("left", "right") if towers.get("enemy_" + tl) is not None]
+        av_ = available()
+        if cands:
+            frac_, tl_ = min(cands)
+            sp_ = next((n for n in _tower_spell_names(av_) if n in av_ and left["e"] - av_[n]["cost"] >= 0.0), None)
+            if sp_ and not (0 <= now_t - cast_t.get(tl_, -1e9) < 5.0):
+                cast_t[tl_] = now_t
+                tx_, ty_ = ENEMY_TOWER_XY[tl_]
+                add(av_[sp_], tl_, f"overtime tiebreak, crowns {crowns_us}-{crowns_them}: {sp_} chips the weakest enemy tower ({tl_}, bar {frac_:.0%}); "
+                    f"the lowest-HP tower loses the tiebreak", y=ty_, x=tx_)
+                return _finish(plan, left["e"], opp)
+
+    # ---- 2c) R7 dead slot: a card that has waited DEAD_SLOT_S in hand is played when it is a sensible card. Spells and the Giant keep their own
+    #          rules; the Goblin Cage is a pull for the enemy Giant / Mini P.E.K.K.A (played against them in handle_lane), so it waits for them
+    if mode == "normal" and veto is None and not (("Giant" in hand_names) and elixir >= 7.0):
+        stale_cards = sorted((n for n, t0 in r5["hand_since"].items() if now_t - t0 >= DEAD_SLOT_S and n in available()
+                              and (not foreign_hand or n in cl.LEGACY_CARDS)
+                              and card_role(n) not in SPELL_ROLES + ("tank", "building_pull", "building_siege")),
+                             key=lambda n: r5["hand_since"][n])
+        av_ = available()
+        for n in stale_cards:
+            if left["e"] - av_[n]["cost"] < r1_reserve:
+                continue
+            ln_ = lane_read or (lane_of(opp["last_deploy_x"]) if opp.get("last_deploy_x") is not None else lane)
+            if n in RANGED:
+                px, py, note = place_card(n, None, ln_, LANE_X[ln_], RANGED_Y)
+            else:
+                px, py, note = place_card(n, None, ln_, LANE_X[ln_] + 0.5 * (CENTER_X - LANE_X[ln_]), KITE_Y)
+            add(av_[n], ln_, f"R7 dead slot: {n} has waited {now_t - r5['hand_since'][n]:.0f} s in hand, playing it in the {ln_} lane (the lane the "
+                f"opponent attacks) keeps all four slots cycling{note}", y=py, x=px)
+            return _finish(plan, left["e"], opp)
+        if foreign_hand:
+            # round 6: a card the old rules do not know that has waited 45 s: cardlogic plays it the sensible way (unit behind the tower / middle, win condition at the
+            # bridge, building at the 4-3 tile, damaging spell at a clump or the weaker tower); a utility spell with nothing to act on stays
+            av_ = available()
+            ln_ = lane_read or (lane_of(opp["last_deploy_x"]) if opp.get("last_deploy_x") is not None else lane)
+            for n in sorted((n for n, t0 in r5["hand_since"].items() if now_t - t0 >= DEAD_SLOT_S and n in av_ and n not in cl.LEGACY_CARDS),
+                            key=lambda n: r5["hand_since"][n]):
+                dctx = {"elixir": left["e"], "reserve": r1_reserve, "lane": ln_, "kb": kb, "enemies": enemies, "safe": not threats,
+                        "waited_s": now_t - r5["hand_since"][n],
+                        "enemy_tower_xy": ENEMY_TOWER_XY, "tower_hp": {"left": towers.get("enemy_left"), "right": towers.get("enemy_right")}, "predict": predict,
+                        "lead_s": min(MAX_LEAD_S, max(0.0, float(state.get("age_s") or 0.0)) + float(state.get("drag_s", DRAG_LATENCY_S)))}
+                dres = cl.dead_slot_play(n, dctx)
+                if dres is None:
+                    continue
+                add(av_[n], dres["lane"], dres["why"] + f" (unplayed {now_t - r5['hand_since'][n]:.0f} s)", y=dres["y"], x=dres["x"])
+                plan[-1]["rule"] = "cardlogic_dead_slot"
+                if dres.get("ability"):
+                    plan[-1]["ability"] = dres["ability"]
+                if dres.get("register_tank"):
+                    memory["tank"] = {"t": now_t, "lane": dres["lane"], "n": 0, "card": n}
+                return _finish(plan, left["e"], opp)
+
+    # ---- 3) never sit at the cap
+    avail = {n: c for n, c in avail.items() if card_role(n) not in SPELL_ROLES + ("building_pull", "building_siege")}   # round 4: a spell or a building is not "spend the cheapest"
+    if elixir >= 9.3 and avail and veto is not None and veto["action"] == "cycle" and veto["do"]:
+        cyc = [c for c in veto["do"][0].get("card_any", []) if c in avail]
+        if cyc:
+            c = min(cyc, key=lambda n: avail[n]["cost"])
+            add(avail[c], lane, f"elixir {elixir} is at the cap but counter-attack rule {veto['id']} says the Giant waits: cycle with {c} "
+                f"({veto['reason']})", y=MY_TOWER_Y - 90)
+            return _finish(plan, left["e"], opp)
+    if elixir >= 9.3 and avail:
+        spread = [c for c in SPREADERS if c in avail]
+        if len(spread) >= 2 and not early_info and not no_push:
+            # double-lane pressure: one cheap card in each lane forces the opponent to answer both
+            add(avail[spread[0]], "left", f"elixir {elixir} is at the cap; {spread[0]} on the left to pressure both lanes", y=MY_TOWER_Y - 60)
+            nxt = available()
+            second = next((c for c in spread[1:] if c in nxt), None)
+            if second:
+                add(nxt[second], "right", f"{second} on the right: double-lane pressure", y=MY_TOWER_Y - 60)
+        else:
+            s = min(avail.values(), key=lambda c: c["cost"])
+            add(s, lane, f"elixir {elixir} is at the cap; spend the cheapest card", y=MY_TOWER_Y - 90)
+        return _finish(plan, left["e"], opp)
+
+    # ---- 3b) round 7: an unnamed card (the recorder could not name it) is played as a generic unit at the cap, or when nothing has been played for GENERIC_IDLE_S
+    idle_s = now_t - float(memory.setdefault("last_play_t", now_t))
+    if elixir >= GENERIC_CAP or (idle_s >= GENERIC_IDLE_S and mode != "chase"):
+        spare = 0.0 if elixir >= GENERIC_CAP else GENERIC_SPARE
+        pool_g = [c for c in generic_pool(allow_named=False) if left["e"] - c["gcost"] >= spare]
+        if pool_g:
+            ln_g = lane_read or (lane_of(opp["last_deploy_x"]) if opp.get("last_deploy_x") is not None else lane)
+            c = pool_g[0]
+            gx = LANE_X[ln_g] + 0.5 * (CENTER_X - LANE_X[ln_g])
+            label = c["name"] or f"unnamed card (cost {'read ' if c['cost'] is not None else 'assumed '}{c['gcost']:.0f})"
+            add_generic(c, ln_g, f"round 7 generic play: {label} as a support / pressure unit in the {ln_g} lane "
+                        f"({'elixir ' + str(elixir) + ' is at the cap' if elixir >= GENERIC_CAP else 'idle for %.0f s' % idle_s}; the card has no name, so no card rule applies)",
+                        x=gx, y=KITE_Y)
+            return _finish(plan, left["e"], opp)
+
+    why = f"no threat, elixir {elixir}; save for a push or an answer"
+    if veto is not None:
+        why += f" (counter-attack rule {veto['id']}: {veto['reason']})"
+    return {"action": "hold", "why": why, "opponent_est": opp.get("elixir_est")}
+
+
+# ---------------------------------------------------------------------------------------------------------------------------------------------
+# ROUND 8 overlay (improver, cycle 2; evidence: notes/improvement_log.md "Cycle 2"): four recorded losses (203539_m1, 210146_m1, 210146 match 2, 211008_m1)
+# showed (a) the drafted win condition never played (Goblin Giant 136 s) behind endless 1-for-1 cheap defence at a mean of 3.4 elixir, (b) an opening
+# card spent at the 10-elixir cap with nothing on the board, (c) a big tower hit with no defender, (d) a heavy win condition sent while a push was
+# already on our side (Giant to 2 elixir at 18 s in 211008). It runs AFTER _advise and may turn a play into a hold, or an idle moment into the win condition.
+WC_STARVE_S = 40.0            # a win condition in hand and none played for this long: bank for it and play it (PL-061 / lead brief)
+WC_SPARE = 2.0                # ... when elixir >= its cost + this (support behind it)
+OPENING_HOLD_S = 20.0         # no cap-spend before this unless an enemy unit has crossed the river (first info; 211008 m1 spent 7 elixir in 6 s on nothing)
+CHEAP_COST = 3                # a "cheap one-for-one" defence costs at most this
+CHEAP_STREAK_MAX = 2          # at most this many cheap defences in a row (within CHEAP_STREAK_S) while mean elixir stays under CHEAP_MEAN_ELX
+CHEAP_STREAK_S = 30.0
+CHEAP_MEAN_ELX = 4.0
+BIG_HIT_HP = 600.0            # a tower that loses this many hit points inside BIG_HIT_S (and survives) is under a big hit: answer at once
+BIG_HIT_S = 1.2
+BIG_HIT_ALIVE = 150.0
+BIG_HIT_WINDOW_S = 5.0
+HEAVY_BROKE_LEFT = 3.0        # a heavy win condition is not sent into a live attack when it would leave less than this
+
+
+def _r8_state(memory: dict, state: dict, now: float) -> dict:
+    r8 = memory.get("r8")
+    if r8 is None or r8.get("match") != state.get("match") or now < r8.get("t", 0.0) - 5.0:
+        r8 = {"match": state.get("match"), "t": now, "wc_t": None, "plays": [], "elx": [], "tw": {}, "big_t": None, "big_lane": None, "wc_seen": None, "hist": {}, "rate": {}}
+        memory["r8"] = r8
+    r8["t"] = now
+    return r8
+
+
+def _r8_is_wc(name: str | None, kb: dict) -> bool:
+    if cl is None or not name:
+        return False
+    try:
+        p = cl.profile(name, kb)
+    except Exception:       # noqa: BLE001 - a card without data is simply not a win condition
+        return False
+    return bool(p.is_wincon and p.kind in ("troop", "champion"))
+
+
+def _r8_threats(enemies: list[dict], towers: dict, r8: dict, now: float) -> tuple[bool, str]:
+    """(emergency, reason): a push the tower cannot be left to absorb."""
+    lanes: dict[str, list[dict]] = {}
+    for u in enemies:
+        if u["y"] >= THREAT_Y:
+            lanes.setdefault(lane_of(u["x"]), []).append(u)
+    if r8["big_t"] is not None and 0 <= now - r8["big_t"] <= BIG_HIT_WINDOW_S and lanes.get(r8["big_lane"]):
+        return True, f"the {r8['big_lane']} tower just lost a big hit"
+    for lane, grp in lanes.items():
+        tf = towers.get("your_" + lane)
+        if tf is not None and tf < TOWER_LEAVE_HP:
+            return True, f"{lane} tower at {tf:.0%} with enemies past the bridge"
+        if tf is None and any(u["y"] >= MY_TOWER_Y - 150 for u in grp):
+            return True, f"{lane} tower gone or unread with enemies at it"
+        if any(u.get("type") in ENEMY_TANK_TYPES or u.get("type") in KITE_TYPES for u in grp):
+            return True, f"a tank / big hitter in the {lane} lane"
+        if len(grp) >= 3:
+            return True, f"{len(grp)} units in the {lane} lane"
+    return False, ""
+
+
+def _r8_mkplay(slot: int, name: str, cost: float, lane: str, tx: float, ty: float, why: str, rule: str, win: dict, frame_scale: float) -> dict:
+    return {"action": "play", "slot": slot, "card": name, "cost": cost, "lane": lane,
+            "from_frame": to_frame(SLOT_CENTERS_X[slot], SLOT_Y, win, frame_scale),
+            "to_frame": to_frame(tx, ty, win, frame_scale), "to_ref": [round(tx), round(ty)], "why": why, "rule": rule}
+
+
+def _finish_r8(plan: list[dict], elixir: float, opp_est) -> dict:
+    out = dict(plan[0])
+    out["plan"] = plan
+    out["elixir"] = round(float(elixir), 1)
+    out["elixir_after_plan"] = round(float(elixir) - sum(p["cost"] for p in plan), 1)
+    out["opponent_est"] = opp_est
+    return out
+
+
+def _r8_track(state: dict, memory: dict) -> None:
+    """Per-call bookkeeping that must be fresh BEFORE _advise runs: elixir history, our towers' absolute hit points, hit-point loss rate per lane (the same-group
+    wait and the tower-tank patience read it), big hits."""
+    if state.get("status") != "ok" or not state.get("in_match"):
+        return
+    now = float(state.get("t") or 0)
+    r8 = _r8_state(memory, state, now)
+    elixir = state.get("elixir")
+    if elixir is not None:
+        r8["elx"] = [(t, e) for t, e in r8["elx"] if now - t <= CHEAP_STREAK_S] + [(now, float(elixir))]
+    ab = state.get("towers_abs") or state.get("tower_hp_abs") or {}
+    for lane in ("left", "right"):
+        v = ab.get("your_" + lane)
+        prev = r8["tw"].get(lane)
+        if isinstance(v, (int, float)) and v > 0:
+            if prev is not None and 0 < now - prev[0] <= BIG_HIT_S and prev[1] - v >= BIG_HIT_HP and v >= BIG_HIT_ALIVE:
+                r8["big_t"], r8["big_lane"] = now, lane
+            hist = [x for x in r8["hist"].get(lane, []) if now - x[0] <= 1.5] + [(now, float(v))]
+            r8["hist"][lane] = hist
+            r8["rate"][lane] = max(0.0, (hist[0][1] - hist[-1][1]) / (hist[-1][0] - hist[0][0])) if hist[-1][0] - hist[0][0] >= 0.25 else 0.0
+            r8["tw"][lane] = (now, float(v))
+
+
+def round8_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if state.get("status") != "ok" or not state.get("in_match") or cl is None:
+        return out
+    elixir, hand, win = state.get("elixir"), state.get("hand") or [], state.get("window")
+    if elixir is None or len(hand) < 4 or not win:
+        return out
+    now = float(state.get("t") or 0)
+    r8 = _r8_state(memory, state, now)
+    towers = state.get("towers") or {}
+    opp = state.get("opponent") or {}
+    enemies = [u for u in (state.get("enemy_units") or []) if not u.get("stale") and not is_ghost(u)
+               and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float))]
+    emergency, why_em = _r8_threats(enemies, towers, r8, now)
+
+    slots = []
+    for h in hand:
+        nm = h.get("card") if h.get("state") == "card" else None
+        if not nm:
+            continue
+        c = (kb["cards"].get(nm) or {}).get("cost")
+        if c is None:
+            c = cl.cost_of(nm, kb)
+        slots.append({"slot": h["slot"], "name": nm, "cost": float(c)})
+    plan = out.get("plan") if out.get("action") == "play" else []
+    cur_cards = {p.get("card") for p in plan}
+    el_after = float(elixir) - sum(p.get("cost") or 0 for p in plan)
+    opp_est = out.get("opponent_est", opp.get("elixir_est"))
+    r5 = memory.get("r5") or {}
+
+    def hold(why: str) -> dict:
+        return {"action": "hold", "why": why, "opponent_est": opp_est, "rule": "round8_hold"}
+
+    # (b) opening: no spend at the cap with nothing on the board and nothing seen from the opponent
+    if (plan and now < OPENING_HOLD_S and not any(u["y"] >= RIVER_Y for u in enemies)
+            and all("at the cap" in (p.get("why") or "") or "double-lane pressure" in (p.get("why") or "") for p in plan)):
+        # round 10: the second card of the cap spread ('double-lane pressure') is part of the same cap play (224313_m1 5.7 s Musketeer + Knight,
+        # 220241_m13 18.3 s Archers + Musketeer: 7 elixir gone before the first enemy push, both pushes then took a tower)
+        return hold(f"round 8 opening hold: elixir {elixir:.1f} is at the cap at {now:.1f} s but no enemy unit has crossed the river; a cheap card now answers nothing "
+                    f"(203539_m1 Skeleton Army at 1.1 s, 210146 Skeletons at 6 s, 211008 Archers at 5 s); first info first")
+
+    wcs = [s for s in slots if _r8_is_wc(s["name"], kb)]
+    if wcs and r8.get("wc_seen") is None:
+        r8["wc_seen"] = now                  # the clock starts when a win condition is first in hand (the bot may start mid-match; names flicker, so it is never reset by a vanishing name)
+    wc_clock = max(r8["wc_t"] if r8["wc_t"] is not None else 0.0, r8.get("wc_seen") if r8.get("wc_seen") is not None else now)
+    starving = bool(wcs) and now >= WC_STARVE_S and now - wc_clock >= WC_STARVE_S
+
+    # (d) a big tower hit with no answer planned: the best defender now
+    if not plan and r8["big_t"] is not None and 0 <= now - r8["big_t"] <= BIG_HIT_WINDOW_S:
+        grp = [u for u in enemies if u["y"] >= ARROW_Y and lane_of(u["x"]) == r8["big_lane"]]
+        if grp:
+            av = {s["name"]: s for s in slots if s["cost"] <= elixir and not is_spell_card(s["name"])}
+            try:
+                g = cl.analyse_group(grp, group_value(grp, kb["cards"]), tank_of(grp), best_clump(grp)[0], kb)
+                ranked = cl.rank_defenders(av, g, r8["big_lane"], None, kb)
+            except Exception:       # noqa: BLE001
+                ranked = []
+            top = next((c for c in ranked if c.score >= cl.MIN_DEFENDER_SCORE), None)
+            if top is not None:
+                sl = av[top.card]
+                tx, ty = cl.tile_xy(top.col, top.row)
+                lane_b = r8["big_lane"]
+                r8["big_t"] = None
+                return _finish_r8([_r8_mkplay(sl["slot"], top.card, sl["cost"], lane_b, tx, ty,
+                                              f"round 8 big hit: the {lane_b} tower lost {BIG_HIT_HP:.0f}+ hit points inside {BIG_HIT_S:.1f} s with {len(grp)} unit(s) "
+                                              f"on it: {top.card} at once ({top.reason()})", "round8_big_hit", win, frame_scale)], elixir, opp_est)
+
+    if starving and not (cur_cards & {s["name"] for s in wcs}):
+        w = min(wcs, key=lambda s: s["cost"])
+        need = w["cost"] + WC_SPARE
+        if r5:
+            read = r5_lane_read(r5, now)
+        else:
+            read = None
+        if read is None and opp.get("last_deploy_x") is not None:
+            read = lane_of(opp["last_deploy_x"])
+        quiet_lane = other(read or "left")
+        tank_out = bool(r5) and r5_tank_out(r5, now, enemies)
+        if not emergency and elixir >= need and not tank_out and not any(u["y"] >= THREAT_Y and lane_of(u["x"]) == quiet_lane for u in enemies):
+            p = cl.profile(w["name"], kb)
+            col, row, src = cl._push_tile(p, quiet_lane)
+            col, row = cl.clear_tile(col, row)
+            tx, ty = cl.tile_xy(col, row)
+            memory["tank"] = {"t": now, "lane": quiet_lane, "n": 0, "card": w["name"]}      # the existing support rule (1e) follows it
+            memory["push_lane"] = quiet_lane
+            return _finish_r8([_r8_mkplay(w["slot"], w["name"], w["cost"], quiet_lane, tx, ty,
+                                          f"round 8 win-condition starvation: {w['name']} (cost {w['cost']:g}) has been in hand with no win condition played for "
+                                          f"{now - wc_clock:.0f} s; elixir {elixir:.1f} >= {need:.1f}, no emergency, no tank out; sent in the {quiet_lane} lane "
+                                          f"(the lane the opponent is not using) at {src}; support follows", "round8_wincon", win, frame_scale)], elixir, opp_est)
+        if plan and not emergency and el_after < need and not any(is_spell_card(p.get("card")) for p in plan) and elixir < GENERIC_CAP:
+            return hold(f"round 8 bank: {w['name']} (cost {w['cost']:g}) is starving ({now - wc_clock:.0f} s without a win condition); this cheap play would leave "
+                        f"{el_after:.1f} < {need:.1f}; no emergency ({why_em or 'tower can absorb it'}): save elixir")
+
+    # (e) never more than CHEAP_STREAK_MAX cheap one-for-one defences in a row while elixir stays low
+    recent = [p for p in r8["plays"] if now - p[0] <= CHEAP_STREAK_S]
+    if (plan and not emergency and len(recent) >= CHEAP_STREAK_MAX and all(c <= CHEAP_COST for _, c in recent[-CHEAP_STREAK_MAX:])
+            and all(p.get("cost", 9) <= CHEAP_COST and not is_spell_card(p.get("card")) for p in plan)
+            and r8["elx"] and sum(e for _, e in r8["elx"]) / len(r8["elx"]) < CHEAP_MEAN_ELX):
+        return hold(f"round 8 bank: {len(recent)} cheap defences in the last {CHEAP_STREAK_S:.0f} s at a mean of "
+                    f"{sum(e for _, e in r8['elx']) / len(r8['elx']):.1f} elixir; no emergency ({why_em or 'tower can absorb it'}): bank for a counter-push")
+
+    # (f) a heavy win condition is not sent into a live attack when it would leave us broke
+    for p in plan:
+        if _r8_is_wc(p.get("card"), kb) and cl.profile(p["card"], kb).unit_kind == "wc_heavy" and p.get("rule") != "round8_wincon":
+            live = [u for u in enemies if u["y"] >= THREAT_Y]
+            if live and el_after < HEAVY_BROKE_LEFT and elixir < GENERIC_CAP:
+                return hold(f"round 8: {p['card']} would leave {el_after:.1f} elixir while {len(live)} enemy unit(s) are past the bridge: defend first "
+                            f"(211008 m1: Giant at 18 s left 2 elixir against a right-lane push)")
+    return out
+
+
+# ---- round 9 (perception audit signals + farm run 20261126-220241) ----------------------------------------------------------------------------------
+R9_NAME_CONF_MIN = 0.6        # a hand name with less than 3 of 5 agreeing reads (recorder name_conf) is not dragged by name: the slot is played by its read cost
+R9_DYING_HP = 0.05            # an enemy unit at or below this bar fraction ...
+R9_DYING_PREV_HP = 0.3        # ... whose previous read was already low (a 1.0 -> 0.0 -> 1.0 blip is a misread: 45 of 78 low tracks of run 220241 recovered) ...
+R9_DYING_SPEED = 8.0          # ... and that does not move (px/s, recorder vx/vy) is a death silhouette, not a threat ...
+R9_DYING_MAX_S = 1.5          # ... for at most this long (the animation lasts 1-1.5 s; live m12 79-81 s: an attacker read hp 0.0-0.03 for 2.4 s at our left tower
+R9_HURT_RATE = 100.0          #     while it fell 1191 -> 569) and never while the tower of its lane loses >= this many hp/s
+R9_BIG_RATE = 400.0           # recorder hp_loss_rate (hp/s over 1 s) at or above this on one of our towers = an unknown big hit: best defender at once
+R9_SUSTAINED_HP = 450.0       # ... or this many hit points lost inside R9_SUSTAINED_S (150 hp/s sustained)
+R9_SUSTAINED_S = 3.0
+R9_ONE_STEP_HP = 400.0        # a single drop this big is no spell
+R9_REFIRE_S = 2.5             # one big-hit answer per lane per this many seconds (the first one needs time to engage)
+R9_BLIND_ORDER = ("Mini P.E.K.K.A", "P.E.K.K.A", "Knight", "Valkyrie", "Mega Minion", "Musketeer", "Archers", "Spear Goblins", "Skeleton Army",
+                  "Goblins", "Skeletons")      # the attacker is not seen: a sturdy single-target melee first, then damage, then any troop
+
+
+def _r9_hand(hand: list, kb: dict) -> list:
+    out = []
+    for h in hand:
+        nm = h.get("card") if h.get("state") == "card" else None
+        if nm:
+            conf = h.get("name_conf")
+            rc = h.get("cost")
+            cat = (kb.get("cards", {}).get(nm) or {}).get("cost")
+            if cat is None and cl is not None and nm != "Mirror":
+                try:
+                    cat = cl.cost_of(nm, kb)
+                except Exception:       # noqa: BLE001
+                    cat = None
+            low = isinstance(conf, (int, float)) and conf < R9_NAME_CONF_MIN
+            mismatch = (isinstance(rc, (int, float)) and not isinstance(rc, bool) and isinstance(cat, (int, float)) and nm != "Mirror"
+                        and abs(float(rc) - float(cat)) >= 0.99)
+            if low or mismatch:
+                # 210146_m1: slot 3 (Goblin Giant, 6) named Minions four times; the drags did nothing. Unnamed = played only by its read cost (generic rules)
+                h = {**h, "card": None, "r9_dropped_name": nm, "r9_why": "low name_conf" if low else f"read cost {rc} != {nm} cost {cat}"}
+        out.append(h)
+    return out
+
+
+def round9_inputs(state: dict, kb: dict, memory: dict) -> dict:
+    """The recorder's round 9 quality signals applied to a state BEFORE any rule reads it (a new dict; the caller's state is not changed):
+    hand names with a low name_conf or a read cost that contradicts the name are dropped (the slot stays playable by its cost); dying silhouettes
+    (bar <= 0.05, not moving, previous read already low) are removed; enemy types are blanked when perception.poor says typing_rate < 0.3."""
+    if state.get("status") != "ok" or not state.get("in_match"):
+        return state
+    st = dict(state)
+    if st.get("hand"):
+        st["hand"] = _r9_hand(list(st["hand"]), kb)
+    r9 = memory.get("r9")
+    if r9 is None or r9.get("match") != state.get("match"):
+        r9 = memory["r9"] = {"match": state.get("match"), "hp": {}}
+    t = float(state.get("t") or 0.0)
+    poor = (state.get("perception") or {}).get("poor") or []
+    blind = any(isinstance(p, str) and p.startswith("typing_rate<") for p in poor)
+    units = []
+    seen = r9["hp"]
+    rates = state.get("hp_loss_rate") or {}
+    for u in state.get("enemy_units") or []:
+        tid, hp = u.get("track_id"), u.get("hp")
+        prev, low_since = None, None
+        if tid is not None and isinstance(hp, (int, float)):
+            rec = seen.get(tid)
+            low = float(hp) <= R9_DYING_HP
+            if rec is None:
+                seen[tid] = (t, float(hp), None, t if low else None)
+            elif rec[0] != t:
+                seen[tid] = (t, float(hp), rec[1], (rec[3] if rec[3] is not None else t) if low else None)
+            prev, low_since = seen[tid][2], seen[tid][3]
+        vx, vy = u.get("vx"), u.get("vy")
+        still = (math.hypot(vx, vy) < R9_DYING_SPEED) if isinstance(vx, (int, float)) and isinstance(vy, (int, float)) else float(u.get("still_s") or 0.0) >= 0.3
+        hurting = isinstance(u.get("x"), (int, float)) and float(rates.get("your_" + lane_of(u["x"])) or 0.0) >= R9_HURT_RATE
+        if (isinstance(hp, (int, float)) and hp <= R9_DYING_HP and still and prev is not None and prev <= R9_DYING_PREV_HP
+                and low_since is not None and t - low_since <= R9_DYING_MAX_S and not hurting):
+            continue
+        if blind and u.get("type") and not is_building_type(u.get("type")):
+            u = {**u, "type": None, "type_unreliable": u.get("type")}
+        units.append(u)
+    if len(seen) > 400:
+        for k in [k for k, v in seen.items() if t - v[0] > 10.0]:
+            seen.pop(k, None)
+    st["enemy_units"] = units
+    if blind:
+        st["r9_types_blind"] = True
+    return st
+
+
+def _r9_loss(state: dict, memory: dict, now: float) -> dict:
+    """Per tower of ours ('left', 'right', 'king'): (rate hp/s, hit points lost in the last R9_SUSTAINED_S, alive)."""
+    r8 = memory.get("r8") or {}
+    rec = state.get("hp_loss_rate") or {}
+    ab = state.get("towers_abs") or state.get("tower_hp_abs") or {}
+    r9 = memory.setdefault("r9", {"match": state.get("match"), "hp": {}})
+    hist = r9.setdefault("tw3", {})
+    out = {}
+    for k in ("left", "right", "king"):
+        v = ab.get("your_" + k)
+        alive = isinstance(v, (int, float)) and v >= BIG_HIT_ALIVE
+        h = [x for x in hist.get(k, []) if 0 <= now - x[0] <= R9_SUSTAINED_S]
+        if isinstance(v, (int, float)) and v > 0 and (not h or h[-1][0] != now):
+            h.append((now, float(v)))
+        hist[k] = h
+        lost = max(0.0, max(x[1] for x in h) - h[-1][1]) if h else 0.0
+        drops = [a[1] - b[1] for a, b in zip(h, h[1:]) if a[1] - b[1] >= 30.0]
+        rate = rec.get("your_" + k)
+        rate = float(rate) if isinstance(rate, (int, float)) else 0.0
+        if k in ("left", "right"):
+            rate = max(rate, float((r8.get("rate") or {}).get(k) or 0.0))
+        # a spell is ONE step of at most ~350 to a crown tower (Rocket 342, Lightning 265, Fireball 159): melee damage is several steps or one big one
+        troop_like = len(drops) >= 2 or (bool(drops) and max(drops) >= R9_ONE_STEP_HP)
+        out[k] = (rate, lost, alive, troop_like)
+    return out
+
+
+def round9_big_hit(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    """Round 9: one of our towers is losing hit points fast (recorder hp_loss_rate >= R9_BIG_RATE, or R9_SUSTAINED_HP inside R9_SUSTAINED_S) and the current
+    answer is not a defence in that lane: the best defender goes down at once, even when the attacker is not seen.
+    Farm run 220241: m4 47.9-56.5 s our right tower 1890 -> 508 while the advisor held 'nothing affordable' at 6-9 elixir (Cage / Mini P.E.K.K.A /
+    Skeletons / Giant in hand), then sent the Giant to the OTHER lane; m11 10.2-16.0 s right tower 1418 -> 2 with the attacker undetected, the Giant
+    went left 'near the cap'."""
+    if state.get("status") != "ok" or not state.get("in_match") or cl is None:
+        return out
+    elixir, hand, win = state.get("elixir"), state.get("hand") or [], state.get("window")
+    if elixir is None or len(hand) < 4 or not win:
+        return out
+    now = float(state.get("t") or 0)
+    loss = _r9_loss(state, memory, now)
+    enemies = [u for u in (state.get("enemy_units") or []) if not u.get("stale") and not is_ghost(u)
+               and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float))]
+    towers = state.get("towers") or {}
+    hit = None
+    for k, (rate, lost, alive, troop_like) in loss.items():
+        if not alive or not (rate >= R9_BIG_RATE or lost >= R9_SUSTAINED_HP):
+            continue
+        if not troop_like and not any(u["y"] >= RIVER_Y for u in enemies):
+            continue                         # one small step and nobody on our half: a spell, not an attacker to block
+        if k == "king":
+            ours = [u for u in enemies if u["y"] >= RIVER_Y]
+            if ours:
+                lane = lane_of(max(ours, key=lambda u: u["y"])["x"])
+            else:
+                gone = [ln for ln in ("left", "right") if towers.get("your_" + ln) is None]
+                lane = gone[0] if len(gone) == 1 else None
+            if lane is None:
+                continue
+        else:
+            lane = k
+        if hit is None or rate > hit[1]:
+            hit = (lane, rate, lost, k)
+    if hit is None:
+        return out
+    lane, rate, lost, k = hit
+    r9 = memory.setdefault("r9", {})
+    last = (r9.get("big_t") or {}).get(lane, -1e9)
+    if 0 <= now - last < R9_REFIRE_S:
+        return out
+    plan = out.get("plan") if out.get("action") == "play" else []
+    for p in plan or []:
+        if p.get("rule") == "tower_finish_override":
+            return out                       # a crown now is worth more than one defence
+        if p.get("lane") == lane and not _r8_is_wc(p.get("card"), kb):
+            return out                       # already defending that lane
+    lp = memory.get("last_play_lane")
+    if lp is not None and lp[1] == lane and 0 <= now - lp[0] < R9_REFIRE_S:
+        return out                           # our card in that lane went down a moment ago: let it engage
+    slots = []
+    for h in hand:
+        nm = h.get("card") if h.get("state") == "card" else None
+        if not nm:
+            continue
+        c = (kb["cards"].get(nm) or {}).get("cost")
+        if c is None:
+            c = cl.cost_of(nm, kb)
+        if float(c) <= float(elixir) + 1e-9 and not is_spell_card(nm):
+            try:
+                if cl.profile(nm, kb).kind in ("spell", "building") or _r8_is_wc(nm, kb) and cl.profile(nm, kb).unit_kind == "wc_heavy":
+                    continue
+            except Exception:       # noqa: BLE001
+                pass
+            slots.append({"slot": h["slot"], "name": nm, "cost": float(c)})
+    if not slots:
+        return out
+    av = {s["name"]: s for s in slots}
+    grp = [u for u in enemies if u["y"] >= ARROW_Y and lane_of(u["x"]) == lane]
+    pick = None
+    if grp:
+        try:
+            g = cl.analyse_group(grp, group_value(grp, kb["cards"]), tank_of(grp), best_clump(grp)[0], kb)
+            ranked = cl.rank_defenders(av, g, lane, None, kb)
+        except Exception:       # noqa: BLE001
+            ranked = []
+        top = next((c for c in ranked if c.score >= cl.MIN_DEFENDER_SCORE), None)
+        if top is not None:
+            tx, ty = cl.tile_xy(top.col, top.row)
+            pick = (av[top.card], tx, ty, f"{len(grp)} unit(s) seen there: {top.card} ({top.reason()})")
+    if pick is None:
+        name = next((n for n in R9_BLIND_ORDER if n in av), None) or min(av, key=lambda n: av[n]["cost"])
+        tx, ty = LANE_X[lane] + 0.25 * (CENTER_X - LANE_X[lane]), MY_TOWER_Y - 40
+        tx, ty = cl.safe_target(name, tx, ty, kb)
+        pick = (av[name], tx, ty, f"{'attacker not seen' if not grp else 'no ranked defender'}: {name} in front of the tower")
+    sl, tx, ty, why = pick
+    r9.setdefault("big_t", {})[lane] = now
+    what = "king tower" if k == "king" else f"{lane} tower"
+    return _finish_r8([_r8_mkplay(sl["slot"], sl["name"], sl["cost"], lane, tx, ty,
+                                  f"round 9 big hit: our {what} is losing {rate:.0f} hp/s ({lost:.0f} lost in {R9_SUSTAINED_S:.0f} s); {why}, at once",
+                                  "round9_big_hit", win, frame_scale)], elixir, out.get("opponent_est", (state.get("opponent") or {}).get("elixir_est")))
+
+
+def round10_cap_spread(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    """Round 10: the 'never sit at the cap' double-lane spread (two cheap cards, one per lane, ~6-7 elixir) is cut to ONE card in the lane of an
+    incoming enemy push when enemy units are already on the board heading down (y >= R10_INCOMING_Y). 220241_m13 18.3 s: Archers left + Musketeer right
+    at 10 elixir while a Minion Horde (17.3 s) and a Mini P.E.K.K.A (21.1 s) came down the right lane; 3.1 elixir left, Skeletons only, the right tower
+    fell 1890 -> 0 in 5 s (26.5-31.6 s) with our Mini P.E.K.K.A in hand at 1.1 elixir."""
+    if out.get("action") != "play":
+        return out
+    plan = out.get("plan") or []
+    if len(plan) < 2 or not any("pressure both lanes" in (p.get("why") or "") for p in plan):
+        return out
+    enemies = [u for u in (state.get("enemy_units") or []) if not u.get("stale") and not is_ghost(u) and not is_building_type(u.get("type"))
+               and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float)) and u["y"] >= R10_INCOMING_Y]
+    if not enemies:
+        return out
+    lane = lane_of(max(enemies, key=lambda u: u["y"])["x"])
+    keep = min(plan, key=lambda p: p.get("cost") or 9)
+    win = state.get("window")
+    if not win or keep.get("slot") is None:
+        return {"action": "hold", "why": f"round 10: cap spread held, {len(enemies)} enemy unit(s) incoming in the {lane} lane", "rule": "round10_cap_spread",
+                "opponent_est": out.get("opponent_est")}
+    tx, ty = LANE_X[lane], MY_TOWER_Y - 60
+    try:
+        tx, ty = cl.safe_target(keep["card"], tx, ty, kb) if cl is not None else (tx, ty)
+    except Exception:       # noqa: BLE001
+        pass
+    p = _r8_mkplay(keep["slot"], keep["card"], float(keep.get("cost") or 0), lane, tx, ty,
+                   f"elixir {state.get('elixir')} is at the cap; round 10: {len(enemies)} enemy unit(s) already coming down the {lane} lane, so ONE card "
+                   f"({keep['card']}) waits behind the {lane} bridge instead of a two-lane spread (220241_m13 18.3 s)", "round10_cap_spread", win, frame_scale)
+    return _finish_r8([p], float(state.get("elixir") or 0), out.get("opponent_est"))
+
+
+def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None) -> dict:
+    """The play plan for one recorder state (see `_advise`); also remembers when a plan was last produced (round 7: the idle rule for unnamed cards) and applies
+    the round 8 overlay (win-condition starvation, opening hold, cheap-defence streak cap, big-hit answer, no heavy win condition into a live attack)
+    and the round 9 input filter (round9_inputs) and big-hit answer (round9_big_hit)."""
+    memory = memory if memory is not None else {}
+    try:
+        state = round9_inputs(state, kb, memory)
+    except Exception as exc:        # noqa: BLE001
+        memory["r9_error"] = repr(exc)
+    try:
+        _r8_track(state, memory)
+    except Exception as exc:        # noqa: BLE001
+        memory["r8_error"] = repr(exc)
+    out = _advise(state, kb, frame_scale, memory)
+    try:
+        out = round8_overlay(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001 - the live bot must never die in an overlay: fall back to the plain answer
+        memory["r8_error"] = repr(exc)
+    try:
+        out = round9_big_hit(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r9_error"] = repr(exc)
+    try:
+        out = round10_cap_spread(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["r10_error"] = repr(exc)
+    if out.get("action") == "play":
+        now = float(state.get("t") or 0)
+        memory["last_play_t"] = now
+        for p in out.get("plan") or []:
+            if p.get("lane") in ("left", "right") and not is_spell_card(p.get("card")) and not _r8_is_wc(p.get("card"), kb):
+                memory["last_play_lane"] = (now, p["lane"])
+        r8 = memory.get("r8")
+        if r8 is not None:
+            for p in out.get("plan") or []:
+                if _r8_is_wc(p.get("card"), kb):
+                    r8["wc_t"] = now
+                elif not is_spell_card(p.get("card")):
+                    r8["plays"].append((now, p.get("cost") or 9))
+            r8["plays"] = [x for x in r8["plays"] if now - x[0] <= 60.0]
+    return out
+
+
+def _finish(plan: list[dict], elixir_left: float, opp: dict) -> dict:
+    out = dict(plan[0])
+    out["plan"] = plan
+    out["elixir"] = round(elixir_left + sum(p["cost"] for p in plan), 1)
+    out["elixir_after_plan"] = round(elixir_left, 1)
+    out["opponent_est"] = opp.get("elixir_est")
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--state", type=Path, default=ROOT / "state" / "latest.json")
+    ap.add_argument("--cards", type=Path, default=ROOT / "cards.json")
+    ap.add_argument("--frame-scale", type=float, default=None,
+                    help="screenshot frame px per physical px (default 868 / screen height)")
+    a = ap.parse_args()
+    try:
+        state = json.loads(a.state.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:      # the recorder may be mid-replace
+        print(json.dumps({"action": "wait", "why": f"cannot read state: {exc}"}))
+        return 0
+    kb = json.loads(a.cards.read_text(encoding="utf-8"))
+    scale = a.frame_scale or (868 / state["window"]["screen_h"] if state.get("window", {}).get("screen_h") else 0.7234)
+    print(json.dumps(advise(state, kb, scale)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Clash Farm</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e14;--panel:rgba(255,255,255,.045);--line:rgba(255,255,255,.08);--txt:#e6e9ef;--dim:#8a93a6;
+--acc:#4c8dff;--ok:#3ddc84;--bad:#ff5a5f;--warn:#ffb020}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(900px 500px at 15% -10%,#17233d 0,transparent 60%),var(--bg);color:var(--txt);
+font:13px/1.35 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none}
+header{display:flex;align-items:center;gap:14px;height:44px;padding:0 14px;border-bottom:1px solid var(--line);
+background:rgba(11,14,20,.7);backdrop-filter:blur(14px);flex:none}
+.brand{font-weight:700;letter-spacing:.02em}
+nav{display:flex;gap:2px;background:var(--panel);border-radius:9px;padding:3px}
+nav button{all:unset;cursor:pointer;padding:5px 14px;border-radius:7px;color:var(--dim);font-weight:600}
+nav button.on{background:rgba(255,255,255,.1);color:var(--txt)}
+.chips{margin-left:auto;display:flex;gap:10px;color:var(--dim);font-size:12px}
+.chips span{display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:#444c5c}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+main{flex:1;min-height:0;padding:12px 14px;overflow:auto}
+.tab{display:none;height:100%}.tab.on{display:grid;gap:12px}
+#t-farm{grid-template-columns:minmax(300px,1fr) minmax(300px,1.1fr)}
+#t-tools{grid-template-columns:1fr 1fr;align-content:start}
+#t-stats,#t-logs{grid-template-columns:1fr;align-content:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;backdrop-filter:blur(10px);min-width:0}
+.card h3{margin:0 0 6px;font-size:11px;font-weight:600;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px}
+.row+.row{border-top:1px solid rgba(255,255,255,.04)}
+.row small{color:var(--dim);margin-left:6px}
+.sw{position:relative;width:34px;height:18px;flex:none}
+.sw input{opacity:0;width:100%;height:100%;margin:0;cursor:pointer;position:absolute;z-index:1}
+.sw i{position:absolute;inset:0;border-radius:9px;background:#2a3142;transition:.15s}
+.sw i:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#aab2c2;transition:.15s}
+.sw input:checked+i{background:var(--acc)}.sw input:checked+i:after{left:18px;background:#fff}
+.seg{display:flex;background:#1a2030;border-radius:7px;padding:2px}
+.seg button{all:unset;cursor:pointer;padding:3px 10px;border-radius:5px;color:var(--dim);font-size:12px}
+.seg button.on{background:var(--acc);color:#fff}
+.num{display:flex;align-items:center;gap:4px}
+.num button{all:unset;cursor:pointer;width:20px;height:20px;text-align:center;border-radius:5px;background:#1a2030;color:var(--dim)}
+.num b{min-width:22px;text-align:center}
+.btn{all:unset;cursor:pointer;text-align:center;padding:7px 14px;border-radius:8px;background:#1d2536;font-weight:600;border:1px solid var(--line)}
+.btn:hover{background:#263149}.btn.pri{background:var(--acc);border-color:transparent;color:#fff}
+.btn.stop{background:var(--bad);border-color:transparent;color:#fff}.btn.wide{display:block;padding:10px}
+.go{display:flex;gap:8px;margin-bottom:8px}.go .btn{flex:1}
+#msg{color:var(--warn);min-height:17px;font-size:12px;margin-top:6px;user-select:text}
+.live{display:grid;grid-template-columns:150px 1fr;gap:10px}
+.live img{width:150px;border-radius:8px;border:1px solid var(--line);background:#000;min-height:120px}
+.kv{display:grid;grid-template-columns:70px 1fr;gap:3px 8px;align-content:start}
+.kv span{color:var(--dim)}.kv b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.hand{display:flex;gap:4px;flex-wrap:wrap}.hand em{font-style:normal;background:#1a2030;border-radius:5px;padding:1px 6px}
+.bar{height:6px;background:#1a2030;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:#d14bff}
+.tw{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center;font-size:12px}
+.tw div{background:#1a2030;border-radius:5px;padding:2px}.tw .e{color:#ff8d8d}.tw .f{color:#8dbdff}
+pre{margin:6px 0 0;background:rgba(0,0,0,.35);border-radius:8px;padding:8px;font:11px/1.4 Consolas,monospace;color:#b8c0d0;
+white-space:pre-wrap;word-break:break-all;max-height:150px;overflow:auto;user-select:text}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 8px 3px 0;text-align:left}th{color:var(--dim);font-weight:600}
+.pills{display:flex;gap:6px;margin-bottom:6px}.pills span{background:#1a2030;border-radius:99px;padding:2px 10px}
+.note{color:var(--dim);font-size:12px;margin-top:6px}
+.plan{color:var(--ok);font-weight:600}.plan.dry{color:var(--warn)}
+</style></head><body>
+<header>
+ <div class="brand">Clash Farm</div>
+ <nav id="nav"><button data-t="farm" class="on">Farm</button><button data-t="tools">Tools</button><button data-t="stats">Stats</button><button data-t="logs">Logs</button></nav>
+ <div class="chips" id="chips"></div>
+</header>
+<main>
+<section class="tab on" id="t-farm">
+ <div>
+  <div class="card">
+   <div class="go"><button class="btn pri" id="farmbtn" onclick="farm()">Start farm</button><button class="btn" onclick="post('farm_off')">Stop all</button></div>
+   <div class="row"><span>Overlay <small>boxes and placement line</small></span><label class="sw"><input type="checkbox" id="ovl" onchange="post((this.checked?'start':'stop')+'_overlay')"><i></i></label></div>
+   <div class="row"><span>Opponent</span><div class="seg" id="mode"><button>training</button><button>friendly</button><button>bots</button></div></div>
+   <div class="row"><span>Advisor only <small>shows the line, never plays</small></span><label class="sw"><input type="checkbox" id="exdry" onchange="opt()"><i></i></label></div>
+   <div class="row"><span>Menu taps off <small>log only</small></span><label class="sw"><input type="checkbox" id="apdry" onchange="opt()"><i></i></label></div>
+   <div class="row"><span>Unverified taps <small>close X, purple reward page</small></span><label class="sw"><input type="checkbox" id="unver" onchange="opt()"><i></i></label></div>
+   <div class="row"><span>Upgrade every <small>matches, gold only, 0 = off</small></span><div class="num"><button onclick="step(-1)">−</button><b id="upg">0</b><button onclick="step(1)">+</button></div></div>
+   <div id="msg"></div>
+  </div>
+  <div class="note">F9 stops the bot and the menu taps at any time. Options apply the next time a process starts.</div>
+ </div>
+ <div class="card">
+  <h3>Live</h3>
+  <div class="live"><img id="frame" alt="">
+   <div class="kv">
+    <span>Recorder</span><b id="l-rec">-</b>
+    <span>Match</span><b id="l-match">-</b>
+    <span>Elixir</span><div><b id="l-el">-</b><div class="bar"><i id="l-elbar" style="width:0"></i></div></div>
+    <span>Hand</span><div class="hand" id="l-hand"></div>
+    <span>Units</span><b id="l-units">-</b>
+    <span>Next play</span><b id="l-plan">-</b>
+    <span>Brain</span><b id="l-engine">-</b>
+   </div>
+  </div>
+  <h3 style="margin-top:10px">Towers</h3>
+  <div class="tw" id="l-tw"></div>
+ </div>
+</section>
+
+<section class="tab" id="t-tools">
+ <div class="card"><h3>Triple Draft</h3>
+  <button class="btn wide pri" onclick="job('draft',1)">Start picking</button>
+  <div class="note">Open Triple Draft in the game first. It waits for the pick screen, picks all 8 cards, then stops.</div>
+  <pre id="j-draft"></pre></div>
+ <div class="card"><h3>Upgrade cards</h3>
+  <div class="go"><button class="btn pri" onclick="job('upgrade',1)">Upgrade now</button><button class="btn" onclick="job('upgrade',0)">Preview</button></div>
+  <div class="note">Gold only, deck cards, at most 1500 gold and 5 upgrades per run. Never spends gems.</div>
+  <pre id="j-upgrade"></pre></div>
+ <div class="card"><h3>Deck</h3>
+  <div class="go"><button class="btn" onclick="post('deck')">Build proposal</button><button class="btn" onclick="job('apply_deck',0)">Preview</button><button class="btn pri" onclick="job('apply_deck',1)">Apply</button></div>
+  <pre id="j-apply_deck"></pre><pre id="deck"></pre></div>
+ <div class="card"><h3>Saved matches</h3>
+  <button class="btn wide" onclick="post('sort')">Re-sort saved matches</button>
+  <div class="note">These tools click in the game. The bot and menu taps are paused while one runs; start the farm again after.</div></div>
+</section>
+
+<section class="tab" id="t-stats">
+ <div class="card"><h3>Results</h3><div class="pills" id="pills"></div><div id="wr"></div><div class="note" id="cards"></div></div>
+ <div class="card"><h3>Last matches</h3><table id="score"></table>
+  <div class="note">React = seconds from an enemy crossing the river to our next play. Broke = share of time at 3 elixir or less.</div></div>
+</section>
+
+<section class="tab" id="t-logs">
+ <div class="card"><h3>Bot</h3><pre id="ex"></pre></div>
+ <div class="card"><h3>Menu</h3><pre id="ap"></pre></div>
+ <div class="card"><h3>Errors</h3><pre id="errs"></pre><div class="note" id="unk"></div></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null,first=true,modeVal='friendly';
+async function j(u,o){return (await fetch(u,o)).json()}
+function say(t){$('msg').textContent=t||''}
+async function post(a){const r=await j('/api/'+a,{method:'POST'});say(r.msg);refresh()}
+async function job(n,go){const r=await j('/api/job_'+n+'?go='+go,{method:'POST'});say(r.msg);show('tools');refresh()}
+async function opt(){const q=new URLSearchParams({mode:modeVal,apdry:$('apdry').checked?1:0,unver:$('unver').checked?1:0,exdry:$('exdry').checked?1:0,upg:$('upg').textContent});
+ const r=await j('/api/opts?'+q,{method:'POST'});say(r.msg)}
+function step(d){$('upg').textContent=Math.max(0,Math.min(99,(+$('upg').textContent||0)+d));opt()}
+function farm(){post(S&&S.farm?'farm_off':'farm_on')}
+function setMode(m){modeVal=m;[...$('mode').children].forEach(b=>b.classList.toggle('on',b.textContent===m))}
+[...$('mode').children].forEach(b=>b.onclick=()=>{setMode(b.textContent);opt()});
+function show(t){[...$('nav').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t))}
+[...$('nav').children].forEach(b=>b.onclick=()=>show(b.dataset.t));
+const TW=[['enemy_left','e'],['enemy_king','e'],['enemy_right','e'],['your_left','f'],['your_king','f'],['your_right','f']];
+async function refresh(){
+ let s;try{s=await j('/api/status')}catch(e){say('Panel server stopped. Close this window and run dashboard.py again.');return}
+ S=s;const st=s.state,l=s.learning,names={recorder:'Recorder',executor:'Bot',autopilot:'Menu',overlay:'Overlay'};
+ $('chips').innerHTML=Object.entries(s.procs).map(([n,v])=>`<span><i class="dot ${v?'on':''}"></i>${names[n]||esc(n)}</span>`).join('');
+ const fb=$('farmbtn');fb.textContent=s.farm?'Stop farm':'Start farm';fb.className='btn '+(s.farm?'stop':'pri');
+ $('ovl').checked=s.procs.overlay;
+ if(first){setMode(s.opts.mode);$('apdry').checked=s.opts.autopilot_dry;$('unver').checked=s.opts.allow_unverified;
+  $('exdry').checked=s.opts.executor_dry;$('upg').textContent=s.opts.upgrade_every||0;first=false}
+ const stale=st.age_s==null||st.age_s>3;
+ $('l-rec').textContent=stale?(st.age_s==null||st.age_s>60?'not running':'stalled '+Math.round(st.age_s)+' s'):(st.status||'?')+' · '+(st.loop_ms??'?')+' ms';
+ $('l-rec').style.color=stale||st.status!=='ok'?'var(--bad)':'var(--ok)';
+ $('l-match').textContent=stale?'-':(st.in_match?'in match, '+Math.round(st.t||0)+' s':'not in a match');
+ const el=stale?null:st.elixir;$('l-el').textContent=el==null?'-':(+el).toFixed(1);$('l-elbar').style.width=(el==null?0:el*10)+'%';
+ $('l-hand').innerHTML=stale?'':(st.hand||[]).map(h=>`<em>${esc(h||'?')}</em>`).join('');
+ $('l-units').textContent=stale?'-':`${st.enemy_units} enemy · ${st.friendly_units} ours`;
+ const p=s.plan,pl=$('l-plan');
+ if(p&&p.plays&&p.plays.length&&s.now-p.wall<6){pl.textContent=p.plays.map(x=>x.card).join(' + ')+(p.dry_run?' (not played)':'');pl.className='plan'+(p.dry_run?' dry':'')}
+ else{pl.textContent='-';pl.className=''}
+ $('l-engine').textContent=s.engine||'-';
+ const t=(!stale&&st.towers)||{};
+ $('l-tw').innerHTML=TW.map(([k,c])=>{const v=t[k];return `<div class="${c}">${v==null?'?':(v<=0?'down':Math.round(v*100)+'%')}</div>`}).join('');
+ $('frame').src='/frame.jpg?'+Date.now();
+ for(const [n,v] of Object.entries(s.jobs)){const e=$('j-'+n);if(e)e.textContent=(v.running?'running…\n':'')+v.tail.join('\n')}
+ $('deck').textContent=s.deck?JSON.stringify(s.deck,null,1):'';
+ const q=l.piles;$('pills').innerHTML=['win','loss','draw','unknown'].map(k=>`<span>${k} ${q[k]}</span>`).join('');
+ $('wr').textContent=l.win_rate==null?'No decided matches yet.':`Win rate ${(l.win_rate*100).toFixed(0)}% of ${l.decided} decided matches`;
+ $('cards').textContent='Most played in wins: '+(l.cards_in_wins.map(x=>x.join(' ')).join(', ')||'-')+'. In losses: '+(l.cards_in_losses.map(x=>x.join(' ')).join(', ')||'-')+'.';
+ const sc=s.scorecard;if(sc&&sc.matches){$('score').innerHTML='<tr><th>Match</th><th>Result</th><th>React s</th><th>Broke %</th><th>Lost</th><th>Dealt</th><th>Named %</th></tr>'+
+  sc.matches.slice().reverse().map(m=>`<tr><td>${esc(String(m.match).slice(9))}</td><td>${esc(m.result)}</td><td>${esc(m.react_s??'-')}</td><td>${esc(m.broke_pct??'-')}</td><td>${esc(m.our_lost)}</td><td>${esc(m.enemy_lost)}</td><td>${esc(m.typed_pct??'-')}</td></tr>`).join('')}
+ $('ex').textContent=s.exec_tail.join('\n');$('ap').textContent=s.autopilot_tail.join('\n');$('errs').textContent=s.errors_tail.join('\n');
+ $('unk').textContent=s.unknown_screens.length?'Unknown screens saved: '+s.unknown_screens.join(', '):'';
+}
+refresh();setInterval(refresh,1500);
+</script></body></html>

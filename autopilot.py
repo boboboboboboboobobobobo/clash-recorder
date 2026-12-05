@@ -1,0 +1,429 @@
+"""Autopilot: keeps Clash Royale going between matches by tapping the few buttons that start the next one.
+
+    python autopilot.py --dry-run            # classify the live window and log what it WOULD tap, never clicks
+    python autopilot.py                      # live: taps Battle on home, OK on the result page, ...
+    python autopilot.py --image FILE.png     # classify one saved screenshot and print (no window, no input)
+    python autopilot.py --once               # classify the live window once and print (no input)
+    python autopilot.py --farm --upgrade-every 5     # farm, and every 5 finished matches run the gold-only upgrade tool
+
+What it taps (reference px 524x868 mapped through the window rectangle, like menu.py), and nothing else:
+  home           the orange Battle button                              (verified on saved frames)
+  menu_other     the Battle tab in the bottom bar (back to home)       (verified on saved frames)
+  result_play_again  the orange Play Again button (with --farm, the default of the dashboard); without --farm the
+                 blue OK next to it. If Play Again did nothing after 3 taps / 20 s (a friendly rematch needs the
+                 friend to accept) it falls back to OK, and home's Battle tap does the rest   (verified on a real frame)
+  result_ok      the blue OK button of the result page when there is no Play Again          (verified: same blue button)
+  chest_reveal   the chest / mystery-box opening page (orange background, checkered floor): one tap on a bare
+                 spot of the floor every 1.5 s until the page goes away, at most 60 taps in a row. These taps
+                 have their own budget (30 per minute) next to --max-per-min        (page verified on 3 real frames;
+                 that a tap on the floor advances the reveal is the game's usual behaviour, NOT measured live)
+  reward_screen  one tap low on a full-screen purple reward page (a card or gold after a chest)   (real frame, 2026-12-04)
+  unknown screen, after 5 s, at most 3 taps 4 s apart (reset by the home page or a battle), then the usual stop:
+                 the Battle tab when the bottom tab bar is visible     (tab bar verified on the saved menu frames)
+                 a red close "X" button of a dialog                    (UNVERIFIED: needs --allow-unverified)
+It waits (no input) on in_battle, battle_transition, banner_overlay (VS page / result page animation) and
+matchmaking ("Searching for opponent": the Cancel button is never tapped, up to 300 s).
+--upgrade-every N (off by default): on the home page, once N matches have finished since the last run, it runs
+tools/auto_upgrade.py (--go unless --dry-run; --upgrade-max-gold, --upgrade-max-upgrades) as a child process and
+waits for it. That tool is the only upgrade flow: gold only, coin-priced buttons, its own lock, gate and F9 check,
+and it returns to the home page. If it refuses (a match is on, lock busy) the run is retried after the next
+match, three times at most. A finished match = the battle HUD seen on 3 consecutive ticks, then home or the result page.
+It never touches the shop, never taps the home page's "Claim" (Pass Royale) button or a speed-up / skip button,
+never taps a target whose box holds a green gem icon, and has no code path that confirms a purchase. Any screen
+it does not recognise with confidence is "unknown": after --unknown-timeout seconds it stops, saves the frame
+to state/autopilot_unknown/ and says so.
+
+Safety, all enforced in `Autopilot.tick`: F9 kills it; it acts only when the classifier confidence is at least
+--min-conf and the same screen was seen on --confirm consecutive ticks; the game window must be uncovered and
+in the foreground right before a click (it brings the window forward itself and skips that tick); the window
+rectangle must not have moved since the screenshot; at most --max-per-min taps per minute; a per-screen
+cooldown; and it stops if it taps the same screen 4 times (chest_reveal: 60) without the game moving on. Every decision that
+matters is appended to state/autopilot_log.jsonl.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any, Callable, Optional
+
+ROOT = Path(__file__).resolve().parent
+
+
+def game_locked(root: Path, stale_s: float = 600.0) -> bool:
+    """True while a game tool (deck/upgrade/draft) holds state/game_lock and it is not stale: farm taps must wait."""
+    try:
+        import time as _t
+        return _t.time() - (root / "state" / "game_lock").stat().st_mtime < stale_s
+    except OSError:
+        return False
+sys.path.insert(0, str(ROOT))
+from clash_recorder import screens  # noqa: E402
+from clash_recorder.inputs import VK_F9, inside  # noqa: E402
+from menu import ref_to_screen  # noqa: E402
+
+ACT_SCREENS = {"home": 8.0, "menu_other": 4.0, "result_play_again": 4.0, "result_ok": 4.0, "reward_screen": 1.5,
+               "chest_reveal": 1.5}   # name -> cooldown after a tap (s)
+WAIT_LIMIT_S = {"in_battle": 1200.0, "battle_transition": 45.0, "banner_overlay": 60.0, "matchmaking": 300.0}   # stuck on a wait screen -> stop
+UNVERIFIED: set = set()      # reward_screen left this set on 2026-12-04: real frame tests/fixtures/reward_card_fireball_20261204.png
+PLAY_AGAIN_TRIES, PLAY_AGAIN_PATIENCE_S = 3, 20.0   # then fall back to OK
+TAP_BOX = (45, 30)             # half-size (ref px) of the box checked for gem icons around a tap point
+MAX_SAME_TAPS = 4
+MAX_SAME = {"chest_reveal": 60, "reward_screen": 40}            # a chest needs many taps: its own "did not move on" limit
+OWN_RATE = {"chest_reveal": 30, "reward_screen": 30}     # 2026-12-04: several rewards in a row hit "rate limit 6/min" after six taps and sat there            # taps per minute, counted apart from --max-per-min
+RECOVER_AFTER_S, RECOVER_GAP_S, RECOVER_MAX = 5.0, 4.0, 3    # unknown screen: first recovery tap after, gap between, most taps
+BATTLE_STREAK = 3                          # consecutive in_battle ticks before a match counts as started
+MATCH_END = ("home", "result_play_again", "result_ok")
+
+
+def make_upgrader(max_gold: int = 1500, max_upgrades: int = 5, timeout_s: float = 600.0) -> Callable[[bool], dict]:
+    """The farm routine's upgrade step: tools/auto_upgrade.py as a child process (--go unless `dry`), so the upgrade
+    flow, its gold cap, lock, match gate and F9 check are that tool's and nothing is duplicated here."""
+    def run(dry: bool) -> dict:
+        import subprocess
+        cmd = [sys.executable, str(ROOT / "tools" / "auto_upgrade.py"), "--max-gold", str(int(max_gold)),
+               "--max-upgrades", str(int(max_upgrades))] + ([] if dry else ["--go"])
+        try:
+            p = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, timeout=timeout_s)
+        except subprocess.TimeoutExpired:
+            return {"rc": -2, "tail": "tools/auto_upgrade.py timed out after %.0f s" % timeout_s}
+        return {"rc": p.returncode, "tail": ((p.stdout or "")[-600:] + (p.stderr or "")[-300:]).strip()}
+    return run
+
+
+class Autopilot:
+    def __init__(self, cfg: dict, backend: Any, grab: Callable[[], Optional[tuple]], game_root: Callable[[], Optional[int]],
+                 covered: Callable[[], bool], log: Callable[[dict], None], dry_run: bool = False,
+                 allow_unverified: bool = False, unknown_timeout_s: float = 20.0, max_per_min: int = 6,
+                 min_conf: float = 0.8, confirm_ticks: int = 2, focus: bool = True,
+                 save_unknown: Optional[Callable[[Any, str], None]] = None, farm: bool = False,
+                 upgrade_every: int = 0, upgrader: Optional[Callable[[bool], dict]] = None) -> None:
+        self.cfg, self.backend, self.grab, self.game_root, self.covered, self.log = cfg, backend, grab, game_root, covered, log
+        self.dry_run, self.allow_unverified = dry_run, allow_unverified
+        self.unknown_timeout_s, self.max_per_min = unknown_timeout_s, max_per_min
+        self.min_conf, self.confirm_ticks, self.focus = min_conf, confirm_ticks, focus
+        self.save_unknown = save_unknown
+        self.farm = farm
+        self.pa_taps = 0
+        self.pa_first: Optional[float] = None
+        self.pa_failed = False
+        self.stopped = False
+        self.stop_reason = ""
+        self.actions = 0
+        self.tap_times: list[float] = []
+        self.last_tap: dict[str, float] = {}
+        self.same_taps = 0
+        self.last_tapped = ""
+        self.prev = ""
+        self.streak = 0
+        self.unknown_since: Optional[float] = None
+        self.wait_since: Optional[float] = None
+        self.last_focus_t = -1e9
+        self.saved_unknown = False
+        self.upgrade_every, self.upgrader = int(upgrade_every or 0), upgrader
+        self.own_times: dict[str, list[float]] = {}
+        self.in_match = False
+        self.matches = 0
+        self.since_upgrade = 0
+        self.upgrade_blocked = False        # the tool refused: wait for the next match before trying again
+        self.upgrade_refusals = 0
+        self.upgrades_run = 0
+        self.recover_taps = 0
+        self.last_recover = -1e9
+
+    def _stop(self, why: str, img: Any = None) -> dict:
+        self.stopped, self.stop_reason = True, why
+        if img is not None and self.save_unknown and not self.saved_unknown:
+            self.save_unknown(img, why)
+        self.log({"event": "stop", "why": why})
+        return {"result": "stopped", "why": why}
+
+    def tick(self, now: float) -> dict:
+        if self.stopped:                                   # a stopped autopilot never acts again
+            return {"result": "stopped", "why": self.stop_reason}
+        if self.backend.key_down(VK_F9):
+            return self._stop("kill key (F9) pressed")
+        if game_locked(ROOT):
+            return {"result": "skip", "why": "a game tool holds state/game_lock"}
+        root = self.game_root()
+        if root is None:
+            return self._unknown_tick(now, "the game window was not found", None)
+        if self.covered():
+            return self._unknown_tick(now, "the game window is covered by another window", None)
+        got = self.grab()
+        if got is None:
+            return self._unknown_tick(now, "could not capture the window", None)
+        img, rect = got
+        res = screens.classify(img, self.cfg)
+        name = res.name if res.confidence >= self.min_conf else "unknown"
+        self.streak = self.streak + 1 if name == self.prev else 1
+        if name != self.prev:
+            self.log({"event": "screen", "screen": name, "raw": res.name, "conf": round(res.confidence, 2), "why": res.why})
+            self.wait_since = None
+        self.prev = name
+        if name == "in_battle" and self.streak >= BATTLE_STREAK:
+            self.in_match = True
+        elif self.in_match and name in MATCH_END and self.streak >= self.confirm_ticks:
+            self.in_match, self.upgrade_blocked = False, False
+            self.matches += 1
+            self.since_upgrade += 1
+            self.log({"event": "match_end", "matches": self.matches, "since_upgrade": self.since_upgrade})
+        if name in ("home", "in_battle"):
+            self.recover_taps = 0
+
+        if name == "unknown":
+            out = self._unknown_tick(now, f"unrecognised screen (best guess {res.name} {res.confidence:.2f}: {res.why})", img)
+            if out["result"] == "skip":
+                rec = self._recover(now, img, rect, root)
+                if rec is not None:
+                    return rec
+            return out
+        self.unknown_since = None
+        if name not in ACT_SCREENS:                       # in_battle, battle_transition, banner_overlay: wait
+            if name == "in_battle":
+                self.same_taps, self.last_tapped = 0, ""
+                self.pa_taps, self.pa_first, self.pa_failed = 0, None, False
+            self.wait_since = self.wait_since if self.wait_since is not None else now
+            if now - self.wait_since > WAIT_LIMIT_S.get(name, 60.0):
+                return self._stop(f"stuck on {name} for more than {WAIT_LIMIT_S.get(name, 60.0):.0f}s", img)
+            return {"result": "wait", "screen": name}
+        return self._act(now, res, name, img, rect, root)
+
+    def _unknown_tick(self, now: float, why: str, img: Any) -> dict:
+        if self.unknown_since is None:
+            self.unknown_since = now
+            if img is not None and self.save_unknown:
+                self.save_unknown(img, why)
+                self.saved_unknown = True
+        if now - self.unknown_since >= self.unknown_timeout_s:
+            return self._stop(f"{why} for {now - self.unknown_since:.0f}s", img)
+        return {"result": "skip", "why": why}
+
+    def _rate_ok(self, now: float, key: str) -> tuple:
+        """(allowed, limit): chest taps have their own per-minute budget, everything else shares --max-per-min."""
+        own = OWN_RATE.get(key)
+        if own:
+            self.own_times[key] = [t for t in self.own_times.get(key, []) if now - t < 60.0]
+            return len(self.own_times[key]) < own, own
+        self.tap_times = [t for t in self.tap_times if now - t < 60.0]
+        return len(self.tap_times) < self.max_per_min, self.max_per_min
+
+    def _recover(self, now: float, img: Any, rect: tuple, root: int) -> Optional[dict]:
+        """On an unknown screen that has lasted RECOVER_AFTER_S: tap the Battle tab (tab bar visible) or a dialog's close X,
+        at most RECOVER_MAX times; None when there is nothing safe to try (the unknown timeout then stops the run)."""
+        if self.unknown_since is None or now - self.unknown_since < RECOVER_AFTER_S or self.recover_taps >= RECOVER_MAX \
+                or now - self.last_recover < RECOVER_GAP_S:
+            return None
+        t = screens.recovery_target(img, self.recover_taps, unverified=self.allow_unverified)
+        if t is None:
+            return None
+        if not self._rate_ok(now, "unknown")[0]:
+            return {"result": "skip", "screen": "unknown", "why": f"rate limit {self.max_per_min}/min"}
+        out = self._tap(now, "unknown", "recover_" + t["kind"], t["tap"], t["why"], 0.0, img, rect, root)
+        if out["result"] in ("tapped", "would_tap"):
+            self.recover_taps += 1
+            self.last_recover = now
+        return out
+
+    def _upgrade(self, now: float) -> dict:
+        """Run the gold-only upgrade tool from the home page and look at the screen afresh afterwards."""
+        self.log({"event": "upgrade_start", "after_matches": self.since_upgrade, "dry_run": self.dry_run})
+        try:
+            res = self.upgrader(self.dry_run) or {}
+        except Exception as ex:                                # the farm must survive a broken tool
+            res = {"rc": -1, "tail": repr(ex)}
+        rc, tail = res.get("rc"), str(res.get("tail", ""))[-600:]
+        self.upgrades_run += 1
+        self.log({"event": "upgrade_end", "rc": rc, "tail": tail})
+        self.prev, self.streak = "", 0
+        if rc == 3 and self.upgrade_refusals < 2:              # refused (match on / lock busy): again after the next match
+            self.upgrade_refusals += 1
+            self.upgrade_blocked = True
+        else:
+            self.since_upgrade, self.upgrade_refusals = 0, 0
+        if "kill key" in tail:
+            return self._stop("kill key (F9) pressed during the upgrade run")
+        return {"result": "upgrade", "screen": "home", "why": f"tools/auto_upgrade.py exit code {rc}"}
+
+    def _act(self, now: float, res: "screens.ScreenResult", name: str, img: Any, rect: tuple, root: int) -> dict:
+        if name in UNVERIFIED and not self.allow_unverified:
+            return {"result": "skip", "screen": name, "why": f"{name} is an unverified screen: run with --allow-unverified"}
+        if self.streak < self.confirm_ticks:
+            return {"result": "skip", "screen": name, "why": f"waiting for {self.confirm_ticks} consistent frames"}
+        if now - self.last_tap.get(name, -1e9) < ACT_SCREENS[name]:
+            return {"result": "skip", "screen": name, "why": "cooldown"}
+        if name == "home" and self.upgrade_every > 0 and self.upgrader is not None and not self.upgrade_blocked \
+                and self.since_upgrade >= self.upgrade_every:
+            return self._upgrade(now)
+        allowed, limit = self._rate_ok(now, name)
+        if not allowed:
+            return {"result": "skip", "screen": name, "why": f"rate limit {limit}/min"}
+        key, tap, why = name, res.tap, res.why
+        if name == "result_play_again":
+            if self.farm and not self.pa_failed and self.pa_taps >= PLAY_AGAIN_TRIES and                     self.pa_first is not None and now - self.pa_first >= PLAY_AGAIN_PATIENCE_S:
+                self.pa_failed = True
+                self.log({"event": "play_again_failed", "taps": self.pa_taps, "after_s": round(now - self.pa_first, 1)})
+            if self.farm and not self.pa_failed and self.pa_taps >= PLAY_AGAIN_TRIES:
+                return {"result": "skip", "screen": name, "why": "waiting to see if the Play Again rematch starts"}
+            if not self.farm or self.pa_failed:
+                key, tap = "result_ok", res.details.get("ok_tap")
+                why = "OK next to Play Again" + (" (Play Again did nothing)" if self.pa_failed else " (no --farm)")
+        return self._tap(now, name, key, tap, why, res.confidence, img, rect, root)
+
+    def _tap(self, now: float, name: str, key: str, tap: Optional[tuple], why: str, conf: float, img: Any, rect: tuple,
+             root: int) -> dict:
+        """The one place that clicks: stuck limit, gem refusal, foreground and window checks, then the tap and its log."""
+        if tap is None:
+            return {"result": "skip", "screen": name, "why": "no tap target"}
+        if self.last_tapped == key and self.same_taps >= MAX_SAME.get(key, MAX_SAME_TAPS):
+            return self._stop(f"tapped {key} {self.same_taps} times and the game did not move on", img)
+        tx, ty = tap
+        ref_img = screens._ref(img)
+        if screens.has_gem(ref_img, (tx - TAP_BOX[0], ty - TAP_BOX[1], tx + TAP_BOX[0], ty + TAP_BOX[1])):
+            self.log({"event": "refused", "screen": name, "why": "a gem icon is inside the tap box (price button)"})
+            return {"result": "skip", "screen": name, "why": "gem icon at target: refused"}
+        if not self.dry_run:
+            if self.backend.foreground_root() != root:
+                if self.focus and now - self.last_focus_t >= 2.0:
+                    self.last_focus_t = now
+                    self.backend.bring_to_front(root)
+                    return {"result": "skip", "screen": name, "why": "bringing the game window to the front"}
+                return {"result": "skip", "screen": name, "why": "the game window is not in front"}
+            cur = self.grab_rect()
+            if cur is None or tuple(cur) != tuple(rect):
+                return {"result": "skip", "screen": name, "why": "the window moved since the screenshot"}
+        pt = ref_to_screen(rect, tx, ty)
+        if not inside(rect, pt):
+            return {"result": "skip", "screen": name, "why": "tap point outside the window"}
+        if not self.dry_run:
+            self.backend.click(pt)
+        if key in OWN_RATE:
+            self.own_times.setdefault(key, []).append(now)
+        else:
+            self.tap_times.append(now)
+        self.last_tap[name] = now
+        self.same_taps = self.same_taps + 1 if self.last_tapped == key else 1
+        self.last_tapped = key
+        if key == "result_play_again":
+            self.pa_taps += 1
+            self.pa_first = self.pa_first if self.pa_first is not None else now
+        self.actions += 1
+        rec = {"result": "tapped" if not self.dry_run else "would_tap", "screen": name, "target": key, "conf": round(conf, 2),
+               "ref": (round(tx), round(ty)), "screen_px": pt, "why": why, "dry_run": self.dry_run}
+        self.log({"event": "action", **rec})
+        return rec
+
+    def grab_rect(self) -> Optional[tuple]:
+        got = self.grab()
+        return got[1] if got else None
+
+
+def main() -> int:
+    import cv2
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--dry-run", action="store_true", help="log what would be tapped, never click")
+    ap.add_argument("--allow-unverified", action="store_true", help="also act on screens with no saved frame behind them")
+    ap.add_argument("--farm", action=argparse.BooleanOptionalAction, default=False,
+                    help="on the result page tap Play Again instead of OK (falls back to OK if it does nothing)")
+    ap.add_argument("--upgrade-every", type=int, default=0, metavar="N",
+                    help="on the home page, after every N finished matches, run tools/auto_upgrade.py (gold only); 0 = off")
+    ap.add_argument("--upgrade-max-gold", type=int, default=1500, help="gold cap of one upgrade run (default 1500)")
+    ap.add_argument("--upgrade-max-upgrades", type=int, default=5, help="most upgrades in one run (default 5)")
+    ap.add_argument("--image", type=Path, help="classify a saved screenshot and exit")
+    ap.add_argument("--once", action="store_true", help="classify the live window once and exit (no input)")
+    ap.add_argument("--unknown-timeout", type=float, default=20.0)
+    ap.add_argument("--max-per-min", type=int, default=6)
+    ap.add_argument("--min-conf", type=float, default=0.8)
+    ap.add_argument("--confirm", type=int, default=2, help="consecutive identical classifications before a tap")
+    ap.add_argument("--interval", type=float, default=0.6)
+    ap.add_argument("--max-actions", type=int, default=200)
+    ap.add_argument("--no-focus", action="store_true")
+    ap.add_argument("--log", type=Path, default=ROOT / "state" / "autopilot_log.jsonl")
+    a = ap.parse_args()
+    cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+
+    if a.image:
+        r = screens.classify(cv2.imread(str(a.image)), cfg)
+        print(f"{r.name} conf={r.confidence:.2f} tap={r.tap} verified={r.verified} :: {r.why}")
+        return 0
+
+    from clash_recorder import window as win
+    from clash_recorder.inputs import WinInput
+    win.enable_dpi_awareness()
+    sct = win.new_capturer()
+
+    def find() -> Optional[int]:
+        return win.find_window(cfg["window_title_contains"], cfg["window_title_excludes"], restore=True)
+
+    def game_root() -> Optional[int]:
+        h = find()
+        return win.user32.GetAncestor(h, win.GA_ROOT) if h else None
+
+    def grab() -> Optional[tuple]:
+        h = find()
+        r = win.get_rect(h) if h else None
+        if r is None:
+            return None
+        return win.grab(r, sct), (r.left, r.top, r.right, r.bottom)
+
+    def covered() -> bool:
+        h = find()
+        r = win.get_rect(h) if h else None
+        return bool(h and r and win.is_covered(h, r))
+
+    a.log.parent.mkdir(parents=True, exist_ok=True)
+
+    def log(rec: dict) -> None:
+        with a.log.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"wall": time.time(), **rec}) + "\n")
+
+    def save_unknown(img: Any, why: str) -> None:
+        d = ROOT / "state" / "autopilot_unknown"
+        d.mkdir(parents=True, exist_ok=True)
+        if len(list(d.glob("*.png"))) < 40:
+            cv2.imwrite(str(d / f"{time.strftime('%Y%m%d-%H%M%S')}.png"), img)
+            log({"event": "saved_unknown", "why": why})
+
+    if a.once:
+        if covered():
+            print("the game window is covered by another window; nothing classified")
+            return 1
+        got = grab()
+        if got is None:
+            print("game window not found")
+            return 2
+        r = screens.classify(got[0], cfg)
+        print(f"{r.name} conf={r.confidence:.2f} tap={r.tap} verified={r.verified} :: {r.why}")
+        return 0
+
+    be = WinInput()
+    ap_ = Autopilot(cfg, be, grab, game_root, covered, log, a.dry_run, a.allow_unverified, a.unknown_timeout,
+                    a.max_per_min, a.min_conf, a.confirm, not a.no_focus, save_unknown, a.farm,
+                    upgrade_every=a.upgrade_every,
+                    upgrader=make_upgrader(a.upgrade_max_gold, a.upgrade_max_upgrades) if a.upgrade_every > 0 else None)
+    print(f"autopilot on: dry_run={a.dry_run} farm={a.farm} allow_unverified={a.allow_unverified} "
+          f"upgrade_every={a.upgrade_every}; F9 stops it.", flush=True)
+    log({"event": "start", "dry_run": a.dry_run, "farm": a.farm, "allow_unverified": a.allow_unverified,
+         "upgrade_every": a.upgrade_every})
+    last = ""
+    try:
+        while not ap_.stopped and ap_.actions < a.max_actions:
+            out = ap_.tick(time.monotonic())
+            msg = f"{out.get('result')}: {out.get('screen', '')} {out.get('why', '')}".strip()
+            if msg != last:
+                print(time.strftime("%H:%M:%S"), msg, flush=True)
+                last = msg
+            time.sleep(a.interval)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        be.release()
+        log({"event": "end", "actions": ap_.actions, "reason": ap_.stop_reason})
+        print(f"autopilot stopped ({ap_.stop_reason or 'done'}), {ap_.actions} action(s)", flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

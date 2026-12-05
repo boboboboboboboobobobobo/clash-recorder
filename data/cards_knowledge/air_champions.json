@@ -1,0 +1,4405 @@
+{
+ "meta": {
+  "schema_version": 1,
+  "generated": "2026-11-26",
+  "owner": "air/champion/spirit/legendary cards agent",
+  "card_list_date": "2026-11-26 (card pool from PG1116 season 88 list of 2026-11-16 and PT0814 list of 2026-08-14)",
+  "how_to_load": "json.load -> d['cards'][name]; d['sources'][id] resolves every id in a card's 'source'",
+  "grid": {
+   "source": "clash_recorder/tiles.py",
+   "cols": "0..17; left lane col 3, right lane col 14; centre between cols 8 and 9",
+   "rows": "own half rows 17..31; from_river = row - 16 (rows below the river's lower bank)",
+   "mirror": "lane right = col 17 - col (so left col 3 <-> right col 14); stock placements have a mirror note"
+  },
+  "units": "speed_tiles_s = RA23 raw speed / 60 (dataset convention, unverified in game); dmg_l11 is per hit at card level 11 unless a string explains otherwise; hp_l11 = level 11 hitpoints. 2023 numbers are overridden by 2026 sources where one exists (see per-card bot_arena_note).",
+  "rules_2026": [
+   "Champion ability = single use per deployment since 2026-08-04 (no cooldown); Boss Bandit is the exception (SC0826).",
+   "Fire/Ice/Heal/Electro Spirit: hp 230 -> 215; they no longer connect to Crown Towers on their own; Electro Spirit chain range 4 -> 3 (SC0826).",
+   "Only one champion/hero per deck; ability icon appears after the champion is placed."
+  ],
+  "scope": "Air troops (Minions, Minion Horde, Mega Minion, Baby Dragon, Inferno Dragon, Balloon, Lava Hound, Flying Machine, Skeleton Dragons, Bats, Electro Dragon, Phoenix, Skeleton Barrel), 9 champions, 4 spirits, and legendaries/others not in the ground-troop list.",
+  "not_covered": [
+   "Mega Knight (ground agent)",
+   "Super cards (Super Witch, Super Lava Hound, Super Magic Archer, Santa Hog Rider, Super Ice Golem, Super Mini P.E.K.K.A, Super Archers)",
+   "Hero variants (Hero Magic Archer, Hero Ice Golem, Hero Tombstone, Hero Berserker, Hero Mega Minion, Hero Goblins, Hero Barbarian Barrel)",
+   "Goblin Machine, Royal Chef, Ronin, Goblin Demolisher, Rune Giant, Berserker, Goblin Brawler (ground/other agents; present in the 2026 pool)",
+   "Dagger Duchess, Cannoneer (tower troops)",
+   "Night Witch bats (excluded by brief)",
+   "Lava Pup, Reborn Phoenix as separate entries (sub-units)"
+  ],
+  "not_done": [
+   "No YouTube transcripts were read this session (browser not used: WebFetch returned 402/403/404/405 for fandom, royaleapi, statsroyale, deckshop, sportskeeda, noff.gg and Supercell support; only Supercell blog, Pocket Tactics, PocketGamer, allthings.how, timesaver.gg, theriagames.com and web search summaries worked).",
+   "All how_to_play/how_to_defend entries are Claude knowledge (source K) plus arithmetic; nothing was tested in a match. Placement rows are interpretations on the tiles.py grid.",
+   "Ability numbers for Golden Knight, Skeleton King, Mighty Miner, Monk, Terry come from search summaries only; exact durations/chain counts are not verified.",
+   "arena_unlock is the RoyaleAPI 2023 arena index and is null for cards released later (Goblinstein, Boss Bandit, Spirit Empress); Little Prince 18 per TS1110."
+  ]
+ },
+ "sources": {
+  "RA23": {
+   "name": "RoyaleAPI cr-api-data via data/cards_all.json (hp/damage/speed/range/hit speed by level)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "upstream commit 2023-10-18, read from local file 2026-11-26",
+   "type": "dataset",
+   "note": "OLD. Balance changes after Oct 2023 are missing (see overrides per card)."
+  },
+  "RAcards": {
+   "name": "RoyaleAPI cr-api-data cards.json 'arena' index (data/raw/cr-api-data/cards.json)",
+   "url": "https://github.com/RoyaleAPI/cr-api-data",
+   "date": "2023-10-18",
+   "type": "dataset",
+   "note": "arena_unlock values are this dataset's arena index (0 = first arena). Cards released after 2023-10 are absent."
+  },
+  "PT0814": {
+   "name": "Pocket Tactics, All Clash Royale cards (HP at tournament standard level 11, DPS, ability cost shown as (+X))",
+   "url": "https://www.pockettactics.com/clash-royale/cards",
+   "date": "page says last updated 2026-08-14; fetched 2026-11-26",
+   "type": "article",
+   "note": "Its Elixir column mixes up deploy cost and ability cost for some champions; ability costs here follow other sources when they disagree."
+  },
+  "SC0826": {
+   "name": "Supercell, Final August balance changes (Aug 4 and Aug 26 2026)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/final-august-balance-changes-826/",
+   "date": "2026-08 (fetched 2026-11-26)",
+   "type": "official patch notes"
+  },
+  "SC0804": {
+   "name": "Supercell, August balance changes (work-in-progress version, Aug 2026)",
+   "url": "https://supercell.com/en/games/clashroyale/blog/news/august-balance-changes-26/",
+   "date": "2026-08 (fetched 2026-11-26)",
+   "type": "official patch notes (preview)"
+  },
+  "PG1116": {
+   "name": "PocketGamer tier list season 88, version 16.635.7",
+   "url": "https://www.pocketgamer.com/clash-royale/tier-list/",
+   "date": "2026-11-16 (fetched 2026-11-26)",
+   "type": "article",
+   "note": "current card list incl. champions/heroes/new legendaries and tiers"
+  },
+  "AT0910": {
+   "name": "allthings.how, Clash Royale heroes and champions tier list",
+   "url": "https://allthings.how/clash-royale-heroes-and-champions-tier-list/",
+   "date": "updated 2026-09-10 (fetched 2026-11-26)",
+   "type": "article"
+  },
+  "TS1110": {
+   "name": "Timesaver, Little Prince guide",
+   "url": "https://timesaver.gg/blog/clash-royale-little-prince",
+   "date": "published 2026-11-09, updated 2026-11-10 (fetched 2026-11-26)",
+   "type": "article"
+  },
+  "TG0402": {
+   "name": "Theria Games, Boss Bandit guide",
+   "url": "https://theriagames.com/guide/clash-royale-boss-bandit-guide/",
+   "date": "2025-04-02 (fetched 2026-11-26)",
+   "type": "article"
+  },
+  "WS_CH": {
+   "name": "Web search summary: champion abilities (Sportsdunia, Sportskeeda, HighGround, Supercell support titles)",
+   "url": "search: Clash Royale champions abilities elixir cooldown",
+   "date": "searched 2026-11-26",
+   "type": "search summary (pages themselves returned 403/405 to fetch)",
+   "note": "second-hand; cooldown numbers pre-date the Aug 2026 single-use change"
+  },
+  "WS_SE": {
+   "name": "Web search summary: Spirit Empress (RoyaleAPI blog 2025-07, MobileMatters, noff.gg, 1v9, ofzenandcomputing)",
+   "url": "search: Clash Royale Spirit Empress",
+   "date": "searched 2026-11-26",
+   "type": "search summary"
+  },
+  "WS_GS": {
+   "name": "Web search summary: Goblinstein (RoyaleAPI blog 2024-10, Sportskeeda)",
+   "url": "search: Clash Royale Goblinstein Lightning Link",
+   "date": "searched 2026-11-26",
+   "type": "search summary"
+  },
+  "WS_TERRY": {
+   "name": "Web search summary: Terry (fandom Version History, gamerstones, pocketgamer)",
+   "url": "search: Terry Clash Royale champion",
+   "date": "searched 2026-11-26",
+   "type": "search summary",
+   "note": "wiki says Terry was an event-only card (2023-05, re-added 2026-09-21 event, removed 2026-10-05) while PG1116 still ranks him; availability uncertain"
+  },
+  "WS_BB": {
+   "name": "Web search summary: Boss Bandit, Little Prince, champion cost conflicts (fandom, Pocket Tactics, Sportsdunia)",
+   "url": "search: Clash Royale Boss Bandit Little Prince stats",
+   "date": "searched 2026-11-26",
+   "type": "search summary"
+  },
+  "TILES": {
+   "name": "clash_recorder/tiles.py grid",
+   "url": "local",
+   "date": "2026-11",
+   "type": "project code",
+   "note": "18 cols x 32 rows; left lane col 3, right lane col 14; own half rows 17..31; from_river = row - 16"
+  },
+  "K": {
+   "name": "Claude general game knowledge (card behaviour, matchups, placements)",
+   "url": "n/a",
+   "date": "knowledge to 2025 plus reasoning",
+   "type": "model knowledge",
+   "note": "LOW confidence by definition; not tested in a match. Every how_to_play/how_to_defend entry is source K unless another id is on the card."
+  }
+ },
+ "cards": {
+  "Minions": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 0,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 1.6,
+   "hp_l11": 230,
+   "dmg_l11": 117,
+   "count": 3,
+   "role": [
+    "air dps",
+    "cheap anti-air",
+    "tank killer (burst)"
+   ],
+   "threats": [
+    "Giant",
+    "Golem",
+    "Knight (kiting)",
+    "Lava Hound"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a Giant/Golem push or any ground tank",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror to col 14 for the right lane; drop on top of the tank's lane 6 rows below river so the tower also shoots"
+     },
+     "timing": "as the tank crosses the bridge, before it is in tower range of your tower",
+     "support": "Tower plus Musketeer/Archers behind",
+     "elixir_note": "3 elixir vs 5 elixir tank is positive if all 3 live"
+    },
+    {
+     "situation": "Counter-push after a defence",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "behind the tower when you have 3+ elixir lead",
+     "support": "Follow-up Giant in front",
+     "elixir_note": "fast (1.5 tiles/s) so it reaches the enemy tower in ~8 s"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": "anywhere (spell)",
+     "why": "230 hp x3 dies to one Arrows/Zap",
+     "trade_elixir": "+0 (3 vs 3) or +1 with Zap"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": "in range 6 of the lane",
+     "why": "single-shot kills each minion in 4 shots; splash-less",
+     "trade_elixir": "-1 (4 vs 3) alone"
+    },
+    {
+     "counter_card": "Archers",
+     "placement": "behind a tank or tower",
+     "why": "range 5, 2 bodies split fire",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Fireball/Wizard (splash)",
+     "placement": "centre of the group",
+     "why": "group dies in one splash",
+     "trade_elixir": "+1 to +2"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Zap",
+    "Wizard",
+    "Baby Dragon",
+    "Executioner",
+    "Fireball"
+   ],
+   "soft_counters": [
+    "Musketeer",
+    "Archers",
+    "Spear Goblins",
+    "Tesla"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball",
+    "The Log",
+    "Poison"
+   ],
+   "synergies": [
+    "Balloon",
+    "Giant",
+    "Hog Rider",
+    "Goblin Barrel"
+   ],
+   "weaknesses": [
+    "230 hp each: every splash kills them",
+    "3-minion group attacks ground and air but cannot out-trade Arrows"
+   ],
+   "ability": null,
+   "bot_arena_note": "In our deck (Minions 3). Bot placements: if the bot fields Giant at col 3 or 14, answer at (col, row 22).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Minion Horde": {
+   "cost": 5,
+   "rarity": "common",
+   "arena_unlock": 10,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 1.6,
+   "hp_l11": 230,
+   "dmg_l11": 117,
+   "count": 6,
+   "role": [
+    "air burst dps",
+    "pseudo win condition vs towers",
+    "anti-air"
+   ],
+   "threats": [
+    "Giant",
+    "Golem",
+    "P.E.K.K.A",
+    "Mega Knight",
+    "Balloon",
+    "Elixir Golem"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a heavy tank or Balloon",
+     "placement": {
+      "col": 3,
+      "row": 21,
+      "from_river": 5,
+      "lane": "left",
+      "note": "mirror to col 14 for the right lane"
+     },
+     "timing": "when the tank is 3-4 rows past the river so Minions reach it as it hits the tower",
+     "support": "Tower and a Cannon/Tesla not needed (they are air)",
+     "elixir_note": "5 elixir for 6 bodies: positive vs 6-7 elixir tanks only if no splash is held"
+    },
+    {
+     "situation": "Offence when opponent is low on elixir (<4) and has no Arrows/Zap/Fireball in cycle",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "bridge, aimed at the weaker tower side"
+     },
+     "timing": "after opponent spends big on defence",
+     "support": "Giant/Hog ahead as bait",
+     "elixir_note": "6 minions deal about 700 dmg per volley vs a tower; needs a spell-free window"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": "centred on the minions",
+     "why": "kills all six (230 hp)",
+     "trade_elixir": "+2 (3 vs 5)"
+    },
+    {
+     "counter_card": "Wizard",
+     "placement": "behind a tank",
+     "why": "splash radius 1.5 clears most",
+     "trade_elixir": "0 to +1"
+    },
+    {
+     "counter_card": "Zap",
+     "placement": "any point",
+     "why": "stuns and nearly kills",
+     "trade_elixir": "+3 (2 vs 5)"
+    },
+    {
+     "counter_card": "Baby Dragon/Executioner",
+     "placement": "mid lane",
+     "why": "splash",
+     "trade_elixir": "0 to +1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Zap",
+    "Fireball",
+    "Wizard",
+    "Executioner"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Musketeer",
+    "Tesla",
+    "Inferno Tower"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Fireball",
+    "Poison",
+    "Tornado"
+   ],
+   "synergies": [
+    "Balloon",
+    "Giant",
+    "Royal Giant",
+    "Hog Rider",
+    "Elixir Golem"
+   ],
+   "weaknesses": [
+    "any small spell kills all six",
+    "slow to build lead; 5 elixir"
+   ],
+   "ability": null,
+   "bot_arena_note": "Our account is low level (arena 1-2, cards L1-5): the card is only relevant if the opponent bot uses it or we unlock it. Evolved form slows enemy hit speed (SC0826: slowdown 50% to 33%).",
+   "source": [
+    "RA23",
+    "SC0826",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Mega Minion": {
+   "cost": 3,
+   "rarity": "rare",
+   "arena_unlock": 3,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.6,
+   "hp_l11": 837,
+   "dmg_l11": 311,
+   "count": 1,
+   "role": [
+    "air tank-killer",
+    "cheap anti-air",
+    "support"
+   ],
+   "threats": [
+    "Giant",
+    "Golem",
+    "Royal Giant",
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence vs a tank (Giant/Golem/Knight) or Balloon",
+     "placement": {
+      "col": 3,
+      "row": 21,
+      "from_river": 5,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "when the tank is crossing the bridge (7+ rows from your tower)",
+     "support": "Tower fire; Musketeer behind",
+     "elixir_note": "3 elixir, 837 hp x 311 dmg; trades +1 to +2 vs a tank"
+    },
+    {
+     "situation": "Support behind Giant on offence",
+     "placement": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "lane": "left",
+      "note": "behind the Giant (mirror col 14)"
+     },
+     "timing": "as the Giant crosses the bridge",
+     "support": "Giant as tank",
+     "elixir_note": "reaches the tower with the tank but dies to splash"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows/Zap",
+     "placement": "n/a",
+     "why": "only Zap helps (not kill, 837 hp)",
+     "trade_elixir": "+0 only stuns"
+    },
+    {
+     "counter_card": "Musketeer/Archers",
+     "placement": "behind a tank",
+     "why": "range advantage and 2 bodies",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": "on it",
+     "why": "does not kill (837 hp)",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Musketeer",
+    "Archers",
+    "Inferno Tower",
+    "Tesla",
+    "Baby Dragon"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Hunter",
+    "Firecracker"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Lumberjack",
+    "Bandit"
+   ],
+   "weaknesses": [
+    "very fragile to cheap ranged/splash chains",
+    "ranged 1.6 only"
+   ],
+   "ability": null,
+   "bot_arena_note": "Our deck does not own it. Heroic variant exists (SC0826: tower damage reduction 75%, now permanent).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "SC0826",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Baby Dragon": {
+   "cost": 4,
+   "rarity": "epic",
+   "arena_unlock": 6,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.5,
+   "range_tiles": 3.5,
+   "hp_l11": 1152,
+   "dmg_l11": 160,
+   "count": 1,
+   "role": [
+    "air splash",
+    "anti-swarm",
+    "support"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde",
+    "Bats",
+    "Bandit"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a ground swarm or Minions",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14; behind the tower line so it is shot at only by the target"
+     },
+     "timing": "after the swarm has committed (spent elixir)",
+     "support": "Tower aggro lets it live",
+     "elixir_note": "4 elixir for 1152 hp; trades +1 vs 3-elixir swarm"
+    },
+    {
+     "situation": "Behind a tank on offence",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left",
+      "note": "mirror col 14; 3-4 rows behind a Giant"
+     },
+     "timing": "as the tank crosses the bridge",
+     "support": "Giant/Golem front",
+     "elixir_note": "splash 1.2 tiles kills defending swarms"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Musketeer",
+     "placement": "mid lane",
+     "why": "single-target shots, range 6",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Inferno Tower/Dragon",
+     "placement": "any",
+     "why": "ramp kills 1152 hp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "does not kill (1152 hp)",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mega Minion",
+     "placement": "any",
+     "why": "311 dmg per hit kills it in 4",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Musketeer",
+    "Inferno Tower",
+    "Mega Minion",
+    "Archers",
+    "Tesla"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Wizard"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap",
+    "Poison (not kill)"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Mini P.E.K.K.A",
+    "Tombstone",
+    "Valkyrie (ground tank)"
+   ],
+   "weaknesses": [
+    "fragile to single-target ranged dps",
+    "slow to kill high hp"
+   ],
+   "ability": null,
+   "bot_arena_note": "Not in our deck. S-tier in season 88 (PG1116).",
+   "source": [
+    "RA23",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Inferno Dragon": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.4,
+   "range_tiles": 3.5,
+   "hp_l11": 1294,
+   "dmg_l11": "ramps 3 stages; stage 1 = 36 per 0.4 s tick at L11 (RA23); later stages not in RA23",
+   "count": 1,
+   "role": [
+    "air tank killer",
+    "ramping dps",
+    "defence"
+   ],
+   "threats": [
+    "Golem",
+    "Giant",
+    "Lava Hound",
+    "P.E.K.K.A",
+    "Mega Knight",
+    "Electro Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a heavy tank (Golem, Giant, Electro Giant) in the lane",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "when the tank is 3-5 rows past the river, so the beam ramps while the tower tanks",
+     "support": "Splash-free support; tower shoots too",
+     "elixir_note": "4 elixir for 1295 hp; positive vs 5-8 elixir tanks"
+    },
+    {
+     "situation": "Counter-push behind a tower",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "after a defence when you have elixir lead",
+     "support": "Giant/Knight in front",
+     "elixir_note": "ramp needs 3-4 s on one target"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Zap/Electro Wizard",
+     "placement": "any",
+     "why": "resets the ramp",
+     "trade_elixir": "+2 (2 vs 4)"
+    },
+    {
+     "counter_card": "Minions/Arrows",
+     "placement": "swarm",
+     "why": "kill through target distraction (1295 hp not killed but retargets)",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Fireball + Arrows",
+     "placement": "n/a",
+     "why": "does not kill alone",
+     "trade_elixir": "-1"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": "range",
+     "why": "outranged",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Zap",
+    "Electro Wizard",
+    "Minions",
+    "Skeleton Army",
+    "Ice Spirit",
+    "Lightning"
+   ],
+   "soft_counters": [
+    "Musketeer",
+    "Tesla"
+   ],
+   "countered_by_spells": [
+    "Zap",
+    "Lightning",
+    "Freeze (to reset)"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Ice Spirit",
+    "Tornado"
+   ],
+   "weaknesses": [
+    "any stun/reset restarts its ramp",
+    "dies to heavy air dps"
+   ],
+   "ability": null,
+   "bot_arena_note": "Our account is low level (arena 1-2, cards L1-5): the card is only relevant if the opponent bot uses it or we unlock it. PG1116 ranks it C in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Balloon": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 7,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 2.0,
+   "range_tiles": 0.1,
+   "hp_l11": 1680,
+   "dmg_l11": 640,
+   "count": 1,
+   "role": [
+    "win condition (air, buildings only)",
+    "tower killer"
+   ],
+   "threats": [
+    "any deck without air defence",
+    "Tesla/Inferno Tower (strong counters)"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Single lane push when opponent just spent on defence",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge (mirror col 3); aim at the tower lane away from their Inferno/Tesla"
+     },
+     "timing": "when opponent elixir < 4 estimated",
+     "support": "Freeze/Rage/Tombstone or Lava-Balloon; Ice Spirit/Skeletons to distract",
+     "elixir_note": "5 elixir; a tower hit is 640 per hit (x2 with death bomb)"
+    },
+    {
+     "situation": "Behind a tank (Giant/Golem)",
+     "placement": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "lane": "left",
+      "note": "mirror col 14, 2-3 rows behind the tank"
+     },
+     "timing": "once the tank has crossed the bridge",
+     "support": "Giant tanks fire; Balloon flies past",
+     "elixir_note": "deals big tower damage if defenders are distracted"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Minions/Minion Horde",
+     "placement": "lane",
+     "why": "kill 1680 hp balloon fast",
+     "trade_elixir": "0 to +1"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": "range",
+     "why": "single target dps",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Tesla/Inferno Tower",
+     "placement": "col 8.5 row 20",
+     "why": "targets air, ignores tanks",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Ice Spirit + Arrows",
+     "placement": "n/a",
+     "why": "slow gives defenders time",
+     "trade_elixir": "+2"
+    }
+   ],
+   "hard_counters": [
+    "Minions",
+    "Minion Horde",
+    "Musketeer",
+    "Tesla",
+    "Inferno Tower",
+    "Archers",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Zap",
+    "Spear Goblins"
+   ],
+   "countered_by_spells": [
+    "Arrows (not kill)",
+    "Fireball (not kill)",
+    "Freeze (it still reaches the tower)"
+   ],
+   "synergies": [
+    "Giant",
+    "Freeze",
+    "Rage",
+    "Skeleton Barrel",
+    "Lava Hound",
+    "Miner"
+   ],
+   "weaknesses": [
+    "dies to any 3 air-targeting cards",
+    "death bomb hurts own troops"
+   ],
+   "ability": null,
+   "bot_arena_note": "S-tier in season 88 (PG1116). The advisor should avoid pulling it into a lane with a Tesla.",
+   "source": [
+    "RA23",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Lava Hound": {
+   "cost": 7,
+   "rarity": "legendary",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 1.3,
+   "range_tiles": 3.5,
+   "hp_l11": 3581,
+   "dmg_l11": 54,
+   "count": 1,
+   "role": [
+    "air tank",
+    "win condition (beatdown)",
+    "decoy"
+   ],
+   "threats": [
+    "Hunter",
+    "Tesla",
+    "Inferno Tower",
+    "Minion Horde"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Beatdown push in the lane away from their Inferno Tower",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind own left princess area, mirror col 14, early so the Hound walks; then support behind at row 26"
+     },
+     "timing": "when elixir >= 8 (early, double elixir ideal), or after they spend",
+     "support": "Balloon/Miner/Minions follow after the pups drop",
+     "elixir_note": "7 elixir; lava pups only damage towers if enemy air defence is overloaded"
+    },
+    {
+     "situation": "Lava-Loon support",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "~3 s after Hound crosses the river",
+     "support": "Balloon behind",
+     "elixir_note": "total 12 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "melts the Hound and Balloon",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Musketeer + Archers + Minions",
+     "placement": "mid lane",
+     "why": "kills pups first then Hound",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Tesla",
+     "placement": "mid lane",
+     "why": "air-hit tank",
+     "trade_elixir": "0 to +1"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Tesla",
+    "Musketeer",
+    "Minion Horde",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Fireball vs pups",
+    "Poison",
+    "Arrows vs pups"
+   ],
+   "synergies": [
+    "Balloon",
+    "Miner",
+    "Skeleton Dragons",
+    "Tombstone",
+    "Freeze"
+   ],
+   "weaknesses": [
+    "slow (0.75 tiles/s)",
+    "pups spawn on death and are easy to Arrows"
+   ],
+   "ability": null,
+   "bot_arena_note": "PG1116 ranks Lava Hound D. 2026 HP is 3581 (PT0814) vs 3811 in RA23.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Flying Machine": {
+   "cost": 4,
+   "rarity": "rare",
+   "arena_unlock": 5,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.1,
+   "range_tiles": 6.0,
+   "hp_l11": 614,
+   "dmg_l11": 171,
+   "count": 1,
+   "role": [
+    "air ranged dps",
+    "cheap anti-air"
+   ],
+   "threats": [
+    "Giant",
+    "Balloon",
+    "Knight",
+    "Barbarians"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Ranged support behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind own left tower; mirror col 14"
+     },
+     "timing": "after a defence, behind the tower",
+     "support": "Knight/Giant in front",
+     "elixir_note": "4 elixir; 614 hp, long range 6 so it stays behind tanks"
+    },
+    {
+     "situation": "Defend vs ground push",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "just before the enemy reaches tower range",
+     "support": "Tower",
+     "elixir_note": "outranges Musketeer and Archers"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "does not kill (614 hp) but needs Zap too",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Musketeer",
+     "placement": "range",
+     "why": "dps vs a high-hp target",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": "air",
+     "why": "swarm distracts",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": "on it",
+     "why": "does not reliably kill 614+ hp alone; with Zap it does (RA23 hp only)",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Musketeer",
+    "Minions",
+    "Arrows + Zap",
+    "Archers"
+   ],
+   "soft_counters": [
+    "Mini P.E.K.K.A",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning",
+    "Rocket"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Cannon",
+    "Furnace"
+   ],
+   "weaknesses": [
+    "low hp for 4 elixir",
+    "range 6 forces it to stand behind"
+   ],
+   "ability": null,
+   "bot_arena_note": "PG1116 ranks Flying Machine D.",
+   "source": [
+    "RA23",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Skeleton Dragons": {
+   "cost": 4,
+   "rarity": "common",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.9,
+   "range_tiles": 3.5,
+   "hp_l11": 560,
+   "dmg_l11": 161,
+   "count": 2,
+   "role": [
+    "air splash dps",
+    "anti-swarm",
+    "cheap air"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Bats",
+    "Goblin Gang",
+    "Minions"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a swarm or a mid-sized push",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 7,
+      "lane": "left",
+      "note": "in front of own princess tower, mirror col 14"
+     },
+     "timing": "when the enemy is at the bridge",
+     "support": "Tower",
+     "elixir_note": "4 elixir for 2 bodies of 560 hp; trades +1 vs a 3-elixir swarm"
+    },
+    {
+     "situation": "Offence with a tank",
+     "placement": {
+      "col": 3,
+      "row": 18,
+      "from_river": 2,
+      "lane": "left"
+     },
+     "timing": "behind a Giant",
+     "support": "Giant",
+     "elixir_note": "splash on defending swarms"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "centre",
+     "why": "kills both 560 hp dragons with one Fireball + Zap",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Archers",
+     "placement": "mid lane",
+     "why": "single target dps",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mega Minion",
+     "placement": "any",
+     "why": "311 dmg per hit",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Arrows + Zap",
+    "Mega Minion",
+    "Archers",
+    "Wizard"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Musketeer"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Knight",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "both are 560 hp; spell kills fast"
+   ],
+   "ability": null,
+   "bot_arena_note": "A-tier in season 88 (PG1116). Common rarity so it is likely in bot decks.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Bats": {
+   "cost": 2,
+   "rarity": "common",
+   "arena_unlock": 5,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.2,
+   "hp_l11": 81,
+   "dmg_l11": 81,
+   "count": 5,
+   "role": [
+    "air cycle",
+    "tower chip",
+    "distraction"
+   ],
+   "threats": [
+    "Hog Rider (pull)",
+    "Skeleton Army",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle/chip across the bridge",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge; mirror col 3"
+     },
+     "timing": "alone or with Hog Rider for extra dps",
+     "support": "Hog/Wall Breakers",
+     "elixir_note": "2 elixir for 5 bats (81 hp each); bats die to Arrows/Zap"
+    },
+    {
+     "situation": "Distract a tank",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre",
+      "note": "centre pull"
+     },
+     "timing": "when a Giant/Golem crosses",
+     "support": "Tower",
+     "elixir_note": "cheap pull"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills the group",
+     "trade_elixir": "+1 (3 vs 2) but only if all bats hit"
+    },
+    {
+     "counter_card": "Zap",
+     "placement": "n/a",
+     "why": "kills 81 hp bats",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Baby Dragon/Wizard",
+     "placement": "splash",
+     "why": "splash kills the group",
+     "trade_elixir": "+2 to +3"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Zap",
+    "Wizard",
+    "Baby Dragon",
+    "Valkyrie (ground only)"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Log (ground only)",
+    "Poison"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Giant",
+    "Lava Hound",
+    "Fire Spirit"
+   ],
+   "weaknesses": [
+    "81 hp each: dies to every splash",
+    "tiny dps"
+   ],
+   "ability": null,
+   "bot_arena_note": "S-tier in season 88 (PG1116). Ignore Night Witch's bats as requested; Bats card only.",
+   "source": [
+    "RA23",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Electro Dragon": {
+   "cost": 5,
+   "rarity": "epic",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 2.1,
+   "range_tiles": 3.5,
+   "hp_l11": 950,
+   "dmg_l11": 192,
+   "count": 1,
+   "role": [
+    "air splash",
+    "stun chain",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde",
+    "Inferno Dragon",
+    "Hunter",
+    "Mega Minion"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend against swarms or ranged groups",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14, in front of the tower"
+     },
+     "timing": "when swarm is at the bridge",
+     "support": "Tower; chain lightning stuns",
+     "elixir_note": "5 elixir for 949 hp; positive vs 3-elixir swarm"
+    },
+    {
+     "situation": "Behind a tank offensively",
+     "placement": {
+      "col": 3,
+      "row": 19,
+      "from_river": 3,
+      "lane": "left"
+     },
+     "timing": "behind the Giant/Golem",
+     "support": "tank",
+     "elixir_note": "chain stun resets Inferno/Sparky"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Zap",
+     "placement": "n/a",
+     "why": "does not kill, stuns",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Fireball + Zap",
+     "placement": "n/a",
+     "why": "kills 949 hp",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mega Minion/Hunter",
+     "placement": "mid lane",
+     "why": "burst dps",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Hunter",
+    "Mega Minion",
+    "Fireball + Zap",
+    "Musketeer",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Lightning",
+    "Fireball (not alone)"
+   ],
+   "synergies": [
+    "Giant",
+    "Tombstone",
+    "Knight",
+    "Ice Golem"
+   ],
+   "weaknesses": [
+    "slow attack (2.1 s)",
+    "949 hp for 5 elixir"
+   ],
+   "ability": null,
+   "bot_arena_note": "D-tier in season 88 (PG1116). Chain lightning hits 3 targets.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Phoenix": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 1.6,
+   "hp_l11": 1052,
+   "dmg_l11": 217,
+   "count": 1,
+   "role": [
+    "air tank-killer",
+    "defence + egg value",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Giant",
+    "Golem",
+    "Balloon"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend any mid/large ground push or Balloon",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "when the enemy crosses the bridge",
+     "support": "Tower",
+     "elixir_note": "4 elixir for 1052 hp; if she dies she lays an egg that hatches a Reborn Phoenix (842 hp)"
+    },
+    {
+     "situation": "Counter-push behind tower",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "after a defence",
+     "support": "tank in front",
+     "elixir_note": "forces enemy to deal with two bodies"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Tesla/Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "tanky air",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Minions + Arrows",
+     "placement": "mid",
+     "why": "kill the Phoenix, then the egg",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Zap then kill egg",
+     "placement": "on the egg",
+     "why": "kill the egg (198 hp) in the 4.3 s window",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Tesla",
+    "Musketeer",
+    "Archers",
+    "Fireball (egg)"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Zap"
+   ],
+   "countered_by_spells": [
+    "Fireball on the egg",
+    "Poison",
+    "Arrows on egg"
+   ],
+   "synergies": [
+    "Giant",
+    "Balloon",
+    "Tombstone",
+    "Fire Spirit"
+   ],
+   "weaknesses": [
+    "egg can be killed; death restarts life",
+    "melee 1.6 range only"
+   ],
+   "ability": null,
+   "bot_arena_note": "S-tier in season 88 (PG1116). Hit speed 1.0 s; RA23 L11 damage 217 per hit.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Skeleton Barrel": {
+   "cost": 3,
+   "rarity": "common",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 0.3,
+   "range_tiles": 0.35,
+   "hp_l11": 532,
+   "dmg_l11": "none (drops Skeleton Container on death)",
+   "count": 1,
+   "role": [
+    "air bait",
+    "tower chip",
+    "building pressure"
+   ],
+   "threats": [
+    "bridge spam",
+    "any deck without a fast spell"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Chip a tower",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge, mirror col 3"
+     },
+     "timing": "from behind the bridge when they have no small spell",
+     "support": "Alone or as bait",
+     "elixir_note": "3 elixir; if it reaches the tower it drops about 5 skeletons"
+    },
+    {
+     "situation": "Defence not intended",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "6 rows below river, left lane"
+     },
+     "timing": "n/a",
+     "support": "n/a",
+     "elixir_note": "air troop; ignores ground defence on the way"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills the barrel (532 hp) after skeletons drop",
+     "trade_elixir": "-1 to 0"
+    },
+    {
+     "counter_card": "Archers/Musketeer",
+     "placement": "range",
+     "why": "kill the barrel then skeletons",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Zap",
+     "placement": "n/a",
+     "why": "kills skeleton wave",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Arrows",
+    "Musketeer",
+    "Archers",
+    "Minions",
+    "Tesla"
+   ],
+   "soft_counters": [
+    "Zap",
+    "Log"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap",
+    "Log (ground skeletons)",
+    "Poison"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Balloon",
+    "Giant",
+    "Miner"
+   ],
+   "weaknesses": [
+    "dies to the first anti-air troop",
+    "skeletons are one-shot by Zap"
+   ],
+   "ability": null,
+   "bot_arena_note": "Common card; the bot will see it as a tower-chip card.",
+   "source": [
+    "RA23",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Archer Queen": {
+   "cost": 5,
+   "rarity": "champion",
+   "arena_unlock": 17,
+   "type": "champion",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.2,
+   "range_tiles": 5.0,
+   "hp_l11": 1000,
+   "dmg_l11": 232,
+   "count": 1,
+   "role": [
+    "ranged dps",
+    "tower pressure",
+    "anti-air",
+    "support"
+   ],
+   "threats": [
+    "Giant",
+    "Balloon",
+    "Hog Rider",
+    "Skeleton Army"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank or tower, double lane threat",
+     "placement": {
+      "col": 14,
+      "row": 25,
+      "from_river": 9,
+      "lane": "right",
+      "note": "behind right princess tower; mirror col 3"
+     },
+     "timing": "after elixir lead or in single elixir",
+     "support": "Giant/Knight in front",
+     "elixir_note": "5 elixir + 1 ability; ability makes her untargetable ~3 s, burst dps up"
+    },
+    {
+     "situation": "Defence in the lane",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 7,
+      "lane": "left",
+      "note": "in front of own princess"
+     },
+     "timing": "when enemy is in range 5",
+     "support": "Tower",
+     "elixir_note": "range 5; ability 1 elixir: invisible so enemy ranged troops lose aggro"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball + Arrows",
+     "placement": "on her",
+     "why": "1000 hp at L11 dies to Fireball plus a small spell while visible",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Hunter/Mini P.E.K.K.A",
+     "placement": "mid",
+     "why": "close dps",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Splash/spell while cloaked",
+     "placement": "n/a",
+     "why": "targeting is blocked but area spells still hit her",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball + Zap",
+    "Rocket",
+    "Mini P.E.K.K.A",
+    "Lightning",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Valkyrie",
+    "Giant"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Rocket",
+    "Lightning",
+    "Poison"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Tombstone",
+    "Goblin Cage",
+    "Ice Golem"
+   ],
+   "weaknesses": [
+    "only 1000 hp at L11",
+    "ability is single use now: waste it and she loses her escape"
+   ],
+   "ability": {
+    "name": "Cloaking Cape",
+    "cost": 1,
+    "effect": "about 3 s invisibility: enemy troops and buildings cannot target her; she attacks faster while cloaked (exact hit speed not verified)",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "S-tier in season 88 (PG1116). Damage 225 -> 232 on Aug 26 2026 (SC0826).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "SC0826",
+    "PG1116",
+    "WS_CH",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Golden Knight": {
+   "cost": 4,
+   "rarity": "champion",
+   "arena_unlock": 16,
+   "type": "champion",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.9,
+   "range_tiles": 1.2,
+   "hp_l11": 1800,
+   "dmg_l11": 160,
+   "count": 1,
+   "role": [
+    "melee tank",
+    "ground chain-dasher",
+    "defence"
+   ],
+   "threats": [
+    "Goblin Gang",
+    "Skeleton Army",
+    "Bats",
+    "Wall Breakers"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a mid push, then dash to chip",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "as enemy engages",
+     "support": "Tower",
+     "elixir_note": "4 elixir + 1 ability; dash picks nearby enemies (chain)"
+    },
+    {
+     "situation": "Counter-push after defence",
+     "placement": {
+      "col": 3,
+      "row": 18,
+      "from_river": 2,
+      "lane": "left"
+     },
+     "timing": "after he is at the river",
+     "support": "Support behind",
+     "elixir_note": "good vs cycle"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "swarm interrupts dash",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Zap/Log",
+     "placement": "n/a",
+     "why": "interrupt",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mega Minion",
+     "placement": "air",
+     "why": "ignores him",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Mega Minion",
+    "Inferno Tower",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap",
+    "Poison"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Royal Hogs",
+    "Mortar",
+    "Archers"
+   ],
+   "weaknesses": [
+    "only ground",
+    "melee 1.2"
+   ],
+   "ability": {
+    "name": "Dashing Dash",
+    "cost": 1,
+    "effect": "chain-dashes between nearby enemies in a burst of damage (about 10 dashes per sources; exact number unverified)",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "A-tier in season 88 (PG1116). Hp 1799-1800.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "AT0910",
+    "WS_CH",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Skeleton King": {
+   "cost": 4,
+   "rarity": "champion",
+   "arena_unlock": 16,
+   "type": "champion",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.6,
+   "range_tiles": 1.2,
+   "hp_l11": 2300,
+   "dmg_l11": 205,
+   "count": 1,
+   "role": [
+    "ground tank",
+    "swarm generator",
+    "defence"
+   ],
+   "threats": [
+    "Giant",
+    "Knight",
+    "Prince",
+    "Hog Rider"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a big push; ability for a skeleton wave",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "when enemy is at the bridge; ability after a kill",
+     "support": "Tower",
+     "elixir_note": "4 elixir + 2 ability; Soul Summoning summons skeletons as souls are collected"
+    },
+    {
+     "situation": "Counter-push",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "behind tower",
+     "support": "Giant",
+     "elixir_note": "ability needs enemy deaths"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Mega Minion/Minions",
+     "placement": "air",
+     "why": "he is ground-only",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "melts 2300 hp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Fireball + Zap",
+     "placement": "n/a",
+     "why": "skeletons die",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Mega Minion",
+    "Minions",
+    "Zap + Fireball",
+    "Executioner"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Valkyrie"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison",
+    "Log (skeletons)"
+   ],
+   "synergies": [
+    "Giant",
+    "Royal Giant",
+    "Mortar",
+    "Elixir Golem"
+   ],
+   "weaknesses": [
+    "melee 1.2; slow 1.6 s hit",
+    "ability depends on souls"
+   ],
+   "ability": {
+    "name": "Soul Summoning",
+    "cost": 2,
+    "effect": "creates a graveyard around him; skeletons are summoned one by one for every soul collected from dead units",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "S+ in season 88 (PG1116). Hp 2298-2300.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "WS_CH",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Mighty Miner": {
+   "cost": 4,
+   "rarity": "champion",
+   "arena_unlock": 17,
+   "type": "champion",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": "0.4 base (weapon ramp)",
+   "range_tiles": 1.6,
+   "hp_l11": 2250,
+   "dmg_l11": 43,
+   "count": 1,
+   "role": [
+    "ground tank",
+    "lane-switcher",
+    "defence"
+   ],
+   "threats": [
+    "Giant",
+    "Golem",
+    "Royal Giant",
+    "Hog Rider"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend high-hp tank then switch lane with ability",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "when tank is in range; ability when he is about to die or after the defence",
+     "support": "Tower",
+     "elixir_note": "4 elixir + 1 ability; Explosive Escape drops a bomb and burrows to the opposite lane"
+    },
+    {
+     "situation": "Surprise lane switch",
+     "placement": {
+      "col": 14,
+      "row": 23,
+      "from_river": 7,
+      "lane": "right"
+     },
+     "timing": "after defence",
+     "support": "Hog/Royal Hogs",
+     "elixir_note": "damage ramps while he stays on one target (base 43, up to ~1000 dps)"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "swarm distracts the ramp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Zap/Log/Tornado",
+     "placement": "n/a",
+     "why": "reset ramp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mega Minion/Minions",
+     "placement": "air",
+     "why": "he cannot hit air",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Mega Minion",
+    "Minions",
+    "Inferno Tower",
+    "Zap"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball + Zap"
+   ],
+   "synergies": [
+    "Hog Rider",
+    "Royal Hogs",
+    "Mortar",
+    "Goblin Drill"
+   ],
+   "weaknesses": [
+    "ground only",
+    "dps resets on retarget"
+   ],
+   "ability": {
+    "name": "Explosive Escape",
+    "cost": 1,
+    "effect": "drops a bomb and teleports him to the opposite lane",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "S-tier in season 88 (PG1116). Base damage 40 -> 43 on Aug 4 2026 (SC0826).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "SC0826",
+    "PG1116",
+    "WS_CH",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Monk": {
+   "cost": 5,
+   "rarity": "champion",
+   "arena_unlock": 18,
+   "type": "champion",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 0.8,
+   "range_tiles": 1.2,
+   "hp_l11": 2214,
+   "dmg_l11": 140,
+   "count": 1,
+   "role": [
+    "melee tank",
+    "combo burst",
+    "defence"
+   ],
+   "threats": [
+    "Giant",
+    "Prince",
+    "Mini P.E.K.K.A",
+    "Hog Rider"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a tank; third hit pushes back",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 7,
+      "lane": "left",
+      "note": "in front of princess tower; mirror col 14"
+     },
+     "timing": "as the tank is 1-2 rows from the tower",
+     "support": "Tower",
+     "elixir_note": "5 elixir + 1 ability; Pensive Protection reduces incoming damage / deflects ranged shots (details unverified)"
+    },
+    {
+     "situation": "Counter-push",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "after defence",
+     "support": "Giant/Royal Hogs",
+     "elixir_note": "narrow use per AT0910"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "dilutes the three-hit combo",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mega Minion/Minions",
+     "placement": "air",
+     "why": "ground only",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "2214 hp",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Mega Minion",
+    "Minions",
+    "Inferno Tower"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Musketeer"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap",
+    "Poison"
+   ],
+   "synergies": [
+    "Royal Giant",
+    "Three Musketeers",
+    "Royal Hogs"
+   ],
+   "weaknesses": [
+    "5 elixir for ground tank",
+    "reflect only for a short time"
+   ],
+   "ability": {
+    "name": "Pensive Protection",
+    "cost": 1,
+    "effect": "short protection: reflects projectiles and reduces damage taken (details from search summaries only)",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "S+ in season 88 (PG1116), D in AT0910. HP 2214 in PT0814 vs 2000 in RA23.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "AT0910",
+    "WS_CH",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Little Prince": {
+   "cost": 3,
+   "rarity": "champion",
+   "arena_unlock": 18,
+   "type": "champion",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": "1.2 -> 0.6 -> 0.4 s ramp (TS1110)",
+   "range_tiles": 5.5,
+   "hp_l11": 698,
+   "dmg_l11": "83 / 124 / 248 per shot by ramp stage (PT0814); TS1110 says 104 per shot; Guardienne 232 melee, 320 charge",
+   "count": "1 (+1 Guardienne with ability)",
+   "role": [
+    "ranged ramping dps",
+    "tank (Guardienne)",
+    "defence/offence"
+   ],
+   "threats": [
+    "Giant",
+    "Balloon",
+    "Hog Rider",
+    "Mega Knight"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend a push; keep him still so he ramps",
+     "placement": {
+      "col": 14,
+      "row": 25,
+      "from_river": 9,
+      "lane": "right",
+      "note": "right princess tower, back; mirror col 3"
+     },
+     "timing": "deploy when the enemy is at the river",
+     "support": "Tower; Log/Zap for resets",
+     "elixir_note": "3 elixir + 3 ability; Guardienne charges and knocks back ground troops (320 dmg), then is a 1600 hp tank"
+    },
+    {
+     "situation": "Counter-push with Miner",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "after defence",
+     "support": "Miner + Rune Giant (61.6% in TS1110)",
+     "elixir_note": "keep 3 elixir for Royal Rescue"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "The Log/Zap/Snowball",
+     "placement": "n/a",
+     "why": "resets his ramp",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Bowler",
+     "placement": "mid",
+     "why": "boulder knocks back",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Sparky",
+     "placement": "mid",
+     "why": "named best counter by TS1110",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Air troops",
+     "placement": "air",
+     "why": "Guardienne cannot hit air",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Sparky",
+    "Bowler",
+    "Zap",
+    "The Log",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Poison",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball",
+    "Log"
+   ],
+   "synergies": [
+    "Miner",
+    "Rune Giant",
+    "Giant",
+    "Royal Hogs"
+   ],
+   "weaknesses": [
+    "ramp resets",
+    "698 hp"
+   ],
+   "ability": {
+    "name": "Royal Rescue",
+    "cost": 3,
+    "effect": "Guardienne charges forward, knocks back ground troops (320 charge damage, raised from 256 on Aug 26 2026), then stays as a 1600 hp melee tank (232 dmg); single use per deployment since 2026-08-04",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "D tier on RoyaleTracker (TS1110), S+ in PG1116, F in AT0910. Unlock arena 18 (TS1110). Ability cost conflicts: PT0814 shows 1, other sources 3.",
+   "source": [
+    "PT0814",
+    "SC0826",
+    "TS1110",
+    "PG1116",
+    "AT0910",
+    "WS_BB",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Goblinstein": {
+   "cost": 5,
+   "rarity": "champion",
+   "arena_unlock": null,
+   "type": "champion",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.4,
+   "range_tiles": 5.5,
+   "hp_l11": 721,
+   "dmg_l11": "Doctor 135 per shot (after Aug 4 2026 buff, SC0826); Monster ~85 dps (PT0814); Lightning Link 188 dps",
+   "count": "1 Doctor + 1 Monster",
+   "role": [
+    "ranged support",
+    "building-targeting tank (Monster)",
+    "lightning link"
+   ],
+   "threats": [
+    "Royal Hogs",
+    "Graveyard",
+    "Giant",
+    "Balloon"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defend with Doctor behind Monster; link when engaged",
+     "placement": {
+      "col": 14,
+      "row": 24,
+      "from_river": 8,
+      "lane": "right",
+      "note": "behind right princess; mirror col 3"
+     },
+     "timing": "when enemy is at the bridge",
+     "support": "Tower",
+     "elixir_note": "5 elixir + 2 ability: Lightning Link shocks everything between Doctor and Monster for 4 s"
+    },
+    {
+     "situation": "Offence with Hogs",
+     "placement": {
+      "col": 3,
+      "row": 27,
+      "from_river": 11,
+      "lane": "left",
+      "note": "behind own left princess tower"
+     },
+     "timing": "behind Royal Hogs",
+     "support": "Hogs",
+     "elixir_note": "protect the Doctor"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Lightning/Rocket (snipe the Doctor)",
+     "placement": "n/a",
+     "why": "721 hp Doctor dies",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Skeleton Army (swarm)",
+     "placement": "n/a",
+     "why": "link stuns them all",
+     "trade_elixir": "-1"
+    },
+    {
+     "counter_card": "Air troops",
+     "placement": "air",
+     "why": "avoid being linked",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Lightning",
+    "Rocket",
+    "Fireball + Zap",
+    "Mega Minion"
+   ],
+   "soft_counters": [
+    "Minions",
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Lightning",
+    "Rocket",
+    "Fireball"
+   ],
+   "synergies": [
+    "Royal Hogs",
+    "Graveyard",
+    "Giant"
+   ],
+   "weaknesses": [
+    "Doctor is fragile",
+    "Monster leaves a Lightning Rod that keeps the link alive"
+   ],
+   "ability": {
+    "name": "Lightning Link",
+    "cost": 2,
+    "effect": "electrifies the line between Doctor and Monster for 4 s (Oct 2024 duration 5 -> 4 s), stuns/damages enemies in it (188 dps)",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "A-tier in season 88 (PG1116), S in AT0910. Doctor damage 92 -> 135 on Aug 4 2026; Monster hp 2385 -> 2240 on Aug 26 2026 (SC0826).",
+   "source": [
+    "PT0814",
+    "SC0826",
+    "PG1116",
+    "AT0910",
+    "WS_GS",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Boss Bandit": {
+   "cost": 6,
+   "rarity": "champion",
+   "arena_unlock": null,
+   "type": "champion",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.2,
+   "range_tiles": "melee 1.2; dash 3.6-6 (TG0402)",
+   "hp_l11": 2624,
+   "dmg_l11": 244,
+   "count": null,
+   "role": [
+    "ground assassin",
+    "dash tower killer",
+    "bridge spam"
+   ],
+   "threats": [
+    "Princess",
+    "Dart Goblin",
+    "Magic Archer",
+    "Spirits"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Dash on a tower after a defence",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge; mirror col 3"
+     },
+     "timing": "behind the bridge when the enemy has no cage/tesla",
+     "support": "Wall Breakers/Bats",
+     "elixir_note": "6 elixir + 1; double dash with Getaway Grenade for a second hit"
+    },
+    {
+     "situation": "Defend then escape",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left"
+     },
+     "timing": "when enemy crosses",
+     "support": "Tower",
+     "elixir_note": "uses ability for a back-hop"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "slow 1.2 hit",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Goblin Cage/Tesla",
+     "placement": "n/a",
+     "why": "interrupts dash",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Mega Minion/Minions",
+     "placement": "air",
+     "why": "she is ground only",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Mega Minion",
+    "Goblin Cage",
+    "Tesla",
+    "Guards"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Musketeer"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap",
+    "Rocket"
+   ],
+   "synergies": [
+    "Bats",
+    "Wall Breakers",
+    "Three Musketeers",
+    "Bridge Spam"
+   ],
+   "weaknesses": [
+    "6 elixir",
+    "dash can be mistimed"
+   ],
+   "ability": {
+    "name": "Getaway Grenade",
+    "cost": 1,
+    "effect": "invisible about 1 s (only splash and spells hit) and teleports about 6 tiles back, which lets her dash again; 2 uses per deployment (first above 50% hp, second below); no time cooldown",
+    "cooldown": "NOT single use: Boss Bandit is the explicit exception to the Aug 2026 single-use rule (SC0826)"
+   },
+   "bot_arena_note": "A-tier in season 88 (PG1116). HP 4073 in TG0402 vs 2624 in PT0814 (probably a different level; level 11 per the wiki 2624).",
+   "source": [
+    "PT0814",
+    "SC0826",
+    "TG0402",
+    "PG1116",
+    "WS_BB",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Terry": {
+   "cost": 4,
+   "rarity": "champion",
+   "arena_unlock": 16,
+   "type": "champion",
+   "targets": "buildings",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 1.6,
+   "range_tiles": 0.8,
+   "hp_l11": 2300,
+   "dmg_l11": "350 per hit (2023 launch figure, RA23, unverified for 2026)",
+   "count": 1,
+   "role": [
+    "building pressure",
+    "fast hog-riding champion"
+   ],
+   "threats": [
+    "Furnace",
+    "Cannon",
+    "Tesla"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Fast tower push",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "bridge; mirror col 3"
+     },
+     "timing": "when opponent has no building",
+     "support": "Wall Breakers/Bats",
+     "elixir_note": "4 elixir + 1; Hoggy Heights jump knocks back (similar to Mega Knight)"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Tesla/Cannon",
+     "placement": "col 8.5 row 22",
+     "why": "distracts him",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "swarm",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Zap/Log",
+     "placement": "n/a",
+     "why": "interrupt",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Tesla",
+    "Cannon",
+    "Goblin Gang"
+   ],
+   "soft_counters": [
+    "Archers",
+    "Musketeer"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap"
+   ],
+   "synergies": [
+    "Wall Breakers",
+    "Bats",
+    "Royal Hogs"
+   ],
+   "weaknesses": [
+    "availability uncertain (event card)",
+    "ground only"
+   ],
+   "ability": {
+    "name": "Hoggy Heights",
+    "cost": 1,
+    "effect": "jump with 360 degree damage and knockback around him",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "Terry appears in the PG1116 tier list but fandom says he was event-only (re-added 2026-09-21, removed 2026-10-05). Verify in game.",
+   "source": [
+    "RA23",
+    "PG1116",
+    "WS_TERRY",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Fire Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.0,
+   "hp_l11": 215,
+   "dmg_l11": 207,
+   "count": 1,
+   "role": [
+    "cycle",
+    "distraction",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle or defend",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left",
+      "note": "mirror col 14; 4 rows below river"
+     },
+     "timing": "pair with a tank",
+     "support": "Tower",
+     "elixir_note": "1 elixir; one-shot by Archers/AQ/Bomber/Musketeer/Tesla (Aug 2026)"
+    },
+    {
+     "situation": "Use as bait",
+     "placement": {
+      "col": 8.5,
+      "row": 19,
+      "from_river": 3,
+      "lane": "centre",
+      "note": "centre pull"
+     },
+     "timing": "to pull a Giant",
+     "support": "Tower",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Archers/Musketeer",
+     "placement": "range",
+     "why": "one-shots it",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Tesla",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Archers",
+    "Musketeer",
+    "Bomber",
+    "Tesla",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Balloon",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "215 hp since Aug 4 2026 (SC0826), was 230",
+    "does not connect to towers alone"
+   ],
+   "ability": null,
+   "bot_arena_note": "Spirits: no longer connect to towers alone. HP 230 -> 215 (SC0826). PG1116 ranks Fire Spirit S, Ice Spirit C, Electro Spirit D, Heal Spirit C.",
+   "source": [
+    "RA23",
+    "SC0826",
+    "SC0804",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Ice Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.5,
+   "hp_l11": 215,
+   "dmg_l11": 110,
+   "count": 1,
+   "role": [
+    "cycle",
+    "distraction",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle or defend",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left",
+      "note": "mirror col 14; 4 rows below river"
+     },
+     "timing": "pair with a tank",
+     "support": "Tower",
+     "elixir_note": "1 elixir; one-shot by Archers/AQ/Bomber/Musketeer/Tesla (Aug 2026)"
+    },
+    {
+     "situation": "Use as bait",
+     "placement": {
+      "col": 8.5,
+      "row": 19,
+      "from_river": 3,
+      "lane": "centre",
+      "note": "centre pull"
+     },
+     "timing": "to pull a Giant",
+     "support": "Tower",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Archers/Musketeer",
+     "placement": "range",
+     "why": "one-shots it",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Tesla",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Archers",
+    "Musketeer",
+    "Bomber",
+    "Tesla",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Balloon",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "215 hp since Aug 4 2026 (SC0826), was 230",
+    "does not connect to towers alone"
+   ],
+   "ability": null,
+   "bot_arena_note": "Spirits: no longer connect to towers alone. HP 230 -> 215 (SC0826). PG1116 ranks Fire Spirit S, Ice Spirit C, Electro Spirit D, Heal Spirit C.",
+   "source": [
+    "RA23",
+    "SC0826",
+    "SC0804",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Electro Spirit": {
+   "cost": 1,
+   "rarity": "common",
+   "arena_unlock": 4,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.5,
+   "hp_l11": 215,
+   "dmg_l11": 99,
+   "count": 1,
+   "role": [
+    "cycle",
+    "distraction",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle or defend",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left",
+      "note": "mirror col 14; 4 rows below river"
+     },
+     "timing": "pair with a tank",
+     "support": "Tower",
+     "elixir_note": "1 elixir; one-shot by Archers/AQ/Bomber/Musketeer/Tesla (Aug 2026)"
+    },
+    {
+     "situation": "Use as bait",
+     "placement": {
+      "col": 8.5,
+      "row": 19,
+      "from_river": 3,
+      "lane": "centre",
+      "note": "centre pull"
+     },
+     "timing": "to pull a Giant",
+     "support": "Tower",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Archers/Musketeer",
+     "placement": "range",
+     "why": "one-shots it",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Tesla",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Archers",
+    "Musketeer",
+    "Bomber",
+    "Tesla",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Balloon",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "215 hp since Aug 4 2026 (SC0826), was 230",
+    "does not connect to towers alone"
+   ],
+   "ability": null,
+   "bot_arena_note": "Spirits: no longer connect to towers alone. HP 230 -> 215 (SC0826). PG1116 ranks Fire Spirit S, Ice Spirit C, Electro Spirit D, Heal Spirit C.",
+   "source": [
+    "RA23",
+    "SC0826",
+    "SC0804",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Heal Spirit": {
+   "cost": 1,
+   "rarity": "rare",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": null,
+   "hit_speed_s": 0.3,
+   "range_tiles": 2.0,
+   "hp_l11": 215,
+   "dmg_l11": "none (heals)",
+   "count": 1,
+   "role": [
+    "cycle",
+    "support heal"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Gang",
+    "Minion Horde"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Cycle or defend",
+     "placement": {
+      "col": 3,
+      "row": 20,
+      "from_river": 4,
+      "lane": "left",
+      "note": "mirror col 14; 4 rows below river"
+     },
+     "timing": "pair with a tank",
+     "support": "Tower",
+     "elixir_note": "1 elixir; one-shot by Archers/AQ/Bomber/Musketeer/Tesla (Aug 2026)"
+    },
+    {
+     "situation": "Use as bait",
+     "placement": {
+      "col": 8.5,
+      "row": 19,
+      "from_river": 3,
+      "lane": "centre",
+      "note": "centre pull"
+     },
+     "timing": "to pull a Giant",
+     "support": "Tower",
+     "elixir_note": "1 elixir"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Archers/Musketeer",
+     "placement": "range",
+     "why": "one-shots it",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "-2"
+    },
+    {
+     "counter_card": "Tesla",
+     "placement": "n/a",
+     "why": "kills it",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Archers",
+    "Musketeer",
+    "Bomber",
+    "Tesla",
+    "Archer Queen"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Zap"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider",
+    "Balloon",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "215 hp since Aug 4 2026 (SC0826), was 230",
+    "does not connect to towers alone"
+   ],
+   "ability": null,
+   "bot_arena_note": "Spirits: no longer connect to towers alone. HP 230 -> 215 (SC0826). PG1116 ranks Fire Spirit S, Ice Spirit C, Electro Spirit D, Heal Spirit C.",
+   "source": [
+    "RA23",
+    "SC0826",
+    "SC0804",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Mother Witch": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.0,
+   "range_tiles": 5.5,
+   "hp_l11": 529,
+   "dmg_l11": 133,
+   "count": 1,
+   "role": [
+    "anti-air/ground support",
+    "curse (turns into pigs)"
+   ],
+   "threats": [
+    "Giant",
+    "Balloon",
+    "Skeleton Army"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind own princess; mirror col 14"
+     },
+     "timing": "after tank crossed the river",
+     "support": "Giant",
+     "elixir_note": "4 elixir; her attack curses so killed troops become friendly pigs"
+    },
+    {
+     "situation": "Defence in the lane",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "enemy at bridge",
+     "support": "Tower",
+     "elixir_note": "range 5.5"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "does not kill 529 hp alone",
+     "trade_elixir": "+0"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": "air",
+     "why": "kill fast",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Arrows + Zap",
+     "placement": "n/a",
+     "why": "hard",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball + Arrows",
+    "Minions",
+    "Mega Minion",
+    "Lightning"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning",
+    "Arrows (with a spell)"
+   ],
+   "synergies": [
+    "Giant",
+    "Balloon",
+    "Knight"
+   ],
+   "weaknesses": [
+    "fragile 529 hp",
+    "slow burst"
+   ],
+   "ability": null,
+   "bot_arena_note": "D-tier in season 88 (PG1116). RA23 hp 532.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Night Witch": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.6,
+   "hp_l11": 907,
+   "dmg_l11": 314,
+   "count": 1,
+   "role": [
+    "ground support",
+    "bat spawner",
+    "tower pressure"
+   ],
+   "threats": [
+    "Giant",
+    "Golem",
+    "Balloon",
+    "Minions"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank on offence",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind own left tower; mirror col 14"
+     },
+     "timing": "after tank crosses the river",
+     "support": "Giant/Golem",
+     "elixir_note": "4 elixir; spawns bats on timer, 241 dps"
+    },
+    {
+     "situation": "Defend a swarm",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "when swarm at bridge",
+     "support": "Tower",
+     "elixir_note": "ground melee only"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball/Poison",
+     "placement": "no",
+     "why": "906 hp + bats",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Minions/Arrows",
+     "placement": "bats",
+     "why": "kill bats first",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Skeleton Army",
+     "placement": "n/a",
+     "why": "distract",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball + Zap",
+    "Arrows (bats)",
+    "Mega Minion",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball",
+    "Arrows"
+   ],
+   "synergies": [
+    "Giant",
+    "Golem",
+    "Balloon",
+    "Lava Hound"
+   ],
+   "weaknesses": [
+    "bats spawn is bait for spells",
+    "melee"
+   ],
+   "ability": null,
+   "bot_arena_note": "D-tier in season 88 (PG1116). Bats are not covered by this entry as requested.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Lumberjack": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 14,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 2.0,
+   "hit_speed_s": 0.8,
+   "range_tiles": 0.7,
+   "hp_l11": 1282,
+   "dmg_l11": 242,
+   "count": 1,
+   "role": [
+    "fast tower pressure",
+    "rage drop"
+   ],
+   "threats": [
+    "Giant",
+    "Balloon",
+    "Golem"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Fast push / Rage on death",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "bridge; mirror col 3"
+     },
+     "timing": "when enemy cycle is down",
+     "support": "Balloon behind",
+     "elixir_note": "4 elixir; fast (2 tiles/s), 242 dmg at 0.8 s; drops rage on death"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army/Goblin Gang",
+     "placement": "n/a",
+     "why": "kills 1282 hp",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "melts him",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Mega Minion",
+     "placement": "air",
+     "why": "he cannot hit air",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Inferno Tower",
+    "Mega Minion",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Cannon"
+   ],
+   "countered_by_spells": [
+    "Fireball + Zap"
+   ],
+   "synergies": [
+    "Balloon",
+    "Giant",
+    "Rage"
+   ],
+   "weaknesses": [
+    "ground melee",
+    "dies fast to swarms"
+   ],
+   "ability": null,
+   "bot_arena_note": "A-tier in season 88 (PG1116).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Ice Wizard": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.7,
+   "range_tiles": 5.5,
+   "hp_l11": 688,
+   "dmg_l11": 90,
+   "count": 1,
+   "role": [
+    "support",
+    "slow",
+    "anti-swarm"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblins",
+    "Bats"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Support behind tank",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind own princess; mirror col 14"
+     },
+     "timing": "after tank crossed",
+     "support": "Giant",
+     "elixir_note": "3 elixir; slow aura reduces enemy speed and attack rate by 35%"
+    },
+    {
+     "situation": "Defend a push",
+     "placement": {
+      "col": 3,
+      "row": 23,
+      "from_river": 7,
+      "lane": "left"
+     },
+     "timing": "enemy at bridge",
+     "support": "Tower",
+     "elixir_note": "range 5.5"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "does not kill (688 hp) alone",
+     "trade_elixir": "+1 with Zap"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": "air",
+     "why": "he targets air too",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Zap",
+     "placement": "n/a",
+     "why": "stun no kill",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball + Zap",
+    "Minions",
+    "Archers",
+    "Executioner"
+   ],
+   "soft_counters": [
+    "Mega Minion",
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning",
+    "Poison"
+   ],
+   "synergies": [
+    "Giant",
+    "Balloon",
+    "Hog Rider",
+    "Skeleton King"
+   ],
+   "weaknesses": [
+    "slow dps",
+    "688 hp"
+   ],
+   "ability": {
+    "name": "Freeze (Hero Ice Wizard)",
+    "cost": 2,
+    "effect": "hero form: freezes for 7 s (AT0910) - heroes are separate cards, not covered in depth",
+    "cooldown": "single use per deployment since 2026-08-04 balance (cooldown removed); older guides still quote cooldowns"
+   },
+   "bot_arena_note": "S in season 88 as hero (PG1116), B-tier base (PG1116). Hero ability is not the base card.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "AT0910",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Princess": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 3.0,
+   "range_tiles": 9.0,
+   "hp_l11": 261,
+   "dmg_l11": "about 168 per 5-arrow volley (PT0814 DPS 56 x 3.0 s; derived)",
+   "count": 1,
+   "role": [
+    "long-range chip",
+    "building / swarm outrange"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Goblin Barrel",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank (range 9)",
+     "placement": {
+      "col": 3,
+      "row": 26,
+      "from_river": 10,
+      "lane": "left",
+      "note": "behind own princess tower; mirror col 14"
+     },
+     "timing": "after the tank crosses",
+     "support": "Tank",
+     "elixir_note": "3 elixir, 261 hp; outranges towers (9 tiles)"
+    },
+    {
+     "situation": "Chip enemy tower",
+     "placement": {
+      "col": 3,
+      "row": 28,
+      "from_river": 12,
+      "lane": "left",
+      "note": "behind princess, shoots across the river"
+     },
+     "timing": "when enemy has no spell",
+     "support": "Giant",
+     "elixir_note": "kills swarms from far away"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "one fireball kills her (261 hp)",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "kills her",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Hog Rider/Bandit",
+     "placement": "n/a",
+     "why": "run in",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Arrows",
+    "Zap",
+    "Hog Rider",
+    "Minions"
+   ],
+   "soft_counters": [
+    "Skeletons"
+   ],
+   "countered_by_spells": [
+    "Arrows",
+    "Fireball",
+    "Log"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Cannon"
+   ],
+   "weaknesses": [
+    "261 hp, dies to every small spell"
+   ],
+   "ability": null,
+   "bot_arena_note": "C-tier in season 88 (PG1116).",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Magic Archer": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.1,
+   "range_tiles": 7.0,
+   "hp_l11": 529,
+   "dmg_l11": 135,
+   "count": 1,
+   "role": [
+    "long-range pierce",
+    "chip"
+   ],
+   "threats": [
+    "Giant",
+    "Skeleton Army"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 26,
+      "from_river": 10,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "after the tank crossed",
+     "support": "Tank",
+     "elixir_note": "4 elixir; shots pierce a line, range 7"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "kills 529 hp with Zap",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Arrows",
+     "placement": "n/a",
+     "why": "hard",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball",
+    "Arrows + Zap",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Hog Rider"
+   ],
+   "weaknesses": [
+    "fragile",
+    "damage nerfed (143 -> 135, SC0826)"
+   ],
+   "ability": null,
+   "bot_arena_note": "A-tier in season 88.",
+   "source": [
+    "RA23",
+    "SC0826",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Electro Wizard": {
+   "cost": 4,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "both",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.8,
+   "range_tiles": 5.0,
+   "hp_l11": 713,
+   "dmg_l11": 110,
+   "count": 1,
+   "role": [
+    "stun/reset",
+    "support",
+    "anti-air"
+   ],
+   "threats": [
+    "Sparky",
+    "Inferno Dragon",
+    "Inferno Tower",
+    "Princess"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Defence and reset",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left",
+      "note": "behind princess; mirror col 14"
+     },
+     "timing": "enemy pushes within range 5",
+     "support": "Tower",
+     "elixir_note": "4 elixir; stuns on spawn and each attack"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "does not kill alone",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": "air",
+     "why": "easy",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Fireball + Zap",
+    "Minions",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Balloon"
+   ],
+   "weaknesses": [
+    "714 hp",
+    "stun does not kill"
+   ],
+   "ability": null,
+   "bot_arena_note": "S-tier in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Miner": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.2,
+   "range_tiles": 1.2,
+   "hp_l11": 1210,
+   "dmg_l11": 193,
+   "count": 1,
+   "role": [
+    "win condition (tunnel)",
+    "chip"
+   ],
+   "threats": [
+    "Balloon",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Chip a tower under tower",
+     "placement": {
+      "col": 14,
+      "row": 10,
+      "from_river": -6,
+      "lane": "right",
+      "note": "any tile in enemy half near tower; mirror col 3"
+     },
+     "timing": "when enemy cycle is down",
+     "support": "Poison/Wall Breakers",
+     "elixir_note": "3 elixir, 37 to towers per hit"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": "n/a",
+     "why": "distract",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Knight/Valkyrie",
+     "placement": "mid",
+     "why": "kill",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Knight",
+    "Mega Minion",
+    "Zap + Arrows"
+   ],
+   "soft_counters": [
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Poison",
+    "Fireball"
+   ],
+   "synergies": [
+    "Balloon",
+    "Poison"
+   ],
+   "weaknesses": [
+    "37 dmg per hit to towers",
+    "ground only"
+   ],
+   "ability": null,
+   "bot_arena_note": "D in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Sparky": {
+   "cost": 6,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 4.0,
+   "range_tiles": 5.0,
+   "hp_l11": 1452,
+   "dmg_l11": 1331,
+   "count": 1,
+   "role": [
+    "ground splash dps",
+    "defence"
+   ],
+   "threats": [
+    "Giant",
+    "Knight",
+    "Balloon"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Behind a tank",
+     "placement": {
+      "col": 3,
+      "row": 26,
+      "from_river": 10,
+      "lane": "left",
+      "note": "mirror col 14"
+     },
+     "timing": "after tank crossed",
+     "support": "Giant",
+     "elixir_note": "6 elixir; 4 s charge then 1331 dmg splash"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Zap/Electro Wizard",
+     "placement": "n/a",
+     "why": "reset charge",
+     "trade_elixir": "+4"
+    },
+    {
+     "counter_card": "Mega Minion",
+     "placement": "air",
+     "why": "ignores him",
+     "trade_elixir": "+3"
+    }
+   ],
+   "hard_counters": [
+    "Zap",
+    "Electro Wizard",
+    "Mega Minion",
+    "Balloon"
+   ],
+   "soft_counters": [
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "countered_by_spells": [
+    "Zap",
+    "Lightning"
+   ],
+   "synergies": [
+    "Giant",
+    "Knight",
+    "Ice Spirit"
+   ],
+   "weaknesses": [
+    "slow (0.75 tiles/s)",
+    "reset by any stun"
+   ],
+   "ability": null,
+   "bot_arena_note": "A in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Bandit": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 13,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.0,
+   "range_tiles": 0.75,
+   "hp_l11": 907,
+   "dmg_l11": 193,
+   "count": 1,
+   "role": [
+    "dash assassin",
+    "bridge pressure"
+   ],
+   "threats": [
+    "Dart Goblin",
+    "Archers",
+    "Magic Archer"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Dash into tower or ranged",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge; mirror col 3"
+     },
+     "timing": "when enemy cycle is down",
+     "support": "Bats",
+     "elixir_note": "3 elixir; invulnerable during dash"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": "n/a",
+     "why": "kills in melee",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Knight",
+     "placement": "mid",
+     "why": "kills",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Knight",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Bats",
+    "Royal Ghost"
+   ],
+   "weaknesses": [
+    "906 hp",
+    "ground only"
+   ],
+   "ability": null,
+   "bot_arena_note": "B in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "medium"
+  },
+  "Royal Ghost": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 12,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.5,
+   "hit_speed_s": 1.8,
+   "range_tiles": 1.2,
+   "hp_l11": 1210,
+   "dmg_l11": 261,
+   "count": 1,
+   "role": [
+    "stealth support",
+    "tower pressure"
+   ],
+   "threats": [
+    "Giant",
+    "Archers"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Attack from behind",
+     "placement": {
+      "col": 14,
+      "row": 17,
+      "from_river": 1,
+      "lane": "right",
+      "note": "right bridge; mirror col 3"
+     },
+     "timing": "alone or with Bandit",
+     "support": "Bandit",
+     "elixir_note": "3 elixir; invisible when idle"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": "n/a",
+     "why": "kills",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "only when visible",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Knight",
+    "Mega Minion"
+   ],
+   "soft_counters": [
+    "Archers"
+   ],
+   "countered_by_spells": [
+    "Fireball",
+    "Poison"
+   ],
+   "synergies": [
+    "Bandit",
+    "Giant"
+   ],
+   "weaknesses": [
+    "becomes visible when attacking",
+    "ground only"
+   ],
+   "ability": null,
+   "bot_arena_note": "C in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Ram Rider": {
+   "cost": 5,
+   "rarity": "legendary",
+   "arena_unlock": 11,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.8,
+   "range_tiles": 0.8,
+   "hp_l11": 1697,
+   "dmg_l11": 266,
+   "count": 1,
+   "role": [
+    "win condition (ram)",
+    "rider slows"
+   ],
+   "threats": [
+    "Giant",
+    "Archers"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Charge the tower",
+     "placement": {
+      "col": 3,
+      "row": 17,
+      "from_river": 1,
+      "lane": "left",
+      "note": "left bridge; mirror col 14"
+     },
+     "timing": "when enemy cycle is down",
+     "support": "Wall Breakers",
+     "elixir_note": "5 elixir; ram targets buildings; rider shoots and slows (bola)"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Skeleton Army",
+     "placement": "n/a",
+     "why": "ram stops",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "n/a",
+     "why": "kills",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Inferno Tower",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Royal Hogs",
+    "Wall Breakers"
+   ],
+   "weaknesses": [
+    "rider can be isolated",
+    "1697 hp"
+   ],
+   "ability": null,
+   "bot_arena_note": "A in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Fisherman": {
+   "cost": 3,
+   "rarity": "legendary",
+   "arena_unlock": 15,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.3,
+   "range_tiles": 1.2,
+   "hp_l11": 871,
+   "dmg_l11": 193,
+   "count": 1,
+   "role": [
+    "pull",
+    "support"
+   ],
+   "threats": [
+    "Hog Rider",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Pull a tank toward your tower",
+     "placement": {
+      "col": 8.5,
+      "row": 22,
+      "from_river": 6,
+      "lane": "centre",
+      "note": "centre"
+     },
+     "timing": "after enemy crosses river",
+     "support": "Tower",
+     "elixir_note": "3 elixir; hook pulls a target in"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Fireball",
+     "placement": "no",
+     "why": "hp 870",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Skeleton Army",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant",
+    "Tower"
+   ],
+   "weaknesses": [
+    "870 hp",
+    "melee"
+   ],
+   "ability": null,
+   "bot_arena_note": "D in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Spirit Empress": {
+   "cost": "3 (ground form) or 6 (air form), set by the elixir you hold when you play her",
+   "rarity": "legendary",
+   "arena_unlock": null,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": "melee 1.5",
+   "hp_l11": 1318,
+   "dmg_l11": "219 air form / 279 ground form dps (PT0814, unit unclear)",
+   "count": 1,
+   "role": [
+    "dual-form legendary",
+    "ground bruiser or air damage"
+   ],
+   "threats": [
+    "Skeleton Army",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Ground form (3 elixir)",
+     "placement": {
+      "col": 3,
+      "row": 22,
+      "from_river": 6,
+      "lane": "left"
+     },
+     "timing": "when you hold 3-5 elixir",
+     "support": "Tower",
+     "elixir_note": "1,134 hp ground"
+    },
+    {
+     "situation": "Air form (6 elixir)",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "when you hold 6+ elixir",
+     "support": "Tank",
+     "elixir_note": "1,318 hp air form; flying"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Witch/Bats/Executioner",
+     "placement": "n/a",
+     "why": "listed top counters",
+     "trade_elixir": "0"
+    },
+    {
+     "counter_card": "Skeletons/Ice Spirit",
+     "placement": "n/a",
+     "why": "distract",
+     "trade_elixir": "+1"
+    }
+   ],
+   "hard_counters": [
+    "Witch",
+    "Bats",
+    "Executioner",
+    "Skeletons"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "form set by elixir held at play time"
+   ],
+   "ability": null,
+   "bot_arena_note": "Free event card in 2025-26; PG1116 lists her as a spell, B-tier.",
+   "source": [
+    "PT0814",
+    "PG1116",
+    "WS_SE",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Goblin Giant": {
+   "cost": 6,
+   "rarity": "epic",
+   "arena_unlock": 9,
+   "type": "troop",
+   "targets": "buildings",
+   "speed_tiles_s": 1.0,
+   "hit_speed_s": 1.5,
+   "range_tiles": 1.2,
+   "hp_l11": 3233,
+   "dmg_l11": 176,
+   "count": 1,
+   "role": [
+    "ground tank",
+    "double-target support"
+   ],
+   "threats": [
+    "Giant",
+    "Skeleton Army"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Beatdown tank",
+     "placement": {
+      "col": 3,
+      "row": 24,
+      "from_river": 8,
+      "lane": "left"
+     },
+     "timing": "early at double elixir",
+     "support": "Support behind",
+     "elixir_note": "6 elixir; spear goblins ride on his back"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Inferno Tower",
+     "placement": "col 8.5 row 22",
+     "why": "kills him",
+     "trade_elixir": "+1"
+    },
+    {
+     "counter_card": "Minions",
+     "placement": "air",
+     "why": "he is ground",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Inferno Tower",
+    "Minions",
+    "Mini P.E.K.K.A"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Giant"
+   ],
+   "weaknesses": [
+    "3233 hp",
+    "slow"
+   ],
+   "ability": null,
+   "bot_arena_note": "D in season 88.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  },
+  "Ice Golem": {
+   "cost": 2,
+   "rarity": "rare",
+   "arena_unlock": 8,
+   "type": "troop",
+   "targets": "ground",
+   "speed_tiles_s": 0.75,
+   "hit_speed_s": 2.5,
+   "range_tiles": 0.75,
+   "hp_l11": 1315,
+   "dmg_l11": 84,
+   "count": 1,
+   "role": [
+    "mini tank",
+    "kite/pull",
+    "distraction"
+   ],
+   "threats": [
+    "Hog Rider",
+    "Giant"
+   ],
+   "how_to_play_it": [
+    {
+     "situation": "Pull a tank toward the tower",
+     "placement": {
+      "col": 8.5,
+      "row": 21,
+      "from_river": 5,
+      "lane": "centre"
+     },
+     "timing": "after enemy crosses",
+     "support": "Tower",
+     "elixir_note": "2 elixir; slows nearby enemies on death (RA23 death damage)"
+    }
+   ],
+   "how_to_defend_it": [
+    {
+     "counter_card": "Archers",
+     "placement": "n/a",
+     "why": "kill",
+     "trade_elixir": "0"
+    }
+   ],
+   "hard_counters": [
+    "Archers",
+    "Musketeer"
+   ],
+   "soft_counters": [
+    "Knight"
+   ],
+   "countered_by_spells": [
+    "Fireball"
+   ],
+   "synergies": [
+    "Balloon",
+    "Giant"
+   ],
+   "weaknesses": [
+    "low dps (33)",
+    "hp 1315 PT0814 vs 1197 RA23"
+   ],
+   "ability": null,
+   "bot_arena_note": "C in season 88. RA23 flags as ground+air but game text says ground; unverified.",
+   "source": [
+    "RA23",
+    "PT0814",
+    "PG1116",
+    "K",
+    "TILES"
+   ],
+   "confidence": "low"
+  }
+ }
+}
