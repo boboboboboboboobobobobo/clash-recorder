@@ -344,8 +344,10 @@ def _say(msg: str) -> None:
 
 
 RUN_ID = ""
-# per-unit fields published in latest.json besides team/x/y/side/hp/type/stale (all optional: absent when unknown)
-UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "group", "p_not_unit", "hp_src", "ranged", "type_behaviour", "type_model")
+# per-unit fields published in latest.json besides team/x/y/side/hp/type/stale (all optional: absent when unknown).
+# hp_conf (0..1) / hp_src: how far `hp` can be trusted (units.UnitSmoother: "bar" / "nobar" / "held" / "unconfirmed" / "reset");
+# below 0.8 `hp` is the last trusted value or full health, never a fresh guess.
+UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "group", "p_not_unit", "hp_conf", "hp_src", "ranged", "type_behaviour", "type_model")
 
 
 def _fast_state(state: dict) -> dict:

@@ -73,7 +73,12 @@ def test_swarm_reserve_keeps_the_arrows_for_the_first_swarm_push():
     out = advise.advise(st(5.5, hand, enemies=one, t=30.0), KB, 1.0, mem)
     assert not any(c in ("Knight", "Musketeer", "Mini P.E.K.K.A") for c in cards(out)) or out.get("elixir_after_plan", 0) >= 3.0, out.get("why")
     # no swarm shown: the answer goes as before
-    out2 = advise.advise(st(5.5, hand, enemies=one, t=30.0), KB, 1.0, {})
+    keep = advise.R1_NO_WAIT
+    advise.R1_NO_WAIT = False         # 2026-12-07: R1 no longer holds against a Musketeer (tests/test_adv_matchup_1207.py); this compares round 16 only
+    try:
+        out2 = advise.advise(st(5.5, hand, enemies=one, t=30.0), KB, 1.0, {})
+    finally:
+        advise.R1_NO_WAIT = keep
     b2 = base.advise(st(5.5, hand, enemies=one, t=30.0), KB, 1.0, {})
     assert cards(out2) == cards(b2)
 

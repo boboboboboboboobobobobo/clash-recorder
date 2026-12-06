@@ -1719,3 +1719,17 @@ Changes:
 Could not be replayed offline: saved matches do not hold the hand's card names, so the advisor cannot be re-run on them.
 Not looked at: the tower hit-point reading ("slightly off"). First live match on the new recogniser: 78 % of enemy sightings named
 (55 % before), 83 % after the first half second.
+
+## 2026-12-07 enemy unit naming (classifier retrain + late-named deploys)
+- archive.backfill_deploy_names: an unnamed enemy_deploy in the ARCHIVED events gets the name its troops (born within 1 s of t+1 s,
+  60 px) carried in units.jsonl over the next 8 s (>= 2 sightings); card_live None, named_late True. Last 40 matches: unnamed deploys
+  67.2 % -> 26.6 %; on live-named deploys the rule agreed with the live name 150 of 165. state/events.jsonl and matches already archived
+  are not rewritten.
+- data/unit_svm retrained (tools/train_unit_svm.py --no-validate): new class Inferno Tower (35 crops, 5 matches), +54 Goblin Brawler crops
+  from the desert arena, 'Goblin Giant' merged into Goblin Brawler, 2 'Tesla' sheet labels overridden (data/audit/unit_labels_20261207.json,
+  "override": true). Held out by run, same 7,462 unit crops: named right 86.5 -> 87.0 %, wrong 2.9 -> 2.7 %; Inferno 97 % right, 0 wrong.
+  Runs 20261205-185706, 20261206-005805/015107/095721 were never labelled (test): crop-level named share 68.9 -> 69.0 %.
+- Not added (fewer than 3 matches or unsure identity): Elixir Golem, the blue winged unit (2 matches), Ice Wizard (1), Bomb Tower, draft
+  level-11 cards. No enemy crop of Hog Rider / Prince / Baby Dragon / Mega Knight / Goblin Barrel was found. Friendly crops are never
+  saved, so own plays give no labels. Red-tinted units are the death flash (labelled 'dying' = not_a_unit) and were left that way.
+- The trainer stores features as float16 and standardises in place (it needed ~6 GB before).

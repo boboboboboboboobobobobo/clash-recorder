@@ -106,7 +106,9 @@ def test_air_win_conditions_only_get_air_hitting_buildings():
 
 
 def test_battle_ram_and_royal_giant_get_a_building_now_rule_10_replaced():
-    assert _walk_until_play(["Cannon", "Knight", "Archers", "Arrows"], "Battle Ram", 7.0)["card"] == "Cannon"
+    # 2026-12-07: with a Knight in hand the ram gets the Knight (adv_defense D5: measured 354 hp per push against the Cannon's 727, n 9 / 27)
+    assert _walk_until_play(["Cannon", "Knight", "Archers", "Arrows"], "Battle Ram", 7.0)["card"] == "Knight"
+    assert _walk_until_play(["Cannon", "Bomber", "Archers", "Arrows"], "Battle Ram", 7.0)["card"] == "Cannon"
     assert _walk_until_play(["Tombstone", "Knight", "Archers", "Arrows"], "Royal Giant", 7.0)["card"] == "Tombstone"
 
 

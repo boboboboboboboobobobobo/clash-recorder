@@ -48,12 +48,13 @@ def test_menu_is_gated_by_the_battle_hud():
 
 
 def test_damaged_friendly_units_health_bars_are_read():
-    # recorded frame: two of your units beside the enemy king; one bar fills white (about a third),
-    # the other light blue (a bit under half)
+    # recorded frame: two of your units beside the enemy king. Measured on the pixels (2026-12-07): the "3" bar fills white
+    # 50 of 215 px (0.23; the v1 reader's short window read about a third), the "4" bar light blue 60 of 140 px (0.43)
     us = detect_units(load("king_109hp.png"), CFG)
-    mine = [u for u in us if u["team"] == "friendly"]
+    mine = sorted((u for u in us if u["team"] == "friendly"), key=lambda u: u["y"])
     assert len(mine) == 2 and all(u["hp_bar_seen"] for u in mine)
-    assert all(0.25 <= u["hp"] <= 0.55 for u in mine)
+    assert 0.36 <= mine[0]["hp"] <= 0.52 and 0.17 <= mine[1]["hp"] <= 0.30
+    assert all(u["hp_conf"] >= 0.8 for u in mine)
 
 
 def test_undamaged_enemy_units_read_full_health_without_a_bar():

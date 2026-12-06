@@ -27,13 +27,22 @@ MERGE = {"dying": "not_a_unit", "Skeleton Army": "Skeletons", "Minion Horde": "M
          # the four labellers named two units differently (same sprite, checked on the sheets): the large light-blue horned robot was 'Mega Knight' in
          # part 1 and 'P.E.K.K.A' in parts 2-3; the long-range gunner was 'Firecracker' in part 3 and 'Musketeer' elsewhere (the opponents' decks
          # in the logs list Musketeer, never Firecracker)
-         "Mega Knight": "P.E.K.K.A", "Firecracker": "Musketeer"}
+         "Mega Knight": "P.E.K.K.A", "Firecracker": "Musketeer",
+         # 2026-12-07: the 10 'Goblin Giant' crops of 20261126-211320_m1 are the muscular green goblin with red braces and nothing on its
+         # back, the same sprite as the 133 'Goblin Brawler' crops (checked side by side on a sheet; desert arena, level 4)
+         "Goblin Giant": "Goblin Brawler"}
 
 
 def load_labels() -> dict:
     lab: dict = {}
+    late: list = []
     for p in sorted(glob.glob(str(ROOT / "data" / "audit" / "unit_labels_*.json"))):
-        lab.update(json.load(open(p, encoding="utf-8")).get("labels", {}))
+        d = json.load(open(p, encoding="utf-8"))
+        # a file with "override": true is applied after the label sheets (2026-12-07: its by-eye corrections of sheet labels must win)
+        if d.get("override"):
+            late.append(d.get("labels", {}))
+        else:
+            lab.update(d.get("labels", {}))
     idx_p = ROOT / "state" / "label_sheets" / "index.json"
     if idx_p.exists():
         index = json.load(open(idx_p, encoding="utf-8"))
@@ -48,6 +57,8 @@ def load_labels() -> dict:
                     print(f"  skipped {sheet}: {len(labels)} labels for {len(files)} cells")
                     continue
                 lab.update(dict(zip(files, labels)))
+    for d in late:
+        lab.update(d)
     return {f: MERGE.get(v, v) for f, v in lab.items() if isinstance(v, str) and v.strip() and v != "?"}
 
 
@@ -62,7 +73,7 @@ def softmax_train(X: np.ndarray, y: np.ndarray, k: int, l2: float, epochs: int, 
         order = rng.permutation(n)
         for i in range(0, n, bs):
             j = order[i:i + bs]
-            xb, yb = X[j], y[j]
+            xb, yb = X[j].astype(np.float32), y[j]          # X may be stored as float16 (main: about 1 GB instead of 4)
             z = xb @ Wm.T + b
             z -= z.max(axis=1, keepdims=True)
             p = np.exp(z)
@@ -98,7 +109,7 @@ def mlp_train(X: np.ndarray, y: np.ndarray, k: int, hid: int = 384, epochs: int 
         order = rng.permutation(n)
         for i in range(0, n, bs):
             j = order[i:i + bs]
-            x = X[j]
+            x = X[j].astype(np.float32)
             x = x * (rng.random(x.shape, dtype=np.float32) > 0.2) / 0.8
             h = np.maximum(0, x @ P[0] + P[1])
             m = (rng.random(h.shape, dtype=np.float32) > drop) / (1 - drop)
@@ -134,21 +145,44 @@ def both(Xn: np.ndarray, Wm: np.ndarray, b: np.ndarray, P: list) -> np.ndarray:
     return g / g.sum(axis=1, keepdims=True)
 
 
-def build(files: list, labels: dict, classes: list, aug: int, rng) -> tuple:
+def build(files: list, labels: dict, classes: list, aug: int, rng, dtype=np.float32) -> tuple:
+    """Feature rows of the crops and `aug` jittered copies of each. dtype float16 keeps the training set at about 1 GB (2026-12-07: the
+    float32 list + array + standardised copy needed about 6 GB for 9,400 crops and the machine had 2-3 GB free)."""
     wide = ROOT / "state" / "unit_crops_wide"
-    X, y = [], []
     ci = {c: i for i, c in enumerate(classes)}
+    X = None
+    y = []
+    n = 0
     for f in files:
         im = cv2.imread(str(wide / f))
         if im is None:
             continue
         lab = labels[f] if labels[f] in ci else "other"
-        X.append(us.features(im))
-        y.append(ci[lab])
-        for a in us.augment(im, rng, aug):
-            X.append(us.features(a))
+        for v in [us.features(im)] + [us.features(a) for a in us.augment(im, rng, aug)]:
+            if X is None:
+                X = np.zeros((len(files) * (1 + aug), len(v)), dtype)
+            X[n] = v
+            n += 1
             y.append(ci[lab])
-    return np.asarray(X, np.float32), np.asarray(y, np.int64)
+    if X is None:
+        return np.zeros((0, 0), dtype), np.zeros(0, np.int64)
+    return X[:n], np.asarray(y, np.int64)
+
+
+def standardise(X: np.ndarray, chunk: int = 4096) -> tuple:
+    """Column mean / std (float64 sums), then X is standardised IN PLACE chunk by chunk. Returns (mean, std) as float32."""
+    s = np.zeros(X.shape[1], np.float64)
+    s2 = np.zeros(X.shape[1], np.float64)
+    for i in range(0, len(X), chunk):
+        c = X[i:i + chunk].astype(np.float64)
+        s += c.sum(axis=0)
+        s2 += (c * c).sum(axis=0)
+    mean = s / max(1, len(X))
+    std = np.sqrt(np.maximum(s2 / max(1, len(X)) - mean * mean, 0.0)) + 1e-3
+    mean, std = mean.astype(np.float32), std.astype(np.float32)
+    for i in range(0, len(X), chunk):
+        X[i:i + chunk] = (X[i:i + chunk].astype(np.float32) - mean) / std
+    return mean, std
 
 
 def main() -> None:
@@ -184,9 +218,8 @@ def main() -> None:
         te = [f for f in labels if f[:15] in test_runs]
         if not te or not tr:
             continue
-        Xtr, ytr = build(tr, labels, classes, a.aug, rng)
-        mean, std = Xtr.mean(axis=0), Xtr.std(axis=0) + 1e-3
-        Xtr = (Xtr - mean) / std
+        Xtr, ytr = build(tr, labels, classes, a.aug, rng, np.float16)
+        mean, std = standardise(Xtr)
         Wm, b = softmax_train(Xtr, ytr, len(classes), a.l2, a.epochs)
         P = mlp_train(Xtr, ytr, len(classes))
         del Xtr
@@ -218,9 +251,8 @@ def main() -> None:
             pass
     if a.no_save:
         return
-    X, y = build(list(labels), labels, classes, a.aug, rng)
-    mean, std = X.mean(axis=0), X.std(axis=0) + 1e-3
-    X = (X - mean) / std
+    X, y = build(list(labels), labels, classes, a.aug, rng, np.float16)
+    mean, std = standardise(X)
     Wm, b = softmax_train(X, y, len(classes), a.l2, a.epochs)
     P = mlp_train(X, y, len(classes))
     d = ROOT / "data" / "unit_svm"

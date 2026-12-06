@@ -25,6 +25,7 @@ Rules (each can be switched off with its gate):
   D3 bridge spam: while a lane is being spammed, a defensive plan for it is cut to one card, and a first card dearer than the group's value +
      R29_MARGIN is swapped for the strongest cheaper card in hand that can hit the group. Not at R29_CAP elixir, not for a group worth R29_BIG, not
      with that tower under R29_TOWER.
+  D4 Goblin Barrel and D5 measured matchups: see their sections below (D5 runs after D2, so a swapped card never skips D2's wait).
 Only the Battle Ram numbers are measured; the other FAST_CHARGERS use the same rule on the stats table (no Hog Rider was typed in these matches).
 """
 from __future__ import annotations
@@ -355,6 +356,149 @@ def d4_barrel(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict
     return out
 
 
+# ---- D5 measured matchups (2026-12-07) ----------------------------------------------------------------------------------------------------------
+# The first card a push gets decides most of the tower damage. Measured on the 293 archived matches of 2026-12-03 .. 12-06 that the bot played
+# (2206 pushes: enemy tracks crossing the river, grouped per lane within 4 s; first card of ours in that lane within 3 s of the crossing; pushes of
+# at most 3 units; damage = hit points that lane's princess tower lost until 20 s after the last crossing). Mean damage (pushes):
+#   Mini P.E.K.K.A: Cannon 714 (16), Bomber 365 (16) | Musketeer 102 (6), Valkyrie 226 (9), Mini P.E.K.K.A 297 (23), Knight 334 (26)
+#   Battle Ram:     Cannon 727 (27), Bomber 685 (6)  | Mini P.E.K.K.A 328 (8), Knight 354 (9)
+#   Giant:          Bomber 470 (7)                   | Goblin Cage 39 (8), Cannon 240 (35)
+#   Musketeer:      Bomber 614 (7)                   | Mini P.E.K.K.A 46 (5), Cannon 257 (5), Knight 364 (7)
+#   Knight:         Bomber 296 (10), Arrows 796 (5)  | Valkyrie 30 (9), Knight 85 (12), Mini P.E.K.K.A 89 (23), Cannon 184 (13)
+#   Barbarians:     Arrows 292 (7)                   | Cannon 167 (19), Bomber 205 (15), Valkyrie 211 (20)
+#   Valkyrie:       Arrows 441 (6)                   | Mini P.E.K.K.A 284 (14)
+# In the 30 most recent losses the chain still made these first plays in the open-loop replay (scratch replay_dump.py / replay_cats.py): Cannon on
+# a Mini P.E.K.K.A / Battle Ram 26 decisions in 15 matches, Bomber on a group with no swarm unit 25 in 12, Arrows on a group it kills none of
+# (advise.unit_stake below 0.5 for every unit, the advisor's own spell data) 7 in 6.
+# D5 swaps such a first card for the best measured alternative in hand that is at least D5_MARGIN_HP better (Arrows that kill nothing: also the
+# cheapest troop that can hit every unit when the table has no entry). Only when every unit of the lane group is typed (one untyped unit is allowed
+# next to a Mini P.E.K.K.A / Battle Ram for the Cannon case), there is no swarm unit, and no other building-targeter (a Giant with a Mini P.E.K.K.A
+# still gets the Cannon). The alternative goes where adv_defense places a D1 answer. Unverified live.
+D5_GATE = True
+D5_MARGIN_HP = 100.0
+D5_TABLE = {   # attacker -> {our card: mean tower damage}; the measured rows above (n >= 5 except where the row has no other entry)
+    "Mini P.E.K.K.A": {"Cannon": 714, "Bomber": 365, "Musketeer": 102, "Valkyrie": 226, "Mini P.E.K.K.A": 297, "Knight": 334},
+    "Battle Ram": {"Cannon": 727, "Bomber": 685, "Mini P.E.K.K.A": 328, "Knight": 354},
+    "Giant": {"Bomber": 470, "Goblin Cage": 39, "Cannon": 240},
+    "Musketeer": {"Bomber": 614, "Mini P.E.K.K.A": 46, "Cannon": 257, "Knight": 364},
+    "Knight": {"Bomber": 296, "Arrows": 796, "Valkyrie": 30, "Knight": 85, "Mini P.E.K.K.A": 89, "Cannon": 184},
+    "Barbarians": {"Arrows": 292, "Cannon": 167, "Bomber": 205, "Valkyrie": 211},
+    "Valkyrie": {"Arrows": 441, "Mini P.E.K.K.A": 284},
+}
+D5_BAD = {"Mini P.E.K.K.A": {"Cannon", "Bomber"}, "Battle Ram": {"Cannon", "Bomber"}, "Giant": {"Bomber"}, "Musketeer": {"Bomber"},
+          "Knight": {"Bomber", "Arrows"}, "Barbarians": {"Arrows"}, "Valkyrie": {"Arrows"}}     # the swaps D5 makes; every other entry is a replacement
+D5_CARDS = {"Cannon", "Bomber", "Arrows"}
+D5_SWARM = {"Skeletons", "Goblins", "Spear Goblins", "Minions", "Minion Horde", "Bats", "Skeleton Army", "Goblin Gang", "Archers", "Barbarians",
+            "Skeleton Dragons", "Guards", "Wall Breakers", "Royal Hogs", "Elite Barbarians", "Fire Spirit", "Ice Spirit", "Electro Spirit",
+            "Heal Spirit", "Bomber", "Princess", "Dart Goblin", "Firecracker", "Royal Recruits", "Rascals", "Goblins", "Barbarian Barrel"}
+D5_BUILDING_TARGETERS = {"Giant", "Golem", "Royal Giant", "Hog Rider", "Balloon", "Goblin Giant", "Electro Giant", "Lava Hound", "Ram Rider",
+                         "Elixir Golem", "Goblin Barrel"}
+
+
+def _d5_main(group: list[dict], kb: dict) -> str | None:
+    ts = {u.get("type") for u in group if u.get("type")}
+    return max(ts, key=lambda t: (float(((kb.get("cards") or {}).get(t) or {}).get("cost") or 0.0), t)) if ts else None
+
+
+def d5_matchup(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if out.get("action") != "play" or not out.get("plan") or out.get("advdef") in ("barrel", "spam", "matchup"):
+        return out
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    p = out["plan"][0]
+    card, ln = p.get("card"), p.get("lane")
+    if card not in D5_CARDS or ln not in ("left", "right") or _is_fixed(p) or not win:
+        return out
+    if card == "Arrows" and "heading down" not in str(p.get("why") or ""):
+        return out                                                     # only the defensive spell on a group, never a tower finish
+    if out.get("advdef") != "fast" and not any(a.get("t") == now and a.get("lane") == ln for a in memory.get("answers") or []):
+        return out                                                     # not a defensive plan (cycle, support, counter-push): left alone
+    group = [e for e in _units(state, "enemy_units") if A.lane_of(e["x"]) == ln and e["y"] >= D1_MIN_Y and not A.is_building_type(e.get("type"))
+             and not A.is_ghost(e)]
+    if not group:
+        return out
+    types = [e.get("type") for e in group]
+    named = {t for t in types if t}
+    untyped = sum(1 for t in types if not t)
+    rows = [t for t in named if card in D5_BAD.get(t, ())]
+    main = max(rows, key=lambda t: (D5_TABLE[t][card], t)) if rows else None    # the attacker this card does worst against
+    if card == "Cannon":
+        main = "Battle Ram" if "Battle Ram" in named else ("Mini P.E.K.K.A" if "Mini P.E.K.K.A" in named else None)
+        if main is None or untyped > 1 or named & (D5_BUILDING_TARGETERS | D5_SWARM):
+            return out
+    elif card == "Bomber":
+        if main is None or untyped or named & D5_SWARM:
+            return out
+    elif untyped or not named:                                         # Arrows: every unit typed (killability is checked below)
+        return out
+    if card == "Arrows" and main is None:
+        main = _d5_main(group, kb)
+    cards = kb.get("cards") or {}
+    if card == "Arrows":
+        if any(A.unit_stake(e, cards, "Arrows")[1] >= 0.5 for e in group):
+            return out                                                 # the spell kills something there: the chain's own rules decide
+    elif named & {"Minions", "Bats", "Minion Horde", "Skeleton Dragons", "Baby Dragon", "Balloon", "Mega Minion", "Inferno Dragon", "Lava Hound"}:
+        return out
+    row = D5_TABLE.get(main) or {}
+    bad = row.get(card)
+    if bad is None and card != "Arrows":
+        return out
+    used = {x.get("slot") for x in out["plan"][1:]}
+    hand = [c for c in hand_cards(state, kb, el) if c["slot"] not in used and c["slot"] != p.get("slot")]
+    hand += [c for c in _d5_buildings(state, kb, el) if c["slot"] not in used and c["slot"] != p.get("slot") and c["name"] not in {h["name"] for h in hand}]
+    opts = [c for c in hand if c["name"] in row and c["name"] not in D5_BAD.get(main, ()) and (bad is None or row[c["name"]] <= bad - D5_MARGIN_HP)
+            and all(A.can_hit(c["name"], t) is not False for t in named)]
+    note = ""
+    if opts:
+        c = min(opts, key=lambda k: (row[k["name"]], k["cost"]))
+        note = f"measured {main}: {card} {bad if bad is not None else '-'} hp, {c['name']} {row[c['name']]} hp per push"
+    elif card == "Arrows":
+        fb = [c for c in hand if not c["st"]["building"] and all(A.can_hit(c["name"], t) is not False for t in named)]
+        if not fb:
+            return out
+        c = min(fb, key=lambda k: (k["cost"], k["name"]))
+        note = f"Arrows kill none of {', '.join(sorted(named))} (advise.unit_stake): the cheapest troop that hits them"
+    else:
+        return out
+    deep = max(group, key=lambda e: e["y"])
+    lead = A.DRAG_LATENCY_S + DEPLOY_S
+    tx, ty = placement(c, deep.get("type"), ln, position_at(deep, lead))
+    why = f"adv_defense matchup: {c['name']} ({c['cost']:g}) instead of {card} on the {ln} {main}; {note} (was: {str(p.get('why') or '')[:90]})"
+    q = A._r8_mkplay(c["slot"], c["name"], c["cost"], ln, tx, ty, why, "advdef_matchup", win, frame_scale)
+    q["advdef"] = "matchup"
+    keep, left = [], el - c["cost"]
+    for x in out["plan"][1:]:
+        pc = float(x.get("cost") or 0.0)
+        if x.get("slot") != c["slot"] and left - pc >= 0:
+            keep.append(x)
+            left -= pc
+    for a in memory.get("answers") or []:                              # the chain's record of this play now names the card that goes
+        if a.get("t") == now and a.get("lane") == ln and card in (a.get("cards") or []):
+            a["cards"] = [c["name"] if k == card else k for k in a["cards"]]
+            a["cost"] = float(a.get("cost") or 0.0) - float(p.get("cost") or 0.0) + c["cost"]
+    d = (_mem(memory, now).get("lane") or {}).get(ln)
+    if d and d.get("t") == now and d.get("card") == card:
+        d["card"] = c["name"]
+    memory["advdef_matchup"] = int(memory.get("advdef_matchup") or 0) + 1
+    res = A._finish_r8([q] + keep, el, out.get("opponent_est"))
+    res["advdef"] = "matchup"
+    return res
+
+
+def _d5_buildings(state: dict, kb: dict, elixir: float) -> list[dict]:
+    """Affordable buildings in hand with stats (hand_cards drops those that deal no damage, such as the Goblin Cage)."""
+    cards = kb.get("cards") or {}
+    res = []
+    for h in state.get("hand") or []:
+        if not isinstance(h, dict) or h.get("state") != "card" or not h.get("card"):
+            continue
+        st = A._r18_stats(h["card"], True)
+        cost = (cards.get(h["card"]) or {}).get("cost", h.get("cost"))
+        if st is None or not st["building"] or not _num(cost) or cost > elixir + 1e-6:
+            continue
+        res.append({"slot": h["slot"], "name": h["card"], "cost": float(cost), "st": st})
+    return res
+
+
 def d2_let_it_work(state: dict, kb: dict, memory: dict, out: dict) -> dict:
     """After a D1 answer the lane gets no further defensive card until the charger has had time to arrive, unless more attackers came, the
     tower is being hit or is low, or we are at the cap (round 29's exits; its 10 s sum alone lets a 3 elixir card follow a 4 elixir one)."""
@@ -447,6 +591,8 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict | None, out: d
             out = d4_barrel(state, kb, frame_scale, memory, out)
         if D2_GATE:
             out = d2_let_it_work(state, kb, memory, out)
+        if D5_GATE:                                                    # after D2: a swapped card never skips D2's wait
+            out = d5_matchup(state, kb, frame_scale, memory, out)
         if D3_GATE:
             out = d3_bridge_spam(state, kb, frame_scale, memory, out, spam)
         return out

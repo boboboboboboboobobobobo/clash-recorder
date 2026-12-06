@@ -277,6 +277,59 @@ def _read_frames(frames: list[tuple[str, Path]], cfg: Optional[dict]) -> dict:
     return out
 
 
+# 2026-12-07: late naming of opponent plays in the archived events. An enemy_deploy is written the moment the opponent model charges
+# it, often while the troop is still under its deploy clock and unnamed; opponent._retype names it a few seconds later in memory only,
+# so the log kept card None (last 40 matches: 427 of 635 deploys unnamed). Here the troops born at the play (badge first seen within
+# LATE_BORN_S of t + BADGE_DELAY_S, within LATE_PX) vote with the names the recorder published for them in the next LATE_WINDOW_S;
+# a name with >= LATE_VOTES non-stale sightings fills card / types (the event keeps card_live None and gets named_late True).
+# Measured on the last 40 archived matches: 266 of the 427 unnamed deploys named (unnamed 67 % -> 25 %); on deploys that were named
+# live the same rule gave a name for 170 and agreed with the live name on 153 (90 %).
+LATE_BADGE_DELAY_S = 1.0
+LATE_BORN_S = 1.0
+LATE_PX = 60.0
+LATE_WINDOW_S = 8.0
+LATE_VOTES = 2
+LATE_DUP_S = 3.0
+
+
+def backfill_deploy_names(events: list[dict], units: list[dict]) -> int:
+    """Fill card / types of unnamed enemy_deploy events (in place) from the names their troops got later in units.jsonl rows.
+    Idempotent; returns how many events were named."""
+    tracks: dict = {}
+    for r in units:
+        t = r.get("t")
+        if not isinstance(t, (int, float)):
+            continue
+        for u in r.get("units") or []:
+            if u.get("team") != "enemy" or u.get("track_id") is None:
+                continue
+            tr = tracks.setdefault(u["track_id"], {"t0": t, "x0": u.get("x", 0.0), "y0": u.get("y", 0.0), "obs": []})
+            if u.get("type") and not u.get("stale"):
+                tr["obs"].append((t, u["type"]))
+    deploys = [e for e in events if e.get("type") == "enemy_deploy" and isinstance(e.get("t"), (int, float))
+               and isinstance(e.get("x"), (int, float)) and isinstance(e.get("y"), (int, float))]
+    named = 0
+    for e in deploys:
+        if e.get("card") or e.get("named_late"):
+            continue
+        born = e["t"] + LATE_BADGE_DELAY_S
+        votes: Counter = Counter()
+        for tr in tracks.values():
+            if abs(tr["t0"] - born) <= LATE_BORN_S and abs(tr["x0"] - e["x"]) <= LATE_PX and abs(tr["y0"] - e["y"]) <= LATE_PX:
+                votes.update(ty for t, ty in tr["obs"] if t - tr["t0"] <= LATE_WINDOW_S)
+        if not votes:
+            continue
+        name, n = votes.most_common(1)[0]
+        if n < LATE_VOTES:
+            continue
+        if any(d is not e and d.get("card") == name and abs(d["t"] - e["t"]) <= LATE_DUP_S
+               and abs(d["x"] - e["x"]) <= LATE_PX and abs(d["y"] - e["y"]) <= LATE_PX for d in deploys):
+            continue                      # the units of a play that is already named (one card, two charges)
+        e.update(card_live=e.get("card"), card=name, types=[name], named_late=True, late_votes=n)
+        named += 1
+    return named
+
+
 def _write_jsonl(path: Path, recs: list[dict]) -> None:
     with path.open("w", encoding="utf-8") as f:
         for r in recs:
@@ -314,6 +367,8 @@ def archive_match(state_dir: Path, run: str, match: int, cfg: Optional[dict] = N
     seen = _read_frames(frames, cfg)
     res = decide_result(end, timeline, seen["you_popup"], end.get("duration_s"), seen)
 
+    events = [dict(e) for e in events]          # the back-fill below must not change the caller's pre-read lists
+    late = backfill_deploy_names(events, units)
     played = [e for e in events if e.get("type") == "card_played"]
     deploys = [e for e in events if e.get("type") == "enemy_deploy"]
     summary = {
@@ -327,6 +382,7 @@ def archive_match(state_dir: Path, run: str, match: int, cfg: Optional[dict] = N
         "cards_played_unnamed": sum(1 for e in played if not e.get("card")),
         "opponent_deploys": {"count": len(deploys), "units": sum(int(e.get("units") or 0) for e in deploys),
                              "assumed_cost_sum": sum(e.get("assumed_cost") or 0 for e in deploys)},
+        "opponent_deploys_naming": {"named_late": late, "unnamed": sum(1 for e in deploys if not e.get("card"))},
         "our_elixir": elixir_stats(timeline),
         "executor": executor_plays(exec_log, (start or {}).get("wall"), end.get("wall")),
         "towers_at_end": end.get("towers_at_end") or (timeline[-1].get("towers") if timeline else None),

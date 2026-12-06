@@ -164,3 +164,50 @@ def test_real_frames_filed_by_archive(tmp_path):
     win = run([("after_grace", "result_end_screen_1_0.jpg")])
     assert win["result"] == "win" and win["result_source"] == "crown_banner_end"
     assert win["crowns"]["you_min"] == 1 and win["crowns"]["opponent_max"] == 0
+
+
+def _unit_row(t, tid, x, y, typ, stale=False):
+    return {"run": RUN, "match": 1, "t": t, "units": [{"team": "enemy", "track_id": tid, "x": x, "y": y, "type": typ, "stale": stale}]}
+
+
+def test_late_naming_fills_unnamed_deploy():
+    ev = [{"type": "enemy_deploy", "t": 10.0, "x": 170, "y": 300, "card": None, "types": []},
+          {"type": "enemy_deploy", "t": 30.0, "x": 170, "y": 300, "card": None, "types": []},      # its troop is named once only
+          {"type": "enemy_deploy", "t": 50.0, "x": 170, "y": 300, "card": "Knight", "types": ["Knight"]}]
+    units = [_unit_row(11.0, 1, 172, 305, None), _unit_row(11.3, 1, 172, 310, None), _unit_row(12.0, 1, 172, 320, "Giant"),
+             _unit_row(12.3, 1, 172, 330, "Giant", stale=True), _unit_row(12.6, 1, 172, 340, "Giant"),
+             _unit_row(31.0, 2, 170, 300, None), _unit_row(32.0, 2, 170, 310, "Wizard"),
+             _unit_row(51.0, 3, 170, 300, "Valkyrie"), _unit_row(51.3, 3, 170, 305, "Valkyrie")]
+    assert ar.backfill_deploy_names(ev, units) == 1
+    assert ev[0]["card"] == "Giant" and ev[0]["types"] == ["Giant"] and ev[0]["named_late"] and ev[0]["card_live"] is None
+    assert ev[1]["card"] is None and "named_late" not in ev[1]
+    assert ev[2]["card"] == "Knight" and "named_late" not in ev[2]          # a live name is never replaced
+    assert ar.backfill_deploy_names(ev, units) == 0                         # idempotent
+
+
+def test_late_naming_skips_far_or_late_born_troops_and_duplicates():
+    ev = [{"type": "enemy_deploy", "t": 10.0, "x": 170, "y": 300, "card": None},
+          {"type": "enemy_deploy", "t": 20.0, "x": 170, "y": 300, "card": "Giant"},
+          {"type": "enemy_deploy", "t": 21.0, "x": 170, "y": 300, "card": None}]
+    units = [_unit_row(11.0, 1, 300, 300, "Giant"), _unit_row(11.5, 1, 300, 310, "Giant"),      # 130 px away
+             _unit_row(14.0, 2, 170, 300, "Giant"), _unit_row(14.5, 2, 170, 310, "Giant"),      # born 3 s after the play
+             _unit_row(22.0, 3, 170, 300, "Giant"), _unit_row(22.3, 3, 170, 305, "Giant")]      # same card charged 1 s before
+    assert ar.backfill_deploy_names(ev, units) == 0
+    assert ev[0]["card"] is None and ev[2]["card"] is None
+
+
+def test_archived_events_carry_late_names(tmp_path):
+    st = make_state(tmp_path)
+    write(st / "units.jsonl", [_unit_row(11.0, 1, 0, 0, None), _unit_row(11.4, 1, 0, 5, "Giant"), _unit_row(11.8, 1, 0, 9, "Giant")])
+    ev = [json.loads(x) for x in (st / "events.jsonl").read_text().splitlines()]
+    for e in ev:
+        if e["type"] == "enemy_deploy":
+            e.update(x=0, y=0)
+    write(st / "events.jsonl", ev)
+    s = archive_match(st, RUN, 1)
+    d = st / "matches" / "unknown" / f"{RUN}_m1"
+    dep = [json.loads(x) for x in (d / "events.jsonl").read_text().splitlines() if '"enemy_deploy"' in x]
+    assert dep[0]["card"] == "Giant" and dep[0]["named_late"]
+    assert s["opponent_deploys_naming"] == {"named_late": 1, "unnamed": 0}
+    raw = [json.loads(x) for x in (st / "events.jsonl").read_text().splitlines() if '"enemy_deploy"' in x]
+    assert raw[0].get("card") is None                                       # state/events.jsonl itself is not rewritten

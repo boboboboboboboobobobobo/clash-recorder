@@ -1306,6 +1306,13 @@ TANK_RECENT_S = 20.0
 TOWER_URGENT_TILES = 8.0          # R1: a group this close to our tower may be answered below the reserve
 TOWER_LEAVE_VALUE = 2.0           # R1: a group worth this much or less (Skeletons, Bomber, a lone Goblins) is no emergency (an answer is urgent above it) ...
 TOWER_LEAVE_HP = 0.5              # ... and the tower tanks cheap groups (4 s patience) while it is ABOVE this
+R1_NO_WAIT = True                 # 2026-12-07: the R1 reserve does not hold an answer back from these attackers (switch off to restore the old rule)
+R1_NO_WAIT_TYPES = {"Mini P.E.K.K.A", "Wizard", "Musketeer"}   # measured, 293 archived matches 12-03..12-06, R1 holds deduplicated per lane and 12 s:
+#                                   with one of these in the group the lane tower lost 297 hp in the next 12 s (32 % of holds 300+, n 222; wins alone 228,
+#                                   n 105); every other group 121 hp (15 %, n 1371). The 30 latest losses: 61 such holds in 19 matches in the replay.
+R1_NO_WAIT_BAD = {("Mini P.E.K.K.A", "Cannon"), ("Mini P.E.K.K.A", "Bomber"), ("Musketeer", "Bomber")}   # ... unless the pick is a measured bad first
+#                                   card for that attacker (adv_defense D5_TABLE: Cannon 714 / Bomber 365 hp per push on a Mini P.E.K.K.A, Bomber 614 on a
+#                                   Musketeer): then the old hold stands
 COST_SLACK = 1.0                  # R13: our card may cost at most the enemy group's elixir value plus this (not against a tank)
 ELIXIR_BIAS = 0.5                 # R11: the recorder reads a whole-number floor, so the true elixir is about 0.5 higher (Giant thresholds only)
 GIANT_MIN_EST = 8.0               # R4
@@ -2004,6 +2011,8 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
         if pick:
             near_tw = any(u["y"] >= MY_TOWER_Y - TOWER_URGENT_TILES * TILE_PX for u in group)
             urgent = tk is not None or under_fire(lane) or (near_tw and (g_value > TOWER_LEAVE_VALUE or tower_hp is None or tower_hp < TOWER_LEAVE_HP))
+            urgent = urgent or (R1_NO_WAIT and any(u.get("type") in R1_NO_WAIT_TYPES and (u.get("type"), pick[0]) not in R1_NO_WAIT_BAD
+                                                   for u in group))
             if not urgent and left["e"] - avail[pick[0]]["cost"] < r1_reserve:
                 waiting.append(f"{lane} lane: R1 {pick[0]} would leave {left['e'] - avail[pick[0]]['cost']:.1f} elixir (reserve {r1_reserve:.0f}) and the "
                                f"group is not at the tower yet: hold")

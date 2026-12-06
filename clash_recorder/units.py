@@ -78,6 +78,178 @@ def _unit_hp(img: np.ndarray, cx_ref: float, cy_ref: float, sx: float, sy: float
     return round(fill / (fill + dl), 2), True
 
 
+# HP bar reader v2 (2026-12-07). Measured on saved frames (state/audit_snaps, archived match frames, unit_crops_wide): the bar starts at
+# the badge's right edge and its length depends on the unit (about 18 reference px for small troops, ~30 for Barbarians, ~36 for a
+# friendly Giant, ~52 for a building), so the v1 window (badge x +8..+32, total length capped at 24) read every long bar as "no bar"
+# = full health and started 3-4 px into the fill. Its fixed 6-row band also missed bars drawn 1-2 px above or below the badge centre
+# (a friendly bar with a white fill read 0.00). v2 finds the bar rows, walks the bar from the badge edge to its end cap and reports a
+# confidence: low when another badge sits on the bar, a bar passes under the badge from the left, the colour blob is taller than a
+# bar (spell effects, red sprites), the bar runs past the scan limit, or fill follows remainder. Buildings show a full bar all the time.
+BAR_SCAN_REF = 64          # longest bar searched (reference px from the badge's right edge)
+BAR_ROWS_REF = 6           # rows searched above / below the badge centre
+BAR_MIN_REF, BAR_MAX_REF = 9, 62
+HP_CONF_BAR, HP_CONF_NOBAR, HP_CONF_EMPTY, HP_CONF_DOUBT = 0.9, 0.7, 0.6, 0.3
+
+
+def _bar_masks(hsv: np.ndarray, team: str) -> tuple[np.ndarray, np.ndarray]:
+    """(fill, remainder) pixel masks of a HP bar for `team`. Values read off saved frames: enemy fill red H 165-180/0-8 S 190-240 V 200-240
+    (lighter pink / white while the unit flashes from a hit), enemy remainder maroon H 150-180 S 70-170 V 70-130; friendly fill light blue
+    H 85-104 or white, friendly remainder navy H 104-125 S 100-130 V 100-125."""
+    h, s, v = hsv[..., 0].astype(np.int16), hsv[..., 1].astype(np.int16), hsv[..., 2].astype(np.int16)
+    white = (s < 45) & (v >= 210)
+    if team == "enemy":
+        red = (h >= 150) | (h <= 6)
+        fill = (red & (s >= 110) & (v >= 150)) | (red & (s >= 25) & (v >= 205)) | white
+        rem = red & (s >= 50) & (v >= 45) & (v <= 140)
+    else:
+        fill = ((h >= 80) & (h <= 104) & (s >= 40) & (v >= 165)) | white
+        rem = (h >= 100) & (h <= 128) & (s >= 60) & (v >= 60) & (v <= 155)
+    return fill, rem
+
+
+def _bar_walk(fill: np.ndarray, rem: np.ndarray, r0: int, k: int, lead: int = 3) -> tuple:
+    """Walk rows r0..r0+k-1 from the badge edge: (start, fill px, remainder px, fill column mask). Fill run first, then remainder run,
+    one-column gaps bridged; the walk stops at the end cap. The first `lead` columns may be the badge's dark border or its anti-aliased
+    edge (it reads as remainder: a 74 % Barbarian bar read 0.00 when the walk started on it): they are skipped when fill follows."""
+    cf = fill[r0:r0 + k].mean(axis=0) >= 0.5
+    cr = rem[r0:r0 + k].mean(axis=0) >= 0.5
+    n = len(cf)
+    first_fill = next((j for j in range(min(n, lead + 1)) if cf[j]), None)
+    if first_fill is not None:
+        i = first_fill
+    else:
+        i = 0
+        while i < min(n, 2) and not (cf[i] or cr[i]):      # anti-aliased badge edge
+            i += 1
+    j = i
+    while j < n and (cf[j] or (j + 1 < n and cf[j + 1] and not cr[j])):
+        j += 1
+    fill_px = j - i
+    r_start = j
+    while j < n and (cr[j] or (j + 1 < n and cr[j + 1] and not cf[j])):
+        j += 1
+    return i, fill_px, j - r_start, cf
+
+
+def _badge_right_edge(img: np.ndarray, team: str, box: tuple) -> int:
+    """Right edge (exclusive, image px) of the badge itself. When the bar's fill touches the badge and has the badge's colour (enemy red),
+    the detector's component can take in the first part of the bar and still pass the size test (a 19 ref px wide box on a Barbarian
+    whose 30 % fill started inside it read 0.00). The bar sits in the badge's middle rows only, so the badge's columns are the ones that
+    are badge-coloured in its top quarter (as _split_badge_from_bar does for the wider merges)."""
+    bx0, by0, bx1, by1 = box
+    bh = by1 - by0
+    q0, q1 = by0 + 1, by0 + max(2, int(round(bh * 0.25)))
+    if bx1 - bx0 <= 0.95 * bh or q1 <= q0:
+        return bx1                                         # not wider than tall: nothing merged
+    hsv = cv2.cvtColor(img[q0:q1, bx0:bx1], cv2.COLOR_BGR2HSV)
+    h, s, v = hsv[..., 0].astype(np.int16), hsv[..., 1].astype(np.int16), hsv[..., 2].astype(np.int16)
+    if team == "enemy":
+        col = ((h >= 150) | (h <= 8)) & (s >= 90) & (v >= 70)
+    else:
+        col = (h >= 95) & (h <= 125) & (s >= 90) & (v >= 80)
+    col |= (s < 70) & (v > 170)                           # the white level digit reaches the badge's top rows
+    c = col.any(axis=0)
+    for _ in range(2):                                    # bridge gaps up to two columns
+        c = c | (np.r_[False, c[:-1]] & np.r_[c[1:], False]) | (np.r_[False, False, c[:-2]] & np.r_[c[2:], False, False])
+    runs = _runs(c)
+    if not runs or runs[0][0] > 0.3 * (bx1 - bx0):
+        return bx1
+    edge = bx0 + runs[0][0] + runs[0][1]
+    if edge < bx0 + 0.75 * bh:                            # a badge is about as wide as tall: a shorter run is not its whole width
+        return bx1
+    return edge if edge < bx1 - 1 else bx1
+
+
+def read_hp_bar(img: np.ndarray, team: str, box: tuple, sx: float, sy: float, others: tuple = ()) -> dict[str, Any]:
+    """Read the HP bar right of one badge. `box` = badge bounding box (x0, y0, x1, y1) in image px (x1/y1 exclusive), `others` = the boxes
+    of every other badge in the frame. Returns {"hp", "seen", "conf", "len"(ref px), "why"}. No bar = full health (troops show no bar until
+    hit) with conf HP_CONF_NOBAR (the bar may be hidden); a doubtful bar keeps its fraction but conf HP_CONF_DOUBT."""
+    H, W = img.shape[:2]
+    bx0, by0, bx1, by1 = (int(round(c)) for c in box)
+    cy = (by0 + by1) / 2.0
+    xs = _badge_right_edge(img, team, (bx0, by0, bx1, by1))
+    xe = min(W, xs + int(round(BAR_SCAN_REF * sx)))
+    ry0, ry1 = max(0, int(round(cy - BAR_ROWS_REF * sy))), min(H, int(round(cy + BAR_ROWS_REF * sy)) + 1)
+    nobar = {"hp": 1.0, "seen": False, "conf": HP_CONF_NOBAR, "len": 0.0, "why": "nobar"}
+    ox1 = xs + int(round(24 * sx))                        # another badge where the bar would be: the bar may be hidden under it
+    if any(o[0] < ox1 and o[2] > xs and o[1] < cy + 5 * sy and o[3] > cy - 5 * sy for o in others):
+        nobar = {**nobar, "conf": HP_CONF_DOUBT, "why": "nobar_occluded"}
+    if xe - xs < 8 * sx or ry1 - ry0 < 4:
+        return {**nobar, "conf": HP_CONF_DOUBT, "why": "edge"}
+    hsv = cv2.cvtColor(img[ry0:ry1, xs:xe], cv2.COLOR_BGR2HSV)
+    fill, rem = _bar_masks(hsv, team)
+    bar = fill | rem
+    head = max(3, int(round(8 * sx)))                     # every bar is at least ~9 ref px long: its first 8 px decide the rows
+    k = max(2, int(round(2.0 * sy)))                      # rows of the bar's inside used for the column classes
+    lead = max(2, int(round(2.0 * sx)))                   # badge border columns the fill may start after
+    # The bar is ~7 px tall (outline included) and always spans the badge's centre row (measured on saved frames: bar rows from
+    # centre -7..+2 px to -2..+5 px), so its inside is read on k rows at the centre, shifted at most 3 px. Among the shifts whose walk
+    # is (within 2 ref px) the longest, the one with the most fill wins: the dark outline rows read as remainder all along the bar, so
+    # they would read a full bar as empty (nearest the centre on a tie).
+    c = int(round(cy)) - ry0 - k // 2
+    cands = []
+    for r in range(c - 3, c + 4):
+        if 0 <= r and r + k <= len(bar):
+            a, fl, rl, cfr = _bar_walk(fill, rem, r, k, lead)
+            cands.append((fl + rl, fl, -abs(r - c), r, a, rl, cfr))
+    if not cands:
+        return nobar
+    longest = max(x[0] for x in cands)
+    _, fill_px, _, r0, f0, rem_px, cf = max((x for x in cands if x[0] >= longest - 2 * sx), key=lambda x: (x[1], x[2]))
+    end = f0 + fill_px + rem_px
+    if fill_px + rem_px < 5 * sx or bar[r0:r0 + k, f0:f0 + head].mean() < 0.6:
+        return nobar
+    if end < len(cf):
+        # the bar's dark end cap (~2 px) reads as remainder: left in, it took 4-8 points off a short full bar
+        rem_px -= min(rem_px, int(round(1.4 * sx)))
+    total = fill_px + rem_px
+    # the bar's full height: rows around it that are bar-coloured along the whole span (its dark outline included)
+    cov = bar[:, f0:end].mean(axis=1)
+    top, bot = r0, r0 + k - 1
+    while top > 0 and cov[top - 1] >= 0.85:
+        top -= 1
+    while bot < len(cov) - 1 and cov[bot + 1] >= 0.85:
+        bot += 1
+    why = []
+    if (bot - top + 1) / sy > 9.0:                        # a bar is ~6 ref px tall with its outline: a taller blob is a sprite or spell
+        why.append("blob")
+    if rem_px < 2 * sx:
+        # a full bar has no remainder to prove it is a bar: ask for its dark outline above and below (white / red sprites have none)
+        vv = hsv[..., 2][:, f0:end].mean(axis=1)
+        up = vv[max(0, r0 - 4):r0]
+        dn = vv[r0 + k:r0 + k + 4]
+        if not (len(up) and len(dn) and up.min() < 150 and dn.min() < 150):
+            why.append("no_outline")
+    n = len(cf)
+    if end >= n:
+        why.append("runs_off" if xe < W else "image_edge")
+    elif end + 2 < n and cf[end] and cf[end + 1] and rem_px > 0:
+        why.append("fill_after_rem")
+    length = total / sx
+    if not (BAR_MIN_REF <= length <= BAR_MAX_REF):
+        why.append("length")
+    # another unit's bar passing under this badge from the left
+    yb0, yb1 = ry0 + r0, ry0 + r0 + k
+    lx0, lx1 = max(0, bx0 - int(round(4 * sx))), max(0, bx0 - int(round(1 * sx)))
+    if lx1 - lx0 >= 2:
+        lf, lr = _bar_masks(cv2.cvtColor(img[yb0:yb1, lx0:lx1], cv2.COLOR_BGR2HSV), team)
+        if (lf | lr).mean() > 0.6:
+            why.append("bar_from_left")
+    # another badge on the bar or right at its end
+    ox1 = xs + end + int(round(3 * sx))
+    for o in others:
+        if o[0] < ox1 and o[2] > xs and o[1] < ry0 + bot + 1 + 2 * sy and o[3] > ry0 + top - 2 * sy:   # the bar's full height
+            why.append("badge_on_bar")
+            break
+    frac = round(fill_px / float(total), 2)
+    if not why and fill_px < 1.0 * sx:
+        # no fill at all: a unit about to die, or a misread (the badge border, an outline row). Reported, but not trusted for a kill.
+        return {"hp": frac, "seen": True, "conf": HP_CONF_EMPTY, "len": round(length, 1), "why": "empty"}
+    if why:
+        return {"hp": frac, "seen": True, "conf": HP_CONF_DOUBT, "len": round(length, 1), "why": ",".join(why)}
+    return {"hp": frac, "seen": True, "conf": HP_CONF_BAR, "len": round(length, 1), "why": "bar"}
+
+
 def _split_badge_from_bar(comp: np.ndarray, sx: float, sy: float, u: dict[str, Any]):
     """The badge part of a component where a damaged enemy unit's HP bar (pink fill / maroon remainder, drawn right of the badge)
     touches its badge, or None. Measured on state/audit_snaps 20261126-211623 #45/#46/#75/#76 (a Giant hitting our right tower, damaged
@@ -174,11 +346,11 @@ def _profile_units(img: np.ndarray, arena_hsv: np.ndarray, team: str, spec: dict
         cy = float((y0 + ccy) / sy)
         if any(zx0 <= cx <= zx1 and zy0 <= cy <= zy1 for zx0, zy0, zx1, zy1 in u.get("exclude_zones", [])):
             continue
-        hp, bar_seen = _unit_hp(img, cx, cy, sx, sy, u) if "bar_dx" in u else (1.0, False)
         out.append({
             "team": team,
             "x": round(cx, 1), "y": round(cy, 1),
-            "hp": hp, "hp_bar_seen": bar_seen,
+            "hp": 1.0, "hp_bar_seen": False,              # read in finish(), when every badge of the frame is known
+            "_box": (x0 + bx, y0 + by, x0 + bx + bw, y0 + by + bh),
             "u": round((cx - ax0) / (ax1 - ax0), 3),
             "v": round((cy - ay0) / (ay1 - ay0), 3),
             "side": "opponent_half" if cy < u["river_y"] else "your_half",
@@ -215,6 +387,16 @@ def begin_detect_units(img: np.ndarray, cfg: dict[str, Any], pool=None):
             if not any(e["team"] == d["team"] and abs(e["x"] - d["x"]) <= 5 and abs(e["y"] - d["y"]) <= 5 for e in deduped):
                 deduped.append(d)
         deduped.sort(key=lambda d: (d["team"], d["y"], d["x"]))
+        boxes = [d.pop("_box") for d in deduped]
+        for d in out:
+            d.pop("_box", None)
+        if u.get("hp_reader", "v2") == "v1" and "bar_dx" in u:
+            for d in deduped:
+                d["hp"], d["hp_bar_seen"] = _unit_hp(img, d["x"], d["y"], sx, sy, u)
+        else:
+            for i, d in enumerate(deduped):
+                r = read_hp_bar(img, d["team"], boxes[i], sx, sy, tuple(b for j, b in enumerate(boxes) if j != i))
+                d["hp"], d["hp_bar_seen"], d["hp_conf"], d["hp_len"], d["hp_why"] = r["hp"], r["seen"], r["conf"], r["len"], r["why"]
         return deduped
     return finish
 
@@ -283,26 +465,88 @@ def filter_static(units: list[dict[str, Any]], static: list[tuple[float, float]]
     return [u for u in units if not any(abs(u["x"] - x) <= tol and abs(u["y"] - y) <= tol for x, y in static)]
 
 
-# Unit HP bar read: median of the last HP_SMOOTH_N reads of one smoothed unit within HP_SMOOTH_S. Farm run 20261126-220241 (13 matches,
-# units.jsonl): 68 of 1149 low reads (< 0.1) of a tracked unit were single-frame blips between two reads > 0.3 (the improver's cycle 3
-# found 45 of 78 low-hp tracks reading healthy later). Costs one read (~0.1-0.25 s) of lag on a real drop. `hp_raw` keeps the read.
-HP_SMOOTH_N, HP_SMOOTH_S = 3, 1.0
-# Recorder cycle 2 (improver cycle 5): (a) a walking attacker was published `stale` for single frames (231530_m1 track 14 at 55.56 / 56.35 s;
+# Recorder cycle 2 (improver cycle 5): a walking attacker was published `stale` for single frames (231530_m1 track 14 at 55.56 / 56.35 s;
 # the advisor then sent the Giant into that lane): one missed badge frame at ~20 fps is not a lost unit, so `stale` is set only after the
-# unit has been missing STALE_AFTER_S. (b) live attackers read hp 0.0-0.07 for seconds (231530_m1 22.7-25.2 s, 224313_m2 Mini P.E.K.K.A
-# 0.03): a death silhouette lasts 1-1.5 s and then the badge is gone, so a unit still detected after HP_LOW_HOLD_S of near-empty reads is
-# alive and its bar is misread: the last healthy value is published again (`hp_src` "held", `hp_raw` keeps the read).
+# unit has been missing STALE_AFTER_S.
 STALE_AFTER_S = 0.2
+# Per-track health filter (2026-12-07; replaces the 3-read median of 2026-11-26). Archive audit before it (425 matches, published hp of
+# tracked units every 0.25 s): 27 379 rises of > 0.15 (a troop does not heal), 8 627 one-read flickers, 6 528 drops from >= 0.9 to <= 0.1
+# in one read, 1 021 fresh tracks whose first read was < 0.3. Part of it was the v1 bar reader, part the hp history following the wrong
+# unit in a swarm (detections were matched to tracks in list order). The filter keeps one believed value per track and publishes it as
+# `hp` (backward compatible: consumers keep reading `hp`), with `hp_conf` (0..1) and `hp_src`:
+#   "bar"         a trusted bar read (reader conf >= HP_TRUST) changed or confirmed the value
+#   "nobar"       no bar in a clear view: full health (troops show no bar until hit; a just-deployed unit has none)
+#   "held"        the read was doubtful (occluded bar, empty bar, another badge on it): the last good value is kept
+#   "unconfirmed" a big drop or a rise waits for a second agreeing read (a one-frame misread never reaches `hp`)
+#   "reset"       no bar for HP_NOBAR_RESET_S on a unit believed damaged: the earlier value belonged to another unit
+# A unit still detected HP_LOW_HOLD_S after its bar first read <= HP_LOW is alive (a death silhouette lasts 1-1.5 s, recorder cycle 2):
+# the last value above HP_LOW is published again ("held", low conf). `hp_raw` keeps the reader's value.
+HP_TRUST = 0.8               # reader confidence needed to change the believed value
+HP_RISE_TOL = 0.10           # a read this much above the belief is noise; more is a rise that needs confirming (healers, swapped tracks)
+HP_BIG_DROP = 0.30           # a fall larger than this needs a second agreeing read
+HP_AGREE = 0.12              # two reads agree when this close
+HP_CONFIRM_S = 1.0           # the confirming read must come within this long
+HP_NOBAR_RESET_S = 1.0
 HP_LOW = 0.05
 HP_LOW_HOLD_S = 1.5
 
 
+def _hp_filter(st: dict[str, Any], t: float, u: dict[str, Any]) -> tuple[float, float, str]:
+    """One step of the per-track health filter. `st` is the track's filter state (updated in place); `u` the new detection with the
+    reader's hp / hp_bar_seen / hp_conf (a detection without hp_conf, as in older callers and tests, counts as a trusted read and, at
+    hp 1.0, as no bar). Returns (published hp, hp_conf, hp_src)."""
+    raw = float(u["hp"])
+    seen = u.get("hp_bar_seen", raw < 0.995)
+    conf = u.get("hp_conf")
+    if conf is None:
+        conf = 0.9 if seen else 0.7
+    b = st.get("b")                                        # believed value (None: nothing trusted seen yet = full health)
+    cur = 1.0 if b is None else b
+    if not seen:
+        st["pend"] = None
+        if conf < 0.7:                                     # no bar where another badge may hide it
+            return cur, 0.3, "held"
+        if cur >= 0.95:
+            st["b"], st["nobar_t"] = (None if b is None else 1.0), None
+            return 1.0, 0.8, "nobar"
+        st["nobar_t"] = st.get("nobar_t") or t
+        if t - st["nobar_t"] >= HP_NOBAR_RESET_S:
+            st["b"], st["nobar_t"], st["low_t"] = 1.0, None, None
+            return 1.0, 0.5, "reset"
+        return cur, 0.5, "held"
+    st["nobar_t"] = None
+    if conf < HP_TRUST:
+        return cur, min(0.5, conf), "held"
+    # a trusted bar read
+    if raw <= HP_LOW:
+        st["low_t"] = st.get("low_t") or t
+        if t - st["low_t"] >= HP_LOW_HOLD_S:
+            return st.get("good", 1.0), 0.4, "held"
+    else:
+        st["low_t"] = None
+    small_change = cur - HP_BIG_DROP <= raw <= cur + HP_RISE_TOL
+    if not small_change:
+        p = st.get("pend")
+        if p is not None and t - p[0] <= HP_CONFIRM_S and abs(raw - p[1]) <= HP_AGREE:
+            st["pend"] = None                              # confirmed by a second read: take it
+        else:
+            st["pend"] = (t, raw)
+            return cur, 0.5, "unconfirmed"
+    st["pend"] = None
+    new = min(cur, raw) if small_change else raw           # within the noise band the value only goes down
+    st["b"] = new
+    if new > HP_LOW:
+        st["good"] = new
+    return round(new, 3), 0.9, "bar"
+
+
 class UnitSmoother:
-    """Keep a unit visible for a short time after its badge stops being detected.
+    """Keep a unit visible for a short time after its badge stops being detected, and filter its health per track.
 
     Badges disappear for a frame or two (sprites overlap them, spell effects cover them), which made
     one unit look like several arrivals. A detection near a remembered unit refreshes it; a remembered
-    unit with no detection survives `ttl` seconds and is marked stale.
+    unit with no detection survives `ttl` seconds and is marked stale. Detections are matched to tracks
+    nearest pair first (not in list order), so a unit in a swarm keeps its own health history.
     """
 
     def __init__(self, ttl: float = 0.8, match_px: float = 22.0) -> None:
@@ -313,37 +557,28 @@ class UnitSmoother:
         self.tracks = []
 
     def update(self, t: float, units: list[dict[str, Any]]) -> list[dict[str, Any]]:
-        taken: set[int] = set()
-        fresh: list[dict[str, Any]] = []
-        for u in units:
-            best, best_d = None, self.match_px
+        pairs = []
+        for j, u in enumerate(units):
             for i, tr in enumerate(self.tracks):
-                if i in taken or tr["team"] != u["team"]:
-                    continue
-                d = max(abs(tr["x"] - u["x"]), abs(tr["y"] - u["y"]))
-                if d <= best_d:
-                    best, best_d = i, d
-            hist = []
-            low_since, good = None, None
-            if best is not None:
-                taken.add(best)
-                old = self.tracks[best]
-                hist = [p for p in old.get("_hp_hist", []) if t - p[0] <= HP_SMOOTH_S][-(HP_SMOOTH_N - 1):]
-                low_since, good = old.get("_low_since"), old.get("_good_hp")
+                if tr["team"] == u["team"]:
+                    d = max(abs(tr["x"] - u["x"]), abs(tr["y"] - u["y"]))
+                    if d <= self.match_px:
+                        pairs.append((d, j, i))
+        pairs.sort()
+        match: dict[int, int] = {}
+        taken: set[int] = set()
+        for d, j, i in pairs:
+            if j not in match and i not in taken:
+                match[j] = i
+                taken.add(i)
+        fresh: list[dict[str, Any]] = []
+        for j, u in enumerate(units):
+            st = dict(self.tracks[match[j]].get("_hpf", {})) if j in match else {}
             new = {**u, "seen_t": t, "stale": False}
             if u.get("hp") is not None:
-                hist = hist + [(t, float(u["hp"]))]
                 new["hp_raw"] = u["hp"]
-                hp = round(float(np.median([p[1] for p in hist])), 3)
-                if hp <= HP_LOW:
-                    low_since = t if low_since is None else low_since
-                    if good is not None and t - low_since >= HP_LOW_HOLD_S:
-                        hp = good
-                        new["hp_src"] = "held"
-                else:
-                    low_since, good = None, hp
-                new["hp"] = hp
-            new["_hp_hist"], new["_low_since"], new["_good_hp"] = hist, low_since, good
+                new["hp"], new["hp_conf"], new["hp_src"] = _hp_filter(st, t, u)
+            new["_hpf"] = st
             fresh.append(new)
         kept = [{**tr, "stale": t - tr["seen_t"] > STALE_AFTER_S} for i, tr in enumerate(self.tracks)
                 if i not in taken and t - tr["seen_t"] <= self.ttl]

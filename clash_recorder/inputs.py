@@ -51,7 +51,7 @@ def drag_path(a: Point, b: Point, steps: int = 6) -> list[Point]:
 import os as _os
 _DRAG_PROFILES = {
     "fast": (0.02, 0.02, 0.010, 4, 0.03, 0.01),
-    "normal": (0.03, 0.03, 0.012, 6, 0.05, 0.02),
+    "normal": (0.03, 0.03, 0.012, 6, 0.05, 0.0),     # 2026-12-07: no wait after the release (the executor was blind for it; the next drag is >= 0.1 s away anyway)
     "safe": (0.06, 0.05, 0.016, 10, 0.08, 0.03),
 }
 HOVER_S, PRESS_S, STEP_S, DRAG_STEPS, SETTLE_S, AFTER_S = _DRAG_PROFILES.get(_os.environ.get("CR_DRAG", "normal"),
