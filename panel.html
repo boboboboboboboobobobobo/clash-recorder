@@ -108,7 +108,9 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 8px 3
   <div class="note">Gold only, deck cards, at most 1500 gold and 5 upgrades per run. Never spends gems.</div>
   <pre id="j-upgrade"></pre></div>
  <div class="card"><h3>Deck</h3>
-  <div class="go"><button class="btn" onclick="post('deck')">Build proposal</button><button class="btn" onclick="job('apply_deck',0)">Preview</button><button class="btn pri" onclick="job('apply_deck',1)">Apply</button></div>
+  <div class="go"><button class="btn pri" onclick="job('scan_deck',1)">Scan my cards</button><button class="btn" onclick="post('deck')">Build proposal</button><button class="btn" onclick="job('apply_deck',0)">Preview</button><button class="btn pri" onclick="job('apply_deck',1)">Apply</button></div>
+  <div class="note">Scan opens Cards &gt; Collection, scrolls through it, reads every level and builds a deck. Apply then swaps the cards in (card &gt; Use &gt; slot &gt; OK). Not during a match. Never taps Upgrade or anything paid.</div>
+  <pre id="j-scan_deck"></pre>
   <pre id="j-apply_deck"></pre><pre id="deck"></pre></div>
  <div class="card"><h3>Saved matches</h3>
   <button class="btn wide" onclick="post('sort')">Re-sort saved matches</button>

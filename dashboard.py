@@ -118,6 +118,7 @@ class Supervisor:
     JOBS = {
         "draft": ("tools/draft_mode.py", []),
         "apply_deck": ("tools/apply_deck.py", []),
+        "scan_deck": ("tools/scan_collection.py", []),
         "upgrade": ("tools/auto_upgrade.py", []),
     }
 
