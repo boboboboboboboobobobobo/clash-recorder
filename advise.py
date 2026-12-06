@@ -2078,7 +2078,7 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
                 escorts = sum(1 for u in group if u is not tk and (u.get("type") in SWARM_TYPES or not u.get("type")))
                 order = (("Valkyrie",) + SUPPORT_ORDER) if (tk is not None and escorts >= ESCORT_MIN and card != "Valkyrie") else SUPPORT_ORDER
                 if cl_on and foreign_hand:
-                    order = order + tuple(c for c in cl.support_order(available(), dominant, kb, exclude=(card,)) if c not in order)   # round 6: any ranged / splash card
+                    order = order + tuple(c for c in cl.support_order(available(), dominant, kb, exclude=(card,), offence=False) if c not in order)   # round 6: any ranged / splash card (defence: attack roles not applied)
                 for sup in order:
                     if (sup in available() and defence_budget_left(available()[sup]["cost"])
                             and can_spend_extra(available()[sup]["cost"]) and can_hit(sup, dominant) is not False):
@@ -2531,7 +2531,9 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
                       "tower_hp": {"left": towers.get("enemy_left"), "right": towers.get("enemy_right")}, "enemy_tower_xy": ENEMY_TOWER_XY,
                       "spell_risk": spell_may_be_in_hand(opp), "last_off_t": memory.get("cl_last_off"), "lead_elixir": lead, "predict": predict_ground,
                       "lead_s": min(MAX_LEAD_S, max(0.0, float(state.get("age_s") or 0.0)) + float(state.get("drag_s", DRAG_LATENCY_S))),
-                      "memory": memory}
+                      "memory": memory, "anywhere_buildings": True,      # 2026-12-06: adv_place leaves a Goblin Drill on their half (SPELL_FALLBACK)
+                      "stale_cards": [n for n, t0 in (r5.get("hand_since") or {}).items() if now_t - t0 >= DEAD_SLOT_S and n in available()
+                                      and cl.profile(n, kb).kind in ("troop", "champion") and cl.profile(n, kb).unit_kind != "wc_heavy"]}
             res = cl.offence_play(cl_ctx)
             if res is not None and left["e"] - avail_cost(res["card"]) >= 0.0:
                 add(available()[res["card"]], res["lane"], "cardlogic offence: " + res["why"], y=res["y"], x=res["x"])
@@ -2543,8 +2545,10 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
                 if res.get("register_tank"):
                     memory["tank"] = {"t": now_t, "lane": res["lane"], "n": 0, "card": res["card"]}   # rule 1e puts support behind it once it has crossed
                     memory["push_lane"] = res["lane"]
-                if res["kind"] in ("wincon", "champion"):
+                if res["kind"] in ("wincon", "champion", "pressure"):
                     memory["cl_last_off"] = now_t
+                if res["kind"] == "pressure":
+                    plan[-1]["pressure"] = True       # 2026-12-06: a lone bridge-pressure card: adv_attack B / adv_plan P1 P6 guard it like a win condition
                 return _finish(plan, left["e"], opp)
 
     # ---- 2b) R14 tie-break: equal crowns in overtime's last 30 s: chip the weakest enemy tower with a spell (the lowest-HP tower loses the tiebreak).
@@ -2599,6 +2603,8 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
                     continue
                 add(av_[n], dres["lane"], dres["why"] + f" (unplayed {now_t - r5['hand_since'][n]:.0f} s)", y=dres["y"], x=dres["x"])
                 plan[-1]["rule"] = "cardlogic_dead_slot"
+                if dres.get("kind") == "pressure":
+                    plan[-1]["pressure"] = True
                 if dres.get("ability"):
                     plan[-1]["ability"] = dres["ability"]
                 if dres.get("register_tank"):

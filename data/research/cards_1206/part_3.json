@@ -1,0 +1,443 @@
+{
+  "cards": {
+    "Goblin Cage": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "Locks a Goblin Brawler inside a cage for a short time. When the cage is destroyed or its timer runs out, the Brawler is released onto the arena. Neither the cage nor the Brawler can hit air units.",
+      "attack_role": "spawner_building",
+      "attack_how": "Drop it on a lane a little behind a bridge so the cage draws fire, with a splash or support troop ready for the Brawler once it is released.",
+      "attack_when": "When you can afford 4 elixir and the opponent has no clear air-to-ground answer for the Brawler, typically on a single-lane push rather than as a plain cycle card.",
+      "defend_against": ["Hog Rider", "Prince", "Knight", "Goblin Giant", "Mini P.E.K.K.A"],
+      "defend_placement": "Place it a few tiles in front of your tower on the side the ground push is coming from, so the released Brawler meets the attackers early.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde", "Phoenix"],
+      "hard_counters": ["Zap", "Arrows", "Log"],
+      "spell_counters": ["Log", "Arrows", "Fireball"],
+      "spawns": "A Goblin Brawler, released when the cage is destroyed or its timer expires.",
+      "evolution": "The evolved cage has about 780 HP and a Cage Pull ability that sources describe differently; the exact pull behaviour is unconfirmed.",
+      "sources": [
+        "https://sportskeeda.com/esports/goblin-cage-evolution-clash-royale-stats-abilities",
+        "https://royaleapi.com/blog/goblin-cage-evolution-new-card-2024-august?lang=en",
+        "https://outof.games/realms/clash-royale/cards/goblin-cage/",
+        "https://www.noff.gg/clash-royale/card/goblin-cage"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Curse": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "Area damage-over-time spell lasting about 6 seconds that hits both ground and air units. Units killed inside the area come back as Goblins with knives, so it also gives you a small troop bonus.",
+      "attack_role": "spell_damage",
+      "attack_how": "Place it on a clump of enemy troops that are already damaged, ideally with a tank or support troop of yours covering the area.",
+      "attack_when": "When the opponent has a group of low-health troops and you need cheap spell damage with a bonus to your side.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Gang", "Skeletons", "Spear Goblins"],
+      "defend_placement": "Drop it on the centre of the enemy cluster as they approach, not on a single unit, so the area catches several troops.",
+      "bad_against": ["Golem", "Giant", "P.E.K.K.A"],
+      "hard_counters": ["Zap", "Tornado"],
+      "spell_counters": ["Zap", "Freeze"],
+      "spawns": "Each unit killed inside the area becomes a Goblin with knives, with the same stats as the regular version.",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/goblin-curse-new-card-2024-summer-update?lang=en",
+        "https://sportskeeda.com/esports/clash-royale-goblin-curse-spell-ability-stats",
+        "https://www.sportskeeda.com/esports/clash-royale-july-2024-balance-changes-goblin-curse-spell-tesla"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Demolisher": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "Throws explosives at ground troops from range while it still has most of its health. Below about half health it charges at buildings like a Wall Breaker. When it dies it explodes, damaging towers and troops.",
+      "attack_role": "siege_building",
+      "attack_how": "Place it behind a bridge push so it can throw at ground defenders first and then switch to hitting buildings once damaged; keep a tank in front to take the early fire.",
+      "attack_when": "When the opponent's defence is mostly ground troops and you can afford 4 elixir for a building-focused push.",
+      "defend_against": ["Hog Rider", "Goblin Gang", "Skeleton Army", "Miner", "Balloon"],
+      "defend_placement": "Put it on a bridge-side tile, a few tiles in front of your tower, so the low-health charge starts at the attackers.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde"],
+      "hard_counters": ["Log", "Zap"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/goblin-demolisher-new-card-2024-summer-update",
+        "https://www.sportskeeda.com/esports/clash-royale-goblin-demolisher-ability-stats",
+        "https://www.noff.gg/clash-royale/card/goblin-demolisher"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Drill": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "Burrows underground and can be placed anywhere on the arena, then erupts after a short wait. The eruption damages and pushes back every enemy troop in a small radius around where it surfaces.",
+      "attack_role": "win_condition_anywhere",
+      "attack_how": "Place it on or next to the enemy tower side to erupt among the defenders, with a tank or support troop behind so the knock-back does not free their units.",
+      "attack_when": "When the opponent has a cluster of troops near a tower you cannot reach with a bridge push, or as a cheap way to clear the area before a push.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Gang", "Graveyard", "Barbarians"],
+      "defend_placement": "Erupt it on the cluster of attackers just before they reach your tower, not directly on a single unit.",
+      "bad_against": ["Golem", "Giant"],
+      "hard_counters": ["Arrows", "Zap"],
+      "spell_counters": ["Arrows", "Log", "Zap"],
+      "spawns": null,
+      "evolution": "The evolution, called Whack-A-Drill, is reported to use a two-card cycle so every third deployment is evolved; the exact mechanic details are unconfirmed.",
+      "sources": [
+        "https://sportskeeda.com/esports/clash-royale-goblin-drill-evolution-ability-stats",
+        "https://www.noff.gg/clash-royale/card/goblin-drill",
+        "https://outof.games/realms/clash-royale/cards/goblin-drill/"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Gang": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "Spawns a group of goblins: stab goblins with knives in front and spear goblins behind. The group is cheaper than deploying the same goblins separately.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place it on the bridge with a splash or tank following behind, so the goblins arrive together with the knife goblins in front.",
+      "attack_when": "When the opponent is low on elixir and you need quick pressure on the bridge for 3 elixir.",
+      "defend_against": ["Hog Rider", "Skeleton Army", "Minion Horde", "Goblin Gang", "Royal Hogs"],
+      "defend_placement": "Drop it at the bridge edge of your side so the knife goblins meet the attackers first.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Arrows", "Log", "Zap"],
+      "spawns": "Three stab goblins with knives in front and two or three spear goblins behind; sources disagree on the spear count.",
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Goblin_Gang",
+        "https://www.noff.gg/clash-royale/card/goblin-gang",
+        "https://theriagames.com/?p=76505"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Giant": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A slow, high-health tank that only attacks buildings. It carries two spear goblins that keep attacking after it dies, so the Giant leaves behind a short second wave.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of your side with a support troop behind, and let it walk into the tower on its own while the spear goblins stay protected.",
+      "attack_when": "When you have 6 elixir spare and can start a push with a support troop, typically during a slow stage of the match.",
+      "defend_against": ["Hog Rider", "Giant", "Golem", "Royal Giant", "Mega Knight"],
+      "defend_placement": "Drop it in the middle of your side as a tank to absorb the attackers while support troops hit them.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde", "Inferno Dragon"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": "Two spear goblins, carried by the Giant and released when it dies; they continue attacking buildings.",
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Goblin_Giant",
+        "https://www.sportskeeda.com/esports/how-unlock-goblin-giant-clash-royale",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Goblin Hut": {
+      "cost": null,
+      "type": "building",
+      "how_it_works": "A spawner building that produces spear goblins at a steady interval. The spear goblins chip at enemy troops and buildings and can intercept attackers. Sources disagree on its elixir cost and spawn numbers, which changed across balance eras.",
+      "attack_role": "spawner_building",
+      "attack_how": "Place it a few tiles behind a bridge or tower so the spear goblins flow into the enemy side; pair it with another spawner or a tank.",
+      "attack_when": "When you want a steady stream of chip damage and the opponent does not have a splash card ready.",
+      "defend_against": ["Hog Rider", "Skeleton Army", "Minion Horde", "Goblin Gang", "Barbarians"],
+      "defend_placement": "Place it behind your tower so its spawns can intercept ground pushes while the tower covers it.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Arrows", "Log", "Zap"],
+      "spell_counters": ["Log", "Arrows", "Fireball"],
+      "spawns": "Spear goblins at a fixed interval; one balance note gives about 4.5 seconds per spawn, and old wiki data suggests up to about 17 spawns in its lifetime. Current values unverified.",
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Goblin_Hut",
+        "https://clashroyale.fandom.com/wiki/Goblin_Hut",
+        "https://www.noff.gg/clash-royale/card/goblin-hut"
+      ],
+      "confidence": "low"
+    },
+    "Goblin Machine": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A legendary troop with two melee arms and a rocket that fires at distant targets, both ground and air. The rocket has a blind spot close to the machine and deals area damage on impact.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it a few tiles behind a tank so the rocket reaches the tower or defending troops from range while the tank holds the front.",
+      "attack_when": "When you have a tank or win condition on the field and 5 elixir to spare, so the rocket can support the push.",
+      "defend_against": ["Lava Hound", "Balloon", "Skeleton Army", "Hog Rider", "Witch"],
+      "defend_placement": "Place it on your side at mid-range from the bridge so its rocket can reach attackers before they reach the tower.",
+      "bad_against": ["Goblin Giant", "Minion Horde", "Mini P.E.K.K.A"],
+      "hard_counters": ["Zap", "Log"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://sportskeeda.com/esports/clash-royale-goblin-machine-ability-stats",
+        "https://outof.games/realms/clash-royale/cards/goblin-machine/",
+        "https://www.noff.gg/clash-royale/card/goblin-machine"
+      ],
+      "confidence": "medium"
+    },
+    "Goblins": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "A cheap group of fast, melee goblins that rush the target. They have low health and no armour, and are used for quick pressure or cycling.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Drop them on the bridge as a quick hit, with a tank or support troop following to keep them alive.",
+      "attack_when": "When the opponent is low on elixir and you want cheap pressure on the bridge.",
+      "defend_against": ["Hog Rider", "Skeleton Army", "Goblin Gang", "Minion Horde"],
+      "defend_placement": "Drop them at the bridge edge of your side so they block the first attackers.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Arrows", "Log", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clashroyale.fandom.com/wiki/Goblins",
+        "https://www.pocketgamer.com/clash-royale/clash-royale-cheats-and-tips-a-guide-to-every-troop-card-update/"
+      ],
+      "confidence": "low"
+    },
+    "Goblinstein": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A champion that deploys two units together: a tanky Monster and a Doctor whose attacks can stun enemies. Its Lightning Link ability ties the two into an area-control effect. Sources disagree on whether the total cost is 5 or 7 elixir.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Deploy it at the back of your side so the Monster leads and the Doctor stays behind it, with a splash or support troop covering the front.",
+      "attack_when": "When you have 5 elixir spare and the opponent has no clear counter for a heavy tank with a stun.",
+      "defend_against": ["Hog Rider", "Skeleton Army", "Giant", "Mini P.E.K.K.A", "Prince"],
+      "defend_placement": "Deploy the Monster on the attackers' path a few tiles in front of your tower so the Doctor can stun from behind it.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde"],
+      "hard_counters": ["Zap", "Log"],
+      "spell_counters": ["Log", "Fireball", "Freeze"],
+      "spawns": "A Monster and a Doctor, deployed together.",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/goblinstein-new-card-2024-october?lang=fr",
+        "https://outof.games/realms/clash-royale/cards/goblinstein/",
+        "https://sportskeeda.com/mobile-games/goblinstein-clash-royale-abilities-stats"
+      ],
+      "confidence": "low"
+    },
+    "Golden Knight": {
+      "cost": 4,
+      "type": "champion",
+      "how_it_works": "A melee champion whose Dashing Dash ability costs 1 elixir to activate. Once activated he dashes between targets, chaining attacks on up to about ten enemies, and his dash can go in any direction after a 2025 rework.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place him on the bridge with a tank or support troop behind so he can dash into the group once his ability is activated.",
+      "attack_when": "When the opponent is low on elixir and you have 5 elixir (4 to deploy plus 1 for the dash) to spend.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Gang", "Prince", "Knight"],
+      "defend_placement": "Drop him in front of your tower on the attackers' lane so he can dash through the group before they reach the tower.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem", "Giant"],
+      "hard_counters": ["Log", "Zap"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/golden-knight",
+        "https://apptrigger.com/2021/10/27/clash-royale-golden-knight",
+        "https://www.sportskeeda.com/mobile-games/clash-royale-card-reworks-may-2025-golden-knight-cannon-cart-goblin-hut-changes-explained"
+      ],
+      "confidence": "medium"
+    },
+    "Golem": {
+      "cost": 8,
+      "type": "troop",
+      "how_it_works": "A very slow, high-health tank that only attacks buildings. When it dies it splits into two Golemites that each carry their own death damage.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of your side with a support troop behind it, and let it walk to the tower while the Golemites come out when it dies.",
+      "attack_when": "In double elixir or with an elixir collector covering your cost, when you can afford 8 elixir for a slow push.",
+      "defend_against": ["Hog Rider", "Giant", "Mega Knight", "Royal Giant", "Goblin Giant"],
+      "defend_placement": "Place it in the middle of your side to absorb the attackers, with a splash troop behind.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde", "Mini P.E.K.K.A"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": "Two Golemites when it dies; each Golemite splits its own death damage.",
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/golem",
+        "https://www.sportskeeda.com/esports/clash-royale-epic-card-golem",
+        "https://clasher.us/clash-royale/card/Golem/decks"
+      ],
+      "confidence": "medium"
+    },
+    "Graveyard": {
+      "cost": 5,
+      "type": "spell",
+      "how_it_works": "A spell that releases skeletons one at a time across a wide area after a short delay. It can be placed anywhere on the arena and keeps spawning for its duration.",
+      "attack_role": "spell_utility",
+      "attack_how": "Place it on the enemy tower side with a freeze, tank or Barbarian Hut behind it so the skeletons keep arriving while the defenders are busy.",
+      "attack_when": "When the opponent has no splash spell ready and you can afford 5 elixir for a sustained skeleton stream.",
+      "defend_against": ["Hog Rider", "Giant", "Golem", "Prince"],
+      "defend_placement": "Do not use it defensively unless the attackers are clustered; if used, place it on the far side of the attacker so the skeletons come in behind them.",
+      "bad_against": ["Arrows", "Log", "Balloon"],
+      "hard_counters": ["Arrows", "Log", "Zap"],
+      "spell_counters": ["Log", "Arrows", "Fireball"],
+      "spawns": "Skeletons released one at a time over the spell's duration; sources disagree on the total count.",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Graveyard",
+        "https://sportskeeda.com/esports/how-unlock-graveyard-card-clash-royale"
+      ],
+      "confidence": "low"
+    },
+    "Guards": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "Three melee units that each have a separate shield. The shield must be cleared before the unit's health can be damaged, so the group takes longer to remove than its stats suggest.",
+      "attack_role": "defence_only",
+      "attack_how": "Hold it back as a defensive piece; if it survives, push it on the bridge behind a tank while the shields are still up.",
+      "attack_when": "After the opponent has spent their counter and the Guards are still at high health.",
+      "defend_against": ["Hog Rider", "Goblin Gang", "Skeleton Army", "Minion Horde", "Knight"],
+      "defend_placement": "Place them on the attackers' path a few tiles in front of your tower so the shields soak early damage.",
+      "bad_against": ["Balloon", "Lava Hound", "Inferno Dragon"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Log", "Arrows", "Fireball"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Guards",
+        "https://www.clasher.us/clash-royale/card/Guards",
+        "https://outof.games/realms/clash-royale/cards/guards/"
+      ],
+      "confidence": "low"
+    },
+    "Heal Spirit": {
+      "cost": 1,
+      "type": "troop",
+      "how_it_works": "A cheap spirit that jumps onto an enemy and creates a small healing field around the point of impact. It also deals a little damage on landing.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Drop it behind a tank so the healing field keeps the tank alive while the spirit chips at attackers.",
+      "attack_when": "When you need a 1-elixir cycle or small heal during a push.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Barbarians"],
+      "defend_placement": "Jump it onto the front attacker so the heal field covers your defending troop next to the tower.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Arrows", "Zap"],
+      "spell_counters": ["Arrows", "Zap", "Fireball"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/heal-spirit",
+        "https://www.gameskinny.com/tips/clash-royale-heal-spirit-stats-and-how-to-use-it-in-your-deck/"
+      ],
+      "confidence": "medium"
+    },
+    "Hog Rider": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A fast troop that hops over the river and targets buildings. It is one of the fastest routes to a tower and is strongest when the defender cannot answer it quickly.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Place it on the bridge with a support troop behind it, and aim for a lane where the defender has no tank to stop it.",
+      "attack_when": "When the opponent has spent their defensive elixir and you have 4 spare for a fast bridge push.",
+      "defend_against": ["Royal Giant", "Mega Knight", "Prince", "Goblin Gang"],
+      "defend_placement": "Place a tank or building just in front of your tower so the Hog hits it instead of the tower.",
+      "bad_against": ["Balloon", "Lava Hound", "Inferno Dragon", "Minion Horde"],
+      "hard_counters": ["Log", "Zap", "Tornado"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Hog_Rider",
+        "https://outof.games/realms/clash-royale/cards/hog-rider/",
+        "https://trophycoach.com/card-status/hog-rider"
+      ],
+      "confidence": "medium"
+    },
+    "Hunter": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A short-range troop that fires a spreading shotgun blast. The pellets scatter, so it can hit several units at once against a swarm.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a Giant or Golem so it covers the area around the tank while the tank tanks the tower hits.",
+      "attack_when": "When you have a tank on the field and 4 spare elixir to add damage to a push.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Gang", "Barbarians", "Hog Rider"],
+      "defend_placement": "Place it in the middle of your side, a few tiles in front of your tower, to cover a wide swarm.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": "The evolution adds a Net Gun ability that traps ground units, and it needs two cycles to activate.",
+      "sources": [
+        "https://sportskeeda.com/mobile-games/clash-royale-hunter-evolution-stats-ability",
+        "https://royaleapi.com/blog/hunter-evolution-2025-march?lang=es",
+        "https://www.noff.gg/clash-royale/card/hunter"
+      ],
+      "confidence": "medium"
+    },
+    "Ice Golem": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "A cheap mini-tank that targets buildings. When it dies it deals death damage and slows enemy troops nearby for a short time.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it in front of a ranged troop so the death slow keeps the defenders in range while the ranged troop finishes them.",
+      "attack_when": "When you need a cheap tank to start a push or to slow a defence.",
+      "defend_against": ["Hog Rider", "Skeleton Army", "Goblin Gang", "Minion Horde", "Prince"],
+      "defend_placement": "Drop it on the attackers' path a few tiles in front of your tower so the slow hits them as it dies.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Ice_Golem",
+        "https://sportskeeda.com/esports/ice-golem-clash-royale-stats-tips-use",
+        "https://www.noff.gg/clash-royale/card/ice-golem"
+      ],
+      "confidence": "medium"
+    },
+    "Ice Spirit": {
+      "cost": 1,
+      "type": "troop",
+      "how_it_works": "A very fast, very short-range spirit that jumps onto an enemy and briefly freezes it. It has low health and damage, but is good for cycling and for freezing a tower or troop.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Drop it on the tower or defender just before your tank or skeleton spell arrives, so the freeze protects the push.",
+      "attack_when": "When you need a 1-elixir cycle or a quick freeze to lock a tower for a push.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Barbarians", "Hog Rider"],
+      "defend_placement": "Jump it onto the front attacker so the freeze holds them while your tower and support troops hit.",
+      "bad_against": ["Balloon", "Lava Hound", "Golem"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Arrows", "Zap", "Fireball"],
+      "spawns": null,
+      "evolution": "The evolution keeps the base stats and adds a repeating freeze with a slightly larger splash, unlocked with Evolution Shards; details come from a single guide.",
+      "sources": [
+        "https://royaleapi.com/blog/ice-spirit-evolution-2023-december",
+        "https://mobilematters.gg/clash-royale/clash-royale-ice-spirit-evolution",
+        "https://www.noff.gg/clash-royale/card/ice-spirit"
+      ],
+      "confidence": "medium"
+    },
+    "Ice Wizard": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A ranged troop whose attacks slow enemies' movement and attack speed by roughly 30 to 35 percent. It is mainly used to slow down attackers and support other troops.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank so its slow lands on the defenders while the tank holds the tower lane.",
+      "attack_when": "When you have a tank on the field and 3 spare elixir to add slowing damage to a push.",
+      "defend_against": ["Hog Rider", "Royal Giant", "Prince", "Giant", "Skeleton Army"],
+      "defend_placement": "Place it behind your tower or a defensive building so its slow hits the attackers as they arrive.",
+      "bad_against": ["Balloon", "Lava Hound", "Minion Horde"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/ice_wizard",
+        "https://timesaver.gg/blog/clash-royale-hero-ice-wizard-explained-september-2026",
+        "https://outof.games/realms/clash-royale/cards/ice-wizard/"
+      ],
+      "confidence": "medium"
+    },
+    "Inferno Dragon": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A flying, single-target troop with a beam whose damage ramps up the longer it focuses on one target. It is strong against tanks and is short-ranged.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank or building so it can ramp on the defenders' tank while your tank takes the tower hits.",
+      "attack_when": "When the opponent has a tank that will sit on the beam for several seconds and you have 4 spare elixir.",
+      "defend_against": ["Giant", "Golem", "Mega Knight", "Royal Giant", "Hog Rider"],
+      "defend_placement": "Place it behind your tower so it can focus the attacker before it reaches the tower, staying out of the reach of splash.",
+      "bad_against": ["Minion Horde", "Skeleton Army", "Goblin Gang"],
+      "hard_counters": ["Arrows", "Log", "Zap"],
+      "spell_counters": ["Log", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": "The evolution adds a fourth damage stage and keeps its ramp when switching targets, per one 2025 source.",
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Inferno_Dragon",
+        "https://royaleapi.com/blog/inferno-dragon-evolution-2025-june?lang=de",
+        "https://sportskeeda.com/mobile-games/best-clash-royale-decks-counter-inferno-dragon"
+      ],
+      "confidence": "medium"
+    }
+  }
+}

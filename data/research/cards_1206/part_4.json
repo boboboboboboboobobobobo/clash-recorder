@@ -1,0 +1,445 @@
+{
+  "cards": {
+    "Inferno Tower": {
+      "cost": 5,
+      "type": "building",
+      "how_it_works": "A single-target defensive building that beams one enemy at a time; its damage climbs the longer it keeps hitting the same target and resets when it switches. Sources did not confirm whether it can hit air units or buildings, so treat target classes as unverified.",
+      "attack_role": "defensive_building",
+      "attack_how": "Place it behind your own tank or on the side of the lane where enemy tanks walk into its range, rather than pushing it forward.",
+      "attack_when": "Use it on defence or when the opponent commits a single high-health unit into its range; it is rarely a good attacking card.",
+      "defend_against": ["P.E.K.K.A", "Giant", "Golem"],
+      "defend_placement": "Drop it behind the Crown Tower on the side the enemy tank is coming from so the beam starts on the unit as soon as it enters range.",
+      "bad_against": ["Swarm cards such as Minion Horde and Skeleton Army"],
+      "hard_counters": ["Minion Horde", "Skeleton Army"],
+      "spell_counters": ["Zap", "Lightning"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/inferno-tower/",
+        "https://www.clasher.us/clash-royale/card/Inferno_Tower",
+        "https://clashroyale.fandom.com/wiki/Inferno_Tower/Merge_Tactics"
+      ],
+      "confidence": "low"
+    },
+    "Knight": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A cheap, common melee ground tank with moderate health that attacks a single target at close range. It cannot hit air units.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Push him down the bridge as the front unit with a ranged or splash card just behind him.",
+      "attack_when": "Use him when the opponent is low on elixir and has no ready answer to a cheap tank.",
+      "defend_against": ["Goblin Barrel", "Skeleton Army", "Minions"],
+      "defend_placement": "Drop him on the enemy troop as it crosses the bridge so he absorbs hits while your towers finish it.",
+      "bad_against": ["Balloon", "Minions", "Minion Horde"],
+      "hard_counters": ["Minion Horde", "Balloon"],
+      "spell_counters": ["Arrows", "Zap"],
+      "spawns": null,
+      "evolution": "Outof.games lists an Evolution and a Hero form for Knight, but I could not verify the Evolution ability.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/knight/",
+        "https://www.sportskeeda.com/esports/how-use-knight-clash-royale",
+        "https://www.exitlag.com/blog/knight-clash-royale/"
+      ],
+      "confidence": "medium"
+    },
+    "Lava Hound": {
+      "cost": 7,
+      "type": "troop",
+      "how_it_works": "A slow, flying legendary tank that only targets buildings and gives its high health to the push. When it dies it splits into a group of small Lava Pups that attack any nearby target.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of your side of the arena and push it with a support troop or spell to protect it from air.",
+      "attack_when": "Use it as the main win condition when the opponent has no strong air defence in its lane.",
+      "defend_against": ["Giant", "Golem", "Royal Giant"],
+      "defend_placement": "Place it on the far side of the arena as a tank that holds the lane; the pups then need to be dealt with.",
+      "bad_against": ["Inferno Tower", "Musketeer", "Arrows"],
+      "hard_counters": ["Zap", "Freeze"],
+      "spell_counters": ["Zap", "Freeze", "Arrows"],
+      "spawns": "When it dies it spawns six Lava Pups that fan out and attack anything in range. One wiki page says the number scales with level, but that source may mix in Clash of Clans data, so the scaling is unverified.",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/lava-hound/",
+        "https://clashroyale.fandom.com/wiki/Lava_Hound",
+        "https://www.clasher.us/clash-royale/card/Lava_Hound"
+      ],
+      "confidence": "medium"
+    },
+    "Lightning": {
+      "cost": 6,
+      "type": "spell",
+      "how_it_works": "An instant spell that strikes up to three enemy units or buildings with the highest hitpoints inside its radius, dealing high damage and a short stun to each. Tower damage is reduced.",
+      "attack_role": "spell_damage",
+      "attack_how": "Cast it on the enemy tank or cluster of high-health units that your push must get through, not on the Crown Tower.",
+      "attack_when": "Use it when the opponent has grouped high-health troops or buildings, or to clear a defence before a push.",
+      "defend_against": ["Hog Rider", "Lava Hound", "Balloon"],
+      "defend_placement": "Aim the spell so the three highest-health targets are inside its radius, not just the closest unit.",
+      "bad_against": ["Skeleton Army", "Minion Horde", "Goblin Gang"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/lightning/",
+        "https://www.148apps.com/clash-royale/how-to-use-lightning-effectively-in-clash-royale",
+        "https://www.clasher.us/clash-royale/card/Lightning"
+      ],
+      "confidence": "medium"
+    },
+    "Little Prince": {
+      "cost": 3,
+      "type": "champion",
+      "how_it_works": "A cheap champion ranged ground troop with a crossbow that fires faster when standing still. His ability, Royal Rescue, costs 3 elixir and summons Guardienne, a charging guardian that pushes enemies back. Sources found no shield on him.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place him just behind a tank so he shoots over it, and keep the ability for when the lane clears.",
+      "attack_when": "Use him when the opponent is low on elixir, or as cheap support behind a tank.",
+      "defend_against": ["Goblin Barrel", "Skeleton Army"],
+      "defend_placement": "Drop him behind your tower so he shoots enemies from safety.",
+      "bad_against": ["Sparky", "Lightning", "Zap"],
+      "hard_counters": ["Sparky"],
+      "spell_counters": ["Zap", "The Log"],
+      "spawns": "Royal Rescue summons Guardienne, a charging guardian with a large health pool (one source lists about 1600).",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/little-prince/",
+        "https://sportskeeda.com/esports/little-prince-clash-royale-ability-stats-strategies",
+        "https://royaleapi.com/blog/little-prince-guide-2023-november?lang=cnt"
+      ],
+      "confidence": "low"
+    },
+    "Lumberjack": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A legendary melee ground troop that is fast and drops a bottle of Rage when it dies, which speeds up nearby troops and towers. Its Evolution becomes an invisible ghost that keeps the Rage effect.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Send him down the bridge with a support troop behind him so the Rage bottle lands in the enemy push.",
+      "attack_when": "Use him early in the match or when the opponent's lane is open, since the Rage effect helps the rest of your push.",
+      "defend_against": ["Goblin Barrel", "Skeleton Army", "Knight"],
+      "defend_placement": "Place him on the bridge in front of your tower so he trades and leaves Rage behind.",
+      "bad_against": ["Lava Hound", "Balloon", "Minion Horde"],
+      "hard_counters": ["Zap"],
+      "spell_counters": ["Zap", "Tornado"],
+      "spawns": null,
+      "evolution": "The Evolution (Rage Ghost) makes him invisible and still able to attack while the Rage effect lasts; a Tornado can pull him out of the Rage area.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/lumberjack/",
+        "https://royaleapi.com/blog/lumberjack-evolution-new-2025-february?lang=fr",
+        "https://clasher.us/clash-royale/card/Lumberjack"
+      ],
+      "confidence": "medium"
+    },
+    "Magic Archer": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A legendary ranged troop whose arrows pass through and damage every enemy in their path. Its Hero form adds a Triple Threat ability that costs 1 elixir and fires three arrows.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place him behind a tank such as a Giant or Golem so he shoots over it.",
+      "attack_when": "Use him when your tank is already in the enemy lane and enemy troops are grouped.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde"],
+      "defend_placement": "Put him behind your tower so his piercing arrows hit groups coming down the lane.",
+      "bad_against": ["Balloon", "Lightning"],
+      "hard_counters": [],
+      "spell_counters": ["Zap", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/magic-archer/",
+        "https://www.sportskeeda.com/esports/magic-archer-clash-royale-stats-hp-damage-type",
+        "https://trophycoach.com/guides/hero-magic-archer-guide"
+      ],
+      "confidence": "low"
+    },
+    "Mega Knight": {
+      "cost": 7,
+      "type": "troop",
+      "how_it_works": "A legendary heavy ground tank that deals area damage when it is placed and a stronger leaping attack when enemies come into jump range. He cannot jump over the river.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place him on the bridge with a support troop or spell behind him to keep him alive while his jump lands.",
+      "attack_when": "Use him when the opponent is low on elixir or has spent its answer.",
+      "defend_against": ["Musketeer", "Wizard", "Goblin Gang"],
+      "defend_placement": "Place him a few tiles in front of your tower so his spawn hits the attacking group before he jumps.",
+      "bad_against": ["Zap", "Lightning", "Tornado"],
+      "hard_counters": ["Zap"],
+      "spell_counters": ["Zap", "Lightning"],
+      "spawns": null,
+      "evolution": "Outof.games lists an Evolution, but the sources I found disagree on its exact numbers, so I did not record its ability.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mega-knight/",
+        "https://sportskeeda.com/esports/clash-royale-mega-knight-all-need-know",
+        "https://www.sportskeeda.com/esports/best-defensive-strategies-mega-knight-clash-royale"
+      ],
+      "confidence": "low"
+    },
+    "Mega Minion": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A rare flying troop that attacks one ground or air target at a time with heavy but slow hits. Sources describe it as better for defence than attack.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Send it behind a tank so it can clear air units that would hit the tank.",
+      "attack_when": "Use it when the opponent has a flying troop that threatens your push.",
+      "defend_against": ["Balloon", "Minions", "Baby Dragon"],
+      "defend_placement": "Place it on the air unit near your tower so it can engage before the enemy reaches the building.",
+      "bad_against": ["Zap", "Arrows", "Minion Horde"],
+      "hard_counters": [],
+      "spell_counters": ["Zap", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mega-minion/",
+        "https://clasher.us/clash-royale/card/Mega_Minion",
+        "https://www.noff.gg/clash-royale/card/mega-minion"
+      ],
+      "confidence": "low"
+    },
+    "Mighty Miner": {
+      "cost": 4,
+      "type": "champion",
+      "how_it_works": "A champion ground troop whose ability, Explosive Escape (1 elixir), makes him dig underground to a different lane and drop a bomb where he started that hits ground and air. Sources conflict on its cooldown.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Use him to swap lanes at the other tower so the opponent must split their defence.",
+      "attack_when": "Use him when the opponent has committed one side and your second lane is open.",
+      "defend_against": ["Goblin Barrel", "Hog Rider", "Skeleton Army"],
+      "defend_placement": "Place him on the lane where the attack comes from so the bomb lands on the group.",
+      "bad_against": ["Lava Hound", "Balloon", "Bowler"],
+      "hard_counters": [],
+      "spell_counters": ["Zap", "Tornado"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mighty-miner/",
+        "https://liquipedia.net/clashroyale/Mighty_Miner",
+        "https://sportskeeda.com/esports/mighty-miner-new-champion-card-clash-royale"
+      ],
+      "confidence": "low"
+    },
+    "Miner": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A legendary ground troop that burrows underground and can be placed anywhere in the arena, emerging where it is placed. Sources note it is the only legendary troop that can be placed anywhere.",
+      "attack_role": "win_condition_anywhere",
+      "attack_how": "Place him directly on or next to the enemy tower, with a support troop behind him if they can reach it.",
+      "attack_when": "Use him to catch an opponent who has spent its defence or is distracted.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Skeleton Army"],
+      "defend_placement": "Drop him in the lane the attacker is coming down to hit the unit before it reaches your tower.",
+      "bad_against": ["Balloon", "Arrows", "Minion Horde"],
+      "hard_counters": [],
+      "spell_counters": ["Arrows", "Zap", "Poison"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/miner/",
+        "https://clashroyale.fandom.com/wiki/Miner",
+        "https://www.sportskeeda.com/esports/clash-royale-miner-all-need-know"
+      ],
+      "confidence": "low"
+    },
+    "Mini P.E.K.K.A": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A rare melee ground troop with very high damage and fast attacks; it hits ground units and buildings only. It has a separate Hero form with a faster first hit.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Push it down the bridge with a support troop behind so its damage lands before the tank dies.",
+      "attack_when": "Use it when the opponent is low on elixir or has used its tank answer.",
+      "defend_against": ["Knight", "Giant", "Skeleton Army"],
+      "defend_placement": "Drop it on the enemy unit as it crosses the bridge so the melee hits start immediately.",
+      "bad_against": ["Balloon", "Minion Horde", "Arrows"],
+      "hard_counters": ["Zap"],
+      "spell_counters": ["Zap", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mini-pekka/",
+        "https://www.noff.gg/clash-royale/card/mini-pekka",
+        "https://theriagames.com/?p=72580"
+      ],
+      "confidence": "medium"
+    },
+    "Minion Horde": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A common card that deploys six short-range flying Minions with low health and moderate damage. Each minion attacks one target at a time, so it is strong against groups of ground units. Sources differ on whether it targets air or only ground.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place it on the bridge with a tank behind, so the Minions can overwhelm the defence.",
+      "attack_when": "Use it when the opponent is low on elixir or has spent its swarm answer.",
+      "defend_against": ["Skeleton Army", "Goblin Barrel", "Knight"],
+      "defend_placement": "Place it in the lane just in front of your tower so the six Minions land on the attacking troops.",
+      "bad_against": ["Arrows", "Zap", "Balloon"],
+      "hard_counters": ["Arrows"],
+      "spell_counters": ["Arrows", "Zap"],
+      "spawns": null,
+      "evolution": "The Evolution (2026 guides) reportedly gives each struck Minion immunity to repeat hits, which weakens splash spells; I could not confirm it against official notes.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/minion-horde/",
+        "https://www.clasher.us/clash-royale/card/Minion_Horde",
+        "https://trophycoach.com/guides/minion-horde-evolution-guide"
+      ],
+      "confidence": "low"
+    },
+    "Minions": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A common flying troop group of three small, fast Minions with low health that attack ground and air at short range. They are fragile and die easily to area damage.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place them behind a tank so they can clear flying units that would otherwise attack the tank.",
+      "attack_when": "Use them as cheap air cover for a push when the opponent has a flying threat.",
+      "defend_against": ["Balloon", "Baby Dragon", "Minions"],
+      "defend_placement": "Place them near the flying unit's path, just in front of your tower, so they engage before it reaches the building.",
+      "bad_against": ["Zap", "Arrows", "Skeleton Army"],
+      "hard_counters": ["Arrows"],
+      "spell_counters": ["Arrows", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/minions/",
+        "https://www.noff.gg/clash-royale/card/minions",
+        "https://www.sportskeeda.com/esports/how-use-minions-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Mirror": {
+      "cost": null,
+      "type": "spell",
+      "how_it_works": "An epic spell that repeats the last card you played at an extra elixir cost, so its total cost depends on that card. Sources disagree on which arena it unlocks in.",
+      "attack_role": "spell_utility",
+      "attack_how": "Play it right after a cheap card so the copy lands in the same lane as the first card.",
+      "attack_when": "Use it to copy a strong card when you have the elixir and the opponent's response is predictable.",
+      "defend_against": [],
+      "defend_placement": null,
+      "bad_against": [],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mirror/",
+        "https://clasher.us/clash-royale/card/Mirror",
+        "https://www.148apps.com/clash-royale/how-to-use-mirror-effectively-in-clash-royale"
+      ],
+      "confidence": "low"
+    },
+    "Monk": {
+      "cost": 5,
+      "type": "champion",
+      "how_it_works": "A champion ground troop with a 3-second shield ability, Pensive Protection, that reflects incoming projectiles back at the attacker. Spells are not deflected, and Crown Tower arrows reflect at reduced damage. Sources conflict on the ability cost and cooldown.",
+      "attack_role": "defence_only",
+      "attack_how": "Hold him back as a shielded tank and push only after his shield has been used on a projectile attack.",
+      "attack_when": "Use him when the opponent is attacking with ranged or projectile troops.",
+      "defend_against": ["Musketeer", "Archers", "Mother Witch"],
+      "defend_placement": "Drop him in front of your tower on the lane the projectile attack is coming from.",
+      "bad_against": ["Fireball", "Zap", "Lightning"],
+      "hard_counters": [],
+      "spell_counters": ["Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/monk/",
+        "https://royaleapi.com/blog/monk-new-card?lang=fr",
+        "https://sportskeeda.com/esports/latest-clash-royale-champion-card-monk-information-strategy"
+      ],
+      "confidence": "low"
+    },
+    "Mortar": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "A common ground-only building that fires splash shells at the furthest enemy in its long range. It has a blind spot close to itself and cannot hit troops that get near it.",
+      "attack_role": "siege_building",
+      "attack_how": "Place it behind your tank in your own half so its shells reach the enemy tower and the units defending it.",
+      "attack_when": "Use it when the opponent has no strong ground answer in its lane and your tank is already in the lane.",
+      "defend_against": ["Skeleton Army", "Goblin Barrel", "Hog Rider"],
+      "defend_placement": "Place it behind your own tower so its range covers the bridge.",
+      "bad_against": ["Balloon", "Bats", "Minion Horde"],
+      "hard_counters": ["Zap"],
+      "spell_counters": ["Zap", "Lightning"],
+      "spawns": null,
+      "evolution": "An Evolution exists (outof.games), but I did not verify its ability.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mortar/",
+        "https://www.clasher.us/clash-royale/card/Mortar",
+        "https://clashroyale.fandom.com/wiki/Mortar/Merge_Tactics"
+      ],
+      "confidence": "medium"
+    },
+    "Mother Witch": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A legendary ranged troop that places a curse on each enemy troop she hits; if a cursed troop dies while cursed, it returns as a Cursed Hog on her side. The curse lasts about 5 to 5.5 seconds. Sources disagree on the exact duration.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place her behind a tank so her curses land on the defending troops.",
+      "attack_when": "Use her when the opponent has many low-health troops such as Skeletons or Bats that she can convert.",
+      "defend_against": ["Skeleton Army", "Bats", "Goblin Barrel"],
+      "defend_placement": "Place her behind your tower so the curse lands on the attacking troops as they approach.",
+      "bad_against": ["Lightning", "Zap", "Mega Knight"],
+      "hard_counters": [],
+      "spell_counters": ["Zap", "Lightning"],
+      "spawns": "When a cursed troop dies, it spawns a Cursed Hog for Mother Witch's side; only one Hog spawns per cursed troop, even with two Mother Witches.",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/mother-witch/",
+        "https://www.noff.gg/clash-royale/card/mother-witch",
+        "https://sportskeeda.com/mobile-games/best-mother-witch-decks-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Musketeer": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A rare ranged troop that attacks both air and ground targets from a long range. Her Hero form places a turret, and her Evolution adds a Long Shot ability.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place her behind a tank so she can damage enemies in front of it, including air units.",
+      "attack_when": "Use her when your tank is in the enemy lane and you need ranged damage on both air and ground.",
+      "defend_against": ["Balloon", "Minions", "Baby Dragon"],
+      "defend_placement": "Place her behind your tower so she covers both the air and ground lanes.",
+      "bad_against": ["Zap", "Arrows", "Minion Horde"],
+      "hard_counters": [],
+      "spell_counters": ["Zap", "Arrows"],
+      "spawns": null,
+      "evolution": "The Evolution (released November 2024) adds a Long Shot ability; base stats are the same.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/musketeer/",
+        "https://clashroyale.fandom.com/wiki/Musketeer",
+        "https://sportskeeda.com/esports/how-use-musketeer-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Night Witch": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A legendary ranged troop that spawns Bats periodically and more Bats when she dies. The Bats attack ground and air units, and they do not draw ground troops toward them the way Skeletons do.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place her behind a tank so the Bats swarm the enemy defence while she is protected.",
+      "attack_when": "Use her as cheap support behind a tank when the opponent has no splash ready to clear Bats.",
+      "defend_against": ["Skeleton Army", "Goblin Barrel", "Hog Rider"],
+      "defend_placement": "Place her behind your tower so the Bats engage the attackers before they reach the building.",
+      "bad_against": ["Zap", "Arrows", "Lightning"],
+      "hard_counters": ["Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Lightning"],
+      "spawns": "Spawns two Bats every 7 seconds and two more Bats when she dies, per the sources I found; the death count has been changed in past balance updates, so verify against the current card.",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/night-witch/",
+        "https://clasher.us/clash-royale/card/Night_Witch",
+        "https://sportskeeda.com/esports/how-counter-night-witch-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "P.E.K.K.A": {
+      "cost": 7,
+      "type": "troop",
+      "how_it_works": "An epic slow melee ground tank-killer with heavy armour and very high single-target damage. It cannot hit air units. Its Evolution, Healing Blade, lets it heal after each kill up to a cap.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start at the back and push with a support troop behind it so it reaches the lane while the tank is alive.",
+      "attack_when": "Use it when the opponent has a big single tank that is the main threat and your lane is ready to follow.",
+      "defend_against": ["Giant", "Golem", "Royal Giant"],
+      "defend_placement": "Drop it on the enemy tank as it crosses into your half so its hits start immediately.",
+      "bad_against": ["Balloon", "Minion Horde", "Skeleton Army"],
+      "hard_counters": ["Zap"],
+      "spell_counters": ["Zap", "Lightning"],
+      "spawns": null,
+      "evolution": "Healing Blade: the card heals after each enemy it destroys, with the overheal capped at 50 percent; the cap requires about four kills. Sources give stat numbers that conflict, so verify them.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/pekka/",
+        "https://liquipedia.net/clashroyale/P.E.K.K.A._Evolution",
+        "https://blast.tv/supercell/news/clashroyale/pekka-evolution-release-date-ability-and-more"
+      ],
+      "confidence": "medium"
+    }
+  }
+}

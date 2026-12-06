@@ -71,7 +71,8 @@ RANGED_FALLBACK = {"Musketeer", "Archers", "Spear Goblins", "Bomber", "Wizard", 
 BUILDING_FALLBACK = {"Cannon", "Tesla", "Inferno Tower", "Bomb Tower", "Goblin Cage", "Tombstone", "Furnace", "Goblin Hut", "Barbarian Hut",
                      "Mortar", "X-Bow", "Elixir Collector"}
 SPELL_FALLBACK = {"Arrows", "Fireball", "Zap", "The Log", "Log", "Rocket", "Poison", "Lightning", "Giant Snowball", "Freeze", "Rage", "Tornado",
-                  "Earthquake", "Goblin Barrel", "Graveyard", "Miner", "Royal Delivery", "Barbarian Barrel", "Void", "Vines"}
+                  "Earthquake", "Goblin Barrel", "Graveyard", "Miner", "Royal Delivery", "Barbarian Barrel", "Void", "Vines",
+                  "Goblin Drill"}   # 2026-12-06: a tunnel building that may land on their half: its tile is cardlogic's, like the Miner's
 SIEGE = {"Mortar", "X-Bow", "Elixir Collector"}
 WINCON_FALLBACK = {"Giant", "Hog Rider", "Battle Ram", "Royal Giant", "Golem", "Balloon", "Goblin Giant", "Ram Rider", "Royal Hogs", "Wall Breakers"}
 LOCK_FALLBACK = {"Giant", "Hog Rider", "Golem", "Balloon", "Royal Giant", "Goblin Giant", "Battle Ram", "Ram Rider"}

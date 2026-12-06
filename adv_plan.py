@@ -273,7 +273,7 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) ->
     if P1_LEAD and out.get("action") == "play" and out.get("plan") and (lead_reg or lead_tie):
         keep, drop = [], []
         for p in out["plan"]:
-            wc = _is_wc(p.get("card"), kb, adv)
+            wc = _is_wc(p.get("card"), kb, adv) or bool(p.get("pressure"))     # a lone bridge-pressure card (cardlogic) is a push too
             if _finisher(p) or (not wc and (troops or fire)) or (not wc and el >= CAP):
                 keep.append(p)                      # a finisher, an answer, or a troop at the cap
             else:
@@ -293,7 +293,7 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) ->
     if (P6_DEFEND_FIRST and out.get("action") == "play" and out.get("plan") and (fire or len(crossed) >= 2) and el < CAP and not (lose_reg or lose_tie)):
         p0 = out["plan"][0]
         ref = p0.get("to_ref") or [0, 1e9]
-        if (len(out["plan"]) == 1 and _is_wc(p0.get("card"), kb, adv) and not _finisher(p0) and _num(ref[1]) and ref[1] <= adv.RIVER_Y + 60
+        if (len(out["plan"]) == 1 and (_is_wc(p0.get("card"), kb, adv) or p0.get("pressure")) and not _finisher(p0) and _num(ref[1]) and ref[1] <= adv.RIVER_Y + 60
                 and "counter-push" not in str(p0.get("why") or "") and "behind our surviving" not in str(p0.get("why") or "")):
             _fired(m, "p6_defend_first")
             _forget_answers(memory, state, {p0.get("card")})

@@ -1,0 +1,436 @@
+{
+  "cards": {
+    "Archer Queen": {
+      "cost": 5,
+      "type": "champion",
+      "how_it_works": "Ranged champion whose ability, Cloaking Cape, costs 1 extra elixir and makes her invisible for about 3.5 seconds while boosting her attack speed. Her invisibility's effect on targeting was not confirmed by the sources.",
+      "attack_role": "win_condition_anywhere",
+      "attack_how": "Place her near the enemy tower with a tank or cheap troop beside her, then cloak once she is advancing.",
+      "attack_when": "When you have spare elixir for the extra 1-elixir ability cost and the opponent has used their key defensive spell.",
+      "defend_against": ["Giant", "Hog Rider", "Ram Rider", "Goblin Barrel", "Knight"],
+      "defend_placement": "Keep her behind your tower on the lane side so she shoots from range while a tank takes the first hits.",
+      "bad_against": ["Minion Horde", "Bats", "Electro Wizard", "Inferno Tower", "Balloon"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Lightning", "Fireball", "Poison", "Zap"],
+      "spawns": null,
+      "evolution": "Evo Archer Queen was in preview for Season 90 per creator reports; it reportedly spawns two Sneaky Archers that are cloaked along with her. Not verified in-game.",
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://outof.games/realms/clash-royale/cards/archer-queen/",
+        "https://deckshop.pro/card/detail/26000072",
+        "https://www.sportskeeda.com/esports/clash-royale-archer-queen-all-need-know",
+        "https://timesaver.gg/blog/evo-archer-queen-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Archers": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "Two cheap ranged troops deployed together. Their air and ground targeting is general game knowledge and was not confirmed by a source in this research. An evolution exists according to a RoyaleAPI post; its details were not verified.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place them behind a tank such as a Giant or Knight so they add ranged damage to the tower push.",
+      "attack_when": "When your tank is already on the lane and you have 3 or more spare elixir for a cheap follow-up.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Bats", "Goblin Gang", "Balloon", "Baby Dragon"],
+      "defend_placement": "Drop them centre-back, a few tiles from your tower, so they cover the whole lane.",
+      "bad_against": ["Inferno Dragon", "Lightning", "Arrows", "Fireball", "Zap"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Arrows", "Zap", "Log"],
+      "spawns": "Two Archers on deploy.",
+      "evolution": "An evolution exists (RoyaleAPI post, Season 53); its effect was not verified.",
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://royaleapi.com/blog/archers-evolution-2023-november?lang=en",
+        "https://royaleapi.com/card/archers/matchup"
+      ],
+      "confidence": "low"
+    },
+    "Arrows": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "Area spell that fires a volley of arrows over a 3.5-tile radius, damaging all enemy units it hits. Exact damage values and tower damage were not verified.",
+      "attack_role": "spell_damage",
+      "attack_how": "Cast on a cluster of defending troops or to finish a weakened tower after a push.",
+      "attack_when": "When the opponent's defence is grouped together and you want to clear it before your win condition arrives.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Bats", "Archers", "Goblins"],
+      "defend_placement": "Cast on the middle of the enemy cluster so the arrows cover as many units as possible.",
+      "bad_against": ["Golem", "Giant", "Knight", "Mega Knight", "Inferno Dragon"],
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://royaleapi.com/card/arrows/matchup"
+      ],
+      "confidence": "medium"
+    },
+    "Baby Dragon": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "Flying troop that fires small splash fireballs at air and ground targets, including buildings. Its splash radius was buffed in a balance update, and its single-target damage is low.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank such as a Giant or Golem so its splash hits the defenders that come out.",
+      "attack_when": "When the opponent drops a swarm or group of cheap troops and you can afford to counter-push with a tank.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Bats", "Skeletons", "Barbarians"],
+      "defend_placement": "Drop it in the centre of your half, about 4 tiles from the river, so it pulls the swarm into its splash.",
+      "bad_against": ["Mega Knight", "Electro Wizard", "Inferno Tower", "Arrows", "Zap"],
+      "hard_counters": ["Zap", "Arrows", "Electro Wizard"],
+      "spell_counters": ["Arrows", "Zap", "Lightning"],
+      "spawns": null,
+      "evolution": "An evolution exists according to Sportskeeda; its ability was not verified.",
+      "sources": [
+        "https://sportskeeda.com/esports/how-use-baby-dragon-clash-royale",
+        "https://www.sportskeeda.com/mobile-games/clash-royale-baby-dragon-evolution-stats-ability",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Balloon": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "Slow flying troop that attacks only buildings. When it dies it drops a bomb that deals area damage; several guides say the bomb does not hit air units, but this was not confirmed for Clash Royale.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of the lane with a ground troop in front to absorb the defenders, then let it fly to the tower.",
+      "attack_when": "When the opponent has no cheap air defence ready and you can afford the 5-elixir cost plus a support card.",
+      "defend_against": [],
+      "defend_placement": "Not recommended for defence, since it only targets buildings.",
+      "bad_against": ["Archers", "Musketeer", "Electro Wizard", "Zap", "Minion Horde"],
+      "hard_counters": ["Archers", "Zap", "Electro Wizard"],
+      "spell_counters": ["Arrows", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/balloon/",
+        "https://www.clasher.us/wiki/units/Balloon",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Bandit": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "Legendary melee troop that dashes toward a target 4 to 6 tiles away. She is invulnerable during the dash and deals double damage on impact; one guide says she can chain another dash after a kill.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place her on the bridge when the opponent is low on elixir, optionally with a cheap troop behind her.",
+      "attack_when": "When the opponent has spent their spells and you have at least 4 elixir to follow up.",
+      "defend_against": ["Prince", "Dark Prince", "Hog Rider", "Ram Rider", "Goblin Barrel"],
+      "defend_placement": "Drop her just in front of your tower once the attacker is within 4 tiles, so the dash hits before the attacker reaches the tower.",
+      "bad_against": ["Goblin Cage", "Bats", "Skeleton Army", "Archers", "Inferno Tower"],
+      "hard_counters": ["Log", "Zap", "Skeletons"],
+      "spell_counters": ["Zap", "Log", "Fireball"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://sportskeeda.com/esports/how-use-bandit-clash-royale",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Barbarian Barrel": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "Rolls forward along the ground, damaging ground units and buildings in its path, then breaks open and releases one Barbarian. It does not hit air units.",
+      "attack_role": "spell_damage",
+      "attack_how": "Throw it down onto the bridge or into the lane to chip the defence while your win condition follows.",
+      "attack_when": "Cheap pressure when the opponent has no ready ground defence and you want to cycle elixir.",
+      "defend_against": ["Skeletons", "Goblin Gang", "Bats"],
+      "defend_placement": "Release it onto the enemy troops in the river line so the rolling damage hits them before they reach your side.",
+      "bad_against": ["Arrows", "Lightning", "Tornado", "Electro Wizard"],
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "One Barbarian when the barrel breaks.",
+      "evolution": null,
+      "sources": [
+        "https://clashroyale.fandom.com/wiki/Barbarian_Barrel",
+        "https://www.clasher.us/clash-royale/card/Barbarian_Barrel",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Barbarian Hut": {
+      "cost": 6,
+      "type": "building",
+      "how_it_works": "Building that spawns three Barbarians every 15 seconds and one more Barbarian when it is destroyed, lasting about 30 seconds.",
+      "attack_role": "spawner_building",
+      "attack_how": "Place it behind a tank or on your side of the lane so Barbarians flow into the push; it can also draw tower fire.",
+      "attack_when": "When you want sustained ground pressure and can afford 6 elixir with the opponent lacking spells.",
+      "defend_against": ["Hog Rider", "Ram Rider"],
+      "defend_placement": "Place it in the centre-back so the spawned Barbarians meet the attacker in the lane.",
+      "bad_against": ["Arrows", "Inferno Tower", "Lightning", "Fireball", "Poison"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Arrows", "Lightning", "Poison"],
+      "spawns": "Three Barbarians every 15 seconds and one Barbarian on death.",
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://clasher.us/clash-royale/card/Barbarian_Hut"
+      ],
+      "confidence": "medium"
+    },
+    "Barbarians": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A group of five short-range melee troops that fight on the ground only. The same unit is also spawned by Barbarian Barrel, Barbarian Hut and Battle Ram.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Drop them behind a tank such as a Battle Ram or Giant to add melee damage on the tower.",
+      "attack_when": "After you have committed a tank and the opponent has at least two ground units to deal with.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Knight", "Rascals"],
+      "defend_placement": "Drop them at the edge of your tower's lane so they engage the attacker before it reaches the tower.",
+      "bad_against": ["Minion Horde", "Arrows", "Inferno Tower", "Zap", "Bats"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Log"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://clashroyale.fandom.com/wiki/Barbarians"
+      ],
+      "confidence": "low"
+    },
+    "Bats": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "Deploys five small, fast flying bats with low hit points and low damage each. Their exact air and ground targeting was not confirmed by a source in this research.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place them behind a tank so they add cheap distraction and a few extra hits on the tower.",
+      "attack_when": "As a cheap cycle card when you have 2 to 3 elixir spare and the opponent is spending on a tank.",
+      "defend_against": ["Goblin Gang", "Skeleton Army", "Balloon", "Minion Horde"],
+      "defend_placement": "Drop them on the enemy troop as it arrives so the bats distract it while your tower shoots.",
+      "bad_against": ["Arrows", "Zap", "Inferno Dragon"],
+      "hard_counters": ["Arrows", "Log"],
+      "spell_counters": ["Arrows", "Log"],
+      "spawns": "Five Bats on deploy.",
+      "evolution": "An evolution exists according to a Gosunoob post; its effect was not verified.",
+      "sources": [
+        "https://www.sportskeeda.com/esports/how-use-bats-clash-royale",
+        "https://www.gosunoob.com/?p=270120",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "low"
+    },
+    "Battle Healer": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "Rare healer that levitates and heals nearby friendly troops in pulses, healing more often while active. Her own attack is weak and she targets ground units only, per one guide.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place her behind a Knight or Giant so she keeps the tank alive while it hits the tower.",
+      "attack_when": "When your tank is taking tower or spell damage and you have 4 spare elixir.",
+      "defend_against": [],
+      "defend_placement": "Not recommended for defence; she has weak damage and only heals.",
+      "bad_against": ["Arrows", "Zap", "Inferno Tower", "Minion Horde", "Electro Wizard"],
+      "hard_counters": ["Zap", "Arrows", "Log"],
+      "spell_counters": ["Zap", "Lightning", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.sportskeeda.com/esports/how-use-battle-healer-clash-royale",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Battle Ram": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "Ground charger that moves 3 tiles and then charges, dealing double damage when it connects with a building. It targets buildings only and spawns two Barbarians when it dies.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Place it on the bridge with a troop like Archers or Bats behind it to handle the defenders that come out.",
+      "attack_when": "When the opponent has spent their building or spell and you have 4 elixir to follow up.",
+      "defend_against": [],
+      "defend_placement": "Not for defence, since it targets buildings only.",
+      "bad_against": ["Zap", "Arrows", "Skeleton Army", "Goblin Gang", "Inferno Tower"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Log"],
+      "spawns": "Two Barbarians on death.",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Battle_Ram",
+        "https://www.clasher.us/clash-royale/card/Battle_Ram/decks",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Berserker": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "Cheap short-range melee troop. Its targeting rules and any special mechanic were not confirmed; the research returned only a stats table.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank as cheap melee support.",
+      "attack_when": "When you have spare elixir and the opponent is low on ground defence.",
+      "defend_against": [],
+      "defend_placement": "Not recommended for defence without verification.",
+      "bad_against": ["Arrows", "Zap", "Inferno Dragon", "Log"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "low"
+    },
+    "Bomb Tower": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "Defensive building that houses a Bomber, which lobs area bombs at nearby ground units. The building lasts about 30 seconds and its hit rate is faster than the Bomber alone.",
+      "attack_role": "defensive_building",
+      "attack_how": "Not used on attack; if needed, place it behind a tank to add ground splash.",
+      "attack_when": "Rarely used on attack; only when you need ground support while pushing.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Hog Rider", "Ram Rider", "Giant"],
+      "defend_placement": "Place it behind the tower on the lane side so the Bomber reaches the attacker before the tower does.",
+      "bad_against": ["Bats", "Balloon", "Minion Horde", "Baby Dragon", "Archers"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Fireball", "Zap"],
+      "spawns": "Houses a Bomber, which is the unit that attacks.",
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Bomb_Tower",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "medium"
+    },
+    "Bomber": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "Ranged troop that lobs bombs with area damage. It cannot target air units. An evolution exists per RoyaleAPI, but its details were not verified.",
+      "attack_role": "defence_only",
+      "attack_how": "Not used on attack; if needed, put it behind a tank as cheap ground splash.",
+      "attack_when": "Only as a cheap support card when you have spare elixir.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Hog Rider", "Ram Rider"],
+      "defend_placement": "Place it slightly behind your tower on the lane side so the splash hits the attacker before the tower.",
+      "bad_against": ["Bats", "Minion Horde", "Balloon", "Baby Dragon", "Electro Wizard"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Log"],
+      "spawns": null,
+      "evolution": "An evolution exists per RoyaleAPI; its effect was not verified.",
+      "sources": [
+        "https://clasher.us/clash-royale/card/Bomber",
+        "https://royaleapi.com/card/bomber-ev1/matchup"
+      ],
+      "confidence": "medium"
+    },
+    "Boss Bandit": {
+      "cost": 6,
+      "type": "champion",
+      "how_it_works": "Champion melee unit that dashes at targets and is invulnerable while dashing. Her Getaway Grenade ability makes her briefly invisible and teleports her backward to dash again; sources disagree on its ability cost and recharge rule.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place her on the bridge when the opponent is low on elixir, and use the Grenade to escape or re-dash.",
+      "attack_when": "When the opponent has no ready spell and you have 6 elixir to commit.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Prince", "Goblin Barrel"],
+      "defend_placement": "Keep her in the centre of your side near the tower so she can dash at the attacker.",
+      "bad_against": ["Goblin Cage", "Arrows", "Zap", "Inferno Tower", "Bats"],
+      "hard_counters": ["Zap", "Log", "Goblin Cage"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/boss-bandit/",
+        "https://www.esports.net/news/mobile-games/clash-royale-boss-bandit/",
+        "https://royaleapi.com/blog/boss-bandit-new-card-2025-april",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "low"
+    },
+    "Bowler": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "Epic ranged troop that throws projectiles with area damage. It is listed as unable to target air units, grouped with other ground-only ranged troops.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back behind a tank and let its projectiles hit the tower from range.",
+      "attack_when": "When you have 5 elixir spare and the opponent lacks ground splash.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Hog Rider"],
+      "defend_placement": "Place it centre-back on your side so its range covers the lane.",
+      "bad_against": ["Bats", "Balloon", "Minion Horde", "Baby Dragon", "Electro Wizard"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Fireball"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://clasher.us/clash-royale/card/Bomber"
+      ],
+      "confidence": "low"
+    },
+    "Cannon": {
+      "cost": 3,
+      "type": "building",
+      "how_it_works": "Ground-only defensive building with a 5.5-tile range that fires cannonballs and lasts about 30 seconds before it expires.",
+      "attack_role": "defensive_building",
+      "attack_how": "Not used on attack.",
+      "attack_when": "Not applicable for attack.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Goblin Barrel", "Giant", "Knight", "Skeleton Army"],
+      "defend_placement": "Place it just behind your tower on the lane side so it covers the lane and targets the attacker.",
+      "bad_against": ["Balloon", "Bats", "Minion Horde", "Baby Dragon", "Archers"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": "An evolution exists per RoyaleAPI (Cannon Evo); its effect was not verified.",
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://clasher.us/clash-royale/card/Cannon",
+        "https://royaleapi.com/card/cannon-ev1/matchup"
+      ],
+      "confidence": "medium"
+    },
+    "Cannon Cart": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "Epic ranged troop that starts with a shield on top of its health. Once the shield breaks it becomes a stationary building that decays over about 30 seconds.",
+      "attack_role": "defence_only",
+      "attack_how": "Not used on attack; if needed, drop it behind a tank.",
+      "attack_when": "Rarely.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Goblin Barrel", "Skeleton Army", "Giant"],
+      "defend_placement": "Place it centre-back on your side of the lane so it fires into the attacker's path.",
+      "bad_against": ["Balloon", "Bats", "Electro Wizard", "Minion Horde", "Inferno Dragon"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Fireball", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.tvtropes.org/pmwiki/pmwiki.php/VideoGame/ClashRoyale",
+        "https://www.pockettactics.com/clash-royale/cards"
+      ],
+      "confidence": "low"
+    },
+    "Clone": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "Spell that creates weak copies of friendly troops inside its area. Each copy has 1 hit point and no spawn time, and the spell cannot clone buildings, towers or other clones.",
+      "attack_role": "spell_utility",
+      "attack_how": "Cast on your own tank or troop group just before it reaches the tower, so the copies add damage.",
+      "attack_when": "When a high-damage troop like a Giant or Golem is already in position and the opponent has no area spell ready.",
+      "defend_against": [],
+      "defend_placement": "Not for defence; it only affects your own troops.",
+      "bad_against": ["Arrows", "Zap", "Tornado", "Lightning"],
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "Copies of friendly troops inside the spell area, 1 hit point each, with no spawn time.",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/clone/",
+        "https://www.sportskeeda.com/esports/how-use-clone-spell-clash-royale",
+        "https://www.esports.net/news/mobile-games/clash-royale-clone-bug"
+      ],
+      "confidence": "medium"
+    },
+    "Dark Prince": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "Medium-range melee troop with a shield on top of its health. When he charges and hits a group he deals area damage, and excess damage to his shield does not carry over to his health. Exact targeting was not verified.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place him on the bridge with Archers or Skeleton Army behind to clean up defenders that come out.",
+      "attack_when": "When the opponent is low on elixir or has just spent their area spell.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Bats", "Goblins"],
+      "defend_placement": "Drop him in the centre of your side about 3 to 4 tiles from the river so his charge hits the group.",
+      "bad_against": ["Barbarians", "Rascals", "Zap", "Arrows", "Log"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Arrows", "Zap", "Fireball"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.pockettactics.com/clash-royale/cards",
+        "https://clasher.us/clash-royale/card/Dark_Prince"
+      ],
+      "confidence": "low"
+    }
+  }
+}

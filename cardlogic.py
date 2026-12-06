@@ -130,6 +130,17 @@ UNIT_KIND = {
 }
 CHAMPIONS = {"Archer Queen", "Golden Knight", "Skeleton King", "Mighty Miner", "Monk", "Little Prince", "Goblinstein", "Boss Bandit", "Terry"}
 
+# 2026-12-06: data/cards_knowledge/attack_roles.json gives EVERY card one attack role (merged from the hand tables above, card_facts tags and the 1206
+# research, see its meta). A troop or champion that UNIT_KIND does not name takes the unit kind of its role, so no card is "generic" any more.
+ROLE_VOCAB = ("win_condition_fast", "win_condition_heavy", "win_condition_anywhere", "bridge_pressure", "support_behind_tank", "cycle_filler",
+              "counter_push_only", "defence_only", "spell_damage", "spell_utility", "defensive_building", "spawner_building", "siege_building", "eco_building")
+ROLE_UNIT_KIND = {"win_condition_fast": "wc_fast", "win_condition_heavy": "wc_heavy", "win_condition_anywhere": "wc_anywhere", "bridge_pressure": "pressure",
+                  "support_behind_tank": "support", "cycle_filler": "cycle", "counter_push_only": "counter_push", "defence_only": "defender"}
+NON_WC_KINDS = ("pressure", "mini_tank", "tank_melee", "splash_melee", "tank_killer", "melee", "swarm", "air_swarm", "air", "air_splash",
+                "support", "cycle", "counter_push", "defender")
+NOT_ALONE_ROLES = ("support_behind_tank", "counter_push_only", "defence_only", "cycle_filler")   # never sent across the bridge on their own
+PRESSURE_MIN_SPARE = 3.0        # ASSUMPTION: a bridge-pressure card goes when this much elixir stays (a Prince at 8 elixir, a Bandit at 6)
+
 PRIMARY_ORDER = ("champion", "win_condition", "tank", "air_splash", "splash", "swarm", "tank_killer", "air", "ranged_dps", "mini_tank",
                  "melee_dps", "support")
 
@@ -144,6 +155,18 @@ def key_of(name: Optional[str]) -> str:
 
 
 _CACHE: dict = {}
+
+
+def attack_roles() -> dict:
+    """{key: entry} of data/cards_knowledge/attack_roles.json (attack_role, attack_how, attack_when, defend_*, bad_against, spawns, basis ...); {} if missing."""
+    if "roles" not in _CACHE:
+        doc = _read(DATA / "cards_knowledge" / "attack_roles.json") or {}
+        _CACHE["roles"] = {key_of(n): dict(c, _name=n) for n, c in (doc.get("cards") or {}).items() if isinstance(c, dict) and c.get("attack_role") in ROLE_VOCAB}
+    return _CACHE["roles"]
+
+
+def attack_info(name: Optional[str]) -> Optional[dict]:
+    return attack_roles().get(key_of(name))
 
 
 def _read(path: Path):
@@ -288,6 +311,7 @@ class Profile:
     spell_kind: Optional[str] = None
     building_kind: Optional[str] = None
     unit_kind: Optional[str] = None
+    attack_role: Optional[str] = None   # attack_roles.json: ROLE_VOCAB entry (every card has one)
     anywhere: bool = False
     lifetime: Optional[float] = None
     tags: list = field(default_factory=list)     # round 19: data/card_facts.json role tags (win_condition, tank, building_defensive ...)
@@ -371,12 +395,13 @@ def _text_roles(c: dict) -> str:
 
 
 def _derive_unit_roles(p: Profile, txt: str) -> None:
-    kind = UNIT_KIND.get(p.name)
+    ai = attack_info(p.name)
+    kind = UNIT_KIND.get(p.name) or (ROLE_UNIT_KIND.get((ai or {}).get("attack_role")) if ai else None)    # hand table first, then the role file
     p.unit_kind = kind
     roles: set = set()
     if p.kind == "champion" or p.name in CHAMPIONS:
         roles.add("champion")
-    non_wc = kind in ("pressure", "mini_tank", "tank_melee", "splash_melee", "tank_killer", "melee", "swarm", "air_swarm", "air", "air_splash")
+    non_wc = kind in NON_WC_KINDS
     if kind in ("wc_fast", "wc_heavy", "wc_anywhere") or (not non_wc and (p.buildings_only or "win condition" in txt or "beatdown" in txt)):
         roles.add("win_condition")
     clean = re.sub(r"mini[ -]tank|tank[ -]killer|cheap tank|tank pull|tank plus ranged", "", txt)
@@ -469,6 +494,7 @@ def _building_profile(p: Profile, c: dict) -> None:
         else:
             p.building_kind = "defensive"
     bk = p.building_kind
+    p.unit_kind = UNIT_KIND.get(p.name)                  # Goblin Drill is a building AND a tunnel win condition (wc_anywhere): is_wincon must see it
     p.roles = {"building", f"building_{bk}"}
     p.role = f"building_{bk}"
     if p.name == "Goblin Cage":                          # data says targets 'none; pulls': the Brawler it releases fights on the ground
@@ -602,6 +628,8 @@ def _build_profile(nm: str, kcost: Optional[float], kcard: Optional[dict]) -> Pr
         _derive_unit_roles(p, _text_roles(know or {}))
     if p.name in ANYWHERE_CARDS:
         p.anywhere = True
+    ai = attack_info(p.name)
+    p.attack_role = ai["attack_role"] if ai else None
     if p.name == "Mirror":
         p.cost_source = p.cost_source if p.cost_source != "assumed" else "knowledge"
     return p
@@ -614,6 +642,13 @@ def cost_of(name: Optional[str], kb: Optional[dict] = None) -> float:
 
 def card_role(name: Optional[str], kb: Optional[dict] = None) -> str:
     return profile(name, kb).role
+
+
+def play_style(name: Optional[str], kb: Optional[dict] = None) -> Optional[str]:
+    """The hand-set or role-derived play style of a card: unit_kind (troops, champions, Goblin Drill), spell_kind (spells) or building_kind; None for a
+    card the engine only knows generically."""
+    p = profile(name, kb)
+    return p.unit_kind or (p.spell_kind if p.kind == "spell" else None) or (p.building_kind if p.kind == "building" else None)
 
 
 # ---- tower damage (2026 values, spells_buildings.json) -----------------------------------------------------------------------------------
@@ -985,6 +1020,8 @@ def score_defender(card: Profile, g: Group, deck: Optional["DeckModel"] = None) 
         score -= 3.0
     if "tank" in card.roles or "mini_tank" in card.roles:
         score += 0.4                       # survives and starts a counter-push
+    elif card.attack_role == "counter_push_only":
+        score += 0.3                       # its job is exactly this: defend, survive, then push (attack_roles.json)
     if deck is not None and card.hits_air and not g.has_air and deck.air_answers() <= 1 and card.kind != "building":
         score -= 0.8                       # our only anti-air stays in hand
     if card.conf_rank() <= 1 and card.source == "knowledge" and not best_hard:
@@ -1307,8 +1344,10 @@ class DeckModel:
 
 
 # ---- offence ------------------------------------------------------------------------------------------------------------------------------
-def support_order(avail: dict, tank: Optional[str], kb: Optional[dict] = None, exclude: Iterable[str] = (), min_score: float = SUPPORT_MIN_SCORE) -> list:
-    """Cards of `avail` worth placing behind a tank / survivor, best first: synergy with the tank, then ranged / splash / support / mini-tank roles."""
+def support_order(avail: dict, tank: Optional[str], kb: Optional[dict] = None, exclude: Iterable[str] = (), min_score: float = SUPPORT_MIN_SCORE,
+                  offence: bool = True) -> list:
+    """Cards of `avail` worth placing behind a tank / survivor, best first: synergy with the tank, then ranged / splash / support / mini-tank roles.
+    offence=False (support behind one of our DEFENDERS): the attack roles of attack_roles.json are not applied, a defence-only card is welcome there."""
     tp = profile(tank, kb) if tank else None
     scored = []
     for name in avail:
@@ -1334,6 +1373,14 @@ def support_order(avail: dict, tank: Optional[str], kb: Optional[dict] = None, e
             s += 0.5
         if "champion" in p.roles:
             s += 0.5
+        if not offence:
+            pass                           # defence: the attack role says nothing about a card behind our own defender
+        elif p.attack_role == "support_behind_tank":
+            s += 1.0                       # attack_roles.json: it is meant to follow a tank / win condition
+        elif p.attack_role == "defence_only":
+            s -= 2.5                       # stays home (a Princess / Executioner behind a tank is a bait, not support)
+        elif p.attack_role == "counter_push_only":
+            s -= 1.5                       # starts its own push from defence
         s -= 0.15 * p.cost
         if tp is not None and _in_list(tp.weaknesses, p.name):
             s -= 1.0
@@ -1349,6 +1396,8 @@ def pressure_cards(avail: dict, kb: Optional[dict] = None) -> list:
         p = profile(name, kb)
         if p.kind not in ("troop", "champion") or p.buildings_only or p.anywhere or p.cost > 4 or "win_condition" in p.roles and p.is_wincon and p.fast is False and p.cost > 4:
             continue
+        if p.attack_role in ("defence_only", "counter_push_only"):
+            continue                       # a Princess / Bomber / Fisherman at the bridge only feeds the tower
         if "pressure" in p.roles or p.cost <= 3:
             out.append((p.cost, name))
     return [n for _, n in sorted(out)]
@@ -1390,7 +1439,8 @@ def offence_play(ctx: dict) -> Optional[dict]:
     avail {name: slot}, elixir (what is left), now_t, mode ('normal'|'chase'|'lead'), early_info, drained, double, lane (preferred push lane),
     blocked (lanes with an enemy building), tank_gate (callable lane -> None | reason, for heavy tanks), punish (None | enemy lane just spent into),
     reserve, kb, deck, memory, friendly, enemies, towers, opp_ahead, lane_read, last_off_t, safe (bool: no enemy unit on our half),
-    ahead (our crowns > theirs), tower_hp {lane: fraction of THEIR tower}.
+    ahead (our crowns > theirs), tower_hp {lane: fraction of THEIR tower}, anywhere_buildings (optional bool: the placement layer accepts a Goblin Drill
+    on their half; without it the Drill is not offered).
     Returns {card, lane, x, y, why, kind, register_tank, ability?} or None."""
     avail, el, now_t = ctx["avail"], ctx["elixir"], ctx["now_t"]
     kb = ctx.get("kb")
@@ -1409,7 +1459,8 @@ def offence_play(ctx: dict) -> Optional[dict]:
     # 1) win conditions (troops)
     if mode != "lead":
         cands = sorted((n for n in avail if profile(n, kb).is_wincon and (profile(n, kb).kind in ("troop", "champion")
-                                                                         or (profile(n, kb).kind == "building" and profile(n, kb).anywhere))),
+                                                                         or (profile(n, kb).kind == "building" and profile(n, kb).anywhere
+                                                                             and ctx.get("anywhere_buildings")))),   # Goblin Drill: only once adv_place lets a building go to their side
                        key=lambda n: profile(n, kb).cost)
         for name in cands:
             p = profile(name, kb)
@@ -1467,6 +1518,12 @@ def offence_play(ctx: dict) -> Optional[dict]:
                 out["ability"] = champion_ability(p)
             return out
 
+    # 1b) bridge pressure (attack_role "bridge_pressure": Prince, Dark Prince, Bandit, Lumberjack, Elite Barbarians, champions that charge ...): sent at the
+    #     bridge when the board is quiet and elixir allows, not kept for defence only
+    pr = offence_pressure(ctx)
+    if pr is not None:
+        return pr
+
     # 2) champions and strong troops with nothing else to do: a counter-push piece behind a survivor is handled by support_order in advise;
     #    here a champion simply deploys when elixir is high and the hand has nothing better
     if mode != "lead":
@@ -1487,6 +1544,72 @@ def offence_play(ctx: dict) -> Optional[dict]:
     if b is not None:
         return b
     return out
+
+
+def _pressure_tile(p: Profile, lane: str) -> tuple[float, float, str]:
+    """A pressure card stands at the bridge of its lane (the row next to the river); a data tile of a 'bridge / punish / pressure' situation wins."""
+    lc = float(LANE_COL[lane])
+    for e in p.play_entries:
+        tl = entry_tile(e, lane)
+        if tl and re.search(r"bridge|punish|pressure", str(e.get("situation") or ""), re.I):
+            c, r = clear_tile(tl[0], tl[1])
+            return c, r, f"{p.name} how_to_play_it tile ({tl[0]:g},{tl[1]:g})"
+    c, r = clear_tile(lc, float(T.FIRST_OWN_ROW))
+    return c, r, "the bridge of the lane"
+
+
+def offence_pressure(ctx: dict) -> Optional[dict]:
+    """Send a bridge-pressure card (attack_role 'bridge_pressure') across when it makes sense: a surviving unit of ours is at the bridge, the opponent just
+    spent in the other lane, the opponent is drained, elixir is at the cap, or the board is quiet and PRESSURE_MIN_SPARE elixir stay (at most every
+    FAST_WC_GAP_S, and not while another card of the hand has waited DEAD_SLOT_S: ctx['stale_cards']). A heavy win condition in hand keeps its
+    elixir unless the cap / a punish / a drained opponent says otherwise.
+    Returns the same dict as the win-condition branch of offence_play but with kind 'pressure' (advise records the time of the last offence for it and
+    marks the play, so the guards that keep a lone win condition out of a guarded lane / a tower under fire also hold it), or None."""
+    if ctx.get("mode") == "lead":
+        return None
+    avail, el, now_t = ctx["avail"], ctx["elixir"], ctx["now_t"]
+    kb = ctx.get("kb")
+    blocked = set(ctx.get("blocked") or ())
+    prefer = ctx.get("lane", "right")
+    double = ctx.get("double", False)
+    heavy_waiting = any(profile(n, kb).unit_kind == "wc_heavy" for n in avail)
+    cands = sorted((n for n in avail if profile(n, kb).attack_role == "bridge_pressure" and profile(n, kb).kind in ("troop", "champion")),
+                   key=lambda n: (profile(n, kb).cost, n))
+    for name in cands:
+        p = profile(name, kb)
+        lane = lane_for(prefer, blocked)
+        if lane is None:
+            return None
+        spare = el - p.cost
+        if ctx.get("early_info") and el < LEAK_ELIXIR:
+            continue
+        gap_ok = now_t - float(ctx.get("last_off_t") or -1e9) >= FAST_WC_GAP_S
+        punish, surv = ctx.get("punish"), ctx.get("survivor_lane")
+        why_t = None
+        if surv is not None and spare >= 2.0 and surv not in blocked and not ctx.get("drained"):
+            lane = surv
+            why_t = f"counter-push: a surviving unit of ours is at the bridge in the {surv} lane, {name} goes with it"
+        elif punish is not None and spare >= 2.0:
+            lane = lane_for(other(punish), blocked) or lane
+            why_t = f"punish: the opponent just spent in the {punish} lane, {name} pressures the other lane"
+        elif ctx.get("drained") and spare >= 1.0:
+            why_t = "the opponent is drained (estimate consistent): bridge pressure before they rebuild"
+        elif el >= LEAK_ELIXIR:
+            why_t = f"elixir {el:.1f} is at the cap: bridge pressure beats leaking"
+        elif (gap_ok and not heavy_waiting and spare >= PRESSURE_MIN_SPARE - (1.0 if double else 0.0) and ctx.get("safe", True)
+              and ctx.get("elixir_read", el) >= 6.0 and not ctx.get("early_info")
+              and not any(s != name for s in ctx.get("stale_cards") or ())):      # a card stuck DEAD_SLOT_S in hand (a Wizard) goes first (R7)
+            why_t = f"quiet board: {name} (bridge pressure) at the bridge with {spare:.1f} elixir left; one pressure card about every {FAST_WC_GAP_S:.0f} s"
+        if why_t is None:
+            continue
+        col, row, src = _pressure_tile(p, lane)
+        x, y = tile_xy(col, row)
+        out = {"card": name, "lane": lane, "x": x, "y": y, "kind": "pressure", "register_tank": p.cost >= 4, "prof": p,
+               "why": f"{why_t}; {name} in the {lane} lane at {src}"}
+        if "champion" in p.roles:
+            out["ability"] = champion_ability(p)
+        return out
+    return None
 
 
 def _champion_tile(p: Profile, lane: str) -> tuple[float, float]:
@@ -1672,6 +1795,14 @@ def dead_slot_play(name: str, ctx: dict) -> Optional[dict]:
         x, y = tile_xy(col, row)
         return {"card": name, "lane": lane, "x": x, "y": y, "kind": "wincon", "register_tank": not p.anywhere,
                 "why": f"R7 dead slot: win condition {name} has waited in hand; {src} in the {lane} lane"}
+    if p.attack_role == "bridge_pressure":
+        col, row, src = _pressure_tile(p, lane)
+        x, y = tile_xy(col, row)
+        out = {"card": name, "lane": lane, "x": x, "y": y, "kind": "pressure", "register_tank": p.cost >= 4,
+               "why": f"R7 dead slot: bridge-pressure card {name} has waited in hand; {src} in the {lane} lane"}
+        if p.kind == "champion":
+            out["ability"] = champion_ability(p)
+        return out
     # a normal unit / champion / unknown card: where the opponent attacks, safe tile
     g = analyse_group([], 0.0)
     col, row, src, _ = _defence_tile(p, g, lane)

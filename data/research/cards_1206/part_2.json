@@ -1,0 +1,431 @@
+{
+  "cards": {
+    "Dart Goblin": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A cheap, fast, long-range troop with very low hitpoints that chips at targets with quick darts. Its value is cheap reach and chip damage rather than a durable body; it has no death effect.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Drop it behind a tank or a Goblin Barrel so it arrives with a second wave, rather than alone on the bridge.",
+      "attack_when": "When the opponent is low on elixir and has no quick answer ready, to add chip pressure.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Barrel", "Bats", "Ice Spirit"],
+      "defend_placement": "Place it just behind your tower's edge on the side of the incoming push so its range covers the lane without leaving it exposed to the push.",
+      "bad_against": ["Zap", "Log", "Arrows", "Fireball"],
+      "hard_counters": ["Zap", "Log", "Arrows", "Electro Spirit", "Fire Spirit"],
+      "spell_counters": ["Zap", "Log", "Arrows", "Fireball"],
+      "spawns": null,
+      "evolution": "An evolution exists and is used in decks, but I could not verify its ability from the sources I reached.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/dart-goblin/",
+        "https://royaleapi.com/card/dart-goblin-ev1",
+        "https://clasher.us/clash-royale/card/Dart_Goblin"
+      ],
+      "confidence": "low"
+    },
+    "Earthquake": {
+      "cost": null,
+      "type": "spell",
+      "how_it_works": "A spell that damages ground troops and buildings in an area over a short duration, and deals reduced damage to Crown Towers. It does not hit air units.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it to clear a splash of ground troops or chip a building, usually placed on troops in front of your tank.",
+      "attack_when": "When the opponent has clustered ground troops or a building you need to finish off.",
+      "defend_against": ["Skeleton Army", "Goblin Barrel", "Minion Horde", "Goblins", "Hog Rider"],
+      "defend_placement": "Drop it on the clump of ground troops, not on the tower or on air units.",
+      "bad_against": ["Balloon", "Minion Horde", "Bats"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.lootbar.com/blog/en/clash-royale-balance-changes-every-buff-and-nerf.html"
+      ],
+      "confidence": "low"
+    },
+    "Electro Dragon": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A flying-style troop that fires lightning bolts that chain between targets, up to three in the base card. It hits ground and air targets and is a splash-style defensive unit.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank such as Giant or Golem so its chain hits the troops that come out of the tank's range.",
+      "attack_when": "When you have a tank on the bridge and the opponent has more than one ground or swarm troop.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblins", "Bats", "Fire Spirit"],
+      "defend_placement": "Place it in the centre of your side of the arena, about 4 tiles back from the river, so its chain covers the swarm.",
+      "bad_against": ["Giant", "Mega Knight", "Lightning"],
+      "hard_counters": ["Zap", "Log", "Electro Wizard"],
+      "spell_counters": ["Zap", "Log", "Tornado"],
+      "spawns": null,
+      "evolution": "The evolution removes the three-target chain limit, so its bolts keep chaining without a fixed cap.",
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/electro-dragon/",
+        "https://royaleapi.com/card/electro-dragon",
+        "https://www.sportskeeda.com/mobile-games/clash-royale-electro-dragon-evolution-ability-stats"
+      ],
+      "confidence": "medium"
+    },
+    "Electro Giant": {
+      "cost": 7,
+      "type": "troop",
+      "how_it_works": "A large, very high-hitpoint tank that only attacks buildings. Any enemy troop that attacks it takes a zap of lightning back at it, so it punishes melee attackers.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of your side and push it with a support troop that covers the lane, since it does not clear troops itself.",
+      "attack_when": "Late in the game when you have spare elixir and the opponent has no strong building-killer ready.",
+      "defend_against": ["Hog Rider", "Giant", "Golem", "Ram Rider", "Royal Giant"],
+      "defend_placement": "Place it in front of your tower so enemy melee attackers hit it and take the reflected zaps.",
+      "bad_against": ["Balloon", "Minion Horde", "Bats"],
+      "hard_counters": ["Log", "Zap", "Tornado"],
+      "spell_counters": ["Zap", "Tornado", "Rocket"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/electro-giant/",
+        "https://www.noff.gg/clash-royale/card/electro-giant"
+      ],
+      "confidence": "medium"
+    },
+    "Electro Spirit": {
+      "cost": 1,
+      "type": "troop",
+      "how_it_works": "A cheap, very fast spirit that chains lightning to several enemy troops and stuns them briefly. It hits both air and ground, has very low hitpoints, and dies after its attack.",
+      "attack_role": "defence_only",
+      "attack_how": "Cycle it in as a cheap stunner for your tank rather than as an attacker on its own.",
+      "attack_when": "When the opponent has a group of troops you need to stun for a tank push.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblins", "Bats", "Fire Spirit"],
+      "defend_placement": "Drop it directly on the enemy swarm or the first troop in the lane so its chain hits as many as possible.",
+      "bad_against": ["Giant", "Mega Knight", "Golem"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/electro-spirit",
+        "https://dotesports.com/?p=312119",
+        "https://supercell.com/en/games/clashroyale/blog/release-notes/season-16/"
+      ],
+      "confidence": "medium"
+    },
+    "Electro Wizard": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A ranged troop that fires lightning at ground and air targets and stuns nearby enemies. It has moderate hitpoints and a fast attack rate, and its stun interrupts attacks in its area.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank or with a Hog Rider so the stun keeps defenders from hitting the tank.",
+      "attack_when": "When your tank is on the bridge and the opponent has a troop that would hit it.",
+      "defend_against": ["Minion Horde", "Skeleton Army", "Goblins", "Mega Knight", "Hog Rider"],
+      "defend_placement": "Place it in the centre of your side of the arena, behind the river, to stun attackers as they arrive.",
+      "bad_against": ["Balloon", "Bandit", "Mega Knight"],
+      "hard_counters": ["Zap", "Log", "Arrows", "Mini P.E.K.K.A"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/electro-wizard/",
+        "https://www.sportskeeda.com/esports/clash-royale-electro-wizard-all-need-know"
+      ],
+      "confidence": "medium"
+    },
+    "Elite Barbarians": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A pair of fast, melee, high-damage troops that hit ground units and buildings. Each play spawns two single-target Barbarians, and they charge quickly to the target.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Push them down the bridge with a support troop behind so the pair can break defences before the counter arrives.",
+      "attack_when": "When the opponent has spent their counter and you have six elixir ready to commit.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Goblin Barrel", "Skeleton Army", "Royal Giant"],
+      "defend_placement": "Place them on the approaching troop so they meet it at the bridge, not behind the tower.",
+      "bad_against": ["Tornado", "Zap", "Log"],
+      "hard_counters": ["Log", "Electro Wizard", "Inferno Tower", "Zap"],
+      "spell_counters": ["Log", "Zap", "Tornado"],
+      "spawns": "Two Barbarians appear where the card is played.",
+      "evolution": "An evolved version exists and is used in decks; I could not verify its specific changes from the sources reached.",
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Elite_Barbarians",
+        "https://www.noff.gg/clash-royale/card/elite-barbarians"
+      ],
+      "confidence": "medium"
+    },
+    "Elixir Collector": {
+      "cost": 6,
+      "type": "building",
+      "how_it_works": "A building that produces elixir slowly over its lifetime and gives a burst of elixir when it is destroyed. It is an economy building that does not attack.",
+      "attack_role": "defensive_building",
+      "attack_how": "Place it at the back of your side, out of the lane, to build elixir for later plays; it does not push.",
+      "attack_when": "Early in the game when neither player is committing elixir, and when you need a cheap way to bank elixir.",
+      "defend_against": [],
+      "defend_placement": "Do not use it as a defence; keep it behind the tower away from attacks.",
+      "bad_against": ["Fireball", "Poison", "Rocket"],
+      "hard_counters": ["Fireball", "Poison", "Log"],
+      "spell_counters": ["Fireball", "Poison", "Rocket", "Log"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clashroyale.fandom.com/wiki/Elixir_Collector",
+        "https://clasher.us/clash-royale/card/Elixir_Collector",
+        "https://ddocs.royaleapi.com/strategy/elixir-collector-upgrade.html"
+      ],
+      "confidence": "medium"
+    },
+    "Elixir Golem": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A tank that only attacks buildings and splits into smaller units when destroyed: two Golemites, each of which splits into two Blobs. The death split is the main value of the card.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back and push it with a support troop, so the split units keep attacking the tower after the Golem dies.",
+      "attack_when": "When you have three elixir and the opponent has no strong building-killer behind their tank.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Golem", "Royal Giant", "Goblin Barrel"],
+      "defend_placement": "Place it in front of your tower so enemies attack it first, and the split units then hit the attackers.",
+      "bad_against": ["Tornado", "Zap", "Log"],
+      "hard_counters": ["Log", "Zap", "Inferno Tower"],
+      "spell_counters": ["Log", "Zap", "Rocket"],
+      "spawns": "Two Elixir Golemites on death; each Golemite splits into two Elixir Blobs on death.",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/card/elixir-golem",
+        "https://sportskeeda.com/esports/elixir-golem-clash-royale-details-stats-strategies",
+        "https://supercell.com/en/games/clashroyale/blog/release-notes/balance-changes-august-2022-2"
+      ],
+      "confidence": "medium"
+    },
+    "Executioner": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A ranged troop that throws a double-hitting axe that flies out and back, striking enemies on both trips. It hits air and ground troops.",
+      "attack_role": "defence_only",
+      "attack_how": "Use it as a support behind a tank rather than as a standalone attacker.",
+      "attack_when": "When your tank is in the lane and the opponent has a group of troops or air units that the axe can sweep.",
+      "defend_against": ["Minion Horde", "Skeleton Army", "Goblins", "Bats", "Hog Rider"],
+      "defend_placement": "Place it behind your tower's edge on the side the push comes from, so the axe passes over the approaching troops.",
+      "bad_against": ["Giant", "Golem", "Mega Knight"],
+      "hard_counters": ["Log", "Zap", "Tornado"],
+      "spell_counters": ["Log", "Zap", "Tornado"],
+      "spawns": null,
+      "evolution": "The evolution adds a close-range Axe Smash with knockback that activates near the Executioner himself rather than at the axe landing spot.",
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/executioner",
+        "https://www.lootbar.com/blog/en/clash-royale-executioner-evolution-deck.html"
+      ],
+      "confidence": "medium"
+    },
+    "Fire Spirit": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "A group of three short-ranged spirits that run at the nearest target and detonate on contact for splash damage. They have low hitpoints and are used to kill swarms and chip small troops.",
+      "attack_role": "defence_only",
+      "attack_how": "Use it on the bridge as a cheap response to a push, not as a win condition.",
+      "attack_when": "When the opponent drops a cheap swarm or a building you want to chip and you need a fast cycle.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblins", "Bats", "Ice Spirit"],
+      "defend_placement": "Place it on the troop you want to hit so the spirits detonate on the group.",
+      "bad_against": ["Zap", "Log", "Arrows"],
+      "hard_counters": ["Zap", "Log", "Arrows", "Electro Spirit"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": "Three Fire Spirits appear where the card is played and run at the nearest target.",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Fire_Spirits",
+        "https://www.noff.gg/clash-royale/card/fire-spirit"
+      ],
+      "confidence": "medium"
+    },
+    "Fireball": {
+      "cost": 4,
+      "type": "spell",
+      "how_it_works": "A spell that deals area damage to air and ground troops in a radius and pushes back units that survive. Its damage to Crown Towers is reduced compared with troops.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it to finish low troops or to clear a defence right before a tank push arrives.",
+      "attack_when": "When the opponent has a troop low on hitpoints or a clump you can clear before a push.",
+      "defend_against": ["Minion Horde", "Skeleton Army", "Goblins", "Bats", "Hog Rider"],
+      "defend_placement": "Drop it on the troop cluster that will hit your tower, not on the tower itself.",
+      "bad_against": ["Giant", "Golem", "Mega Knight"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/fireball",
+        "https://www.pocketgamer.com/clash-royale/clash-royale-cheats-and-tips-a-guide-to-every-spell-card-update/"
+      ],
+      "confidence": "medium"
+    },
+    "Firecracker": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A fast, long-range troop that fires an explosive shot with a small area of damage against air and ground troops. It has low hitpoints and is easily killed in a one-on-one.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank or a Hog Rider so its splash hits the troops that come out of the tank's range.",
+      "attack_when": "When your tank is on the bridge and the opponent has a group of troops or air units to splash.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblins", "Bats", "Ice Spirit"],
+      "defend_placement": "Place it behind your tower's edge so its range covers the lane and the splash hits the swarm.",
+      "bad_against": ["Zap", "Log", "Arrows"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": null,
+      "evolution": "The evolution fires a single-target narrow projectile that hits air and ground, per the Liquipedia entry; the exact stats were not verified.",
+      "sources": [
+        "https://liquipedia.net/clashroyale/Firecracker_Evolution",
+        "https://www.noff.gg/clash-royale/card/firecracker"
+      ],
+      "confidence": "medium"
+    },
+    "Fisherman": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A melee legendary troop that hits ground targets with high damage and uses a hook to pull an enemy troop toward himself. Enemies can hook him back toward their tower, so his position matters.",
+      "attack_role": "counter_push_only",
+      "attack_how": "Place him behind a tank in a push so his hook pulls a defender out of the way, not in front of the tank.",
+      "attack_when": "After the opponent has used their counter and you want to pull a defender out of a lane.",
+      "defend_against": ["Bandit", "Hog Rider", "Ram Rider", "Mega Knight", "Prince"],
+      "defend_placement": "Place him behind your tower so his hook pulls the attacker away from the tower.",
+      "bad_against": ["Pekka", "Golem", "Giant"],
+      "hard_counters": ["Log", "Zap", "Electro Wizard"],
+      "spell_counters": ["Log", "Zap", "Tornado"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/fisherman",
+        "https://zathong.com/fisherman-deck-clash-royale/",
+        "https://outof.games/realms/clash-royale/cards/fisherman/"
+      ],
+      "confidence": "medium"
+    },
+    "Flying Machine": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A fast air troop with long range that shoots single targets on ground or in the air, including Crown Towers. It has moderate damage and hitpoints.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place it behind a tank so it can shoot defenders from long range while the tank holds the lane.",
+      "attack_when": "When your tank is on the bridge and the opponent has few air-targeting cards.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Goblin Barrel", "Skeleton Army", "Minion Horde"],
+      "defend_placement": "Place it behind your tower so its long range covers the lane without entering the push.",
+      "bad_against": ["Musketeer", "Archers", "Mega Minion"],
+      "hard_counters": ["Musketeer", "Archers", "Electro Wizard"],
+      "spell_counters": ["Arrows", "Zap", "Log"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Flying_Machine",
+        "https://www.noff.gg/clash-royale/card/flying-machine",
+        "https://clashroyale.fandom.com/wiki/Flying_Machine"
+      ],
+      "confidence": "medium"
+    },
+    "Freeze": {
+      "cost": 4,
+      "type": "spell",
+      "how_it_works": "A spell that freezes units and buildings in a radius for about four seconds, stopping them from moving or attacking, and deals light damage over that time. It hits both air and ground.",
+      "attack_role": "spell_utility",
+      "attack_how": "Use it to freeze the defenders of a tank so the tank can reach the tower while they cannot act.",
+      "attack_when": "When your tank is in the lane and the opponent has defenders that would otherwise kill it.",
+      "defend_against": ["Hog Rider", "Mega Knight", "Ram Rider", "Golem", "Giant"],
+      "defend_placement": "Drop it on the enemy push as it arrives, so the freeze holds the attackers in place while your troops finish them.",
+      "bad_against": ["Electro Wizard", "Freeze"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/freeze",
+        "https://royaleapi.com/card/freeze"
+      ],
+      "confidence": "medium"
+    },
+    "Furnace": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A spawner that periodically releases Fire Spirits while it is alive. The card was reworked in 2025 from a building into a ground troop; the old building version spawned one final spirit when destroyed, and I could not confirm the reworked death effect.",
+      "attack_role": "defence_only",
+      "attack_how": "Place it behind your tower so its spirits can cover the lane while it stays out of the way.",
+      "attack_when": "When the opponent is pushing and you need a cheap spawner that buys time.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblins", "Bats", "Ice Spirit"],
+      "defend_placement": "Put it behind the tower on the side of the push so its spirits intercept the swarm.",
+      "bad_against": ["Zap", "Log", "Arrows"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": "Fire Spirits released in waves while alive; the old building version spawned one final spirit when destroyed.",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/furnace-rework-2025-august?lang=en",
+        "https://www.sportskeeda.com/esports/how-play-furnace-clash-royale-abilities-strategies"
+      ],
+      "confidence": "low"
+    },
+    "Giant": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A slow, durable tank that only attacks buildings and ignores other troops. It is the standard tower-tanking unit in a push.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of your side and push it with troops behind it that deal more damage, since the Giant absorbs the defenders' attacks.",
+      "attack_when": "When you have five elixir and the opponent has no strong building-killer behind their defence.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Golem", "Goblin Barrel", "Royal Giant"],
+      "defend_placement": "Place it in front of your tower so enemies attack it first while your troops behind it respond.",
+      "bad_against": ["Tornado", "Zap", "Log"],
+      "hard_counters": ["Mini P.E.K.K.A", "Inferno Tower", "Log"],
+      "spell_counters": ["Tornado", "Zap", "Rocket"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/giant",
+        "https://mobi.gg/en/tips/guide-clash-royale-giant"
+      ],
+      "confidence": "medium"
+    },
+    "Giant Skeleton": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A tank that only attacks buildings, and when it dies it drops a bomb that explodes for area damage that can kill small troops and hurt towers. The bomb is its main value.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back and push it with a support troop, timing the bomb to land where the defenders are clustered.",
+      "attack_when": "When you have six elixir and the opponent has a clump of troops you want the bomb to hit.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Golem", "Royal Giant", "Goblin Barrel"],
+      "defend_placement": "Place it in front of your tower so its bomb lands on the attackers when it dies.",
+      "bad_against": ["Tornado", "Zap", "Log"],
+      "hard_counters": ["Inferno Tower", "Log", "Mini P.E.K.K.A"],
+      "spell_counters": ["Tornado", "Zap", "Rocket"],
+      "spawns": "A death bomb (not a unit) drops where it dies and explodes after a short fuse for area damage.",
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/giant-skeleton",
+        "https://clashroyale.fandom.com/wiki/Giant_Skeleton"
+      ],
+      "confidence": "medium"
+    },
+    "Giant Snowball": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "A cheap spell that rolls a snowball forward and knocks back and slows enemy troops it hits, with reduced damage to Crown Towers. It is used to reset a push and clear light troops.",
+      "attack_role": "spell_utility",
+      "attack_how": "Use it to knock a defender away from your tank so the tank can reach the tower.",
+      "attack_when": "When your tank is in the lane and the opponent has one troop that would stop it.",
+      "defend_against": ["Skeleton Army", "Goblins", "Minion Horde", "Bats", "Hog Rider"],
+      "defend_placement": "Drop it on the enemy troops as they come across the river so the knockback pushes them back.",
+      "bad_against": ["Giant", "Golem", "Mega Knight"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": "The evolution (Snow Bowling) traps enemy troops inside the snowball and carries them forward, instead of pushing them back.",
+      "sources": [
+        "https://liquipedia.net/clashroyale/Giant_Snowball",
+        "https://liquipedia.net/clashroyale/Giant_Snowball_Evolution"
+      ],
+      "confidence": "low"
+    },
+    "Goblin Barrel": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "A spell that rolls a barrel from your King's Tower to the chosen spot, and when it lands it breaks open and releases three Goblins. The Goblins themselves are weak and die fast to spells.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Drop it on the bridge or just behind it so the Goblins arrive as a fast group, with a tank or support behind them.",
+      "attack_when": "When the opponent is low on elixir or has just spent their counter, so the Goblins face few answers.",
+      "defend_against": ["Hog Rider", "Ram Rider", "Skeleton Army", "Minion Horde", "Goblins"],
+      "defend_placement": "Not a defence card in practice; use it as an attack that places the Goblins where the opponent's attack is coming.",
+      "bad_against": ["Zap", "Log", "Arrows"],
+      "hard_counters": [],
+      "spell_counters": ["Log", "Arrows", "Zap"],
+      "spawns": "Three Goblins where the barrel lands.",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Goblin_Barrel",
+        "https://www.noff.gg/clash-royale/card/goblin-barrel",
+        "https://www.sportskeeda.com/esports/how-use-goblin-barrels-clash-royale"
+      ],
+      "confidence": "medium"
+    }
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "cards": {
+    "Skeletons": {
+      "cost": 1,
+      "type": "troop",
+      "how_it_works": "Deploys three very cheap melee skeletons that run at the nearest ground target. Each one is a tiny distraction that absorbs a single hit, so the card is mainly used to soak damage or pull an attacker off a tower.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Drop them on the bridge or just behind a tank so the skeletons reach the front before the opponent can respond, keeping the bridge busy while your bigger units arrive.",
+      "attack_when": "Use when the opponent is low on elixir or has just spent a big spell, since the three cheap bodies can pressure without costing much.",
+      "defend_against": ["Goblin Gang", "Minion Horde", "Goblin Barrel", "Bomber", "Ice Spirit", "Skeleton Army"],
+      "defend_placement": "Drop directly on top of the incoming troop or on the nearest lane side so the skeletons take the first hit and distract the attacker.",
+      "bad_against": ["Musketeer", "Mini P.E.K.K.A", "Valkyrie"],
+      "hard_counters": ["Arrows", "Zap", "Tornado", "Log"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": "Three skeletons appear at once on deploy.",
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Skeleton_Army",
+        "https://noff.gg/clash-royale/card/skeletons",
+        "https://theriagames.com/?p=43948"
+      ],
+      "confidence": "medium"
+    },
+    "Sparky": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A Legendary ground troop with a very large single-target attack that fires slowly and has a long range. It is slow to move and to attack, so it works best as a damage dealer behind a defensive or support unit.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start it at the back of the lane behind a tank such as Golem or Giant, or behind Valkyrie, so the tank draws fire while Sparky shoots from range.",
+      "attack_when": "Use when you have the elixir to commit 6 and the opponent cannot easily answer a slow, high-damage push.",
+      "defend_against": ["Hog Rider", "Golem", "Giant", "Royal Giant", "Electro Giant", "Pekka"],
+      "defend_placement": "Place on the defensive side of the bridge slightly behind your tower so the splash of your other defenders and Sparky stack damage on the attacker.",
+      "bad_against": ["Goblin Barrel", "Skeleton Army", "Bats", "Minion Horde"],
+      "hard_counters": ["Zap", "Log", "Tornado", "Arrows"],
+      "spell_counters": ["Zap", "Log", "Tornado", "Arrows"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://sportskeeda.com/esports/clash-royale-how-unlock-sparky",
+        "https://royaleapi.com/card/sparky",
+        "https://outof.games/realms/clash-royale/cards/sparky/"
+      ],
+      "confidence": "medium"
+    },
+    "Spear Goblins": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "Three low-HP goblins that attack from a medium range, so they can hit ground targets and air targets from behind other units. Their damage is low, so they rely on numbers and range rather than strength.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place behind a tank on the bridge so the goblins can shoot over the tank and chip the tower or the defensive units in front of it.",
+      "attack_when": "Use in the early game or when you need cheap ranged chip, especially when the opponent has few splash units.",
+      "defend_against": ["Minion Horde", "Bats", "Skeleton Army", "Goblin Barrel", "Ice Spirit"],
+      "defend_placement": "Drop on the incoming troop's line just in front of your tower so the ranged goblins can hit air and ground attackers from safety.",
+      "bad_against": ["Bomber", "Musketeer", "Mini P.E.K.K.A"],
+      "hard_counters": ["Arrows", "Zap", "Log", "Tornado"],
+      "spell_counters": ["Arrows", "Zap", "Log", "Tornado"],
+      "spawns": "Three spear goblins appear on deploy.",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Spear_Goblins",
+        "https://outof.games/realms/clash-royale/cards/spear-goblins/",
+        "https://noff.gg/clash-royale/card/spear-goblins"
+      ],
+      "confidence": "medium"
+    },
+    "Spirit Empress": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A Legendary troop with two forms chosen by how much elixir you have when you play her: a ground form for 3 elixir or a flying form riding a spirit dragon for 6 elixir. The flying form has more HP and gives her high resistance to spells, so she is hard to remove with spell damage.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Play her behind a tank or a splash unit at the back of the lane; the high-HP flying form makes a strong slow push that is hard to clear with spells.",
+      "attack_when": "Use when you have 6 elixir spare and the opponent has used their spells, since the flying form takes a lot of spell damage to remove.",
+      "defend_against": ["Hog Rider", "Giant", "Golem", "Mega Knight", "Pekka"],
+      "defend_placement": "Place on the attacking unit's side of the bridge, one tile in front of your tower, so the dragon form can fight the tank without being pushed back.",
+      "bad_against": ["Zap", "Log", "Tornado", "Mini P.E.K.K.A"],
+      "hard_counters": ["Zap", "Log", "Tornado", "Arrows"],
+      "spell_counters": ["Log", "Tornado", "Poison"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/spirit-empress-new-card-2025-july?lang=en",
+        "https://royaleapi.com/card/spirit-empress",
+        "https://noff.gg/clash-royale/card/spirit-empress"
+      ],
+      "confidence": "medium"
+    },
+    "Suspicious Bush": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "An invisible, slow building-targeting unit that moves toward the nearest building. When it reaches a target or is killed by a spell, it releases a group of Bush Goblins on the enemy side.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Place it on the far side of the bridge toward the tower lane, behind a defender, so it can reach the buildings and spawn Bush Goblins close to the tower.",
+      "attack_when": "Use when the opponent has committed defensive buildings and will not see the bush coming, or as a cheap pressure card when a building is not yet defended.",
+      "defend_against": ["Goblin Barrel", "Hog Rider", "Mortar", "Goblin Machine"],
+      "defend_placement": "Drop a building such as Inferno Tower or Tombstone in the bush's path, or place a cheap spell on it so it dies before reaching your towers.",
+      "bad_against": ["Skeleton Army", "Minion Horde", "Bats"],
+      "hard_counters": ["Inferno Tower", "Tombstone", "Cannon"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": "When it reaches a building or dies to a spell it releases Bush Goblins on the enemy side.",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/card/suspicious-bush",
+        "https://sportskeeda.com/esports/suspicious-bush-clash-royale-ability-stats",
+        "https://sportskeeda.com/esports/how-counter-suspicious-bush-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Terry": {
+      "cost": null,
+      "type": "champion",
+      "how_it_works": "A champion who is very fast and attacks buildings from melee range, moving with his hog companion Pim Pim. Stats and cost could not be confirmed from the sources reached, so the exact numbers are left null.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Play him on the bridge with a tank or spell support behind him so he can run at the tower before the defence sets up.",
+      "attack_when": "Use when the opponent has spent their defence and the lane is open, since he is best when he can reach buildings fast.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Ram Rider"],
+      "defend_placement": "Spread cheap buildings or air units along his path toward your tower and slow him with a spell such as Zap or Zappies.",
+      "bad_against": ["Skeleton Army", "Minion Horde"],
+      "hard_counters": ["Zappies", "Electro Wizard", "Tesla"],
+      "spell_counters": ["Zap", "Log", "Tornado"],
+      "spawns": "Pim Pim the hog accompanies him; no separate death or spawn ability was confirmed.",
+      "evolution": null,
+      "sources": [
+        "https://www.pocketgamer.com/clash-royale/tier-list",
+        "https://utirggu.pages.dev/posts/clash-royale-best-decks-for-super-champion-battle-event"
+      ],
+      "confidence": "low"
+    },
+    "Tesla": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "A Common building that shoots lightning at ground and air targets from a long range and stays up for a limited lifetime. It can be hidden under the ground, popping up to attack, and it has a fairly high HP for the cost.",
+      "attack_role": "defensive_building",
+      "attack_how": "Place on the side of your bridge near the river so it covers the lane and can support a push from behind your tank.",
+      "attack_when": "Use when the opponent has a strong tank pushing and you need a cheap building that can hit both air and ground.",
+      "defend_against": ["Hog Rider", "Balloon", "Minions", "Mini P.E.K.K.A", "Skeleton Army"],
+      "defend_placement": "Place on the defensive side of the bridge close to your tower so the lightning reaches the attacker without drawing a lot of splash.",
+      "bad_against": ["Goblin Barrel", "Graveyard", "Mortar"],
+      "hard_counters": ["Log", "Zap", "Tornado", "Arrows"],
+      "spell_counters": ["Log", "Zap", "Tornado"],
+      "spawns": null,
+      "evolution": "The evolved Tesla sends out periodic electro pulses that damage nearby enemies, while keeping its base lifetime.",
+      "sources": [
+        "https://royaleapi.com/blog/tesla-evolution-2024-march",
+        "https://royaleapi.com/card/tesla/matchup",
+        "https://mobilematters.gg/guides/clash-royale/clash-royale-tesla-evolution"
+      ],
+      "confidence": "medium"
+    },
+    "The Log": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "A Legendary spell that rolls a log along a line, dealing damage to every ground unit it crosses and pushing them back. It is cheap and deals bonus damage to low-HP troops, and it can also hit towers.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it to clear the path for a push by hitting the defenders in front of your tank or the goblins and skeletons in the lane.",
+      "attack_when": "Use when the opponent has small low-HP troops on the bridge that are threatening to chip your tower or your attacking unit.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Bats", "Spear Goblins", "Goblin Barrel"],
+      "defend_placement": "Aim it at the centre of the bridge to catch multiple troops on the same line, trying to line up with the attacker's path.",
+      "bad_against": ["Golem", "Giant", "Royal Giant", "Electro Giant"],
+      "hard_counters": ["Zap", "Arrows"],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/card/the-log/matchup",
+        "https://noff.gg/clash-royale/card/the-log",
+        "https://outof.games/realms/clash-royale/cards/the-log/"
+      ],
+      "confidence": "medium"
+    },
+    "Three Musketeers": {
+      "cost": 9,
+      "type": "troop",
+      "how_it_works": "Summons three single-target troops with medium range and moderate HP and damage in one play. Since the November 2025 rework the card deploys Elite Musketeers instead of plain Musketeers, and the stats of those were not confirmed.",
+      "attack_role": "defence_only",
+      "attack_how": "Use as a defensive anchor at the back of the lane; push with it only after the opponent's counter has been spent.",
+      "attack_when": "Use when your defence has already held and the opponent is low on elixir, since 9 elixir is a big commitment.",
+      "defend_against": ["Hog Rider", "Golem", "Giant", "Mega Knight", "Ram Rider"],
+      "defend_placement": "Place about 4 tiles from the river on the lane side so the three troops can shoot the attacker and the tower can help.",
+      "bad_against": ["Goblin Barrel", "Skeleton Army", "Minion Horde", "Bats"],
+      "hard_counters": ["Zap", "Log", "Tornado"],
+      "spell_counters": ["Zap", "Log", "Tornado"],
+      "spawns": "Three Elite Musketeers appear on deploy (post-November 2025 rework).",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/three-musketeers-rework-november-2025",
+        "https://clasher.us/clash-royale/card/Three_Musketeers",
+        "https://lootbar.com/blog/en/clash-royale-three-musketeers-rework-guide.html"
+      ],
+      "confidence": "low"
+    },
+    "Tombstone": {
+      "cost": 3,
+      "type": "building",
+      "how_it_works": "A Rare building that periodically spawns Skeletons while it stands, and it releases extra Skeletons when it is destroyed. The sources disagree on the spawn interval and the number of death skeletons, so those values are not stated.",
+      "attack_role": "spawner_building",
+      "attack_how": "Place it just behind a tank on the bridge so the skeletons it spawns flood the lane with the tank.",
+      "attack_when": "Use when the opponent has no strong splash spell and you want a cheap spawner that also distracts the tower defence.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Mortar", "Ram Rider", "Mini P.E.K.K.A"],
+      "defend_placement": "Put it in the lane between the bridge and your tower so its skeletons engage the attacker before it reaches your towers.",
+      "bad_against": ["Zap", "Log", "Arrows", "Tornado"],
+      "hard_counters": ["Zap", "Log", "Arrows"],
+      "spell_counters": ["Zap", "Log", "Arrows", "Tornado"],
+      "spawns": "Periodic Skeleton spawns while standing (interval reported as roughly 3 to 4 seconds in different sources, unresolved) plus extra Skeletons on destruction (reported as 3 or 4, unresolved).",
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Tombstone",
+        "https://noff.gg/clash-royale/card/tombstone",
+        "https://outof.games/realms/clash-royale/cards/tombstone/"
+      ],
+      "confidence": "low"
+    },
+    "Tornado": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "An Epic spell with a very large radius of about 5.5 tiles that pulls ground and air units toward its centre and deals small damage over its duration. It deals reduced damage to towers.",
+      "attack_role": "spell_utility",
+      "attack_how": "Drop it to pull a cluster of defenders into your tank's range, or onto the tower side to pull troops off the bridge after your push.",
+      "attack_when": "Use when the opponent's troops are clumped together and you want to pull them into your tank's splash, or when a building is about to be pulled into range.",
+      "defend_against": ["Hog Rider", "Balloon", "Skeleton Army", "Minion Horde", "Goblin Barrel"],
+      "defend_placement": "Centre the spell on the cluster of attackers so the pull stacks them together for your splash units.",
+      "bad_against": ["Wizard", "Mini P.E.K.K.A", "Lava Hound"],
+      "hard_counters": ["Tornado", "Zap"],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Tornado",
+        "https://noff.gg/clash-royale/card/tornado",
+        "https://royaleapi.com/card/tornado"
+      ],
+      "confidence": "medium"
+    },
+    "Valkyrie": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A Rare melee troop that spins an axe in a 360-degree area around her, damaging several ground troops at once. She cannot hit air units but has high HP for her cost.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place behind a tank or a win condition on the bridge so her spin hits the defenders in front of the tank.",
+      "attack_when": "Use when the opponent has a lot of ground troops clustered around the tower or you need a splash frontline behind a tank.",
+      "defend_against": ["Skeleton Army", "Goblin Gang", "Minion Horde", "Goblin Barrel", "Bats"],
+      "defend_placement": "Drop her on top of the swarm or on the side of the bridge so the axe spin catches the group.",
+      "bad_against": ["Balloon", "Minion Horde (air)", "Lava Hound", "Bats", "Mega Minion"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Log", "Arrows", "Zap"],
+      "spawns": null,
+      "evolution": "The evolved Valkyrie keeps her base stats, with a later balance update adding hitpoints; her spin attack can hit air and ground troops, though with a shorter reach.",
+      "sources": [
+        "https://clasher.us/clash-royale/card/Valkyrie",
+        "https://royaleapi.com/blog/valkyrie-evolution-2024-january",
+        "https://outof.games/realms/clash-royale/cards/valkyrie/"
+      ],
+      "confidence": "medium"
+    },
+    "Vines": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "An Epic area spell that immobilises the units with the highest HP inside its area (about three targets) for a short duration, and it can ground air troops so ground units can hit them. Supercell reduced its damage in a September 2025 balance update.",
+      "attack_role": "spell_utility",
+      "attack_how": "Use it to freeze the defenders of a building or tank before pushing, so your attacking unit can get to the tower.",
+      "attack_when": "Use when the opponent has several high-HP defenders or air units that need to be grounded for your ground units to hit them.",
+      "defend_against": ["Balloon", "Hog Rider", "Golem", "Giant", "Lava Hound"],
+      "defend_placement": "Place on the attacker's side of the bridge with the centre of the spell on the largest target to lock its movement in your tower's range.",
+      "bad_against": ["Skeleton Army", "Minion Horde", "Goblin Gang"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Tornado", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/vines-new-card-2025-september?lang=en",
+        "https://mobilematters.gg/guides/clash-royale/vines-spell-abilities-stats",
+        "https://supercell.com/en/games/clashroyale/blog/release-notes/vines-and-goblin-giant-evolution-nerfs/"
+      ],
+      "confidence": "medium"
+    },
+    "Void": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "An Epic spell with a fixed radius of about 2.5 tiles that deals damage that gets bigger when fewer targets are inside the area. It deals reduced damage to towers and is strongest against single targets.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it to finish a low-HP troop or a single defender blocking your tank, rather than a large cluster.",
+      "attack_when": "Use when the opponent has a single high-value target such as a tank or a tower defender that would otherwise block your push.",
+      "defend_against": ["Hog Rider", "Mini P.E.K.K.A", "Pekka", "Ram Rider", "Mega Knight"],
+      "defend_placement": "Drop on the single high-HP attacker that is trying to reach your tower so the damage bonus applies.",
+      "bad_against": ["Skeleton Army", "Minion Horde", "Goblin Gang"],
+      "hard_counters": ["Zap", "Log", "Tornado"],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/blog/void-2024-may?lang=zh",
+        "https://deckshop.pro/card/detail/void",
+        "https://noff.gg/clash-royale/card/void"
+      ],
+      "confidence": "medium"
+    },
+    "Wall Breakers": {
+      "cost": 2,
+      "type": "troop",
+      "how_it_works": "An Epic troop that spawns two very fast skeleton-like units that only target buildings and deal area damage when they hit. They have very low HP, so they are only useful when they reach a building, and they are good at breaking walls and building lines.",
+      "attack_role": "siege_building",
+      "attack_how": "Place them on the bridge or the lane with a tank or spell behind them so the building-targeting units can reach the tower or a building in front of it.",
+      "attack_when": "Use when the opponent has buildings such as Inferno Tower or cannons in front of your push, since Wall Breakers ignore units and go straight for buildings.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Ram Rider", "Mortar"],
+      "defend_placement": "Place on the attacker's side so the Wall Breakers collide with the attacker early, while the tower helps.",
+      "bad_against": ["Skeleton Army", "Minion Horde", "Bats", "Goblin Gang"],
+      "hard_counters": ["Arrows", "Zap", "Log"],
+      "spell_counters": ["Zap", "Log", "Arrows"],
+      "spawns": "Two very fast building-targeting units deployed on play.",
+      "evolution": "The evolved version keeps attacking after its first target, and it needs two cycles to activate the evolution.",
+      "sources": [
+        "https://royaleapi.com/blog/wall-breakers-evolution-2024-february",
+        "https://clasher.us/clash-royale/card/Wall_Breakers",
+        "https://noff.gg/clash-royale/card/wall-breakers"
+      ],
+      "confidence": "medium"
+    },
+    "Witch": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "An Epic ground troop that passively summons a group of four Skeletons around herself every 7 seconds, starting about one second after she is placed. She has a splash attack that hits ground and air, and she is a steady spawner over a long period.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start her at the back of the lane behind a tank so her skeleton waves push forward in front of her while she stays protected.",
+      "attack_when": "Use when the opponent has no strong splash, or when you want a long-running push that keeps generating Skeletons.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Mini P.E.K.K.A", "Ram Rider", "Mortar"],
+      "defend_placement": "Place her behind the tower in the lane so her Skeletons arrive in front of the attacker and her splash hits air and ground.",
+      "bad_against": ["Zap", "Log", "Tornado", "Arrows"],
+      "hard_counters": ["Zap", "Log", "Arrows", "Tornado"],
+      "spell_counters": ["Zap", "Log", "Tornado"],
+      "spawns": "Four Skeletons every 7 seconds while she is alive; a first wave appears about 1 second after deployment. Death-spawn counts differ between sources (3 is reported) and were not resolved.",
+      "evolution": "The Evolved Witch's Skeletons heal her for a share of her base HP when they are destroyed.",
+      "sources": [
+        "https://royaleapi.com/blog/witch-evolution-2025-may",
+        "https://clasher.us/clash-royale/card/Witch",
+        "https://noff.gg/clash-royale/card/witch"
+      ],
+      "confidence": "medium"
+    },
+    "Wizard": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A Rare ground and air splash troop with a 5-elixir cost that fires area damage at a medium range. Its splash hits clusters of small troops, and it is a strong defence unit that also supports a push.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place behind a tank on the bridge so the splash hits the defenders around the tank and helps the push.",
+      "attack_when": "Use when the opponent has small clustered troops or air units that the splash can catch during your push.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Barrel", "Bats", "Ice Spirit", "Goblin Gang"],
+      "defend_placement": "Put it near the centre of your side of the bridge so the splash covers the attackers before they reach your tower.",
+      "bad_against": ["Mini P.E.K.K.A", "Ram Rider", "Hog Rider", "Mega Knight"],
+      "hard_counters": ["Zap", "Log", "Tornado"],
+      "spell_counters": ["Zap", "Log", "Tornado"],
+      "spawns": null,
+      "evolution": "The Evolved Wizard's Fire Shield adds extra shield HP and explosion damage when the shield breaks; base stats remain the same.",
+      "sources": [
+        "https://royaleapi.com/blog/wizard-evolution-2024-may",
+        "https://clasher.us/clash-royale/card/Wizard",
+        "https://mobilematters.gg/guides/clash-royale/clash-royale-wizard-evolution"
+      ],
+      "confidence": "medium"
+    },
+    "X-Bow": {
+      "cost": 6,
+      "type": "building",
+      "how_it_works": "An Epic siege building that fires at ground units only from a very long range. It has the longest range of any card and is slow to deploy, but it retargets very quickly. It can hit buildings and towers over long distances.",
+      "attack_role": "siege_building",
+      "attack_how": "Place it at the back of your side of the lane behind a tank or a wall so it can shoot over the tank toward the enemy tower.",
+      "attack_when": "Use when the opponent has no strong counter for buildings and you want a long-range siege that keeps tower pressure while a tank is in front.",
+      "defend_against": ["Hog Rider", "Golem", "Giant", "Royal Giant", "Electro Giant"],
+      "defend_placement": "Place behind your tower on the defence side so it outranges the attacker and shoots while the tower and tank hold the lane.",
+      "bad_against": ["Rocket", "Royal Giant", "Lightning", "Zap"],
+      "hard_counters": ["Rocket", "Royal Giant", "Lightning", "Log"],
+      "spell_counters": ["Lightning", "Rocket", "Zap"],
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/XBow",
+        "https://noff.gg/clash-royale/card/x-bow",
+        "https://theriagames.com/?p=77975"
+      ],
+      "confidence": "medium"
+    },
+    "Zap": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "A Common area spell that hits ground and air in a medium radius, dealing low damage and briefly stunning every unit it touches for about half a second. It is a cheap reset for swarms and for finishing low-HP troops.",
+      "attack_role": "spell_utility",
+      "attack_how": "Use it to stun the defenders around your tank or your tower, letting your push land while the opponent cannot act.",
+      "attack_when": "Use when the opponent has a defender or swarm about to hit your push, or when you need to reset a building's attack.",
+      "defend_against": ["Skeleton Army", "Minion Horde", "Goblin Barrel", "Bats", "Ice Spirit", "Ice Golem"],
+      "defend_placement": "Aim the centre of the zap on the first troop in the lane that is about to reach your tower or defence.",
+      "bad_against": ["Golem", "Giant", "Royal Giant"],
+      "hard_counters": [],
+      "spell_counters": [],
+      "spawns": null,
+      "evolution": "The Evolved Zap (Triple Shock) zaps three times, and its area grows after each zap; base stats are unchanged.",
+      "sources": [
+        "https://royaleapi.com/blog/zap-evolution-2024-march",
+        "https://clasher.us/clash-royale/card/Zap",
+        "https://noff.gg/clash-royale/card/zap"
+      ],
+      "confidence": "medium"
+    },
+    "Zappies": {
+      "cost": 4,
+      "type": "building",
+      "how_it_works": "A Rare building that spawns a pack of miniature Zap machines that attack ground and air troops in its lane. Its HP and damage per hit were not confirmed from the sources reached, so those are left null.",
+      "attack_role": "defensive_building",
+      "attack_how": "Place on your side of the lane behind a tank so the mini Zap units can keep the lane clear while your push moves forward.",
+      "attack_when": "Use when the opponent has strong ground troops such as Electro Giant or Archers Evolution coming toward your tower and you want a defensive building.",
+      "defend_against": ["Hog Rider", "Goblin Barrel", "Ram Rider", "Electro Giant"],
+      "defend_placement": "Place at the back of your lane, a few tiles from your tower, so the spawned units engage the attacker as it comes across the bridge.",
+      "bad_against": ["Golem", "Giant", "Mega Knight"],
+      "hard_counters": ["Log", "Zap", "Arrows"],
+      "spell_counters": ["Log", "Zap", "Tornado"],
+      "spawns": "A pack of miniature Zap machines (count and timing not confirmed).",
+      "evolution": null,
+      "sources": [
+        "https://royaleapi.com/card/zappies",
+        "https://royaleapi.com/card/zappies/matchup"
+      ],
+      "confidence": "low"
+    }
+  }
+}

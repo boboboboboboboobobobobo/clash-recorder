@@ -150,7 +150,7 @@ def defended_lane_hold(state: dict, kb: dict, memory: dict, m: dict, out: dict, 
         return out
     p = out["plan"][0]
     card, ln, why = p.get("card"), p.get("lane"), str(p.get("why") or "")
-    if (ln not in ("left", "right") or not A._r8_is_wc(card, kb) or any(w in why for w in SKIP_WORDS) or why.startswith("OVERRIDE") or p.get("r30")
+    if (ln not in ("left", "right") or not (A._r8_is_wc(card, kb) or p.get("pressure")) or any(w in why for w in SKIP_WORDS) or why.startswith("OVERRIDE") or p.get("r30")
             or el >= ADV_B_CAP):
         m["b_since"] = None
         return out

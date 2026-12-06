@@ -1,0 +1,437 @@
+{
+  "cards": {
+    "Party Hut": {
+      "cost": 5,
+      "type": "building",
+      "how_it_works": "An event-only Legendary building with a Dart Goblin on top that shoots air and ground troops from above. When the hut is destroyed it releases Goblin-type troops.",
+      "attack_role": "spawner_building",
+      "attack_how": "Drop it on the lane you want goblins to appear in, ideally with a tank ahead of it so the hut survives longer.",
+      "attack_when": "Only when the event is live and you have spare elixir with no better spawner or splash option.",
+      "defend_against": null,
+      "defend_placement": "Place it on your side of the lane the attack comes from so the Dart Goblin can shoot while the enemy is busy.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "On destruction it releases Goblin-type troops; sources disagree on the exact counts (Spear Goblins and a Goblin Brawler appear in the reports).",
+      "evolution": null,
+      "sources": [
+        "https://www.sportskeeda.com/esports/party-hut-clash-royale-super-cards-draft-abilities-strategies",
+        "https://www.sportskeeda.com/esports/best-clash-royale-decks-goblin-party-hut-challenge"
+      ],
+      "confidence": "low"
+    },
+    "Party Rocket": {
+      "cost": 5,
+      "type": "spell",
+      "how_it_works": "An event-limited Legendary air-targeting spell with a wide radius that converts troops inside it into Goblins, which scale with card level. It does not deal direct damage to Crown Towers.",
+      "attack_role": "spell_utility",
+      "attack_how": "Aim it at a cluster of enemy troops rather than the tower, then follow up with your own push units.",
+      "attack_when": "Only when the event is available and the opponent has grouped unshielded troops in the area.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the middle of the enemy group, not on a shielded unit, so the conversion takes effect.",
+      "bad_against": [
+        "Shielded troops (the conversion does not apply to them)"
+      ],
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clashroyale.fandom.com/wiki/Party_Rocket",
+        "https://www.sportskeeda.com/esports/party-rocket-clash-royale-ability-stats"
+      ],
+      "confidence": "low"
+    },
+    "Phoenix": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A Legendary flying troop with melee-range attacks and decent health. When it dies it explodes for area damage and leaves an Egg, and if the Egg is not destroyed in time the Phoenix hatches again at full health (once per deploy).",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Send it across the bridge with a tank or splash troop in front, so its rebirth forces a second answer.",
+      "attack_when": "When the opponent has spent their splash or is low on elixir, and you want flying pressure at the bridge.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the approaching troop; the rebirth lets it hold the lane for longer than its health suggests.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "On death it leaves an Egg that can hatch a single new Phoenix at full health.",
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Phoenix",
+        "https://royaleapi.com/card/phoenix/matchup"
+      ],
+      "confidence": "medium"
+    },
+    "Poison": {
+      "cost": 4,
+      "type": "spell",
+      "how_it_works": "An Epic area spell that damages troops and buildings inside its radius over a timed duration (about 8 seconds, radius about 3.5 tiles per one source). It does not slow troop attack speed in this version and deals reduced damage to Crown Towers.",
+      "attack_role": "spell_damage",
+      "attack_how": "Drop it on a cluster of enemy troops or on buildings for chip damage while your tank pushes.",
+      "attack_when": "When your push is backed by a tank and the opponent's units or buildings are grouped inside the radius.",
+      "defend_against": null,
+      "defend_placement": "Place it on the enemy group ahead of your tower so it works on them as they approach.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Poison",
+        "https://www.noff.gg/clash-royale/card/poison",
+        "https://royaletracker.gg/best-decks/with/poison"
+      ],
+      "confidence": "medium"
+    },
+    "Prince": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A heavy melee troop that charges at its target over a short run-up, and the first hit of a charge deals roughly double damage. Sources disagree on the charge distance, so that detail is unverified.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place on the bridge with a small troop or support unit beside or behind it so the charge lands on the tower-side defence.",
+      "attack_when": "When the opponent has used their spell and is low on elixir, since the Prince is strong alone at the bridge.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the side of the bridge the attacker uses, close enough that the charge hits them first.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/prince",
+        "https://trophycoach.com/guides/how-to-counter-prince-dark-prince-double-prince-decks",
+        "https://sportskeeda.com/esports/best-prince-decks-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Princess": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A Legendary long-range troop with about 9 tiles of range that hits air and ground from far back. She has a slow attack rate and a fragile body.",
+      "attack_role": "defence_only",
+      "attack_how": "Not a main attacker; place her well behind a tank so she can chip the tower safely.",
+      "attack_when": "When the opponent has no ground splash ready and you want to add damage from a safe spot.",
+      "defend_against": null,
+      "defend_placement": "Place her behind your tower so she shoots approaching troops from range.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/princess/",
+        "https://www.noff.gg/clash-royale/card/princess"
+      ],
+      "confidence": "medium"
+    },
+    "Rage": {
+      "cost": 2,
+      "type": "spell",
+      "how_it_works": "An Epic spell with a radius of about 5 tiles that boosts friendly troops and buildings inside it by about 35 percent for roughly 5.5 seconds. It deals no damage itself.",
+      "attack_role": "spell_utility",
+      "attack_how": "Cast it over your push as it reaches the bridge so the boost lands on the whole group.",
+      "attack_when": "When you have a troop push in the area and the opponent has no quick answer; cheap at 2 elixir.",
+      "defend_against": null,
+      "defend_placement": "Use it on your own defenders when an attacker is about to hit them, to speed up their response.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/rage/",
+        "https://www.sportskeeda.com/esports/best-spell-card-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Ram Rider": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A Legendary pair: a fast Ram that charges at buildings and a Rider whose bola roots enemy troops for a short time. The Ram only targets buildings and the Rider only targets troops.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Drop it on the bridge with a troop behind it so the Ram runs at the tower while the bola stops defenders.",
+      "attack_when": "When the opponent is low on elixir or has no troop ready to answer the Ram.",
+      "defend_against": null,
+      "defend_placement": "Use the bola to root the threat in front of your tower; the Ram will head for buildings if unopposed.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://clasher.us/clash-royale/card/Ram_Rider",
+        "https://royaleapi.com/blog/ram-rider",
+        "https://www.sportskeeda.com/esports/clash-royale-legendary-card-ram-rider"
+      ],
+      "confidence": "medium"
+    },
+    "Rascals": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A Common group of three units on deploy: one melee Rascal Boy with high health and two ranged Rascal Girls with moderate damage. Sources disagree on the unlock arena.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Deploy on the bridge in one lane so the Boy tanks and the Girls shoot from behind him.",
+      "attack_when": "When the opponent is low on elixir or has just used a counter spell, as a cheap-ish group push.",
+      "defend_against": null,
+      "defend_placement": "Drop in front of your tower on the attacked lane so the Boy takes hits while the Girls shoot.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "On deploy: one Rascal Boy and two Rascal Girls.",
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/rascals/",
+        "https://clasher.us/clash-royale/card/Rascals"
+      ],
+      "confidence": "medium"
+    },
+    "Rocket": {
+      "cost": 6,
+      "type": "spell",
+      "how_it_works": "A Rare spell with a small radius of about 2 tiles that hits air and ground for very high damage on impact. It deals reduced damage to Crown Towers, and sources disagree on the exact tower damage figure.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it to clear the defender standing in front of the tower, then push with troops behind.",
+      "attack_when": "When a single high-value defender is blocking your push and you can afford the 6 elixir.",
+      "defend_against": null,
+      "defend_placement": "Drop it directly on the enemy troop that is about to hit your tower or defence.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Rocket",
+        "https://www.deckshop.pro/card/detail/rocket",
+        "https://sportskeeda.com/esports/5-best-anti-air-spells-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Ronin": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A Legendary fast melee troop added in Season 85 (July 2026). His Parry reflects a melee attack back at the attacker as double damage, on a cooldown of about 3.5 seconds.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Place him on the bridge with a support troop behind so his parry punishes melee defenders as they engage.",
+      "attack_when": "After the opponent has spent a melee defender, or when they are low on elixir and cannot answer quickly.",
+      "defend_against": null,
+      "defend_placement": "Stand him in front of your tower where melee attackers reach it, so the parry hits them.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://trophycoach.com/guides/ronin-guide",
+        "https://www.ldshop.gg/blog/clash-royale-gp/best-ronin-deck-guide.html",
+        "https://support.clashroyale.com/hc/en-us/articles/52628613095835-What-s-New-July-2026"
+      ],
+      "confidence": "medium"
+    },
+    "Royal Delivery": {
+      "cost": 3,
+      "type": "spell",
+      "how_it_works": "A Common area-damage spell that lands after a short deploy delay and damages what is inside its area of about 3 tiles. Sources give little detail on targeting and disagree on the unlock arena.",
+      "attack_role": "spell_damage",
+      "attack_how": "Use it on the tower-side defenders while your push troops arrive.",
+      "attack_when": "As a cheap finisher when the opponent has a low-health defender or group near your push.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the enemy group before it reaches your tower, not on the tower itself.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://outof.games/realms/clash-royale/cards/royal-delivery/",
+        "https://sportskeeda.com/esports/how-use-royal-delivery-clash-royale"
+      ],
+      "confidence": "low"
+    },
+    "Royal Ghost": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A Legendary troop that stays invisible until an enemy startles him, then attacks. Base-level health and damage figures conflict across sources, so they are left out.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Put him on the bridge beside or behind a tank; the invisibility lets him land hits before the defence reacts.",
+      "attack_when": "When the opponent has no ready answer, as cheap bridge pressure.",
+      "defend_against": null,
+      "defend_placement": "Drop him on the bridge to surprise an incoming attacker.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": "The Royal Ghost Evolution is a separate card that summons two Souldiers to guard his spirit after deployment.",
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/royal-ghost",
+        "https://sportskeeda.com/esports/clash-royale-how-unlock-royal-ghost",
+        "https://royaleapi.com/card/royal-ghost-ev1"
+      ],
+      "confidence": "medium"
+    },
+    "Royal Giant": {
+      "cost": 6,
+      "type": "troop",
+      "how_it_works": "A slow, heavy Common troop with high health that attacks buildings from range. It acts as a tank-style win condition.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Start at the back of your side with support troops in front, then push it toward the tower.",
+      "attack_when": "When you have high elixir and a tank or spell ready to support it.",
+      "defend_against": null,
+      "defend_placement": "Keep it behind a tank; it is a weak defender on its own.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": "The evolution spawns a single Royal Giant with the same statistics as the original.",
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Royal_Giant",
+        "https://www.noff.gg/clash-royale/card/royal-giant"
+      ],
+      "confidence": "medium"
+    },
+    "Royal Hogs": {
+      "cost": 5,
+      "type": "troop",
+      "how_it_works": "A Rare troop that spawns four fast Hogs on deploy, and each Hog targets only buildings.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Drop it on the bridge or behind a small troop so the four Hogs run at the tower together.",
+      "attack_when": "When the opponent has no building-splash ready or is low on elixir.",
+      "defend_against": null,
+      "defend_placement": "Not a defensive card, since the Hogs cannot attack troops.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "Four Hogs on deploy.",
+      "evolution": "The evolution spawns four Royal Hogs with the same statistics as the originals.",
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/royal-hogs",
+        "https://sportskeeda.com/esports/how-use-royal-hogs-clash-royale",
+        "https://clashroyale.fandom.com/wiki/Royal_Hogs/Evolution"
+      ],
+      "confidence": "medium"
+    },
+    "Royal Recruits": {
+      "cost": 7,
+      "type": "troop",
+      "how_it_works": "A Common group of six shielded melee units summoned in a line that spans both lanes. At 7 elixir it is the most expensive Common card.",
+      "attack_role": "bridge_pressure",
+      "attack_how": "Deploy across both lanes or on one lane behind a tank, so the shields absorb early hits.",
+      "attack_when": "When you have 7 spare elixir and the opponent is low on elixir or has spent a counter.",
+      "defend_against": null,
+      "defend_placement": "Drop in front of your tower so the shields soak up the attackers' damage.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "Six shielded melee units on deploy.",
+      "evolution": "The evolution adds about 12 percent damage per hit and about 11 percent hit points; the shield itself is not boosted.",
+      "sources": [
+        "https://www.clasher.us/clash-royale/card/Royal_Recruits",
+        "https://www.sportskeeda.com/esports/how-use-royal-recruits-clash-royale",
+        "https://www.RoyaleAPI.com/blog/royal-recruits-evolution-2023-september"
+      ],
+      "confidence": "medium"
+    },
+    "Rune Giant": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "An Epic ground troop that targets buildings. Its ability enchants nearby troops so they gain bonus damage on every third attack, with at most two enchanted troops at a time; buildings do not benefit.",
+      "attack_role": "win_condition_heavy",
+      "attack_how": "Place it at the back with troops in front so the enchantment reaches your support as they engage.",
+      "attack_when": "When your support troops are near the enemy tower and the opponent has no ground splash.",
+      "defend_against": null,
+      "defend_placement": "Use it behind your tower as an anchor that buffs the defenders nearby.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://sportskeeda.com/mobile-games/clash-royale-rune-giant-ability-stats",
+        "https://www.noff.gg/clash-royale/card/rune-giant"
+      ],
+      "confidence": "medium"
+    },
+    "Skeleton Army": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "An Epic group of 15 very fragile, fast Skeletons that arrive together. It is built for swarm defence rather than tower damage.",
+      "attack_role": "defence_only",
+      "attack_how": "Not a win condition; use it only as a counter-push with a tank behind.",
+      "attack_when": "After the opponent has spent their splash, as a counter-push.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the enemy troop group in front of your tower so the Skeletons absorb hits.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "15 Skeletons on deploy.",
+      "evolution": null,
+      "sources": [
+        "https://liquipedia.net/clashroyale/Skeleton_Army",
+        "https://www.clasher.us/clash-royale/card/Skeleton_Army",
+        "https://www.sportskeeda.com/amp/esports/how-use-skeleton-army-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Skeleton Barrel": {
+      "cost": 3,
+      "type": "troop",
+      "how_it_works": "A Common barrel that rolls quickly toward buildings and, when it lands, releases a ring of Skeletons (seven per one guide). It targets buildings with its melee damage.",
+      "attack_role": "win_condition_fast",
+      "attack_how": "Place it on the bridge or just behind a troop so it rolls at the tower while the Skeletons clear a second defender.",
+      "attack_when": "When the opponent has no spare spell and you want a quick building attack at low cost.",
+      "defend_against": null,
+      "defend_placement": "Drop it on the path of an attacker to block or distract it.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "Releases about seven Skeletons when it lands.",
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/skeleton-barrel",
+        "https://clasher.us/clash-royale/card/Skeleton_Barrel",
+        "https://sportskeeda.com/esports/how-use-skeleton-barrel-clash-royale"
+      ],
+      "confidence": "medium"
+    },
+    "Skeleton Dragons": {
+      "cost": 4,
+      "type": "troop",
+      "how_it_works": "A Common pair of fragile flying dragons with ranged attacks that deal area damage from the air.",
+      "attack_role": "defence_only",
+      "attack_how": "Not a main attacker; place behind a tank as air support.",
+      "attack_when": "When your push is protected and you need extra air damage.",
+      "defend_against": null,
+      "defend_placement": "Place behind your tower so the dragons shoot attackers approaching the lane.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": null,
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/skeleton-dragons",
+        "https://royaleapi.com/card/skeleton-dragons"
+      ],
+      "confidence": "medium"
+    },
+    "Skeleton King": {
+      "cost": 4,
+      "type": "champion",
+      "how_it_works": "A Champion with heavy health and ground-only attacks. Its ability, Soul Summoning, costs 2 elixir and summons skeletons from the souls of troops that die nearby.",
+      "attack_role": "support_behind_tank",
+      "attack_how": "Place him behind a tank so he collects souls from the troops that die during the push.",
+      "attack_when": "When enemy troops are dying near him so the soul summon gets value.",
+      "defend_against": null,
+      "defend_placement": "Place him behind your tower to collect souls from the enemy troops that die there.",
+      "bad_against": null,
+      "hard_counters": null,
+      "spell_counters": null,
+      "spawns": "Soul Summoning ability summons skeletons using souls collected from nearby troop deaths.",
+      "evolution": null,
+      "sources": [
+        "https://www.noff.gg/clash-royale/card/skeleton-king",
+        "https://sportskeeda.com/esports/clash-royale-skeleton-king-all-need-know",
+        "https://apptrigger.com/2021/10/27/clash-royale-skeleton-king"
+      ],
+      "confidence": "medium"
+    }
+  }
+}
