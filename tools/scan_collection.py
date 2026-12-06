@@ -58,12 +58,15 @@ def scan_live(s: "d.Session") -> list:
     shots, prev = [], None
     for i in range(MAX_PAGES):
         img, page = s.look("scan_%02d" % i)
-        if page.name != "collection_page":
+        # once scrolled, the tab header is off screen and a full grid of tiles reads as the deck page (scan-20261206-012627)
+        if page.name != "collection_page" and not (i > 0 and page.name == "deck_page"):
             s.fail("scanning the collection but the screen is %s (%s)" % (page.name, page.why), img)
         grid = cv2.cvtColor(img[200:760], cv2.COLOR_BGR2GRAY)
         if prev is not None and prev.shape == grid.shape and float(cv2.absdiff(prev, grid).mean()) < 2.0:
             break                          # the picture did not move: bottom reached
         prev = grid
+        if i > 0 and not [b for b in d.find_badges(img) if b[1] >= 150]:
+            break                          # no owned card on the page any more: the grey "Not found" section
         shots.append(img)
         s.game.scroll(-d.SCROLL_STEP)
         s.game.sleep(0.6)

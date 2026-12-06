@@ -931,9 +931,9 @@ def find_in_collection(s: Session, name: str, max_scrolls: int = 14, stop: bool 
     """Scroll the Collection page from the top until a tappable tile of `name` shows: (screenshot, centre) or Stop."""
     s.game.scroll(SCROLL_TOP)
     prev = None
-    for _ in range(max_scrolls + 1):
+    for _i in range(max_scrolls + 1):
         img, page = s.look()
-        if page.name != "collection_page":
+        if page.name != "collection_page" and not (_i > 0 and page.name == "deck_page"):   # scrolled: a full grid reads as the deck page
             s.fail("looking for %s but the screen is %s (%s)" % (name, page.name, page.why), img)
         c = find_card(img, name, s.art)
         if c is not None:
