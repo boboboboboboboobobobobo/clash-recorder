@@ -319,7 +319,8 @@ def test_no_win_condition_in_the_first_45_seconds_below_the_cap():
 def test_a_win_condition_avoids_a_lane_with_an_enemy_building():
     s = state(9.6, ["Hog Rider", "Wizard", "Zap", "Knight"], typed("Cannon", (RIGHT_X, 200)), towers={"enemy_left": 0.9, "enemy_right": 0.5})
     a = run(s)
-    assert a["card"] == "Hog Rider" and a["lane"] == "left"
+    hog = [p for p in a["plan"] if p["card"] == "Hog Rider"]      # 2026-12-06: an escort (Knight) may lead it; the lane choice is what is tested
+    assert hog and hog[0]["lane"] == "left" and a["lane"] == "left"
 
 
 def test_golem_needs_a_high_elixir_estimate_and_goes_in_the_back():
