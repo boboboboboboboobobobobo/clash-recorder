@@ -267,7 +267,8 @@ def classify_page(img: np.ndarray, cfg: dict) -> Page:
                                                                                                     "digits": golds[0][2]})
     if nb == 0 and not golds and is_levelup(bgr):
         return Page("levelup", "level-up page after an upgrade (dark teal background, no buttons)")
-    if is_deck_grid(bgr):
+    gray0 = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    if is_deck_grid(bgr) or _best_match(gray0, "hdr_battle_deck", 90, 260) >= HDR_MIN:      # the header alone is enough (evolution glow)
         ok = find_ok_button(bgr)
         if ok is not None:
             return Page("deck_replace", "8-card deck grid with the elixir average and the blue OK button (select a card to replace)", {"ok": ok})
@@ -371,6 +372,20 @@ def deck_slots(img: np.ndarray) -> list:
     page does not show exactly 8 badges in the deck band (y 200-540)."""
     bgr = to_ref(img)
     bs = [b for b in find_badges(bgr) if 200 <= b[1] <= 540]
+    if len(bs) == 7:                       # 2026-12-06: the evolution slot's badge sits in a purple glow and is not found: fill the one gap
+        xs, ys7 = _cluster([x for x, _ in bs], 30), _cluster([y for _, y in bs], 30)
+        if len(xs) == 4 and len(ys7) == 2:
+            gaps = [(x, y) for y in ys7 for x in xs if not any(abs(b[0] - x) <= 30 and abs(b[1] - y) <= 30 for b in bs)]
+            if len(gaps) == 1:
+                bs = bs + [(int(round(gaps[0][0])), int(round(gaps[0][1])))]
+        elif len(xs) == 3 and len(ys7) == 2:            # the missing badge is alone in its column (first or last)
+            pitch = (max(xs) - min(xs)) / 2.0
+            for x in (min(xs) - pitch, max(xs) + pitch):
+                if 0 <= x <= REF_W - 60:
+                    row_n = {y: sum(1 for b in bs if abs(b[1] - y) <= 30) for y in ys7}
+                    y = min(row_n, key=row_n.get)
+                    bs = bs + [(int(round(x)), int(round(y)))]
+                    break
     if len(bs) != 8:
         return []
     s = grid_scale(bs, DECK_ROW_PITCH)
@@ -704,10 +719,12 @@ class LiveGame:
         """Scroll the page by dragging it (2026-12-06: in this game client the mouse wheel on the Cards page jumped back to the home
         screen, scan-20261206-012238). One notch is still about 32 px; negative moves down the list. Each drag is slow and rests
         before the release so the list does not coast."""
-        left = abs(notches) * SCROLL_PX
-        while left > 0:
+        total = abs(notches) * SCROLL_PX
+        n = max(1, int(round(total / float(DRAG_MAX_PX))))        # equal drags: a short leftover drag can register as a tap or a page swipe
+        left, each = total, total / float(n)
+        while left > 1:
             self._check()
-            step = min(left, DRAG_MAX_PX)
+            step = min(left, each)
             y0, y1 = (DRAG_LOW_Y, DRAG_LOW_Y - step) if notches < 0 else (DRAG_LOW_Y - step, DRAG_LOW_Y)
             self.be.drag(self._pt((REF_W / 2, y0)), self._pt((REF_W / 2, y1)), steps=14, hover_s=0.08, press_s=0.10, step_s=0.03,
                          settle_s=0.30, after_s=0.05)

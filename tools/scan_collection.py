@@ -50,16 +50,21 @@ def merge(found: dict, unknown: list, readings: list, page: int) -> None:
             found[r["name"]] = r
 
 
+def header_score(img) -> float:
+    return d._best_match(cv2.cvtColor(d.to_ref(img), cv2.COLOR_BGR2GRAY), "hdr_card_collection")
+
+
 def scan_live(s: "d.Session") -> list:
     """Scroll the Collection page from the top to the bottom; returns the screenshots (reference size)."""
-    d.go_cards(s, "collection_page")
-    s.game.scroll(d.SCROLL_TOP)
-    s.game.sleep(0.6)
+    img = d.go_cards(s, "collection_page")
+    if header_score(img) < d.HDR_MIN:
+        # nothing is dragged on a page that is not proven to be the collection (scan-20261206-014613 dragged the Decks page into the shop)
+        s.fail("the Card Collection header is not on screen (match %.2f); nothing was scrolled" % header_score(img), img)
     shots, prev = [], None
     for i in range(MAX_PAGES):
         img, page = s.look("scan_%02d" % i)
         # once scrolled, the tab header is off screen and a full grid of tiles reads as the deck page (scan-20261206-012627)
-        if page.name != "collection_page" and not (i > 0 and page.name == "deck_page"):
+        if (i == 0 and header_score(img) < d.HDR_MIN) or (page.name != "collection_page" and not (i > 0 and page.name == "deck_page")):
             s.fail("scanning the collection but the screen is %s (%s)" % (page.name, page.why), img)
         grid = cv2.cvtColor(img[200:760], cv2.COLOR_BGR2GRAY)
         if prev is not None and prev.shape == grid.shape and float(cv2.absdiff(prev, grid).mean()) < 2.0:
