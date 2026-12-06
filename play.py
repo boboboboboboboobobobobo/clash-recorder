@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import random
 import re
 import sys
 import time
@@ -40,6 +41,9 @@ PLAY_LOCKOUT_S = 1.8         # after a batch of plays: the elixir bar takes up t
 SLOT_LOCKOUT_S = 2.0         # a slot that was just played shows the old card for a moment
 GAP_BETWEEN_PLAYS_S = 0.10
 MAX_PLAYS_PER_BATCH = 3
+EXPLORE_P = 0.10             # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off
+EXPLORE_UNTIL_S = 150.0      # not in the last stretch of a match
+EXPLORE_CLEAR_Y = 300.0      # no enemy unit at or below this line (reference px; the river is 386)
 
 
 VEL_WINDOW_S = 1.0           # velocity is fitted over the last second of a unit's track
@@ -173,6 +177,8 @@ class Executor:
         self.last_spent = 0.0       # elixir the last batch spent; subtracted while the bar may not show it yet
         self.stopped = False
         self.plays_done = 0
+        self.explore_p = 0.0            # main() sets EXPLORE_P; 0 keeps every play the advisor's own
+        self.rng = random.Random()
         self.focus = True
         self.last_focus_t = -1e9
         self.skips: dict[str, int] = {}
@@ -548,6 +554,68 @@ class Executor:
         if card == "Arrows":
             self.memory.pop("last_arrows", None)
 
+    def _explore(self, state: dict, batch: list, win: dict, now: float) -> list:
+        """Now and then, on a quiet board, play a different troop or the other lane than the advisor chose. The log marks the play, so the
+        trained scorer gets to see what the other choice leads to (every logged play used to be the rule's own, so it could not learn that)."""
+        try:
+            if self.explore_p <= 0 or len(batch) != 1 or self.stale or self.rng.random() >= self.explore_p:
+                return batch
+            p = batch[0]
+            ref = p.get("to_ref")
+            if p.get("fallback") or not ref or float(state.get("t") or 0.0) >= EXPLORE_UNTIL_S:
+                return batch
+            if any(isinstance(u.get("y"), (int, float)) and u["y"] >= EXPLORE_CLEAR_Y for u in state.get("enemy_units") or []):
+                return batch                                   # something of theirs is on the way: the advisor's answer stands
+            if any((v or 0) > 0 for k, v in (state.get("hp_loss_rate") or {}).items() if str(k).startswith("your")):
+                return batch
+            import cardlogic
+
+            def troop(card) -> bool:
+                return bool(card) and getattr(cardlogic.profile(card, self.kb), "kind", None) in ("troop", "champion")
+            if not troop(p.get("card")):
+                return batch
+            sx = float(win["width"]) / 524.0
+            elx = float(state.get("elixir") or 0.0)
+            swaps = []
+            for j, h in enumerate(state.get("hand") or []):
+                c = (h or {}).get("card")
+                cost = (h or {}).get("cost") or ((self.kb.get("cards") or {}).get(c) or {}).get("cost")
+                if (j != p["slot"] and j < len(advise.SLOT_CENTERS_X) and troop(c) and isinstance(cost, (int, float)) and cost <= elx
+                        and self.slot_t.get(j, -1e9) + SLOT_LOCKOUT_S <= now and self.cooloff.get(j, -1e9) <= now):
+                    swaps.append((j, c, cost))
+            q = dict(p)
+            if swaps and self.rng.random() < 0.5:
+                j, c, cost = self.rng.choice(swaps)
+                dx = (advise.SLOT_CENTERS_X[j] - advise.SLOT_CENTERS_X[p["slot"]]) * sx
+                q.update(slot=j, card=c, cost=cost, explore="card", why="trying %s where the plan had %s" % (c, p.get("card")),
+                         from_frame=(p["from_frame"][0] + dx, p["from_frame"][1]))
+            elif ref[1] >= advise.RIVER_Y:
+                x = 524.0 - float(ref[0])
+                q.update(to_ref=[x, ref[1]], explore="lane", why="trying the other lane: " + str(p.get("why", ""))[:80],
+                         to_frame=(p["to_frame"][0] + (x - float(ref[0])) * sx, p["to_frame"][1]))
+                if p.get("lane") in ("left", "right"):
+                    q["lane"] = "right" if p["lane"] == "left" else "left"
+            else:
+                return batch
+            return [q]
+        except Exception as e:       # noqa: BLE001  never allowed to cost a play
+            self.log({"event": "explore_error", "error": repr(e)})
+            return batch
+
+    def _brain_note(self, state: dict, p: dict) -> dict:
+        """Shadow scores of the trained model for this play and for holding; logged only, they decide nothing."""
+        out = {"explore": p["explore"]} if p.get("explore") else {}
+        try:
+            import brain
+            if p.get("to_ref"):
+                a = brain.score(state, {"card": p.get("card"), "cost": p.get("cost"), "x": p["to_ref"][0], "y": p["to_ref"][1]}, self.kb)
+                h = brain.score(state, None, self.kb)
+                if a and h:
+                    out["brain"] = {"play": a, "hold": h}
+        except Exception:       # noqa: BLE001
+            pass
+        return out
+
     def _layout(self, state: dict, win: dict):
         """clash_recorder.layout.Layout rebuilt from state['layout'], or None (old recorder / standard mapping)."""
         d = state.get("layout")
@@ -727,7 +795,7 @@ class Executor:
         done = []
         spent = 0.0
         lay = self._layout(state, win)
-        batch = plan[:MAX_PLAYS_PER_BATCH]
+        batch = self._explore(state, plan[:MAX_PLAYS_PER_BATCH], win, now)
         for bi, p in enumerate(batch):
             a, b = tuple(p["from_frame"]), tuple(p["to_frame"])
             if lay is not None:
@@ -766,7 +834,8 @@ class Executor:
                                 "before": el0 if isinstance(el0, (int, float)) else 99.0, "status": "pending"})
             self.plays_done += 1
             self.m["plays"] += 1
-            done.append({"slot": p["slot"], "card": p["card"], "from": a, "to": b, "why": p["why"], **self._reaction(state, p.get("lane"), now)})
+            done.append({"slot": p["slot"], "card": p["card"], "from": a, "to": b, "why": p["why"], **self._reaction(state, p.get("lane"), now),
+                         **self._brain_note(state, p)})
             if not self.dry_run and bi + 1 < len(batch):
                 time.sleep(GAP_BETWEEN_PLAYS_S)          # between two drags only: after the last one it just kept the loop blind for 0.1 s
         if done:
@@ -878,6 +947,7 @@ def main() -> int:
         return win.user32.GetAncestor(h, win.GA_ROOT) if h else None
 
     ex = Executor(kb, backend, a.mode, a.dry_run, log, game_root)
+    ex.explore_p = 0.0 if (ROOT / "state" / "explore_off").exists() else EXPLORE_P
     ex.focus = not a.no_focus
     print(f"executor on: mode={a.mode} dry_run={a.dry_run}; F9 stops it. Keep the game window in front.", flush=True)
     log({"event": "start", "mode": a.mode, "dry_run": a.dry_run})
