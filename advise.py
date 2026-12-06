@@ -5503,7 +5503,7 @@ def r29_budget_gate(state: dict, kb: dict, memory: dict, out: dict, new_answers:
 # (5 tiles past the river, in front of where the tower stood) instead of at the bridge. The exact depth of the pocket is not measured here: if the
 # game refuses the placement (the card is still in hand and the elixir did not drop) the rule switches itself off for the rest of the match.
 R30_GATE = True
-R30_ROW = 10.0
+R30_ROW = 11.0   # 2026-12-06: saved frames with a tower down show rows 11-14 deployable, row 10 red
 R30_DOWN_S = 6.0
 T_FIRST_OWN_ROW = 17.0          # tiles.FIRST_OWN_ROW: the first row on our side of the river
 
@@ -5636,6 +5636,13 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
         out = r25_meet_gate(state, kb, frame_scale, out)
     except Exception as exc:        # noqa: BLE001
         memory["r25_error"] = repr(exc)
+    for name in ("adv_synergy", "adv_place"):                      # 2026-12-06: escorts and ordering, then legal and better tiles
+        try:
+            if name == "adv_synergy":
+                memory["syn_saved"] = saved
+            out = __import__(name).apply(state, kb, frame_scale, memory, out)
+        except Exception as exc:        # noqa: BLE001
+            memory[name + "_error"] = repr(exc)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
         out = r29_budget_gate(state, kb, memory, out, new)
@@ -5643,7 +5650,13 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
         memory["r29_error"] = repr(exc)
     try:
         new = [a for a in memory.get("answers") or [] if id(a) not in before]
-        return r21_reserve_gate(state, memory, out, new)
+        out = r21_reserve_gate(state, memory, out, new)
     except Exception as exc:        # noqa: BLE001
         memory["r21_error"] = repr(exc)
-        return out
+    for name in ("adv_defense", "adv_attack", "adv_plan"):         # 2026-12-06: early answer to chargers, ram rules, match-phase plan
+        try:
+            mod = __import__(name)
+            out = mod.apply(state, kb, frame_scale, memory, out, saved) if name == "adv_attack" else mod.apply(state, kb, frame_scale, memory, out)
+        except Exception as exc:        # noqa: BLE001
+            memory[name + "_error"] = repr(exc)
+    return out

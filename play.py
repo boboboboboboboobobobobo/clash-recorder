@@ -66,6 +66,8 @@ DEAD_SLOT_S = 45.0           # a hand slot unplayed this long (and affordable, a
 FALLBACK_SPARE = 4.0         # the fallback leaves this much elixir (2.0 until 2026-12-04: 23 of 25 timer plays went out at 5.5-6.6 elixir and left 2-3)
 FALLBACK_GAP_S = 20.0        # one fallback per this long (was 10 s: 183209_m3 45-67 s, three in a row = 12 elixir on idle cards)
 RETRY_COOLOFF_S = 5.0        # after MAX_TRIES failures that slot/card is left alone this long so the other cards can be played
+FAST_POLL_S = 0.004          # during a match the loop looks for a new recorder frame this often (a stat of two files) instead of sleeping 1/hz blind
+TICK_ERROR_LIMIT = 50        # consecutive ticks that raised before the executor gives up (the panel's watchdog then restarts it)
 
 
 def acquire_single_instance(path: Path):
@@ -205,6 +207,22 @@ class Executor:
         self.last_hold_key, self.last_hold_t = "", -1e9
         self.m = self._new_match_counters()
         self.in_match_seen = False
+        self.err_seen: set = set()       # (memory key, text) of advisor errors already logged this match
+
+    def _log_advisor_errors(self) -> None:
+        """advise.py catches the exception of each rule round and leaves only memory["rNN_error"] = repr(exc); the memory is wiped at
+        the end of the match and was never written anywhere, so a rule that raised on every tick was invisible (2026-12-05: no such
+        entry exists in any log under state/). Each distinct error is logged once per match and counted in the match summary."""
+        mem = self.memory
+        if not isinstance(mem, dict):
+            return
+        for k in [k for k in mem if isinstance(k, str) and k.endswith("_error")]:
+            key = (k, str(mem.get(k))[:300])
+            if key in self.err_seen:
+                continue
+            self.err_seen.add(key)
+            self.m["advisor_errors"] = self.m.get("advisor_errors", 0) + 1
+            self.log({"event": "advisor_error", "key": k, "error": key[1], "match": self.match_key})
 
     @staticmethod
     def _new_match_counters() -> dict:
@@ -229,6 +247,7 @@ class Executor:
         self.retry_slots.clear()
         self.cooloff.clear()
         self.memory = {}
+        self.err_seen = set()
 
     def _check_pending(self, state: dict, now: float) -> None:
         """Did each drag register? Yes when its slot no longer shows the card we dragged (empty or a new card) or the elixir bar dropped
@@ -437,6 +456,8 @@ class Executor:
                 pass
             if self.slot_t.get(slot, -1e9) + SLOT_LOCKOUT_S > now or self.cooloff.get(slot, -1e9) > now:
                 continue
+            if name in advise.R28_WC:
+                continue        # 2026-12-06: the win condition is the advisor's to send (escort, guarded-lane and pocket rules); the timer never plays it
             idle = now - max(self.slot_played.get(slot, self.match_t0), self.match_t0)
             if idle >= DEAD_SLOT_S and (best is None or idle > best[0]):
                 best = (idle, slot, name, cost)
@@ -656,8 +677,12 @@ class Executor:
         try:
             decision = engine_hook.decide(self, state)      # advise.advise unless config.json "engine" says planner (frame scale 1.0: physical px)
         except Exception as e:                                           # malformed state must never kill the loop
-            self.log({"event": "advise_error", "error": repr(e)})
+            key = ("advise_error", repr(e)[:300])
+            if key not in self.err_seen:                                 # once per match per distinct error, not 50 lines a second
+                self.err_seen.add(key)
+                self.log({"event": "advise_error", "error": repr(e)})
             return {"result": "hold", "why": f"advisor error {e!r}"}
+        self._log_advisor_errors()
         decide_ms = (time.perf_counter() - t0) * 1000
         plan = list(decision.get("plan") or [])
         if plan and self.slot_t.get(plan[0]["slot"], -1e9) + SLOT_LOCKOUT_S > now:
@@ -689,7 +714,8 @@ class Executor:
         done = []
         spent = 0.0
         lay = self._layout(state, win)
-        for p in plan[:MAX_PLAYS_PER_BATCH]:
+        batch = plan[:MAX_PLAYS_PER_BATCH]
+        for bi, p in enumerate(batch):
             a, b = tuple(p["from_frame"]), tuple(p["to_frame"])
             if lay is not None:
                 # the game letterboxes its UI: map reference px through the recorder's measured layout, not left+x*w/524
@@ -728,8 +754,8 @@ class Executor:
             self.plays_done += 1
             self.m["plays"] += 1
             done.append({"slot": p["slot"], "card": p["card"], "from": a, "to": b, "why": p["why"], **self._reaction(state, p.get("lane"), now)})
-            if not self.dry_run:
-                time.sleep(GAP_BETWEEN_PLAYS_S)
+            if not self.dry_run and bi + 1 < len(batch):
+                time.sleep(GAP_BETWEEN_PLAYS_S)          # between two drags only: after the last one it just kept the loop blind for 0.1 s
         if done:
             self.last_batch_t = now
             self.last_spent = spent
@@ -762,6 +788,38 @@ def read_state(latest: Path) -> Optional[dict]:
     return full
 
 
+def state_stamp(latest: Path) -> tuple:
+    """Cheap change marker of the recorder's two state files (their mtimes): differs as soon as a new frame is published."""
+    out = []
+    for p in (latest, latest.with_name("fast.json")):
+        try:
+            out.append(p.stat().st_mtime_ns)
+        except OSError:
+            out.append(0)
+    return tuple(out)
+
+
+def wait_next_tick(latest: Path, last_stamp: tuple, period_s: float, fast: bool, poll_s: float = FAST_POLL_S,
+                   clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep) -> None:
+    """Wait for the next tick: `period_s` (1/hz) at most, but with `fast` (a match is on) return as soon as the recorder has published
+    a new frame. The old loop slept 1/hz blind, so a frame waited up to 20 ms (10 ms on average) before the executor even read it."""
+    if not fast:
+        sleep(period_s)
+        return
+    end = clock() + period_s
+    while True:
+        left = end - clock()
+        if left <= 0 or state_stamp(latest) != last_stamp:
+            return
+        sleep(min(poll_s, left))
+
+
+def limit_reached(plays_done: int, max_plays: int, in_match: bool) -> bool:
+    """--max-plays: 0 means no limit; a limit never stops the executor in the middle of a match. 2026-12-04/05: 17 runs ended on the
+    400th play mid-match, the restart took 0.9-616 s, 235 s of running matches had no executor and 21 matches began without one."""
+    return max_plays > 0 and plays_done >= max_plays and not in_match
+
+
 def main() -> int:
     try:
         from clash_recorder.logrot import rotate_if_big
@@ -778,7 +836,8 @@ def main() -> int:
     ap.add_argument("--state", type=Path, default=ROOT / "state" / "latest.json")
     ap.add_argument("--cards", type=Path, default=ROOT / "cards.json")
     ap.add_argument("--log", type=Path, default=ROOT / "state" / "exec_log.jsonl")
-    ap.add_argument("--max-plays", type=int, default=400)
+    ap.add_argument("--max-plays", type=int, default=400,
+                    help="stop after this many plays, at the end of the match in progress; 0 = no limit (the panel uses 0)")
     ap.add_argument("--no-focus", action="store_true", help="do not bring the game window to the front by itself")
     a = ap.parse_args()
     if a.hz <= 0:
@@ -810,10 +869,27 @@ def main() -> int:
     print(f"executor on: mode={a.mode} dry_run={a.dry_run}; F9 stops it. Keep the game window in front.", flush=True)
     log({"event": "start", "mode": a.mode, "dry_run": a.dry_run})
     last_key, last_print, last_idle = "", 0.0, time.monotonic()
+    tick_errors = 0
     try:
-        while not ex.stopped and ex.plays_done < a.max_plays:
+        while not ex.stopped and not limit_reached(ex.plays_done, a.max_plays, ex.in_match_seen):
+            stamp = state_stamp(a.state)
             state = read_state(a.state)
-            out = ex.tick(state, time.monotonic(), time.time())
+            try:
+                out = ex.tick(state, time.monotonic(), time.time())
+                tick_errors = 0
+            except Exception as e:      # noqa: BLE001  a bug outside the advisor must not end the executor in the middle of a match
+                tick_errors += 1
+                try:
+                    backend.release()
+                except Exception:       # noqa: BLE001
+                    pass
+                if tick_errors in (1, TICK_ERROR_LIMIT):
+                    import traceback
+                    log({"event": "tick_error", "error": repr(e), "streak": tick_errors, "trace": traceback.format_exc()[-1500:]})
+                if tick_errors >= TICK_ERROR_LIMIT:
+                    print("executor: the tick keeps failing:", repr(e), flush=True)
+                    break
+                out = {"result": "skip", "why": f"tick error {e!r}"}
             msg = out.get("result", "") + ": " + (out.get("why") or ", ".join(p["card"] or "?" for p in out.get("plays", [])))
             key = re.sub(r"[\d.]+", "#", msg)            # the same message with different numbers is the same message
             if key != last_key or time.monotonic() - last_print > 10:
@@ -823,7 +899,7 @@ def main() -> int:
                 log({"event": "skips", "counts": dict(ex.skips)})      # so a quiet run can be explained afterwards
                 ex.skips.clear()
                 last_idle = time.monotonic()
-            time.sleep(1.0 / a.hz)
+            wait_next_tick(a.state, stamp, 1.0 / a.hz, fast=ex.in_match_seen)
     except KeyboardInterrupt:
         pass
     finally:

@@ -93,6 +93,8 @@ def test_every_defensive_building_answers_every_ground_building_targeter():
         for b in ("Goblin Cage", "Tesla", "Cannon", "Inferno Tower", "Bomb Tower", "Tombstone", "Goblin Hut"):
             if FACTS[b]["cost"] > FACTS[wc]["cost"] + 1.5:
                 continue
+            if wc == "Battle Ram":
+                continue        # 2026-12-06: a ram is answered with a troop as soon as it is named (adv_defense): building-first cost more tower hp
             r = _walk_until_play([b, "Knight", "Archers", "Arrows"], wc, 7.0, start_row=13.0 if B.SPEED[wc] < 1.5 else 11.5)
             assert r["card"] == b, (wc, b, r["card"], r["why"])
 

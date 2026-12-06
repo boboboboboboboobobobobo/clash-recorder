@@ -77,6 +77,83 @@ OWN_RATE = {"chest_reveal": 30, "reward_screen": 30}     # 2026-12-04: several r
 RECOVER_AFTER_S, RECOVER_GAP_S, RECOVER_MAX = 5.0, 4.0, 3    # unknown screen: first recovery tap after, gap between, most taps
 BATTLE_STREAK = 3                          # consecutive in_battle ticks before a match counts as started
 MATCH_END = ("home", "result_play_again", "result_ok")
+RESULT_PAGES = ("result_play_again", "result_ok")
+# The gold "WINNER!" word of the result page sits above the opponent's (pink) banner after a loss and above ours (blue) after a win.
+# Reference px boxes and gold pixel counts measured on the 26 result pages among state/ends/*_after_grace.jpg (2026-12-05): the box
+# with the word holds 647-1182 px, the other one 0-115; it agreed with the archived result on all 21 pages that had one.
+WINNER_GOLD = ((18, 120, 200), (32, 255, 255))
+WINNER_BOXES = {"loss": (225, 108, 360, 145), "win": (225, 352, 360, 390)}
+WINNER_MIN_PX, WINNER_MAX_OTHER_PX = 400, 200
+# ... and it must look like the word, not like confetti or a gold unit behind the page: on the 23 pages with the word it measured
+# 647-1182 px, 4-7 blobs of 25+ px, 105-123 px from its first to its last column, gold in 57-76 % of the box's columns.
+WINNER_PX, WINNER_BLOBS, WINNER_SPAN, WINNER_COLS = (500, 1500), (4, 8), (100, 128), (0.50, 0.85)
+RESULT_WAIT_S = 2.5          # a result page without the word yet: hold the tap this long at most
+RESULT_MATCH_BACK_S = 30.0   # the recorder's match_end may be this much older than the moment the page was first read (measured -2.2 .. +21 s)
+RESULT_SETTLE_S = 6.0        # the recorder archives the match on a thread right after its match_end: let that finish first
+RESULT_GIVE_UP_S = 90.0
+BLOCKED = ("the game window was not found", "the game window is covered by another window", "could not capture the window")
+
+
+def winner_label(img: Any) -> Optional[str]:
+    """"win" / "loss" from the position of the result page's "WINNER!" word, None when it is not clearly there. Only meaningful on a
+    frame screens.classify calls a result page: on battle frames gold confetti and units pass the same test now and then."""
+    if img is None or getattr(img, "size", 0) == 0:
+        return None
+    import cv2
+    import numpy as np
+    hsv = cv2.cvtColor(screens._ref(img), cv2.COLOR_BGR2HSV)
+    gold = cv2.inRange(hsv, *WINNER_GOLD) > 0
+    crop = {k: gold[y0:y1, x0:x1] for k, (x0, y0, x1, y1) in WINNER_BOXES.items()}
+    n = {k: int(m.sum()) for k, m in crop.items()}
+    for k, other in (("win", "loss"), ("loss", "win")):
+        if n[k] < WINNER_MIN_PX or n[other] > WINNER_MAX_OTHER_PX or not WINNER_PX[0] <= n[k] <= WINNER_PX[1]:
+            continue
+        m = crop[k]
+        cols = np.where(m.any(axis=0))[0]
+        span = int(cols[-1] - cols[0] + 1)
+        _n, _lab, st, _c = cv2.connectedComponentsWithStats(m.astype(np.uint8), connectivity=8)
+        blobs = int((st[1:, 4] >= 25).sum())
+        if (WINNER_BLOBS[0] <= blobs <= WINNER_BLOBS[1] and WINNER_SPAN[0] <= span <= WINNER_SPAN[1]
+                and WINNER_COLS[0] <= len(cols) / float(m.shape[1]) <= WINNER_COLS[1]):
+            return k
+    return None
+
+
+def result_from_page(img: Any, cfg: dict) -> Optional[str]:
+    """winner_label, unless the crowns of the same page (clash_recorder.result.end_screen, when it can read them) say the opposite."""
+    label = winner_label(img)
+    if label is None:
+        return None
+    try:
+        from clash_recorder.result import end_screen
+        end = end_screen(img, cfg)
+    except Exception:       # noqa: BLE001
+        end = None
+    if end and end["you"] != end["enemy"] and (end["you"] > end["enemy"]) != (label == "win"):
+        return None
+    return label
+
+
+def last_match_end(events_path: Path, tail_bytes: int = 400_000) -> Optional[dict]:
+    """The newest match_end record of the recorder's events.jsonl (read from the end of the file), or None."""
+    try:
+        with open(events_path, "rb") as f:
+            f.seek(0, 2)
+            size = f.tell()
+            f.seek(max(0, size - tail_bytes))
+            lines = f.read().decode("utf-8", "replace").splitlines()
+    except OSError:
+        return None
+    for line in reversed(lines):
+        if '"match_end"' not in line:
+            continue
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(e, dict) and e.get("type") == "match_end":
+            return e
+    return None
 
 
 def make_upgrader(max_gold: int = 1500, max_upgrades: int = 5, timeout_s: float = 600.0) -> Callable[[bool], dict]:
@@ -100,7 +177,9 @@ class Autopilot:
                  allow_unverified: bool = False, unknown_timeout_s: float = 20.0, max_per_min: int = 6,
                  min_conf: float = 0.8, confirm_ticks: int = 2, focus: bool = True,
                  save_unknown: Optional[Callable[[Any, str], None]] = None, farm: bool = False,
-                 upgrade_every: int = 0, upgrader: Optional[Callable[[bool], dict]] = None) -> None:
+                 upgrade_every: int = 0, upgrader: Optional[Callable[[bool], dict]] = None,
+                 state_dir: Optional[Path] = None, wall: Callable[[], float] = time.time,
+                 archiver: Optional[Callable[[str, int], Any]] = None) -> None:
         self.cfg, self.backend, self.grab, self.game_root, self.covered, self.log = cfg, backend, grab, game_root, covered, log
         self.dry_run, self.allow_unverified = dry_run, allow_unverified
         self.unknown_timeout_s, self.max_per_min = unknown_timeout_s, max_per_min
@@ -133,6 +212,75 @@ class Autopilot:
         self.upgrades_run = 0
         self.recover_taps = 0
         self.last_recover = -1e9
+        # result reading (2026-12-05): state_dir None = off (tests, --no-record-results)
+        self.state_dir, self.wall, self.archiver = state_dir, wall, archiver
+        self.page_since: Optional[float] = None     # when the current result page was first seen
+        self.page_read = False                      # its WINNER word was read (or given up on)
+        self.page_label: Optional[str] = None       # the reading of the previous tick: two in a row must agree
+        self.result_pending: Optional[dict] = None  # {"result", "seen_wall"}: read, not yet attached to the recorder's match
+        self.result_checked = -1e9
+        self.result_done: Any = None                # (run, match) the last result went to
+        self.blocked_why = ""
+
+    def _read_result(self, now: float, name: str, img: Any) -> Optional[dict]:
+        """On a result page: read who won before the page is tapped away. Returns a skip while the word is awaited, else None.
+        Why: the recorder's last end frame is taken 5 s after the HUD went, which is before this page settles (of the 78 unread
+        matches of the 2026-12-04/05 runs, 76 had a last frame that was not this page), so the result was lost with the tap."""
+        if name not in RESULT_PAGES:
+            self.page_since, self.page_read, self.page_label = None, False, None
+            return None
+        if self.state_dir is None or self.page_read:
+            return None
+        if self.page_since is None:
+            self.page_since = now
+        label = result_from_page(img, self.cfg)
+        prev, self.page_label = self.page_label, label
+        if label is None or label != prev:          # the word fades in grey first, and confetti drifts: two equal readings in a row
+            if now - self.page_since < RESULT_WAIT_S:
+                return {"result": "skip", "screen": name, "why": "reading the result (WINNER word)"}
+            self.page_read = True
+            self.log({"event": "result_unread", "why": "no WINNER word on the result page after %.1f s" % (now - self.page_since)})
+            return None
+        self.page_read = True
+        self.result_pending = {"result": label, "seen_wall": self.wall()}
+        self.log({"event": "result_read", "result": label})
+        return None
+
+    def _deliver_result(self, now: float) -> None:
+        """Attach a read result to the recorder's match: once the recorder's match_end for it exists and has settled, append the same
+        record with result_hint = win / loss (rule 1 of clash_recorder/archive.py) and archive that match again. Never in a dry run."""
+        rp = self.result_pending
+        if rp is None or self.state_dir is None or now - self.result_checked < 1.0:
+            return
+        self.result_checked = now
+        w = self.wall()
+        if w - rp["seen_wall"] > RESULT_GIVE_UP_S:
+            self.result_pending = None
+            self.log({"event": "result_unmatched", "result": rp["result"], "why": "no match_end of the recorder for this result page"})
+            return
+        e = last_match_end(Path(self.state_dir) / "events.jsonl")
+        if e is None or not isinstance(e.get("wall"), (int, float)) or e["wall"] < rp["seen_wall"] - RESULT_MATCH_BACK_S:
+            return                                  # the recorder has not closed this match yet
+        if w - e["wall"] < RESULT_SETTLE_S:
+            return
+        key = (e.get("run"), e.get("match"))
+        self.result_pending = None
+        if key == self.result_done:
+            return
+        self.result_done = key
+        rec = {"event": "result_recorded", "result": rp["result"], "run": key[0], "match": key[1], "dry_run": self.dry_run}
+        if e.get("result_hint"):
+            rec["kept_hint"] = e["result_hint"]     # the recorder read the crowns itself
+        elif not self.dry_run:
+            try:
+                with open(Path(self.state_dir) / "events.jsonl", "a", encoding="utf-8") as f:
+                    f.write(json.dumps({**e, "result_hint": rp["result"], "hint_source": "autopilot_winner_label", "hint_wall": w}) + "\n")
+                if self.archiver is not None:
+                    s = self.archiver(key[0], key[1])
+                    rec["pile"] = (s or {}).get("pile") if isinstance(s, dict) else None
+            except Exception as ex:                 # noqa: BLE001  the farm must survive this
+                rec["error"] = repr(ex)
+        self.log(rec)
 
     def _stop(self, why: str, img: Any = None) -> dict:
         self.stopped, self.stop_reason = True, why
@@ -148,14 +296,22 @@ class Autopilot:
             return self._stop("kill key (F9) pressed")
         if game_locked(ROOT):
             return {"result": "skip", "why": "a game tool holds state/game_lock"}
+        self._deliver_result(now)
         root = self.game_root()
         if root is None:
-            return self._unknown_tick(now, "the game window was not found", None)
+            return self._unknown_tick(now, BLOCKED[0], None)
         if self.covered():
-            return self._unknown_tick(now, "the game window is covered by another window", None)
-        got = self.grab()
+            return self._unknown_tick(now, BLOCKED[1], None)
+        try:
+            got = self.grab()
+        except Exception as ex:        # noqa: BLE001  mss raises ScreenShotError when BitBlt fails (the one traceback in autopilot_stdout.log)
+            if self.blocked_why != BLOCKED[2]:
+                self.blocked_why = BLOCKED[2]
+                self.log({"event": "grab_error", "error": repr(ex)})
+            got = None
         if got is None:
-            return self._unknown_tick(now, "could not capture the window", None)
+            return self._unknown_tick(now, BLOCKED[2], None)
+        self.blocked_why = ""
         img, rect = got
         res = screens.classify(img, self.cfg)
         name = res.name if res.confidence >= self.min_conf else "unknown"
@@ -182,6 +338,9 @@ class Autopilot:
                     return rec
             return out
         self.unknown_since = None
+        held = self._read_result(now, name, img) if self.streak >= self.confirm_ticks or name not in RESULT_PAGES else None
+        if held is not None:
+            return held
         if name not in ACT_SCREENS:                       # in_battle, battle_transition, banner_overlay: wait
             if name == "in_battle":
                 self.same_taps, self.last_tapped = 0, ""
@@ -204,6 +363,15 @@ class Autopilot:
         limit = self.unknown_timeout_s
         if self.farm and why.startswith("unrecognised"):
             limit = max(limit, FARM_UNKNOWN_S)
+        if self.farm and why in BLOCKED:
+            # 2026-12-05: since 12-03 the farm autopilot ended 176 times on "covered" / "not found" after 20 s; the panel restarted it
+            # 5-15 s later with its tap budgets, same-screen counter and match count gone, only to wait again. Nothing is tapped while
+            # the window is away, so in farm mode it simply keeps waiting (one log line per episode).
+            if self.blocked_why != why:
+                self.blocked_why = why
+                self.log({"event": "blocked", "why": why})
+            self.unknown_since = now
+            return {"result": "skip", "why": why}
         if now - self.unknown_since >= limit:
             return self._stop(f"{why} for {now - self.unknown_since:.0f}s", img)
         return {"result": "skip", "why": why}
@@ -323,7 +491,10 @@ class Autopilot:
         return rec
 
     def grab_rect(self) -> Optional[tuple]:
-        got = self.grab()
+        try:
+            got = self.grab()
+        except Exception:       # noqa: BLE001  a failed capture right before a click: no click this tick
+            return None
         return got[1] if got else None
 
 
@@ -347,6 +518,8 @@ def main() -> int:
     ap.add_argument("--interval", type=float, default=0.6)
     ap.add_argument("--max-actions", type=int, default=200)
     ap.add_argument("--no-focus", action="store_true")
+    ap.add_argument("--record-results", action=argparse.BooleanOptionalAction, default=True,
+                    help="read win / loss from the result page before tapping it and hand it to the match archive")
     ap.add_argument("--log", type=Path, default=ROOT / "state" / "autopilot_log.jsonl")
     a = ap.parse_args()
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -410,19 +583,39 @@ def main() -> int:
         print(f"{r.name} conf={r.confidence:.2f} tap={r.tap} verified={r.verified} :: {r.why}")
         return 0
 
+    def archiver(run: str, match: int) -> Any:
+        from clash_recorder.archive import archive_after_match
+        try:
+            from clash_recorder.analyze import load_config
+            acfg = load_config(ROOT / "config.json")
+        except Exception:       # noqa: BLE001
+            acfg = cfg
+        return archive_after_match(ROOT / "state", run, match, acfg)
+
     be = WinInput()
     ap_ = Autopilot(cfg, be, grab, game_root, covered, log, a.dry_run, a.allow_unverified, a.unknown_timeout,
                     a.max_per_min, a.min_conf, a.confirm, not a.no_focus, save_unknown, a.farm,
                     upgrade_every=a.upgrade_every,
-                    upgrader=make_upgrader(a.upgrade_max_gold, a.upgrade_max_upgrades) if a.upgrade_every > 0 else None)
+                    upgrader=make_upgrader(a.upgrade_max_gold, a.upgrade_max_upgrades) if a.upgrade_every > 0 else None,
+                    state_dir=(ROOT / "state") if a.record_results else None, archiver=archiver)
     print(f"autopilot on: dry_run={a.dry_run} farm={a.farm} allow_unverified={a.allow_unverified} "
           f"upgrade_every={a.upgrade_every}; F9 stops it.", flush=True)
     log({"event": "start", "dry_run": a.dry_run, "farm": a.farm, "allow_unverified": a.allow_unverified,
          "upgrade_every": a.upgrade_every})
     last = ""
+    tick_errors = 0
     try:
         while not ap_.stopped and ap_.actions < a.max_actions:
-            out = ap_.tick(time.monotonic())
+            try:
+                out = ap_.tick(time.monotonic())
+                tick_errors = 0
+            except Exception as ex:        # noqa: BLE001  one bad tick must not end an unattended run; nothing is tapped on this path
+                tick_errors += 1
+                if tick_errors in (1, 20):
+                    log({"event": "tick_error", "error": repr(ex), "streak": tick_errors})
+                if tick_errors >= 20:
+                    ap_._stop(f"the tick keeps failing: {ex!r}")
+                out = {"result": "skip", "why": f"tick error {ex!r}"}
             msg = f"{out.get('result')}: {out.get('screen', '')} {out.get('why', '')}".strip()
             if msg != last:
                 print(time.strftime("%H:%M:%S"), msg, flush=True)

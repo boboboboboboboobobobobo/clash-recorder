@@ -62,7 +62,8 @@ class Supervisor:
         if name == "overlay":
             return [py, "overlay.py"]
         if name == "executor":
-            c = [py, "play.py", "--mode", self.opts["mode"]]
+            # --max-plays 0: no play limit. With the default 400 the executor ended itself in the middle of a match about every 40 min
+            c = [py, "play.py", "--mode", self.opts["mode"], "--max-plays", "0"]
             return c + (["--dry-run"] if self.opts["executor_dry"] else [])
         c = [py, "autopilot.py", "--farm"]
         if self.opts["autopilot_dry"]:
@@ -95,8 +96,11 @@ class Supervisor:
             except Exception:       # noqa: BLE001
                 pass
             out = open(STATE / f"{name}_stdout.log", "ab")
-            self.procs[name] = subprocess.Popen(self._cmd(name), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
-                                                creationflags=CREATE_NEW_CONSOLE)
+            try:
+                self.procs[name] = subprocess.Popen(self._cmd(name), cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
+                                                    creationflags=CREATE_NEW_CONSOLE)
+            finally:
+                out.close()         # the child has its own handle; ours leaked one per (re)start (1,703 autopilot starts in the log)
             return f"{name} started"
 
     def stop(self, name: str) -> str:
@@ -134,8 +138,11 @@ class Supervisor:
         cmd = [sys.executable, script] + extra + (["--go"] if go and name != "draft" else [])
         STATE.mkdir(exist_ok=True)
         out = open(STATE / f"job_{name}.log", "wb")
-        self.procs[f"job_{name}"] = subprocess.Popen(cmd, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
-                                                     creationflags=CREATE_NEW_CONSOLE)
+        try:
+            self.procs[f"job_{name}"] = subprocess.Popen(cmd, cwd=ROOT, stdout=out, stderr=subprocess.STDOUT,
+                                                         creationflags=CREATE_NEW_CONSOLE)
+        finally:
+            out.close()
         self.paused_for_job = paused
         return f"{name} {'RUNNING (live clicks)' if go else 'dry run'}; paused " + (", ".join(paused) or "nothing") + ". Restart the farm after."
 
@@ -217,7 +224,7 @@ class Supervisor:
 SUP = Supervisor()
 
 
-def learning_report() -> dict:
+def _learning_report() -> dict:
     """What the saved matches say so far. Counts, not conclusions: the sample is small and the opponents are not controlled."""
     piles = {k: 0 for k in ("win", "loss", "draw", "unknown")}
     cards: dict[str, Counter] = {k: Counter() for k in piles}
@@ -241,22 +248,77 @@ def learning_report() -> dict:
             "note": "Small sample, uncontrolled opponents: use as a lead, not proof."}
 
 
-_SCORE = {"t": 0.0, "data": None}
+_LEARN: dict = {"key": None, "t": 0.0, "data": None}
+LEARN_MAX_AGE_S = 300.0
 
 
-def scorecard_cached() -> dict | None:
-    """tools/scorecard.py over all logs, recomputed at most every 30 s (it reads every jsonl file)."""
-    if time.time() - _SCORE["t"] > 30:
-        _SCORE["t"] = time.time()
-        try:
-            sys.path.insert(0, str(ROOT / "tools"))
-            import scorecard as sc
-            cards = sc.scorecard()
-            _SCORE["data"] = {"matches": cards[-8:], "trend": sc.trend(cards)}
-        except Exception as e:
-            _SCORE["data"] = {"error": repr(e)}
+def _index_mtime() -> float:
+    try:
+        return (STATE / "matches" / "index.jsonl").stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def learning_report() -> dict:
+    """The report, recomputed only when the match index changed (or after LEARN_MAX_AGE_S). The panel asks every 1.5 s and each
+    computation opens every archived summary.json (412 files, 0.45 s measured on 2026-12-05: a third of a core, all day)."""
+    key = _index_mtime()
+    if _LEARN["data"] is None or key != _LEARN["key"] or time.time() - _LEARN["t"] > LEARN_MAX_AGE_S:
+        _LEARN.update(key=key, t=time.time(), data=_learning_report())
+    return _LEARN["data"]
+
+
+_SCORE: dict = {"t": 0.0, "data": None, "key": None, "busy": False}
+_SCORE_LOCK = threading.Lock()
+SCORE_MIN_GAP_S = 600.0
+SCORE_TIMEOUT_S = 600.0
+_SCORE_CODE = ("import json, sys; sys.path.insert(0, 'tools'); import scorecard as sc; cards = sc.scorecard(); "
+               "print('SCORECARD_JSON' + json.dumps({'matches': cards[-8:], 'trend': sc.trend(cards)}, default=str))")
+
+
+def _compute_scorecard() -> dict:
+    """tools/scorecard.py in a child process at below-normal priority. It parses every log (26 s of CPU with a 369 MB units.jsonl,
+    measured 2026-12-05); inside this process it ran in the request thread every 30 s and held the interpreter lock the watchdog
+    needs, next to the recorder and executor it competes with for the CPU."""
+    flags = CREATE_NEW_CONSOLE | getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+    try:
+        r = subprocess.run([sys.executable, "-c", _SCORE_CODE], cwd=ROOT, capture_output=True, text=True,
+                           timeout=SCORE_TIMEOUT_S, creationflags=flags)
+        for line in reversed((r.stdout or "").splitlines()):
+            if line.startswith("SCORECARD_JSON"):
+                return json.loads(line[len("SCORECARD_JSON"):])
+        return {"error": ((r.stderr or "").strip().splitlines() or ["scorecard printed nothing"])[-1][:200]}
+    except Exception as e:      # noqa: BLE001
+        return {"error": repr(e)}
+
+
+def _score_worker(key: float, compute) -> None:
+    try:
+        data = compute()
+    except Exception as e:      # noqa: BLE001
+        data = {"error": repr(e)}
+    with _SCORE_LOCK:
+        _SCORE.update(data=data, key=key, busy=False)
+
+
+def scorecard_cached(compute=None, background: bool = True) -> dict | None:
+    """The last scorecard; never computed in the caller's thread. A new one is started when the match index has changed since the
+    last one, at most every SCORE_MIN_GAP_S, and not while a match is being played."""
+    key = _index_mtime()
+    with _SCORE_LOCK:
+        due = (not _SCORE["busy"] and (_SCORE["data"] is None or key != _SCORE["key"])
+               and time.time() - _SCORE["t"] > SCORE_MIN_GAP_S)
+        if due and _SCORE["data"] is not None and SUP._in_match():
+            due = False
+        if due:
+            _SCORE.update(busy=True, t=time.time())
+    if due:
+        args = (key, compute or _compute_scorecard)
+        if background:
+            threading.Thread(target=_score_worker, args=args, daemon=True).start()
+        else:
+            _score_worker(*args)
     return _SCORE["data"]
-
 
 
 def status() -> dict:

@@ -1,0 +1,78 @@
+{
+  "_provenance": {
+    "written": "2026-12-05",
+    "purpose": "Synergy table for the deck the bot plays now, read by adv_synergy.py. Separate from data/synergies.json (2026-11-26, written for the old Giant deck).",
+    "deck_source": "cards_played in state/matches/*/*/summary.json: runs 20261204-* played Knight, Bomber, Cannon, Arrows, Valkyrie, Mini P.E.K.K.A, Musketeer, Battle Ram; the four runs of 2026-12-05 after noon show Wizard and no Musketeer.",
+    "knowledge": "Card roles and combos are general Clash Royale knowledge written in my own words; no web page was fetched for this file. Numbers marked 'measured' come from state/exec_log.jsonl and notes/improvement_log.md (round 26).",
+    "units": "px = reference window pixels (524 x 868). One tile is about 18 px deep and 22 px wide."
+  },
+  "deck": ["Battle Ram", "Knight", "Valkyrie", "Mini P.E.K.K.A", "Bomber", "Wizard", "Cannon", "Arrows"],
+  "deck_alternates": {"Wizard": "Musketeer"},
+  "cost": {"Battle Ram": 4, "Knight": 3, "Valkyrie": 4, "Mini P.E.K.K.A": 4, "Bomber": 2, "Wizard": 5, "Musketeer": 4, "Cannon": 3, "Arrows": 3},
+  "roles": {
+    "win_condition": ["Battle Ram"],
+    "front": ["Knight", "Valkyrie", "Mini P.E.K.K.A", "Battle Ram"],
+    "ranged": ["Bomber", "Wizard", "Musketeer"],
+    "fragile": ["Bomber", "Wizard", "Musketeer"],
+    "building": ["Cannon"],
+    "spell": ["Arrows"],
+    "cycle": ["Bomber", "Knight"]
+  },
+  "range_tiles": {"Bomber": 4.5, "Wizard": 5.5, "Musketeer": 6.0},
+  "escorts": {
+    "_note": "Partners for a win condition played into a quiet board, best first. place 'behind' = second, dy px behind the ram and dx px toward the arena centre; place 'lead' = first, on the ram's spot, the ram one tile behind it. measured = enemy tower hp lost in 25 s after a ram with that support within 6 s (improvement_log round 26; no support: 766, n 129).",
+    "Battle Ram": [
+      {"card": "Bomber", "place": "behind", "dy": 40, "dx": 30, "total": 6, "why": "the ram draws the defenders together and the Bomber's splash clears them from behind it", "measured": {"hp": 946, "n": 81}},
+      {"card": "Valkyrie", "place": "lead", "total": 8, "why": "the Valkyrie walks in first, takes the tower and the swarm, and the ram reaches the tower behind her", "measured": {"hp": 849, "n": 16}},
+      {"card": "Wizard", "place": "behind", "dy": 55, "dx": 30, "total": 9, "why": "splash that also hits air behind the ram; dear, so only with elixir to spare", "measured": null},
+      {"card": "Mini P.E.K.K.A", "place": "lead", "total": 8, "why": "two threats in one lane: whatever stops the ram is cut down by the Mini P.E.K.K.A", "measured": null},
+      {"card": "Knight", "place": "lead", "total": 7, "why": "cheap body in front that takes the tower's shots while the ram connects", "measured": {"hp": 720, "n": null}},
+      {"card": "Musketeer", "place": "behind", "dy": 60, "dx": 30, "total": 8, "why": "single-target fire behind the ram, covers air", "measured": {"hp": 747, "n": null}}
+    ]
+  },
+  "pairs": [
+    {"cards": ["Knight", "Bomber"], "order": "Knight first, Bomber 2 tiles behind", "total": 5, "when": "ground swarm or a melee troop at our tower; the survivors become a cheap counter-push"},
+    {"cards": ["Valkyrie", "Bomber"], "order": "Valkyrie into the group, Bomber behind", "total": 6, "when": "large ground swarm or a Witch / Barbarians push"},
+    {"cards": ["Knight", "Wizard"], "order": "Knight first, Wizard 2-3 tiles behind and off the Knight's column", "total": 8, "when": "mixed air and ground push"},
+    {"cards": ["Mini P.E.K.K.A", "Bomber"], "order": "Mini P.E.K.K.A on the tank, Bomber behind for the support troops", "total": 6, "when": "tank with a swarm behind it"},
+    {"cards": ["Cannon", "Mini P.E.K.K.A"], "order": "Cannon in the middle to pull, Mini P.E.K.K.A onto the tank once it turns", "total": 7, "when": "Giant, Hog Rider, Royal Giant, Battle Ram"},
+    {"cards": ["Battle Ram", "Arrows"], "order": "ram first; Arrows only when a swarm is dropped on it", "total": 7, "when": "the opponent answers the ram with Skeletons, Goblins or Minions"}
+  ],
+  "trios": [
+    {"cards": ["Valkyrie", "Battle Ram", "Bomber"], "order": "Valkyrie, ram one tile behind, Bomber two tiles behind the ram", "total": 10, "when": "double elixir, or a surviving Valkyrie already walking to the bridge"},
+    {"cards": ["Knight", "Battle Ram", "Bomber"], "order": "Knight, ram, Bomber", "total": 9, "when": "double elixir at 9+ elixir"}
+  ],
+  "anti_synergies": [
+    {"cards": ["Bomber", "Wizard"], "why": "both die to one Fireball or to Arrows plus a tower shot; never within the stack distance of each other"},
+    {"cards": ["Bomber", "Musketeer"], "why": "same"},
+    {"cards": ["Wizard", "Musketeer"], "why": "same"},
+    {"cards": ["ranged", "front"], "why": "a ranged troop dropped in front of or on top of its tank is hit first; it goes behind the tank"}
+  ],
+  "counters_to_save": {
+    "_note": "Our card: opponent cards it is the deck's best answer to. Once the opponent has shown one of them (state.opponent.deck.seen) and it is not on the field, the card is not spent on an optional play when another troop can do the job.",
+    "Cannon": ["Giant", "Hog Rider", "Royal Giant", "Battle Ram", "Golem", "Goblin Giant", "Ram Rider", "Elite Barbarians"],
+    "Mini P.E.K.K.A": ["Giant", "Royal Giant", "Golem", "P.E.K.K.A", "Prince", "Dark Prince", "Hog Rider", "Mini P.E.K.K.A", "Goblin Giant", "Giant Skeleton"],
+    "Valkyrie": ["Witch", "Skeleton Army", "Barbarians", "Goblin Gang", "Royal Recruits", "Graveyard", "Night Witch"],
+    "Arrows": ["Minion Horde", "Minions", "Skeleton Army", "Goblin Barrel", "Princess", "Skeleton Dragons", "Goblin Gang", "Bats"],
+    "Wizard": ["Balloon", "Minion Horde", "Baby Dragon", "Skeleton Dragons", "Mega Minion", "Minions", "Inferno Dragon"],
+    "Musketeer": ["Balloon", "Baby Dragon", "Skeleton Dragons", "Mega Minion", "Inferno Dragon"]
+  },
+  "params": {
+    "reserve": 2.0,
+    "reserve_double": 1.0,
+    "double_elixir_s": 118,
+    "cap": 9.4,
+    "wait_for_partner": true,
+    "wait_max_s": 4.0,
+    "wait_max_missing": 1.5,
+    "wait_cap": 9.0,
+    "behind_gap_px": 36,
+    "behind_reach_px": 150,
+    "behind_max_y": 610,
+    "stack_px": 50,
+    "counter_recent_s": 6.0,
+    "cycle_elixir": 9.0,
+    "cycle_min_t": 20.0,
+    "cycle_y": 620
+  }
+}

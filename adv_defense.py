@@ -1,0 +1,375 @@
+"""Defence add-on for advise.advise(): fast chargers are answered when they are SEEN, bridge spam gets one cheap card per decision.
+
+Call it as the LAST step of advise.advise(), after r21_reserve_gate:   out = adv_defense.apply(state, kb, frame_scale, memory, out)
+
+Measured on the saved matches (scratch scripts measure.py / ram.py / spam2.py, exec_log joined on wall time), 2026-12-03 .. 12-05:
+  Battle Ram, 314 episodes in 117 matches, first seen on their side: first seen at y 304 (median: it is dropped at the bridge), named 0.53 s later
+  (median; p90 6.3 s), first card in that lane 2.18 s after the name (median; p75 3.7 s) with the ram at y 341, our unit visible 2.0 s after the
+  batch with the ram at y 405. The ram's median y by time since first seen: 308 (1 s), 328 (2 s), 348 (3 s), 382 (4 s), 426 (5 s), 459 (6 s, at the
+  tower). 164 of 314 reached y >= 440 and 177 cost the tower 100+ hit points. 2026-12-05 only (55 episodes): mean tower loss 175 when the card
+  was chosen with the ram at y <= 330, 231 at 331-385, 648 at 386+ (n 29 / 14 / 8); by first card: Mini P.E.K.K.A 165 (n 15), Knight 169 (7),
+  Valkyrie 240 (6), Cannon 391 (11), Bomber 623 (6).
+  The holds between the name and the card: "no threat" (the ram is above THREAT_Y 330), "has not reached the river yet; the building goes down when
+  it does" (round 19), "would leave # elixir (reserve) and the group is not at the tower yet", the round 21 reserve.
+  Bridge spam (3+ enemy deploys first seen at y >= 285 in one lane inside 10 s): 112 windows in 298 matches, their cost 10 (median), ours in that
+  lane 7.5 in 2 cards, mean tower loss 442. Loss did not follow our spend (457 when we spent more than they did + 1, n 18; 415 when 3+ less, n 46).
+
+Rules (each can be switched off with its gate):
+  D1 fast charger: a typed fast win condition / charger (FAST_CHARGERS) from D1_MIN_Y down, not moving away, in a lane that has no answer yet, is
+     answered NOW with the cheapest card in hand that deals its hit points before it reaches the tower (stats; troops before buildings for
+     advise.RAM_TYPES, buildings first for the other building-targeters), else with the card that deals the largest share. Melee lands just in
+     front of where the charger will be when the card lands, ranged behind that point, a building on the pull tile. The play is recorded in
+     memory["answers"] so round 29 counts it; D1 itself spends nothing when the lane already got the attack's value + R29_MARGIN in R29_WINDOW_S.
+  D2 let it work: after a D1 card the lane gets no second defensive card until the charger's estimated arrival + D2_AFTER_ARRIVAL_S, unless
+     more attackers came, the tower is being hit or under R29_TOWER, the group is worth R29_BIG, or we are at R29_CAP.
+  D3 bridge spam: while a lane is being spammed, a defensive plan for it is cut to one card, and a first card dearer than the group's value +
+     R29_MARGIN is swapped for the strongest cheaper card in hand that can hit the group. Not at R29_CAP elixir, not for a group worth R29_BIG, not
+     with that tower under R29_TOWER.
+Only the Battle Ram numbers are measured; the other FAST_CHARGERS use the same rule on the stats table (no Hog Rider was typed in these matches).
+"""
+from __future__ import annotations
+
+import advise as A
+
+D1_GATE = True
+D3_GATE = False   # off: measured tower loss under bridge spam did not follow our spend
+FAST_CHARGERS = {"Battle Ram", "Hog Rider", "Ram Rider", "Royal Hogs", "Wall Breakers", "Prince", "Dark Prince", "Bandit", "Elite Barbarians",
+                 "Lumberjack"}
+CHARGE_TYPES = {"Battle Ram", "Prince", "Dark Prince", "Ram Rider"}     # double speed once they have run a few tiles
+D1_MIN_Y = 250.0            # about 7.5 tiles before the river: from here a charger is "heading to the bridge"
+D1_MAX_Y = 480.0            # at the tower already: the other rules' at-the-tower paths decide
+CONTACT_DY = 90.0           # measured: the ram's y stops at about 455-476 (tower row 545)
+PRE_RIVER_PX_S = 20.0       # measured, Battle Ram: y 308 -> 348 between 1 s and 3 s after it was first seen (a speed-1.0 card)
+POST_RIVER_PX_S = 40.0      # measured, Battle Ram: y 382 -> 426 between 4 s and 5 s
+DEPLOY_S = 1.0              # every card's deploy time
+MEET_PX = 45.0              # melee lands this far in front of the charger's predicted position
+MELEE_MIN_Y = A.BRIDGE_ROW_Y            # one and a half rows below the river
+MELEE_MAX_Y = 480.0
+PULL_EXTRA_S = 2.5          # ASSUMPTION (not measured): a building on the pull tile delays a building-targeter by this long
+D1_MIN_SHARE = 0.35         # a card that deals less than this share of the charger's hit points is not an answer
+D1_SAME_TRACK_S = 6.0       # one D1 card per charger
+NEAR_SHARE = 0.15           # when no card deals all its hit points in time, shares this close to the best count as equal: the cheapest goes
+D2_GATE = True
+D2_AFTER_ARRIVAL_S = 1.0    # the D1 answer is given until the charger's estimated arrival + this before the lane gets another card
+DEFENDER_DPS = 80.0         # a typed friendly troop with at least this much damage per second already in the lane counts as the answer
+SPAM_WINDOW_S = 12.0
+SPAM_MIN = 3                # deploys first seen at the bridge in one lane inside the window
+SPAM_SEEN_Y = 285.0
+SPAM_SAME_DEPLOY_S = 0.7    # tracks first seen this close together are one card (Barbarians, Goblins)
+
+
+def _num(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def _units(state: dict, key: str) -> list[dict]:
+    return [u for u in state.get(key) or [] if not u.get("stale") and _num(u.get("x")) and _num(u.get("y"))]
+
+
+def _mem(memory: dict, now: float) -> dict:
+    md = memory.get("advdef")
+    if not isinstance(md, dict) or now < md.get("t", 0.0) - 1.0:
+        md = memory["advdef"] = {"seen": {}, "d1": {}, "t": now}       # a new match
+    md["t"] = now
+    return md
+
+
+def note_tracks(state: dict, memory: dict) -> dict:
+    """Remembers where each enemy track was first seen; returns {'left': n, 'right': n}: bridge deploys per lane in the last SPAM_WINDOW_S."""
+    now = float(state["t"])
+    md = _mem(memory, now)
+    seen = md["seen"]
+    for u in _units(state, "enemy_units"):
+        tid = u.get("track_id")
+        if tid is not None and tid not in seen and not A.is_building_type(u.get("type")):
+            first_y = u["y"] if float(u.get("age_s") or 0.0) <= 1.0 else None      # a track we meet when it is already old: unknown origin
+            seen[tid] = {"t": now, "y": first_y, "lane": A.lane_of(u["x"])}
+    for tid in [k for k, v in seen.items() if now - v["t"] > 4 * SPAM_WINDOW_S]:
+        del seen[tid]
+    n = {"left": 0, "right": 0}
+    for ln in n:
+        ts = sorted(v["t"] for v in seen.values() if v["lane"] == ln and v["y"] is not None and SPAM_SEEN_Y <= v["y"] < A.RIVER_Y + 30
+                    and now - v["t"] <= SPAM_WINDOW_S)
+        last = None
+        for t in ts:
+            if last is None or t - last > SPAM_SAME_DEPLOY_S:
+                n[ln] += 1
+            last = t
+    md["spam"] = n
+    return n
+
+
+def arrival_s(u: dict) -> float:
+    """Seconds until the unit reaches our princess tower (contact at tower row - CONTACT_DY)."""
+    st = A._r18_stats(u.get("type"), False) or {}
+    sp = max(1.0, float(st.get("speed") or 1.0))
+    pre = PRE_RIVER_PX_S * sp
+    post = (POST_RIVER_PX_S if u.get("type") in CHARGE_TYPES else PRE_RIVER_PX_S) * sp
+    vy = u.get("vy")
+    if _num(vy) and vy > post:
+        post = float(vy)
+    y, end = float(u["y"]), A.MY_TOWER_Y - CONTACT_DY
+    t = max(0.0, DEPLOY_S - float(u["age_s"])) if _num(u.get("age_s")) else 0.0
+    if y < A.RIVER_Y:
+        t += (A.RIVER_Y - y) / pre
+        y = float(A.RIVER_Y)
+    return t + max(0.0, end - y) / post
+
+
+def position_at(u: dict, lead_s: float) -> float:
+    """The unit's y after lead_s (same two speeds as arrival_s)."""
+    st = A._r18_stats(u.get("type"), False) or {}
+    sp = max(1.0, float(st.get("speed") or 1.0))
+    pre = PRE_RIVER_PX_S * sp
+    post = (POST_RIVER_PX_S if u.get("type") in CHARGE_TYPES else PRE_RIVER_PX_S) * sp
+    left = lead_s - (max(0.0, DEPLOY_S - float(u["age_s"])) if _num(u.get("age_s")) else 0.0)
+    y = float(u["y"])
+    if left <= 0:
+        return y
+    if y < A.RIVER_Y:
+        step = min(left, (A.RIVER_Y - y) / pre)
+        y += step * pre
+        left -= step
+    return y + left * post
+
+
+def hand_cards(state: dict, kb: dict, elixir: float) -> list[dict]:
+    """Named, affordable, non-spell, non-win-condition cards in hand with combat stats."""
+    cards = kb.get("cards") or {}
+    res = []
+    for h in state.get("hand") or []:
+        if not isinstance(h, dict) or h.get("state") != "card" or not h.get("card"):
+            continue
+        name = h["card"]
+        cost = (cards.get(name) or {}).get("cost")
+        if cost is None:
+            cost = h.get("cost")
+        if not _num(cost) or cost > elixir + 1e-6 or A.is_spell_card(name) or A._r8_is_wc(name, kb):
+            continue
+        st = A._r18_stats(name, True)
+        if st is None or st["dmg"] <= 0:
+            continue
+        res.append({"slot": h["slot"], "name": name, "cost": float(cost), "st": st})
+    return res
+
+
+def _dps(st: dict) -> float:
+    return st["n"] * st["dmg"] / max(0.1, st["hit_s"])
+
+
+def share_before_tower(c: dict, u: dict, lead_s: float) -> float:
+    """Share of the charger's hit points the card deals before it reaches the tower (the princess tower's own shots are not counted)."""
+    est = A._r18_stats(u.get("type"), False)
+    if est is None or A.can_hit(c["name"], u.get("type")) is False:
+        return 0.0
+    st = c["st"]
+    if est["flying"] and not st["air"]:
+        return 0.0
+    t = arrival_s(u) - lead_s - 0.5 * st["hit_s"]                      # ASSUMPTION: the first hit lands half a hit interval after contact
+    if st["building"] and est["bld_only"]:
+        t += PULL_EXTRA_S
+    return max(0.0, t) * _dps(st) / (est["hp"] * est["n"])
+
+
+def choose_counter(cands: list[dict], u: dict, lead_s: float) -> tuple[dict, float] | None:
+    scored = [(c, share_before_tower(c, u, lead_s)) for c in cands]
+    scored = [(c, s) for c, s in scored if s >= D1_MIN_SHARE]
+    if not scored:
+        return None
+    troops_first = u.get("type") in A.RAM_TYPES or not (A._r18_stats(u.get("type"), False) or {}).get("bld_only")
+    kills = [(c, s) for c, s in scored if s >= 1.0]
+    if kills:
+        return min(kills, key=lambda cs: (cs[0]["st"]["building"] == troops_first, cs[0]["cost"], -cs[1]))
+    best = max(s for _c, s in scored)                                  # nobody kills it alone: the cheapest card close to the best share
+    return min(((c, s) for c, s in scored if s >= best - NEAR_SHARE), key=lambda cs: (cs[0]["cost"], -cs[1]))
+
+
+def placement(c: dict, enemy_type: str | None, lane: str, y_pred: float) -> tuple[float, float]:
+    st = c["st"]
+    sign = 1.0 if lane == "left" else -1.0                             # toward the middle
+    if st["building"]:
+        x, y, _ = A.place_card(c["name"], enemy_type, lane, A.CENTER_X - sign * 1.5 * 22.0, 467.0)
+    elif st["range"] >= 3.0:
+        x = A.LANE_X[lane] + sign * 2 * 22.0
+        y = min(max(y_pred + 0.9 * st["range"] * A.TILE_PX, MELEE_MIN_Y + 2 * A.TILE_PX), float(A.RANGED_Y))
+    else:
+        x = float(A.LANE_X[lane])
+        y = min(max(y_pred + MEET_PX, MELEE_MIN_Y), MELEE_MAX_Y)
+    if A.cl is not None and not st["building"]:
+        for _ in range(8):                                             # never onto a tower's tiles
+            if not A.cl._in_footprint(*A._tiles.ref_to_tile(x, y)):
+                break
+            y -= A.TILE_PX / 2.0
+    return float(x), float(y)
+
+
+def lane_spent(memory: dict, lane: str, now: float, skip: set | None = None) -> tuple[float, float]:
+    """(elixir played defensively in the lane in the last R29_WINDOW_S, time of the last such play)."""
+    rec = [a for a in memory.get("answers") or [] if a.get("lane") == lane and id(a) not in (skip or set())
+           and 0 <= now - float(a.get("t") or -1e9) <= A.R29_WINDOW_S]
+    return sum(float(a.get("cost") or 0.0) for a in rec), max((float(a["t"]) for a in rec), default=-1e9)
+
+
+def _is_fixed(p: dict) -> bool:
+    why = str(p.get("why") or "")
+    return why.startswith("OVERRIDE") or "crown tower" in why
+
+
+def d1_fast_charger(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    md = _mem(memory, now)
+    enemies = _units(state, "enemy_units")
+    chargers = [u for u in enemies if u.get("type") in FAST_CHARGERS and D1_MIN_Y <= u["y"] <= D1_MAX_Y and not A.is_ghost(u)
+                and not (_num(u.get("vy")) and u["vy"] < -5.0)]
+    if not chargers or not win:
+        return out
+    plan = list(out.get("plan") or []) if out.get("action") == "play" else []
+    if plan and _is_fixed(plan[0]):
+        return out
+    friendly = _units(state, "friendly_units")
+    for u in sorted(chargers, key=lambda v: -v["y"]):
+        ln = A.lane_of(u["x"])
+        tid = u.get("track_id")
+        if tid is not None and now - md["d1"].get(tid, -1e9) < D1_SAME_TRACK_S:
+            continue
+        if any((p.get("lane") in (ln, None) or A.is_building_type(p.get("card"))) and not A.is_spell_card(p.get("card")) for p in plan):
+            continue                                                   # the chain is answering this lane in this very plan
+        group = [e for e in enemies if A.lane_of(e["x"]) == ln and e["y"] >= D1_MIN_Y and not A.is_building_type(e.get("type"))]
+        value = A.group_value(group, kb.get("cards") or {})
+        spent, last = lane_spent(memory, ln, now)
+        mine = [f for f in friendly if A.lane_of(f["x"]) == ln and A.RIVER_Y - 10 <= f["y"] <= A.MY_TOWER_Y]
+        if now - last < A.DEFENSE_WAIT_S:
+            continue                                                   # a card for this lane is landing
+        if spent >= value + A.R29_MARGIN and mine:
+            continue                                                   # round 29's budget: the lane already has what the attack is worth
+        if any((A._r18_stats(f.get("type"), True) or {}).get("dmg") and not (A._r18_stats(f["type"], True) or {}).get("building")
+               and _dps(A._r18_stats(f["type"], True)) >= DEFENDER_DPS and f["y"] >= u["y"] for f in mine):
+            continue                                                   # a defender of ours already stands between it and the tower
+        lead = A.DRAG_LATENCY_S + DEPLOY_S
+        pick = choose_counter(hand_cards(state, kb, el), u, lead)
+        if pick is None:
+            continue
+        c, share = pick
+        tx, ty = placement(c, u.get("type"), ln, position_at(u, lead))
+        why = (f"adv_defense fast charger: {u['type']} at y {u['y']:.0f} in the {ln} lane, about {arrival_s(u):.1f} s from the tower; {c['name']} "
+               f"({c['cost']:g}) deals {min(share, 9.9) * 100:.0f} % of its hit points before it arrives"
+               + (f" (was: {str(out.get('why') or '')[:90]})" if out.get("action") != "play" else ""))
+        q = A._r8_mkplay(c["slot"], c["name"], c["cost"], ln, tx, ty, why, "advdef_fast", win, frame_scale)
+        q["advdef"] = "fast"
+        keep, left = [], el - c["cost"]
+        for p in plan:                                                 # the earlier plan stays behind the answer as far as the elixir goes
+            pc = float(p.get("cost") or 0.0)
+            if p.get("slot") != c["slot"] and left - pc >= 0 and len(keep) < A.MAX_PLAN - 1:
+                keep.append(p)
+                left -= pc
+        dropped = {p.get("card") for p in plan if p not in keep}
+        answers = memory.setdefault("answers", [])
+        answers[:] = [a for a in answers if not (a.get("t") == now and dropped & set(a.get("cards") or []))]
+        answers.append({"t": now, "lane": ln, "x": u["x"], "y": u["y"], "n": len(group), "types": sorted({e["type"] for e in group if e.get("type")}),
+                        "cards": [c["name"]], "cost": c["cost"]})
+        if tid is not None:
+            md["d1"][tid] = now
+        md.setdefault("lane", {})[ln] = {"t": now, "until": now + arrival_s(u) + D2_AFTER_ARRIVAL_S, "n": len(group), "card": c["name"]}
+        memory["advdef_fast"] = int(memory.get("advdef_fast") or 0) + 1
+        res = A._finish_r8([q] + keep, el, out.get("opponent_est"))
+        res["advdef"] = "fast"
+        return res
+    return out
+
+
+def d2_let_it_work(state: dict, kb: dict, memory: dict, out: dict) -> dict:
+    """After a D1 answer the lane gets no further defensive card until the charger has had time to arrive, unless more attackers came, the
+    tower is being hit or is low, or we are at the cap (round 29's exits; its 10 s sum alone lets a 3 elixir card follow a 4 elixir one)."""
+    if out.get("action") != "play" or not out.get("plan") or out.get("advdef"):
+        return out
+    now, el = float(state["t"]), float(state["elixir"])
+    p = out["plan"][0]
+    ln = p.get("lane")
+    d = (_mem(memory, now).get("lane") or {}).get(ln)
+    if not d or not (d["t"] < now < d["until"]) or el >= A.R29_CAP or _is_fixed(p):
+        return out
+    recs = [a for a in memory.get("answers") or [] if a.get("t") == now and a.get("lane") == ln]
+    if not recs:
+        return out                                                     # not a defensive plan
+    group = [e for e in _units(state, "enemy_units") if A.lane_of(e["x"]) == ln and e["y"] >= D1_MIN_Y and not A.is_building_type(e.get("type"))]
+    tw = (state.get("towers") or {}).get("your_" + ln)
+    if (len(group) > d["n"] or float((state.get("hp_loss_rate") or {}).get("your_" + ln) or 0.0) > 0.0 or (_num(tw) and tw < A.R29_TOWER)
+            or A.group_value(group, kb.get("cards") or {}) >= A.R29_BIG):
+        return out
+    answers = memory["answers"]
+    answers[:] = [a for a in answers if not any(a is r for r in recs)]
+    memory["advdef_waits"] = int(memory.get("advdef_waits") or 0) + 1
+    return {"action": "hold", "advdef": "wait",
+            "why": f"adv_defense: {d['card']} was played {now - d['t']:.1f} s ago against the charger in the {ln} lane and it has not arrived yet; "
+                   f"{p.get('card') or 'the next card'} stays in hand"}
+
+
+def d3_bridge_spam(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict, spam: dict) -> dict:
+    if out.get("action") != "play" or not out.get("plan") or out.get("advdef"):
+        return out
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    p = out["plan"][0]
+    ln = p.get("lane")
+    if ln not in ("left", "right") or spam.get(ln, 0) < SPAM_MIN or el >= A.R29_CAP or _is_fixed(p) or not win:
+        return out
+    rec = next((a for a in reversed(memory.get("answers") or []) if a.get("t") == now and a.get("lane") == ln), None)
+    if rec is None:
+        return out                                                     # not a defensive plan
+    tw = (state.get("towers") or {}).get("your_" + ln)
+    enemies = _units(state, "enemy_units")
+    group = [e for e in enemies if A.lane_of(e["x"]) == ln and e["y"] >= A.THREAT_Y and not A.is_building_type(e.get("type"))]
+    if not group or (_num(tw) and tw < A.R29_TOWER):
+        return out
+    value = A.group_value(group, kb.get("cards") or {})
+    if value >= A.R29_BIG:
+        return out
+    plan, note = [p], ""
+    extra = [x for x in out["plan"][1:] if x.get("lane") != ln]
+    cut = [x for x in out["plan"][1:] if x.get("lane") == ln]
+    cap = value + A.R29_MARGIN
+    cost = float(p.get("cost") or 0.0)
+    if cost > cap and not A.is_spell_card(p.get("card")):
+        used = {x.get("slot") for x in out["plan"]}
+        types = [e.get("type") for e in group]
+        opts = [c for c in hand_cards(state, kb, el) if c["cost"] <= cap and c["slot"] not in used
+                and all(A.can_hit(c["name"], t) is not False for t in types)
+                and not (any((A._r18_stats(t, False) or {}).get("flying") for t in types if t) and not c["st"]["air"])]
+        if opts:
+            c = max(opts, key=lambda k: (_dps(k["st"]) * (min(len(group), 3) if k["st"]["splash"] else 1), -k["cost"]))
+            deep = max(group, key=lambda e: e["y"])
+            tx, ty = placement(c, deep.get("type"), ln, deep["y"])
+            q = A._r8_mkplay(c["slot"], c["name"], c["cost"], ln, tx, ty, "", "advdef_spam", win, frame_scale)
+            note = f"{c['name']} ({c['cost']:g}) instead of {p.get('card')} ({cost:g}): the group is worth {value:.1f}. "
+            plan = [q]
+    if plan[0] is p and not cut:
+        return out
+    if cut:
+        note += f"one card per decision ({', '.join(str(x.get('card')) for x in cut)} stay in hand). "
+    q = dict(plan[0])
+    q["why"] = (f"adv_defense bridge spam: {spam[ln]} deploys at the {ln} bridge in the last {SPAM_WINDOW_S:g} s. " + note + str(p.get("why") or ""))
+    q["advdef"] = "spam"
+    rec["cards"], rec["cost"] = [q.get("card")], float(q.get("cost") or 0.0)
+    memory["advdef_spam"] = int(memory.get("advdef_spam") or 0) + 1
+    res = A._finish_r8([q] + extra, el, out.get("opponent_est"))
+    res["advdef"] = "spam"
+    return res
+
+
+def apply(state: dict, kb: dict, frame_scale: float, memory: dict | None, out: dict) -> dict:
+    """Last step of advise.advise(). Never raises: on any error the plan it was given is returned unchanged."""
+    if memory is None or not isinstance(out, dict) or not isinstance(state, dict):
+        return out
+    try:
+        if state.get("status") != "ok" or not state.get("in_match") or not _num(state.get("t")) or not _num(state.get("elixir")):
+            return out
+        spam = note_tracks(state, memory)
+        if D1_GATE:
+            out = d1_fast_charger(state, kb, frame_scale, memory, out)
+        if D2_GATE:
+            out = d2_let_it_work(state, kb, memory, out)
+        if D3_GATE:
+            out = d3_bridge_spam(state, kb, frame_scale, memory, out, spam)
+        return out
+    except Exception as exc:        # noqa: BLE001
+        memory["advdef_error"] = repr(exc)
+        return out

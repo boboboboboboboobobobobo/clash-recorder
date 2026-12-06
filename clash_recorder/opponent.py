@@ -26,8 +26,13 @@ How it works now:
     to the low and high bounds. Leaking is natural: the regeneration clips at the cap, so a long quiet spell refills them.
   * `lo` charges cost + 1 for untyped and weakly typed cards (opponent has less than mid), `hi` charges only the cheapest card
     (1 per card) for those (opponent has more).
-Still unseen (bias in the opposite direction, toward "they have less than we think"): spells, buildings placed out of view,
-units hidden for good, troops spawned by other troops (Witch skeletons), and cards played before the recorder started.
+Still unseen (the estimate is then too HIGH: they hold less than it says): spells, buildings placed out of view, units hidden for good,
+and cards played before the recorder started.
+
+2026-12-05 (f): see the block above NEW_SPEED_PX_S for what the replay against the recorder's deploy clocks changed (tracking gate, tower
+zone, spawn parents, one play per card, unnamed plays priced by what they can afford, re-pricing of earlier guesses). Regeneration was
+checked against our own bar (294 matches, s per elixir by game clock): 2.5-2.8 before 120 s, 1.3-1.4 from 120 s, 0.84-0.92 from 240 s;
+the phase table in cards.json (2.8 / 1.4 / 0.93 at 0 / 120 / 240 s) stands.
 """
 from __future__ import annotations
 
@@ -56,6 +61,42 @@ BIRTH_MAX_Y = RIVER_Y + 12.0
 TOWER_BOXES = ((137, 169, 194, 249), (389, 169, 440, 249), (249, 84, 335, 190))
 MOVED_PX = 40.0       # a "building" track that has moved this far is a troop with a wrong type
 OVER_BUDGET_SLACK = 0.5
+# 2026-12-05 (f) - replay of the 44 matches of the day against the deploy clocks the recorder logged (events `deploy_clock`: the stopwatch the game
+# draws on every card that is placed; 661 clock groups). Before: 437 of 507 named plays had a clock (86 %) but only 50 of 133 unnamed ones (38 %),
+# and 198 clocks had no play. What was measured, cause by cause:
+#   * a lost track took a new card far up the field as "itself" (a Cannon placed 124 px behind a Minion that had been gone 2.7 s; a one-frame
+#     detection of the clock picture adopted a Battle Ram's Barbarians and was charged 5): the link gate is tighter (NEW_SPEED_PX_S, BACK_PX_S,
+#     ONE_FRAME_MEMORY_S, a walking troop never becomes a building);
+#   * every unit born inside an enemy tower sprite was dropped (Minions and a Goblin Cage placed at the tower were never charged), while unnamed
+#     detections just outside the sprites (tower top, king's crown) were charged 3.5 each (41 of the 83 unnamed plays without a clock): a unit
+#     born in the padded tower zone is HELD until it walks out or is named a building;
+#   * death spawns (Battle Ram -> Barbarians, Goblin Cage -> Brawler, Tombstone/Witch skeletons) are tied to the parent seen in the last seconds;
+#   * an unnamed play costs what they can afford (its cost is a guess, the elixir they hold is not); a cluster of two cards is two plays.
+# Spells: not inferred. Mirror test on our own 141 Arrows casts: the signature "two or more enemy units lose HP in one sample" followed 4 of
+# them (3 %) and fired 77 times without a cast; our towers lost HP with no enemy unit near 23 times in 44 matches, most of them reader glitches.
+NEW_SPEED_PX_S = 80.0       # link gate per unseen second for a unit seen fewer than 3 times (was SPEED_PX_S)
+BACK_PX_S = 15.0            # extra up-field slack per unseen second (was 40: a lost unit took a new card behind it)
+LOST_S, LOST_BACK_PX = 1.0, 10.0   # a unit gone longer than LOST_S comes back where it was or further down, never behind (bots drop the next card on the same tile)
+ONE_FRAME_MEMORY_S = 1.2    # a detection seen once is forgotten this fast (TRACK_MEMORY_S for the others)
+TOWER_ZONE_PAD = (20.0, 45.0, 20.0, 5.0)   # the tower sprites, padded left / up / right / down: births in here are held
+TOP_Y = 100.0               # unnamed stationary detections above this line (banner, king's crown) are held too
+HOLD_MOVE_PX = 25.0         # a held unit is released once it has moved this far from where it was born ...
+PAD_NAME_VOTES = 2          # ... or, born in the padding (not in the sprite), carries a troop name on this many samples
+HOLD_BUILDING_VOTES = 3     # ... or was named a building on this many samples
+PARENT_LINGER_S = 3.0       # a spawner / death-spawn parent is remembered this long after it was last seen
+BUILDING_LIFE_S, BUILDING_PX = 30.0, 25.0   # a building named again on the spot of one charged this recently is that building (track lost, found again)
+STATIC_Y, STATIC_PX = 260.0, 12.0           # the same for an unnamed detection up the field (bots drop troop after troop on one bridge tile, lower down)
+LANE_DX, LANE_DY = 60.0, 150.0              # a spawner building's units are first seen this far to the side of / below it
+REFOUND_S, REFOUND_DY, REFOUND_DX, REFOUND_PX_S = 25.0, 40.0, 60.0, 45.0
+LOOKBACK_S = 20.0           # an unaffordable named play re-prices the guesses made in the last seconds (unnamed cards, a P.E.K.K.A that was a Mini)
+DEATH_PX = 30.0             # extra radius around a parent that has just vanished
+# parent -> what comes out of it (while it stands, or when it dies); None = an unnamed unit
+SPAWN_CHILDREN = {
+    "Tombstone": {"Skeletons", "Skeleton Army"}, "Witch": {"Skeletons", "Skeleton Army"}, "Goblin Hut": {"Spear Goblins", "Goblins"},
+    "Barbarian Hut": {"Barbarians"}, "Furnace": {"Fire Spirit"}, "Night Witch": {"Bats"}, "Goblin Cage": {"Goblin Brawler"},
+    "Battle Ram": {"Barbarians"}, "Goblin Giant": {"Spear Goblins", "Goblins"}, "Skeleton Barrel": {"Skeletons", "Skeleton Army"},
+    "Graveyard": {"Skeletons", "Skeleton Army"}, "Lava Hound": {"Lava Pups"}, "Golem": {"Golemite"}, "Elixir Golem": {"Elixir Golemite"},
+}
 BACK_PX = 30.0        # a detection this far up the field from a remembered unit (plus 40 px/s of slack) is not that unit
 TYPE_PENALTY_PX = 25.0
 # Perception round 2026-11-27 (opponent elixir accuracy). Replaying every archived match (state/matches/*/units.jsonl at the live 4 Hz feed),
@@ -183,6 +224,11 @@ def _in_tower(x: float, y: float) -> bool:
     return any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in TOWER_BOXES)
 
 
+def _in_tower_zone(x: float, y: float) -> bool:
+    pl, pu, pr, pd = TOWER_ZONE_PAD
+    return y <= TOP_Y or any(x0 - pl <= x <= x1 + pr and y0 - pu <= y <= y1 + pd for x0, y0, x1, y1 in TOWER_BOXES)
+
+
 @dataclass
 class OpponentModel:
     kb: dict[str, Any]
@@ -201,6 +247,7 @@ class OpponentModel:
     detected_cost: float = 0.0        # elixir the detections asked for before the cap
     ignored_births: int = 0           # tracks that were not charged (our half, tower sprite, spawner)
     merged: int = 0                   # groups recognised as a card charged moments ago (DUP_S) and not charged again
+    spawned: int = 0                  # units recognised as the spawn of a parent seen moments ago (never charged)
     retyped: int = 0                  # deploys charged by head count whose cost was corrected once the troop was named
 
     def __post_init__(self) -> None:
@@ -208,6 +255,7 @@ class OpponentModel:
         self.table = type_cards(self.kb)
         self._next_id = 0
         self.pool: Optional[set] = None      # cards the opponent can hold (draft pool) or was seen with: resolves sprite families
+        self.parents: dict = {}              # track id -> {type, x, y, t}: spawners and death-spawn parents seen in the last PARENT_LINGER_S
 
     # ---- regeneration -------------------------------------------------------------------------------------------
     def _advance(self, t: float) -> None:
@@ -247,51 +295,143 @@ class OpponentModel:
                 near_any = True
         return seen, near_any
 
+    def _split_cards(self, pairs: list) -> list:
+        """[(card name, units, member ids)] of one cluster, most units first: sprite families are one card (the most voted name), unnamed
+        units belong to the first card. Empty when no unit has a name."""
+        known = [(tt, m) for tt, m in pairs if tt in self.table]
+        if not known:
+            return []
+        names = [tt for tt, _ in known]
+        for fam in SPRITE_FAMILIES:
+            present = [n for n in names if n in fam]
+            if len(set(present)) > 1:
+                top = max(set(present), key=lambda n: (present.count(n), self.table[n][0]))
+                known = [(top if tt in fam else tt, m) for tt, m in known]
+                names = [tt for tt, _ in known]
+        order = sorted(set(names), key=lambda n: (-names.count(n), -self.table[n][0], n))
+        out = [(n, names.count(n), [m for tt, m in known if tt == n]) for n in order]
+        rest = [m for tt, m in pairs if tt not in self.table]
+        if rest:
+            out[0] = (out[0][0], out[0][1] + len(rest), out[0][2] + rest)
+        return out
+
+    def _card_cost(self, name: str, n: int) -> float:
+        return 3 if (name == "Skeletons" and n >= 8) else self.table[name][0]
+
     def _spend(self, t: float, n_units: int, x: float, y: float, types: list | None = None, members: list | None = None) -> None:
+        types = list(types or [])
+        members = list(members or [])
+        members += [None] * (len(types) - len(members))
         recent, near_any = self._recent_types(t, x, y)
-        named = [tt for tt in (types or []) if tt in self.table]
+        named = [tt for tt in types if tt in self.table]
+        pairs = list(zip(types, members))
+        tb = t - BADGE_DELAY_S
+        for d in reversed(self.deploys):
+            if tb - d["t"] > BUILDING_LIFE_S:
+                break
+            dx, dy = abs(d["x"] - x), abs(d["y"] - y)
+            if d.get("card") in BUILDINGS and dx <= BUILDING_PX and dy <= BUILDING_PX:
+                recent.add(d["card"])              # that building still stands there
+            if not named and y <= STATIC_Y and dx <= STATIC_PX and dy <= STATIC_PX and (not d["typed"] or d.get("card") in BUILDINGS):
+                near_any = True
+        # a card comes back only after four other cards: the same name again, further DOWN the field than where it was charged (a new card of
+        # these bots lands on the same tile, not below it), is that unit found again after TRACK_MEMORY_S
+        others = 0
+        for d in reversed(self.deploys):
+            if tb - d["t"] > REFOUND_S or others >= 4:
+                break
+            if (d.get("card") in named and REFOUND_DY <= y - d["y"] <= REFOUND_DY + REFOUND_PX_S * (tb - d["t"])
+                    and abs(x - d["x"]) <= REFOUND_DX):
+                recent.add(d["card"])
+            others += 1
+        # the same card under its other name: a look-alike pair (P.E.K.K.A / Mini), a sprite family (Minions / Minion Horde)
+        recent |= {big for big, small in LOOKALIKE.items() if small in recent or big in recent} | {LOOKALIKE[r] for r in recent if r in LOOKALIKE}
+        for fam in SPRITE_FAMILIES:
+            if recent & fam:
+                recent |= fam
         if named:
-            fresh = [tt for tt in (types or []) if tt not in recent]
-            if not [tt for tt in fresh if tt in self.table]:
+            fresh = [(tt, m) for tt, m in pairs if tt not in recent]
+            if not [tt for tt, _ in fresh if tt in self.table]:
                 self.merged += 1                   # every card type of this group was charged moments ago: the same card(s)
                 self._join_members(t, x, y, members)
                 return
-            types = fresh
+            pairs = fresh
         elif near_any:
             self.merged += 1                       # untyped units born next to a deploy of the last moments: part of it
             self._join_members(t, x, y, members)
             return
         if self.pool:
-            types = [resolve_family(tt, n_units, self.pool) if tt else tt for tt in (types or [])]
-        typed = group_cost(types or [], self.table)
-        if typed is not None and typed > self.mid + OVER_BUDGET_SLACK and any(tt in LOOKALIKE for tt in types or []):
-            # 2026-12-05 (31 live matches): 7 of 14 plays named P.E.K.K.A (7 elixir) were more than the opponent could hold; the classifier's
-            # labellers could not always tell it from the Mini P.E.K.K.A (4) either. A play they could not afford is charged as the smaller twin.
-            alt = [LOOKALIKE.get(tt, tt) for tt in types or []]
-            alt_c = group_cost(alt, self.table)
-            if alt_c is not None and alt_c < typed:
-                types, typed = alt, alt_c
-        mid_c = typed if typed is not None else assumed_cost(n_units)
-        strong = typed is not None
+            pairs = [(resolve_family(tt, n_units, self.pool) if tt else tt, m) for tt, m in pairs]
+        split = self._split_cards(pairs)
+        if not split:
+            self._charge(t, None, n_units, x, y, [m for m in members if m is not None])
+            return
+        for name, n, ids in split:                 # two cards dropped on one spot are two plays (each with its own name and cost)
+            self._charge(t, name, n, x, y, [m for m in ids if m is not None])
+
+    def _charge(self, t: float, name: Optional[str], n_units: int, x: float, y: float, members: list) -> None:
+        strong = name is not None
+        have = self.mid
+        if strong:
+            mid_c = self._card_cost(name, n_units)
+            alt = LOOKALIKE.get(name)
+            if alt in self.table and mid_c > have + OVER_BUDGET_SLACK and self.table[alt][0] < mid_c:
+                # 2026-12-05 (31 live matches): 7 of 14 plays named P.E.K.K.A (7 elixir) were more than the opponent could hold; the classifier's
+                # labellers could not always tell it from the Mini P.E.K.K.A (4) either. A play they could not afford is charged as the smaller twin.
+                name, mid_c = alt, self.table[alt][0]
+            if mid_c > have + OVER_BUDGET_SLACK:
+                self._reprice(t, mid_c - have)
+                have = self.mid
+        else:
+            mid_c = assumed_cost(n_units)
+            if mid_c > have + OVER_BUDGET_SLACK:
+                # the cost of an unnamed card is a guess, the elixir they hold is counted: they played something they could pay for
+                mid_c = max(1.0, math.floor(have * 2.0) / 2.0)
         lo_c = mid_c if strong else mid_c + 1.0
         hi_c = mid_c if strong else 1.0
         over = False
         self.detected_cost += mid_c
         for attr, c in (("mid", mid_c), ("lo", lo_c), ("hi", hi_c)):
-            have = getattr(self, attr)
-            if c > have + OVER_BUDGET_SLACK:
-                # they cannot have spent more than they had: they had at least `have` plus the slack (re-sync), and now hold about 0
+            held = getattr(self, attr)
+            if c > held + OVER_BUDGET_SLACK:
+                # they cannot have spent more than they had: they had at least `held` plus the slack (re-sync), and now hold about 0
                 if attr == "mid":
                     over = True
-                c = max(0.0, have)
-            setattr(self, attr, max(0.0, have - c))
+                c = max(0.0, held)
+            setattr(self, attr, max(0.0, held - c))
             if attr == "mid":
                 self.charged += c
+        self.lo, self.hi = min(self.lo, self.mid), max(self.hi, self.mid)     # the play proves what they held: the range closes around it
         if over:
             self.over_budget += 1
         self.deploys.append({"t": round(t - BADGE_DELAY_S, 2), "units": n_units, "x": round(x), "y": round(y),
-                             "assumed_cost": mid_c, "typed": strong, "types": sorted({t for t in (types or []) if t}),
-                             "over_budget": over, "_members": list(members or [])})
+                             "assumed_cost": mid_c, "typed": strong, "types": [name] if strong else [], "card": name,
+                             "over_budget": over, "had": round(have, 1), "_members": list(members)})
+
+    def _reprice(self, t: float, need: float) -> None:
+        """A named card they could not pay for: the earlier guesses were too dear. Newest first, within LOOKBACK_S: a look-alike charged as the
+        big twin becomes the small one, an unnamed card costs as little as 1. Gives back at most `need`... never more than was charged."""
+        tb = t - BADGE_DELAY_S
+        for d in reversed(self.deploys):
+            if need <= 1e-6 or tb - d["t"] > LOOKBACK_S:
+                break
+            if d.get("over_budget"):
+                break                              # the estimate was re-synced there: nothing older is still in it
+            back = 0.0
+            alt = LOOKALIKE.get(d.get("card"))
+            if alt in self.table and self.table[alt][0] < d["assumed_cost"]:
+                back = d["assumed_cost"] - self.table[alt][0]
+                d.update(card=alt, types=[alt], assumed_cost=self.table[alt][0], relabelled=True)
+            elif not d["typed"] and d["assumed_cost"] > 1.0:
+                back = min(d["assumed_cost"] - 1.0, math.ceil(need * 2.0) / 2.0)
+                d.update(assumed_cost=d["assumed_cost"] - back, repriced=True)
+            if back > 0.0:
+                self.mid = min(self.cap, self.mid + back)
+                self.lo = min(self.mid, self.lo + back)
+                self.hi = max(self.mid, min(self.cap, self.hi + (back if d["typed"] else 0.0)))
+                self.charged -= back
+                self.detected_cost -= back
+                need -= back
 
     def _join_members(self, t: float, x: float, y: float, members: list | None) -> None:
         """A merged group's tracks belong to the card it repeats (for `recent_cards`)."""
@@ -345,7 +485,26 @@ class OpponentModel:
         has been gone for three seconds is not allowed to match anything on the whole field (that swallowed real new cards)."""
         dt = min(max(0.0, t - tr["t"]), GATE_MAX_UNSEEN_S)
         speed = math.hypot(tr["vx"], tr["vy"])
-        return MATCH_PX + (min(SPEED_PX_S, speed * 1.5 + 25.0) if tr["obs"] >= 3 else SPEED_PX_S) * dt
+        if tr.get("hold"):
+            return MATCH_PX + min(60.0, speed * 1.5) * dt      # a held (tower zone) detection is released by walking, not by a jump
+        if tr["obs"] >= 3:
+            return MATCH_PX + min(SPEED_PX_S, speed * 1.5 + 25.0) * dt
+        return MATCH_PX + (min(NEW_SPEED_PX_S, speed * 1.5 + 25.0) if tr["obs"] == 2 else NEW_SPEED_PX_S) * dt
+
+    def _near_parents(self, x: float, y: float, t: float) -> set:
+        """Types of the spawners / death-spawn parents standing (or just gone) next to (x, y)."""
+        out = set()
+        for p in self.parents.values():
+            r = SPAWNER_PX + (DEATH_PX if t - p["t"] > 0.6 else 0.0)
+            if abs(x - p["x"]) <= r and abs(y - p["y"]) <= r:
+                out.add(p["type"])
+        return out
+
+    @staticmethod
+    def _is_spawn(ty: Optional[str], near: set) -> bool:
+        if not near:
+            return False
+        return ty is None or any(ty in SPAWN_CHILDREN.get(p, ()) for p in near)
 
     def update(self, t: float, enemy_units: list[dict[str, Any]]) -> list[dict[str, Any]]:
         """Feed one sample (about 3-4 Hz) of detected enemy units, in reference px.
@@ -353,7 +512,12 @@ class OpponentModel:
         self._advance(t)
         before = len(self.deploys)
         cur = [u for u in enemy_units if not u.get("stale") and isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float))]
-        self.tracks = [tr for tr in self.tracks if t - tr["t"] <= TRACK_MEMORY_S]
+        self.tracks = [tr for tr in self.tracks if t - tr["t"] <= (TRACK_MEMORY_S if tr["obs"] >= 2 else ONE_FRAME_MEMORY_S)]
+        for tr in self.tracks:                     # spawners and death-spawn parents, by the type the track had settled on
+            if tr["type"] in SPAWN_CHILDREN and tr["votes"].get(tr["type"], 0) >= 2 and not (tr["type"] in BUILDINGS and tr["moved"] >= MOVED_PX):
+                if tr["t"] >= (self.parents.get(tr["id"]) or {}).get("t", -1e9):
+                    self.parents[tr["id"]] = {"type": tr["type"], "x": tr["x"], "y": tr["y"], "t": tr["t"]}
+        self.parents = {k: p for k, p in self.parents.items() if t - p["t"] <= PARENT_LINGER_S}
         pairs = []
         for ui, u in enumerate(cur):
             for ti, tr in enumerate(self.tracks):
@@ -362,8 +526,10 @@ class OpponentModel:
                 d = min(max(abs(u["x"] - tr["x"]), abs(u["y"] - tr["y"])), max(abs(u["x"] - px), abs(u["y"] - py)))
                 if d > self._gate(tr, t):
                     continue
-                if u["y"] < tr["y"] - BACK_PX - 40.0 * dt:
+                if u["y"] < tr["y"] - (BACK_PX + BACK_PX_S * dt if dt <= LOST_S else LOST_BACK_PX):
                     continue                      # enemy troops walk toward our side: a unit well behind a lost one is a new unit
+                if u.get("type") in BUILDINGS and tr["moved"] >= MOVED_PX and d > 20.0:
+                    continue                      # a troop that has walked does not turn into a building somewhere else
                 if u.get("type") and tr["type"] and u["type"] != tr["type"] and tr["votes"].get(tr["type"], 0) >= 3:
                     d += TYPE_PENALTY_PX          # prefer a same-type track; a different type still links (the typer flickers)
                 pairs.append((d, ui, ti))
@@ -392,18 +558,31 @@ class OpponentModel:
             self._next_id += 1
             spawner = any(tr["type"] in SPAWNER_TYPES and abs(u["x"] - tr["x"]) <= SPAWNER_PX and abs(u["y"] - tr["y"]) <= SPAWNER_PX
                           for tr in self.tracks if tr.get("type"))
-            ignore = (u["y"] > BIRTH_MAX_Y or _in_tower(u["x"], u["y"]) or (spawner and u.get("type") in SPAWN_TYPES))
+            near = self._near_parents(u["x"], u["y"], t)
+            child = u["y"] <= BIRTH_MAX_Y and u.get("type") is not None and self._is_spawn(u["type"], near)
+            ignore = u["y"] > BIRTH_MAX_Y or (spawner and u.get("type") in SPAWN_TYPES) or child
+            self.spawned += int(child)
             self.tracks.append({"id": self._next_id, "x": u["x"], "y": u["y"], "vx": 0.0, "vy": 0.0, "t": t, "born_t": t,
                                 "born_x": u["x"], "born_y": u["y"], "obs": 1, "moved": 0.0, "type": None,
-                                "votes": {u["type"]: 1} if u.get("type") else {}, "counted": ignore, "ignored": ignore})
+                                "votes": {u["type"]: 1} if u.get("type") else {}, "counted": ignore, "ignored": ignore,
+                                "hold": (not ignore) and _in_tower_zone(u["x"], u["y"]), "near": near})
             if ignore:
                 self.ignored_births += 1
         # tracks that have now been seen long enough become cards
         for tr in self.tracks:
             tr["type"] = self._track_type(tr) if tr["votes"] else None
             if not tr["counted"] and tr["obs"] >= CONFIRM_OBS and tr["t"] - tr["born_t"] >= CONFIRM_SPAN_S:
+                if tr.get("hold"):
+                    # born on / next to an enemy tower sprite: the tower itself (its top, the king's crown) until it walks out or is a building
+                    # (a NAMED unit in the padding around a sprite is a card: the recorder publishes no troop name inside the sprite itself)
+                    if not (tr["moved"] >= HOLD_MOVE_PX or (tr["type"] in BUILDINGS and tr["votes"].get(tr["type"], 0) >= HOLD_BUILDING_VOTES)
+                            or (tr["type"] is not None and tr["votes"].get(tr["type"], 0) >= PAD_NAME_VOTES
+                                and not _in_tower(tr["born_x"], tr["born_y"]) and tr["born_y"] > TOP_Y)):
+                        continue
+                    tr["hold"] = False
                 tr["counted"] = True
-                self.pending.append({"t": tr["born_t"], "x": tr["born_x"], "y": tr["born_y"], "type": tr["type"], "id": tr["id"]})
+                self.pending.append({"t": tr["born_t"], "x": tr["born_x"], "y": tr["born_y"], "type": tr["type"], "id": tr["id"],
+                                     "near": tr.get("near") or set()})
         # a card's type can still be settling while it waits in `pending`: refresh from the track
         by_id = {tr["id"]: tr for tr in self.tracks}
         for p in self.pending:
@@ -411,9 +590,24 @@ class OpponentModel:
             if tr is not None:
                 p["type"] = tr["type"]
         # close clusters whose last member is older than CLUSTER_S
-        if self.pending and t - self.pending[-1]["t"] >= CLUSTER_S:
+        if self.pending and t - max(i["t"] for i in self.pending) >= CLUSTER_S:
             groups: list[list[dict]] = []
-            for item in sorted(self.pending, key=lambda i: i["t"]):
+            kept = []
+            for item in self.pending:
+                # what a spawner puts out, or what is left when a Battle Ram / Goblin Cage dies, is not a card
+                lone_ram = item["near"] == {"Battle Ram"} and sum(1 for i in self.pending if i["near"] == item["near"]) > 2
+                lane = {d["card"] for d in self.deploys if d.get("card") in SPAWNER_TYPES and d["card"] in BUILDINGS
+                        and 0.0 <= item["t"] - BADGE_DELAY_S - d["t"] <= BUILDING_LIFE_S
+                        and abs(item["x"] - d["x"]) <= LANE_DX and -SPAWNER_PX <= item["y"] - d["y"] <= LANE_DY}
+                if item["type"] is not None and self._is_spawn(item["type"], lane):
+                    self.spawned += 1
+                    self.ignored_births += 1
+                elif self._is_spawn(item["type"], item["near"]) and not lone_ram:
+                    self.spawned += 1
+                    self.ignored_births += 1
+                else:
+                    kept.append(item)
+            for item in sorted(kept, key=lambda i: i["t"]):
                 for g in groups:
                     if abs(item["x"] - g[0]["x"]) <= CLUSTER_PX and abs(item["y"] - g[0]["y"]) <= CLUSTER_PX and abs(item["t"] - g[0]["t"]) <= CLUSTER_S * 2:
                         g.append(item)
@@ -424,13 +618,15 @@ class OpponentModel:
                 self._spend(g[0]["t"], len(g), sum(i["x"] for i in g) / len(g), sum(i["y"] for i in g) / len(g), [i["type"] for i in g],
                             [i["id"] for i in g])
             self.pending = []
+        new = self.deploys[before:]
         self._retype(t)
-        return self.deploys[before:]
+        return new
 
     # 2026-12-05 (overnight run, 934 deploys in 76 matches): 69 % had a card name when they were charged, another 11 % got one on a nearby unit
     # within 6 s (median 2.4 s later), 21 % never. A deploy charged by head count (1 unit = 3 elixir ...) keeps that guess for good, so the
     # estimate stays wrong after the troop is named. While its tracks are remembered, the charge is corrected to the named card's cost.
     RETYPE_S = 8.0
+    RETYPE_VOTES = 2
 
     def _retype(self, t: float) -> None:
         by_id = {tr["id"]: tr for tr in self.tracks}
@@ -439,20 +635,40 @@ class OpponentModel:
                 break
             if d.get("typed") or d.get("over_budget"):
                 continue
-            types = [by_id[m]["type"] for m in d.get("_members") or [] if m in by_id and by_id[m].get("type")]
+            # (a name seen on one sample of a dying unit re-priced a play as "Wizard": the name must have held for RETYPE_VOTES samples)
+            pairs = [(by_id[m]["type"], m) for m in d.get("_members") or [] if m in by_id and by_id[m].get("type")
+                     and by_id[m]["votes"].get(by_id[m]["type"], 0) >= self.RETYPE_VOTES]
             if self.pool:
-                types = [resolve_family(tt, d["units"], self.pool) for tt in types]
-            cost = group_cost(types, self.table)
-            if cost is None:
+                pairs = [(resolve_family(tt, d["units"], self.pool), m) for tt, m in pairs]
+            split = self._split_cards(pairs)
+            if not split:
                 continue
+            name = split[0][0]                              # one play is one card: the name most of its units carry
+            cost = self._card_cost(name, d["units"])
+            had = d.get("had", self.cap)
+            alt = LOOKALIKE.get(name)
+            if alt in self.table and cost > had + OVER_BUDGET_SLACK and self.table[alt][0] < cost:
+                name, cost = alt, self.table[alt][0]
+            same = any(e is not d and e.get("card") == name and abs(e["t"] - d["t"]) <= DUP_S
+                       and abs(e["x"] - d["x"]) <= DUP_PX and abs(e["y"] - d["y"]) <= DUP_PX for e in self.deploys)
+            if same:
+                cost = 0.0                                  # the units of a card charged moments ago (named too late for _spend to see it)
             diff = d["assumed_cost"] - cost                 # positive: they spent less than charged -> give it back
             self.mid = min(self.cap, max(0.0, self.mid + diff))
             self.lo = min(self.cap, max(0.0, self.lo + (d["assumed_cost"] + 1.0 - cost)))
             self.hi = min(self.cap, max(0.0, self.hi + (1.0 - cost)))
+            self.lo, self.hi = min(self.lo, self.mid), max(self.hi, self.mid)
             self.charged -= diff
             self.detected_cost -= diff
-            d.update(assumed_cost=cost, typed=True, types=sorted(set(types)), retyped=True)
             self.retyped += 1
+            if same:
+                self.merged += 1
+                self.deploys.remove(d)
+                continue
+            over = cost > had + OVER_BUDGET_SLACK           # named after the fact: was it more than they held when it was played?
+            if over:
+                self.over_budget += 1
+            d.update(assumed_cost=cost, typed=True, types=[name], card=name, retyped=True, over_budget=over)
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -463,6 +679,8 @@ class OpponentModel:
             "last_deploy_y": self.deploys[-1]["y"] if self.deploys else None,
             "last_deploy_types": self.deploys[-1]["types"] if self.deploys else [],
             "last_deploy_cost": self.deploys[-1]["assumed_cost"] if self.deploys else None,
+            "last_deploy_card": self.deploys[-1].get("card") if self.deploys else None,
+            "spawned": self.spawned,
             "over_budget": self.over_budget,
             "merged": self.merged,
             "retyped": self.retyped,
@@ -470,8 +688,9 @@ class OpponentModel:
             "recent": [{"t": d["t"], "x": d["x"], "cost": d["assumed_cost"], "typed": d["typed"], "card": (d["types"][0] if len(d["types"]) == 1 else None)}
                        for d in self.deploys if self.last_t is not None and self.last_t - d["t"] <= RECENT_PLAYS_S],
             "charged": round(self.charged, 1),
-            "basis": "tracked units (type voted per track), per-type card costs, untyped by group size; spend capped by what regeneration "
-                     "allowed (over_budget counts the deployments that exceeded it and re-synced the estimate)",
+            "basis": "tracked units (type voted per track), one play per card at the card's cost, unnamed plays by group size and never more "
+                     "than they held; spawn of a parent seen moments ago is free; spells are not seen (the estimate is an upper guess); "
+                     "over_budget counts the named plays that cost more than the estimate held (estimate re-synced)",
         }
 
 
