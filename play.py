@@ -590,7 +590,8 @@ class Executor:
                 q.update(slot=j, card=c, cost=cost, explore="card", why="trying %s where the plan had %s" % (c, p.get("card")),
                          from_frame=(p["from_frame"][0] + dx, p["from_frame"][1]))
             elif ref[1] >= advise.RIVER_Y:
-                x = 524.0 - float(ref[0])
+                from clash_recorder import tiles
+                x = 2.0 * float(tiles.CENTRE_X) - float(ref[0])          # the arena centre is not the window centre
                 q.update(to_ref=[x, ref[1]], explore="lane", why="trying the other lane: " + str(p.get("why", ""))[:80],
                          to_frame=(p["to_frame"][0] + (x - float(ref[0])) * sx, p["to_frame"][1]))
                 if p.get("lane") in ("left", "right"):
@@ -608,10 +609,21 @@ class Executor:
         try:
             import brain
             if p.get("to_ref"):
-                a = brain.score(state, {"card": p.get("card"), "cost": p.get("cost"), "x": p["to_ref"][0], "y": p["to_ref"][1]}, self.kb)
-                h = brain.score(state, None, self.kb)
+                mine = {"card": p.get("card"), "cost": p.get("cost"), "x": float(p["to_ref"][0]), "y": float(p["to_ref"][1])}
+                ranked = brain.rank(state, self.kb, extra=[mine])       # 2026-12-07: every option scored on this board, plus the advisor's play
+                a = next((r for r in ranked if r.get("extra")), None)
+                h = next((r for r in ranked if r["play"] is None and not r.get("extra")), None)
                 if a and h:
-                    out["brain"] = {"play": a, "hold": h}
+                    note = {"play": {k: a[k] for k in ("dealt", "taken", "win")}, "hold": {k: h[k] for k in ("dealt", "taken", "win")},
+                            "rank": 1 + sum(1 for r in ranked if not r.get("extra") and r["value"] > a["value"]),
+                            "n_options": sum(1 for r in ranked if not r.get("extra")),
+                            "top": [{"card": (r["play"] or {}).get("card"), "spot": (r["play"] or {}).get("spot", "hold"),
+                                     "x": (r["play"] or {}).get("x"), "y": (r["play"] or {}).get("y"), "value": r["value"]}
+                                    for r in [r for r in ranked if not r.get("extra")][:3]]}
+                    w = brain.pick(state, self.kb, mine, ranked, force=True)       # what the off-by-default override WOULD do; never played
+                    if w:
+                        note["would_pick"] = {"card": w.get("card"), "spot": w.get("spot"), "margin": w.get("margin"), "on": brain.pick_enabled()}
+                    out["brain"] = note
         except Exception:       # noqa: BLE001
             pass
         return out

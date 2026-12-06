@@ -7,6 +7,9 @@ import numpy as np
 import brain
 import brain_feats as bf
 import play
+from clash_recorder import tiles
+
+play.tiles_centre = lambda: float(tiles.CENTRE_X)
 
 ROOT = Path(__file__).resolve().parent.parent
 KB = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
@@ -62,7 +65,7 @@ def test_on_a_quiet_board_it_tries_another_troop_or_the_other_lane_never_a_spell
         if out[0]["explore"] == "card":
             assert out[0]["card"] in ("Musketeer", "Valkyrie") and out[0]["to_ref"] == [150.0, 520.0]
         else:
-            assert out[0]["card"] == "Knight" and out[0]["to_ref"] == [374.0, 520.0] and out[0]["lane"] == "right"
+            assert out[0]["card"] == "Knight" and abs(out[0]["to_ref"][0] - (2 * play.tiles_centre() - 150.0)) < 0.01 and out[0]["to_ref"][1] == 520.0 and out[0]["lane"] == "right"
     assert seen == {"card", "lane"}
 
 
