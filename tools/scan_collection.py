@@ -60,10 +60,10 @@ def scan_live(s: "d.Session") -> list:
         img, page = s.look("scan_%02d" % i)
         if page.name != "collection_page":
             s.fail("scanning the collection but the screen is %s (%s)" % (page.name, page.why), img)
-        sig = tuple(sorted("%s@%d" % (t["name"], t["centre"][1]) for t in d.read_collection(img, s.art)))
-        if sig == prev:
-            break                          # the page did not move: bottom reached
-        prev = sig
+        grid = cv2.cvtColor(img[200:760], cv2.COLOR_BGR2GRAY)
+        if prev is not None and prev.shape == grid.shape and float(cv2.absdiff(prev, grid).mean()) < 2.0:
+            break                          # the picture did not move: bottom reached
+        prev = grid
         shots.append(img)
         s.game.scroll(-d.SCROLL_STEP)
         s.game.sleep(0.6)
@@ -154,7 +154,9 @@ def main(argv=None) -> int:
     if not args.no_save:
         acc = save(found)
         print("saved %d cards with a level to %s" % (len(acc.levels()), col.ACCOUNT_PATH.name))
-    if not args.no_build and not args.no_save:
+    if len(unknown) > len(found):
+        print("most tiles were not recognised, so no deck was built; the pages are saved and the reader has to be taught from them")
+    elif not args.no_build and not args.no_save:
         r = subprocess.run([sys.executable, str(ROOT / "tools" / "build_deck.py"), "--assume-cards-ok"], cwd=ROOT, capture_output=True,
                            text=True, timeout=300)
         tail = (r.stdout.strip().splitlines() or [r.stderr.strip()[-300:] or "build_deck gave no output"])[-1]

@@ -62,6 +62,7 @@ MIN_DECK_SCORE = 0.8                 # art-match score to trust a deck-slot iden
 HDR_MIN = 0.75
 COLLECTION_ROW_PITCH, DECK_ROW_PITCH = 195.5, 183.0   # row pitch at scale 1.0 (old sidebar layout)
 SCROLL_TOP = 45                      # wheel notches up that reach the top of the Cards page (one notch moves it about 32 px, measured live)
+SCROLL_PX, DRAG_MAX_PX, DRAG_LOW_Y = 32, 300, 640   # drag scrolling: px per notch, longest single drag, where a downward scroll starts
 SCROLL_STEP = 10                     # notches per search step: about 320 px, less than the 560 px of visible grid
 
 
@@ -700,9 +701,19 @@ class LiveGame:
         time.sleep(self.settle_s)
 
     def scroll(self, notches: int) -> None:
-        self._check()
-        self.be.scroll(self._pt((REF_W / 2, REF_H / 2)), notches)
-        time.sleep(0.7)
+        """Scroll the page by dragging it (2026-12-06: in this game client the mouse wheel on the Cards page jumped back to the home
+        screen, scan-20261206-012238). One notch is still about 32 px; negative moves down the list. Each drag is slow and rests
+        before the release so the list does not coast."""
+        left = abs(notches) * SCROLL_PX
+        while left > 0:
+            self._check()
+            step = min(left, DRAG_MAX_PX)
+            y0, y1 = (DRAG_LOW_Y, DRAG_LOW_Y - step) if notches < 0 else (DRAG_LOW_Y - step, DRAG_LOW_Y)
+            self.be.drag(self._pt((REF_W / 2, y0)), self._pt((REF_W / 2, y1)), steps=14, hover_s=0.08, press_s=0.10, step_s=0.03,
+                         settle_s=0.30, after_s=0.05)
+            left -= step
+            time.sleep(0.35)
+        time.sleep(0.4)
 
     def sleep(self, s: float) -> None:
         time.sleep(s)
