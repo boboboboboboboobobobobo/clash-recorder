@@ -41,7 +41,7 @@ PLAY_LOCKOUT_S = 1.8         # after a batch of plays: the elixir bar takes up t
 SLOT_LOCKOUT_S = 2.0         # a slot that was just played shows the old card for a moment
 GAP_BETWEEN_PLAYS_S = 0.10
 MAX_PLAYS_PER_BATCH = 3
-EXPLORE_P = 0.10             # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off
+EXPLORE_P = 0.35             # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off
 EXPLORE_UNTIL_S = 150.0      # not in the last stretch of a match
 EXPLORE_CLEAR_Y = 300.0      # no enemy unit at or below this line (reference px; the river is 386)
 
