@@ -238,6 +238,60 @@ def _lock_types() -> set:
     return set(getattr(m, "LOCK_TANKS", LOCK_FALLBACK)) if m is not None else set(LOCK_FALLBACK)
 
 
+# ---- evolved Cannon (2026-12-06) ---------------------------------------------------------------------------------------------------------------
+# An evolved Cannon fires a barrage when it lands that damages and knocks back everything within about 2.5 tiles, ground and air, and every third
+# Cannon of a match is the evolved one (two cycles). So the third, sixth ... Cannon goes where the barrage covers the most attackers, not on the
+# fixed pull tile. With a building-targeter among them it stays inside the central box so it still pulls. Unverified live.
+GATE_EVO = True
+EVO_CARDS = {"Cannon": 2}          # card: cycles before each evolved deploy
+EVO_RADIUS = 2.5
+EVO_MIN_HIT = 2
+
+
+def evo_next(state: dict, memory: Optional[dict], card: str = "Cannon") -> bool:
+    """Counts our own plays of `card` (it leaves the hand) and says whether the next one is the evolved deploy."""
+    if not GATE_EVO or card not in EVO_CARDS or not isinstance(memory, dict):
+        return False
+    m = memory.setdefault("evo", {})
+    e = m.get(card)
+    if not isinstance(e, dict) or e.get("match") != state.get("match"):
+        e = m[card] = {"match": state.get("match"), "had": False, "n": 0}
+    hand = [h for h in state.get("hand") or [] if isinstance(h, dict)]
+    if len([h for h in hand if h.get("state") == "card" and h.get("card")]) >= 3:      # a readable hand: a missing card really left it
+        has = any(h.get("card") == card for h in hand)
+        if e["had"] and not has:
+            e["n"] += 1
+        e["had"] = has
+    return e["n"] % (EVO_CARDS[card] + 1) == EVO_CARDS[card]
+
+
+def _rule_evo(col, row, state, down):
+    foes = [u for u in _units(state, "enemy_units") if u["y"] >= T.RIVER_CENTRE_Y and not is_building(u.get("type"))]
+    if len(foes) < EVO_MIN_HIT:
+        return None
+    pts = [_ground(u) for u in foes]
+    lock = any(u.get("type") in _lock_types() for u in foes)
+    half, r_lo, r_hi = BUILDING_BOX
+    centre = (T.COLS - 1) / 2.0
+
+    def hits(c, r):
+        return sum(1 for (uc, ur) in pts if math.hypot(uc - c, ur - r) <= EVO_RADIUS)
+
+    best, best_key = None, None
+    for r in range(int(T.RIVER_ROWS[1]) + 1, int(T.RIVER_ROWS[1]) + 9):
+        for c in range(0, int(T.COLS)):
+            if lock and not (abs(c - centre) <= half and r_lo <= r <= r_hi):
+                continue
+            if not legal((float(c), float(r)), down):
+                continue
+            key = (hits(c, r), -math.hypot(c - col, r - row))
+            if best_key is None or key > best_key:
+                best, best_key = (float(c), float(r)), key
+    if best is None or best_key[0] < EVO_MIN_HIT or best_key[0] <= hits(col, row):
+        return None
+    return best[0], best[1], f"evolved Cannon: its landing barrage ({EVO_RADIUS:g} tiles) covers {best_key[0]} attackers from here"
+
+
 # ---- the rules -----------------------------------------------------------------------------------------------------------------------------------
 def _rule_building(card, col, row, state):
     if not GATE_BUILDING or card in SIEGE:
@@ -314,7 +368,7 @@ def _rule_spread(col, row, lane, state, placed):
 
 
 def place(card: Optional[str], col: float, row: float, lane: Optional[str], state: dict, kb: Optional[dict], down: Iterable[str] = (),
-          why: str = "", rule: str = "", placed: Iterable[tuple] = ()) -> tuple:
+          why: str = "", rule: str = "", placed: Iterable[tuple] = (), evo: bool = False) -> tuple:
     """The tile for `card` wanted at (col, row): (col, row, notes). Pure: no window, no memory."""
     notes: list = []
     if not card or is_spell(card):
@@ -327,7 +381,7 @@ def place(card: Optional[str], col: float, row: float, lane: Optional[str], stat
     if building:
         half, r_lo, r_hi = BUILDING_BOX
         if not keep or (abs(col - (T.COLS - 1) / 2.0) <= half and r_lo <= row <= r_hi):      # a deliberate pull tile elsewhere is kept
-            res = _rule_building(card, col, row, state)
+            res = (_rule_evo(col, row, state, down) if evo else None) or _rule_building(card, col, row, state)
     elif not keep and not wincon:
         if ranged:
             res = _rule_ranged(col, row, ln, state)
@@ -352,6 +406,9 @@ def place(card: Optional[str], col: float, row: float, lane: Optional[str], stat
 
 def apply(state: dict, kb: dict, frame_scale: float, memory: Optional[dict], out: dict) -> dict:
     """Adjust the position of every play in out['plan'] (see the module docstring). Returns `out` itself when nothing changes."""
+    if isinstance(state, dict):
+        for _c in EVO_CARDS:
+            evo_next(state, memory, _c)                # keep the play count current on every frame
     if not GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan") or not isinstance(state, dict):
         return out
     win = state.get("window")
@@ -365,7 +422,8 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: Optional[dict], out
             plan.append(p)
             continue
         col0, row0 = T.ref_to_tile(float(ref[0]), float(ref[1]))
-        col, row, notes = place(p.get("card"), col0, row0, p.get("lane"), state, kb, down, str(p.get("why") or ""), str(p.get("rule") or ""), placed)
+        col, row, notes = place(p.get("card"), col0, row0, p.get("lane"), state, kb, down, str(p.get("why") or ""), str(p.get("rule") or ""), placed,
+                                evo=bool(p.get("card") in EVO_CARDS and evo_next(state, memory, p.get("card"))))
         x, y = T.tile_to_ref(col, row)
         if not is_spell(p.get("card")):
             placed.append((col, row))

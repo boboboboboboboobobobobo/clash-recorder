@@ -8,10 +8,10 @@
   },
   "deck": ["Battle Ram", "Knight", "Valkyrie", "Mini P.E.K.K.A", "Bomber", "Wizard", "Cannon", "Arrows"],
   "deck_alternates": {"Wizard": "Musketeer"},
-  "cost": {"Battle Ram": 4, "Knight": 3, "Valkyrie": 4, "Mini P.E.K.K.A": 4, "Bomber": 2, "Wizard": 5, "Musketeer": 4, "Cannon": 3, "Arrows": 3},
+  "cost": {"Battle Ram": 4, "Hog Rider": 4, "Knight": 3, "Valkyrie": 4, "Mini P.E.K.K.A": 4, "Bomber": 2, "Wizard": 5, "Musketeer": 4, "Cannon": 3, "Arrows": 3},
   "roles": {
-    "win_condition": ["Battle Ram"],
-    "front": ["Knight", "Valkyrie", "Mini P.E.K.K.A", "Battle Ram"],
+    "win_condition": ["Battle Ram", "Hog Rider"],
+    "front": ["Knight", "Valkyrie", "Mini P.E.K.K.A", "Battle Ram", "Hog Rider"],
     "ranged": ["Bomber", "Wizard", "Musketeer"],
     "fragile": ["Bomber", "Wizard", "Musketeer"],
     "building": ["Cannon"],
@@ -21,6 +21,11 @@
   "range_tiles": {"Bomber": 4.5, "Wizard": 5.5, "Musketeer": 6.0},
   "escorts": {
     "_note": "Partners for a win condition played into a quiet board, best first. place 'behind' = second, dy px behind the ram and dx px toward the arena centre; place 'lead' = first, on the ram's spot, the ram one tile behind it. measured = enemy tower hp lost in 25 s after a ram with that support within 6 s (improvement_log round 26; no support: 766, n 129).",
+    "Hog Rider": [
+      {"card": "Valkyrie", "place": "lead", "total": 8, "why": "the Valkyrie takes the tower's shots and clears the swarm dropped on the Hog Rider", "measured": null},
+      {"card": "Knight", "place": "lead", "total": 7, "why": "cheap body in front so the Hog Rider gets more swings on the tower", "measured": null},
+      {"card": "Mini P.E.K.K.A", "place": "lead", "total": 8, "why": "whatever troop stops the Hog Rider is cut down", "measured": null}
+    ],
     "Battle Ram": [
       {"card": "Bomber", "place": "behind", "dy": 40, "dx": 30, "total": 6, "why": "the ram draws the defenders together and the Bomber's splash clears them from behind it", "measured": {"hp": 946, "n": 81}},
       {"card": "Valkyrie", "place": "lead", "total": 8, "why": "the Valkyrie walks in first, takes the tower and the swarm, and the ram reaches the tower behind her", "measured": {"hp": 849, "n": 16}},

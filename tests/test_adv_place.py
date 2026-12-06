@@ -159,3 +159,34 @@ def test_every_result_is_legal_on_a_sweep():
                 ln = "left" if c < 9 else "right"
                 out = ap.apply(st, {}, 1.0, dict(mem), _play(card, c, r, ln))
                 assert ap.legal(_tile(out), down=("left",)), (card, c, r, _tile(out))
+
+
+# ---- evolved Cannon (2026-12-06) ----
+def _evo_state(hand, match=1, enemies=()):
+    return {"match": match, "hand": [{"slot": i, "state": "card", "card": c} for i, c in enumerate(hand)],
+            "enemy_units": [{"x": x, "y": y, "type": t} for (x, y, t) in enemies]}
+
+
+def test_every_third_cannon_of_a_match_is_the_evolved_one_and_a_new_match_starts_over():
+    import adv_place as P
+    mem, with_c, without = {}, ["Cannon", "Knight", "Bomber", "Arrows"], ["Wizard", "Knight", "Bomber", "Arrows"]
+    seq = []
+    for _ in range(3):
+        seq.append(P.evo_next(_evo_state(with_c), mem))
+        P.evo_next(_evo_state(without), mem)                      # the Cannon left the hand: one play
+    assert seq == [False, False, True]
+    assert P.evo_next(_evo_state(with_c, match=2), mem) is False
+
+
+def test_the_evolved_cannon_goes_where_its_barrage_covers_the_group_and_stays_central_for_a_building_targeter():
+    import adv_place as P
+    from clash_recorder import tiles as T
+    pts = [T.tile_to_ref(3.0, 22.0), T.tile_to_ref(4.0, 23.0), T.tile_to_ref(3.0, 23.5)]
+    st = _evo_state([], enemies=[(x, y, "Goblins") for x, y in pts])
+    col, row, why = P._rule_evo(8.0, 20.0, st, ())
+    import math
+    assert all(math.hypot(c - col, r - row) <= P.EVO_RADIUS for c, r in ((3.0, 22.0), (4.0, 23.0), (3.0, 23.5))) and "barrage" in why
+    assert P._rule_evo(8.0, 20.0, _evo_state([], enemies=[(pts[0][0], pts[0][1], "Goblins")]), ()) is None      # one unit is not worth it
+    st2 = _evo_state([], enemies=[(pts[0][0], pts[0][1], "Giant"), (pts[1][0], pts[1][1], "Goblins")])
+    r = P._rule_evo(8.0, 20.0, st2, ())
+    assert r is None or abs(r[0] - 8.5) <= 3.0                                                                 # the pull is kept
