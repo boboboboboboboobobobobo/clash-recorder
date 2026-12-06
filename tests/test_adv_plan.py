@@ -267,3 +267,18 @@ def _rules_on(monkeypatch):
     import adv_plan as _m
     monkeypatch.setattr(_m, 'P2_TINY', True)
     monkeypatch.setattr(_m, 'P5_LEAK', True)
+
+
+# ---- P6 defend first (2026-12-06) ----
+def test_p6_no_win_condition_at_the_bridge_while_a_tower_is_losing_hp_or_attackers_have_crossed():
+    wb = play("Battle Ram", 4, lane="right", x=400, y=advise.RIVER_Y - 10, why="round 13 tempo: at the bridge")
+    burning = st(5.0, rate={"your_right": 120.0})
+    out = adv_plan.apply(burning, KB, 1.0, {}, wb)
+    assert out["action"] == "hold" and "P6" in out["why"]
+    crossed = st(5.0, enemies=[unit(400, advise.THREAT_Y + 40), unit(420, advise.THREAT_Y + 60)])
+    assert adv_plan.apply(crossed, KB, 1.0, {}, wb)["action"] == "hold"
+    assert adv_plan.apply(st(5.0), KB, 1.0, {}, wb)["action"] == "play"                                   # quiet board: it goes
+    knight = play("Knight", 3, lane="right", x=400, y=475)
+    assert adv_plan.apply(burning, KB, 1.0, {}, knight)["action"] == "play"                               # an answer is never held
+    cp = play("Battle Ram", 4, lane="right", x=400, y=advise.RIVER_Y - 10, why="round 13 counter-push: behind our Knight")
+    assert adv_plan.apply(burning, KB, 1.0, {}, cp)["action"] == "play"

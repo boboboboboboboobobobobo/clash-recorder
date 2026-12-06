@@ -1737,6 +1737,8 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
             # round 6: spells the old rules do not know (Zap, Log, Poison, Rocket, Lightning, Freeze, Tornado ...): cardlogic's aimed, value-checked defence spell
             spc = cl.defence_spell({k: v for k, v in avail.items() if k not in SPELLS}, watch, lead0, predict_ground, kb, MY_TOWER_Y, g=cl_grp, hand=hand_names,
                                    elixir=left["e"])
+            if spc is not None and not any(u.get("type") for u in watch):
+                spc = None      # 2026-12-06 (110059_m1: five Zaps on "type unknown" units, 10 elixir): a spell needs at least one named unit in the group
             if spc is not None:
                 at_tower = any(u["y"] >= MY_TOWER_Y - TOWER_URGENT_TILES * TILE_PX for u in watch)
                 cst = avail[spc["card"]]["cost"]

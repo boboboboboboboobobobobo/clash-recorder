@@ -24,6 +24,7 @@ P1_LEAD = True
 P2_TINY = False     # off 2026-12-06: round 17 already leaves tiny units to the tower and knows when the tower is losing hp
 P3_ALLIN = True
 P4_PRESS = True
+P6_DEFEND_FIRST = True   # 2026-12-06 (110059_m1 47.7 s: Wall Breakers at the bridge while our tower in that lane lost 875 hp in 7 s)
 P5_LEAK = False     # off 2026-12-06: leak measured at ~1 elixir a match, and it overrode deliberate holds (rounds 16, 17)
 
 # ---- clock (seconds of game time; state["game_t"] when the recorder has read the clock, else state["t"]) -----------------------------
@@ -59,7 +60,7 @@ LEAK_CAP_DOUBLE = 9.5       # P5: from DOUBLE_S
 # per-unit worth of the units a full princess tower kills alone (card cost / units; Goblins priced up on purpose: melee damage adds up)
 TINY_UNIT = {"Skeletons": 0.34, "Bats": 0.4, "Spear Goblins": 0.67, "Goblins": 0.67,
              "Fire Spirit": 1.0, "Ice Spirit": 1.0, "Electro Spirit": 1.0, "Heal Spirit": 1.0}
-WC_FALLBACK = {"Battle Ram", "Giant", "Hog Rider", "Royal Giant", "Balloon", "Golem", "Ram Rider"}
+WC_FALLBACK = {"Battle Ram", "Giant", "Hog Rider", "Royal Giant", "Balloon", "Golem", "Ram Rider", "Wall Breakers", "Royal Hogs", "Goblin Barrel", "Miner"}
 KEEP_WORDS = ("support", "counter-push", "behind our", "behind it")      # P2 never drops a card that follows our own push
 
 
@@ -287,6 +288,18 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) ->
                 out = {**out, **{k: v for k, v in keep[0].items()}, "plan": keep, "plan_dropped": [p.get("card") for p in drop], "plan_note": note}
             else:
                 out = {"action": "hold", "rule": "plan_lead", "why": note}
+
+    # ---- P6 defend first: no win condition at the bridge while a tower of ours is losing hp or attackers are across the river ---------------
+    if (P6_DEFEND_FIRST and out.get("action") == "play" and out.get("plan") and (fire or len(crossed) >= 2) and el < CAP and not (lose_reg or lose_tie)):
+        p0 = out["plan"][0]
+        ref = p0.get("to_ref") or [0, 1e9]
+        if (len(out["plan"]) == 1 and _is_wc(p0.get("card"), kb, adv) and not _finisher(p0) and _num(ref[1]) and ref[1] <= adv.RIVER_Y + 60
+                and "counter-push" not in str(p0.get("why") or "") and "behind our surviving" not in str(p0.get("why") or "")):
+            _fired(m, "p6_defend_first")
+            _forget_answers(memory, state, {p0.get("card")})
+            what = "a tower of ours is losing hp" if fire else f"{len(crossed)} attacker(s) are across the river"
+            out = {"action": "hold", "rule": "plan_defend_first",
+                   "why": f"plan P6 defend first: {what}: {p0.get('card')} is not sent to the bridge alone now, the elixir stays for the defence"}
 
     # ---- P2 tiny threat: the tower answers a skeleton or a spirit ------------------------------------------------------------------------
     if (P2_TINY and out.get("action") == "play" and out.get("plan") and troops and ph != "overtime" and el < CAP and not (lose_reg or lose_tie)

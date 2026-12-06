@@ -171,8 +171,12 @@ def test_the_fallback_never_plays_a_building_and_uses_the_attacked_lane():
         ex.slot_played[s] = 90.0
     s0 = pstate(elixir=8.0, enemies=[], hand=["Goblin Cage", "Archers", "Knight", "Arrows"])
     s0["t"] = 100.0
+    ex.slot_played[0] = 50.0                                                   # the building idle for 50 s
     plan = ex._fallback_plan(s0, 8.0, 100.0)
     assert plan == [] or plan[0]["card"] != "Goblin Cage"                    # slot 0 is the building: skipped
+    ex.slot_played[0] = 0.0                                                    # 2026-12-06: idle for 100 s it goes, on the central pull tile
+    plan = ex._fallback_plan(s0, 8.0, 100.0)
+    assert plan and plan[0]["card"] == "Goblin Cage" and 200 <= plan[0]["to_ref"][0] <= 330
     ex.slot_played[0] = 90.0
     ex.slot_played[1] = 10.0                                                   # Archers idle for 90 s
     plan = ex._fallback_plan(s0, 8.0, 100.0)

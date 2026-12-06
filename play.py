@@ -64,6 +64,8 @@ FOCUS_RETRY_S = 2.0          # first re-focus interval; doubles on each failure 
 FOCUS_RETRY_MAX_S = 8.0
 DEAD_SLOT_S = 45.0           # a hand slot unplayed this long (and affordable, advisor holding) is played by the fallback (R7)
 FALLBACK_SPARE = 4.0         # the fallback leaves this much elixir (2.0 until 2026-12-04: 23 of 25 timer plays went out at 5.5-6.6 elixir and left 2-3)
+LONG_DEAD_S, LONG_DEAD_SPARE, LONG_DEAD_COST = 60.0, 2.0, 6   # 2026-12-06 (draft loss 110059_m1: Wizard and a fourth card never left the hand in 152 s):
+#                                                                  a slot unplayed this long may hold a dearer card (5-6 elixir, which then leaves 2) or a building
 FALLBACK_GAP_S = 20.0        # one fallback per this long (was 10 s: 183209_m3 45-67 s, three in a row = 12 elixir on idle cards)
 RETRY_COOLOFF_S = 5.0        # after MAX_TRIES failures that slot/card is left alone this long so the other cards can be played
 FAST_POLL_S = 0.004          # during a match the loop looks for a new recorder frame this often (a stat of two files) instead of sleeping 1/hz blind
@@ -444,13 +446,17 @@ class Executor:
                     cost = cardlogic.cost_of(name, self.kb)      # any card in the research data, not only cards.json
                 except Exception:
                     cost = None
-            if cost is None or cost > 4 or elixir - cost < FALLBACK_SPARE:
+            long = now - max(self.slot_played.get(slot, self.match_t0), self.match_t0) >= LONG_DEAD_S
+            if cost is None or cost > (LONG_DEAD_COST if long else 4) or elixir - cost < (LONG_DEAD_SPARE if long and cost >= 5 else FALLBACK_SPARE):
                 continue
-            if advise.is_spell_card(name) or advise.card_role(name) in ("building_pull", "building_siege"):
-                continue            # round 8: a spell or a building is never "cycled" blindly (211008: Goblin Cage into the lane without enemies)
+            if advise.is_spell_card(name) or advise.card_role(name) == "building_siege":
+                continue            # round 8: a spell is never "cycled" blindly
+            if advise.card_role(name) == "building_pull" and not long:
+                continue            # (211008: Goblin Cage into the lane without enemies); after LONG_DEAD_S it goes to the central tile
             try:
                 import cardlogic as _cl
-                if _cl.profile(name, self.kb).kind in ("spell", "building"):
+                kind = _cl.profile(name, self.kb).kind
+                if kind == "spell" or (kind == "building" and not long):
                     continue
             except Exception:
                 pass
@@ -466,6 +472,13 @@ class Executor:
         idle, slot, name, cost = best
         lane = self._fallback_lane(state)
         tx, ty = advise.LANE_X[lane], advise.MY_TOWER_Y - 70
+        try:
+            import adv_place as _ap
+            if _ap.is_building(name):
+                from clash_recorder import tiles as _T
+                tx, ty = _T.tile_to_ref(_ap.BUILDING_COL[lane], _ap.BUILDING_ROW)      # the central pull tile, 4 from the river
+        except Exception:
+            pass
         try:
             import cardlogic as _cl
             d = _cl.dead_slot_play(name, {"elixir": elixir, "reserve": 0.0, "lane": lane, "kb": self.kb, "enemies": [], "safe": True, "waited_s": idle})

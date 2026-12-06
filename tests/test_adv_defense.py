@@ -192,3 +192,31 @@ def _rules_on(monkeypatch):
     """Rules switched off in the live build are still tested here."""
     import adv_defense as _m
     monkeypatch.setattr(_m, 'D3_GATE', True)
+
+
+# ---- D4 Goblin Barrel (2026-12-06) ----
+def _gob(x, y, tid, age=0.3, typ="Goblins"):
+    return {"team": "enemy", "x": x, "y": y, "type": typ, "stale": False, "track_id": tid, "age_s": age}
+
+
+def test_units_that_appear_beside_our_tower_are_a_barrel_and_get_a_spell_or_a_cheap_troop_at_once():
+    gobs = [_gob(395, advise.MY_TOWER_Y - 30, 21), _gob(420, advise.MY_TOWER_Y - 20, 22), _gob(408, advise.MY_TOWER_Y - 45, 23, typ=None)]
+    out = D.apply(_st(50.0, ["Mini P.E.K.K.A", "Arrows", "Knight", "Wizard"], gobs), KB, 1.0, {}, dict(HOLD))
+    assert out["action"] == "play" and out["card"] == "Arrows" and out["advdef"] == "barrel" and out["lane"] == "right"
+    x, y = out["plan"][0]["to_ref"]
+    assert abs(x - 408) <= 15 and abs(y - (advise.MY_TOWER_Y - 32)) <= 15                       # the spell lands on them
+    out = D.apply(_st(50.0, ["Mini P.E.K.K.A", "Knight", "Wizard", "Cannon"], gobs), KB, 1.0, {}, dict(HOLD))
+    assert out["card"] == "Knight"                                                               # no small spell: the cheap troop, not the Mini P.E.K.K.A
+    mem = {}
+    assert D.apply(_st(50.0, ["Arrows", "Knight", "Wizard", "Cannon"], gobs), KB, 1.0, mem, dict(HOLD))["action"] == "play"
+    again = [dict(g, age_s=0.9) for g in gobs]
+    assert D.apply(_st(50.6, [None, "Knight", "Wizard", "Cannon"], again, elixir=5.0), KB, 1.0, mem, dict(HOLD))["action"] == "hold"   # one answer per barrel
+
+
+def test_units_that_walked_in_are_not_a_barrel():
+    mem = {}
+    walk = [_gob(395, advise.RIVER_Y + 10, 31), _gob(420, advise.RIVER_Y + 15, 32)]
+    D.apply(_st(40.0, ["Arrows", "Knight", "Wizard", "Cannon"], walk), KB, 1.0, mem, dict(HOLD))
+    later = [_gob(395, advise.MY_TOWER_Y - 30, 31, age=4.0), _gob(420, advise.MY_TOWER_Y - 20, 32, age=4.0)]
+    out = D.apply(_st(44.0, ["Arrows", "Knight", "Wizard", "Cannon"], later), KB, 1.0, mem, dict(HOLD))
+    assert out.get("advdef") != "barrel"

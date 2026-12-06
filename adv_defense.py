@@ -277,6 +277,84 @@ def d1_fast_charger(state: dict, kb: dict, frame_scale: float, memory: dict, out
     return out
 
 
+# ---- D4 Goblin Barrel (2026-12-06) -------------------------------------------------------------------------------------------------------------
+# A Goblin Barrel flies over the arena and drops three Goblins on a tower: the recorder never sees them cross the river, they simply appear beside
+# our tower. Units first seen that deep were thrown, not walked. They are answered at once on the tower: a small spell that kills them, else a
+# cheap troop on them (in 110059_m1 they got a Mini P.E.K.K.A in the middle, one target at a time). Unverified live.
+D4_GATE = True
+BARREL_DEPTH_PX = 110.0       # first seen at most this far in front of our tower row (or behind it)
+BARREL_AGE_S = 2.5
+BARREL_MIN = 2
+BARREL_REPEAT_S = 4.0
+BARREL_ORDER = ("Arrows", "The Log", "Barbarian Barrel", "Giant Snowball", "Valkyrie", "Guards", "Skeletons", "Goblins", "Spear Goblins", "Archers",
+                "Bomber", "Knight", "Goblin Gang", "Skeleton Army", "Bats", "Minions", "Dark Prince", "Wizard", "Zap", "Musketeer", "Mini P.E.K.K.A")
+
+
+def _cost(h: dict, kb: dict):
+    c = ((kb.get("cards") or {}).get(h.get("card")) or {}).get("cost")
+    if c is None:
+        c = h.get("cost")
+    if c is None:
+        try:
+            c = A.cl.cost_of(h.get("card"), kb)
+        except Exception:      # noqa: BLE001
+            c = None
+    return c
+
+
+def d4_barrel(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    if not win:
+        return out
+    md = _mem(memory, now)
+    seen = md["seen"]
+    thrown = {"left": [], "right": []}
+    for u in _units(state, "enemy_units"):
+        v = seen.get(u.get("track_id"))
+        if (v and v.get("y") is not None and v["y"] >= A.MY_TOWER_Y - BARREL_DEPTH_PX and now - v["t"] <= BARREL_AGE_S
+                and not A.is_building_type(u.get("type")) and not A.is_ghost(u)):
+            thrown[A.lane_of(u["x"])].append(u)
+    plan = list(out.get("plan") or []) if out.get("action") == "play" else []
+    if plan and _is_fixed(plan[0]):
+        return out
+    for ln, us in thrown.items():
+        if len(us) < BARREL_MIN and not any(u.get("type") == "Goblins" for u in us):
+            continue
+        if now - md.setdefault("d4", {}).get(ln, -1e9) < BARREL_REPEAT_S or now - lane_spent(memory, ln, now)[1] < A.DEFENSE_WAIT_S:
+            continue
+        if any(p.get("lane") == ln and p.get("to_ref") and p["to_ref"][1] >= A.MY_TOWER_Y - BARREL_DEPTH_PX - 40 for p in plan):
+            continue                                                   # the chain is already playing onto them
+        hand = {h["card"]: h for h in state.get("hand") or [] if isinstance(h, dict) and h.get("state") == "card" and h.get("card")}
+        pick = next((hand[n] for n in BARREL_ORDER if n in hand and _num(_cost(hand[n], kb)) and _cost(hand[n], kb) <= el + 1e-6), None)
+        if pick is None:
+            continue
+        cost = float(_cost(pick, kb))
+        cx, cy = sum(u["x"] for u in us) / len(us), sum(u["y"] for u in us) / len(us)
+        if A.is_spell_card(pick["card"]):
+            tx, ty = cx, cy
+        else:                                                          # a troop beside the tower on the inner side, level with them
+            tx = A.LANE_X[ln] + (55.0 if ln == "left" else -55.0)
+            ty = min(max(cy, A.MY_TOWER_Y - 60.0), A.MY_TOWER_Y + 20.0)
+        why = (f"adv_defense barrel: {len(us)} unit(s) appeared beside our {ln} tower without crossing the river (Goblin Barrel): "
+               f"{pick['card']} ({cost:g}) on them at once" + (f" (was: {str(out.get('why') or '')[:80]})" if out.get("action") != "play" else ""))
+        q = A._r8_mkplay(pick["slot"], pick["card"], cost, ln, tx, ty, why, "advdef_barrel", win, frame_scale)
+        q["advdef"] = "barrel"
+        keep, left = [], el - cost
+        for p in plan:
+            pc = float(p.get("cost") or 0.0)
+            if p.get("slot") != pick["slot"] and left - pc >= 0 and len(keep) < A.MAX_PLAN - 1:
+                keep.append(p)
+                left -= pc
+        memory.setdefault("answers", []).append({"t": now, "lane": ln, "x": cx, "y": cy, "n": len(us),
+                                                 "types": sorted({u["type"] for u in us if u.get("type")}), "cards": [pick["card"]], "cost": cost})
+        md["d4"][ln] = now
+        memory["opp_barrel_t"] = now
+        res = A._finish_r8([q] + keep, el, out.get("opponent_est"))
+        res["advdef"] = "barrel"
+        return res
+    return out
+
+
 def d2_let_it_work(state: dict, kb: dict, memory: dict, out: dict) -> dict:
     """After a D1 answer the lane gets no further defensive card until the charger has had time to arrive, unless more attackers came, the
     tower is being hit or is low, or we are at the cap (round 29's exits; its 10 s sum alone lets a 3 elixir card follow a 4 elixir one)."""
@@ -365,6 +443,8 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict | None, out: d
         spam = note_tracks(state, memory)
         if D1_GATE:
             out = d1_fast_charger(state, kb, frame_scale, memory, out)
+        if D4_GATE:
+            out = d4_barrel(state, kb, frame_scale, memory, out)
         if D2_GATE:
             out = d2_let_it_work(state, kb, memory, out)
         if D3_GATE:

@@ -541,3 +541,25 @@ def test_a_pekka_the_opponent_cannot_afford_is_charged_as_a_mini_pekka():
         m.update(t, [{"team": "enemy", "x": 400.0, "y": 150.0 + 6 * i, "type": "P.E.K.K.A"}])
         t += 0.25
     assert m.deploys and m.deploys[-1]["types"] == ["Mini P.E.K.K.A"] and m.deploys[-1]["assumed_cost"] == 4 and not m.deploys[-1]["over_budget"]
+
+
+def test_a_dear_card_dead_for_a_minute_is_played_with_two_elixir_spare():
+    """110059_m1: Wizard (5) never left the hand in 152 s; the timer needed 9 elixir for it."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).parent))
+    import play
+    import test_play_round5 as r
+    hand = ["Knight", "Wizard", "Knight", "Arrows"]
+
+    def run(elixir, wizard_since):
+        ex, _ = r.make(r.FakeBackend())
+        ex.in_match_seen, ex.match_key, ex.match_t0, ex.last_fallback_t = True, None, 0.0, -1e9
+        for s in (0, 2, 3):
+            ex.slot_played[s] = 95.0
+        ex.slot_played[1] = wizard_since
+        return ex._fallback_plan(r.state(elixir=elixir, enemies=[], hand=hand), elixir, 100.0)
+
+    assert [p["card"] for p in run(7.2, 30.0)] == ["Wizard"]        # 70 s in hand, 7.2 elixir: goes, 2.2 left
+    assert not run(6.5, 30.0)                                        # would leave 1.5
+    assert not run(7.2, 50.0)                                        # 50 s: the old rule (cost <= 4 only)
