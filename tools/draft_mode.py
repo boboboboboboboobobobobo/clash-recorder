@@ -72,7 +72,7 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--image", type=Path)
     ap.add_argument("--timeout", type=float, default=600.0)
-    ap.add_argument("--max-actions", type=int, default=14)
+    ap.add_argument("--max-actions", type=int, default=24)
     ap.add_argument("--interval", type=float, default=0.3)
     ap.add_argument("--log", type=Path, default=df.LOG_PATH)
     a = ap.parse_args(argv)

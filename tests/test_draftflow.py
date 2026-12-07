@@ -222,7 +222,10 @@ def test_real_choose_pick_is_used(cards_dir, tmp_path):
     r = df.DraftRunner(env, CFG, df.CardMatcher(cards_dir), logs.append, frames_dir=tmp_path / "f", cards_dir=tmp_path / "o", require_real=False)
     run(r, 5)
     p = [x for x in logs if x["event"] == "pick"][0]
-    assert p["chosen"] == "Hog Rider" and p["ranking"][0]["card"] == "Hog Rider"
+    # 2026-12-07: the default picker is draftscore.choose_pick (deck checklist + look-ahead; on pick 1 it may value the scarcer small spell)
+    from clash_recorder import draftscore
+    want = draftscore.choose_pick(["Hog Rider", "Knight", "Zap"])["pick"]
+    assert p["chosen"] == want and p["ranking"][0]["card"] == want and "lookahead" in p["ranking"][0]["breakdown"]
 
 
 def test_lock(tmp_path):
@@ -251,13 +254,16 @@ def test_latest_in_match(tmp_path):
 
 def test_unknown_cards_file(tmp_path):
     p = tmp_path / "u.json"
-    miss = df.note_unknown_cards(["Knight", "Hog Rider", "Furnace", "Fireball"], p)
+    fixed = df.ADVISOR_CARDS        # the old fixed list, still available on request
+    miss = df.note_unknown_cards(["Knight", "Hog Rider", "Furnace", "Fireball"], p, fixed)
     assert miss == ["Furnace", "Hog Rider"]
     doc = json.loads(p.read_text())
     assert doc["Hog Rider"]["count"] == 1
-    df.note_unknown_cards(["Hog Rider"], p)
+    df.note_unknown_cards(["Hog Rider"], p, fixed)
     assert json.loads(p.read_text())["Hog Rider"]["count"] == 2
-    assert df.note_unknown_cards(["Knight"], tmp_path / "x.json") == []
+    assert df.note_unknown_cards(["Knight"], tmp_path / "x.json", fixed) == []
+    # default (2026-12-07): the scorer's coverage; Wizard / Hog Rider have rules, Mother Witch has none
+    assert df.note_unknown_cards(["Wizard", "Hog Rider", "Mother Witch"], tmp_path / "y.json") == ["Mother Witch"]
 
 
 def test_save_exemplar_names(tmp_path):

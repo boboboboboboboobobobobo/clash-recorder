@@ -31,6 +31,7 @@ from .result import you_crowns
 from .deploy import DatasetWriter, deploy_cfg, detect_deploy_clocks
 from .track_typing import TrackTyper
 from .unit_types import UnitTyper
+from .friendly_crops import FriendlyCropLabeler, sidecar as friendly_sidecar
 from .units import GHOST_BUILDINGS, OUR_TOWER_GHOST_BOXES, GhostFilter, UnitSmoother, clock_disk_in_crop, clock_on_unit, filter_static, ground_point, unit_crop
 from .tracker import HandTracker, StickyNames, median, vote_name
 from . import vision as v
@@ -347,7 +348,9 @@ RUN_ID = ""
 # per-unit fields published in latest.json besides team/x/y/side/hp/type/stale (all optional: absent when unknown).
 # hp_conf (0..1) / hp_src: how far `hp` can be trusted (units.UnitSmoother: "bar" / "nobar" / "held" / "unconfirmed" / "reset");
 # below 0.8 `hp` is the last trusted value or full health, never a fresh guess.
-UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "group", "p_not_unit", "hp_conf", "hp_src", "ranged", "type_behaviour", "type_model")
+# 2026-12-07: "group" (the coarse values joined into one string, e.g. "slow ground melee heavy") is no longer published: it repeated `coarse`
+# and no consumer read it (grep of advise*, adv_*, play, brain*, tools/brain_data, overlay*, dashboard, opponent*). Every key: notes/recorder_fields.md
+UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "p_not_unit", "hp_conf", "hp_src", "ranged", "type_behaviour", "type_model")
 
 
 def _fast_state(state: dict) -> dict:
@@ -385,6 +388,10 @@ def _append(path: Path, obj: dict) -> None:
     obj = {"run": RUN_ID, **obj}
     with path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(obj) + "\n")
+
+
+def _write_json(path: Path, obj: dict) -> None:
+    path.write_text(json.dumps(obj), encoding="utf-8")
 
 
 # Recorder cycle 2 (improver cycle 6): enemy-team detections born ON our princess tower plates (232030_m1 tracks 17 and 54 at (382-383, 539),
@@ -540,6 +547,9 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
     crops_dir.mkdir(exist_ok=True)
     wide_dir = out_dir / "unit_crops_wide"       # same units with the larger window (Giant, Golem whole), for labelling
     wide_dir.mkdir(exist_ok=True)
+    friendly_dir = out_dir / "unit_crops_friendly"    # our own units, labelled with the card we played (friendly_crops.py)
+    friendly_dir.mkdir(exist_ok=True)
+    friendly_labeler = FriendlyCropLabeler()
     seen_cells: set[tuple[int, int, int, int]] = set()     # (match, x cell, y cell, 4 s bucket): match time restarts every match
     crops_saved = 0
     crops_match: dict[int, int] = {}                        # per-match cap: a long farm run used to stop saving after ~2 matches
@@ -687,6 +697,7 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                         unnamed_since[:] = [None] * len(unnamed_since)
                         static_units.clear()
                         smoother.reset()
+                        friendly_labeler.reset()
                         ghost_filter.reset()
                         friendly_ghosts.reset()
                         spend.reset()
@@ -803,6 +814,8 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                     for ev in tracker.update(t, smoothed, elixir):
                         ev["match"] = match_no
                         _append(events_path, ev)
+                        if ev.get("type") == "card_played":
+                            friendly_labeler.on_play(ev["t"], ev.get("card"))
                     for i, (slot_obs, crop) in enumerate(zip(tracker.hand(), slot_crops(img, cfg))):
                         if slot_obs and not slot_obs.empty and slot_obs.name is None and slot_obs.hash is not None:
                             if unnamed_since[i] is None:
@@ -939,6 +952,13 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                                 if wide_img.size:
                                     after_write.append((cv2.imwrite, str(wide_dir / f"{run_id}_m{match_no}_t{int(t*10):05d}_{crops_saved}.png"),
                                                         wide_img))
+                    # our own units, labelled with the card just played: every match becomes labelled data (wide window, as the enemy crops)
+                    for d, flabel in friendly_labeler.update(t, [{**d, **u} for d, u in zip(reading.units, units)]):
+                        fimg = unit_crop(img, d, cfg, wide=True)
+                        if fimg.size:
+                            stem = f"{run_id}_m{match_no}_t{int(t*10):05d}_f{friendly_labeler.saved_run}"
+                            after_write.append((cv2.imwrite, str(friendly_dir / f"{stem}.png"), fimg))
+                            after_write.append((_write_json, friendly_dir / f"{stem}.json", friendly_sidecar(flabel, d, match_no, t, run_id)))
                     hand = []
                     for i, s in enumerate(tracker.hand()):
                         if s is None:

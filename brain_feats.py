@@ -14,6 +14,10 @@ Version 2 (2026-12-07): lanes split at the measured arena centre (290.7 px, clas
 the 29 px between were counted in the wrong lane); elixir value per lane and side; opponent elixir and our lead; time since the last plays;
 what else was in hand; for the play: elixir left, counter-push value ahead of it, whether the card can hit the nearest enemy, the elixir it
 can reach, and the trade that implies.
+
+Version 3 (2026-12-07, later): one more global, "hand_known" (1 for our own plays; 0 for the opponent's plays, mirrored into our seat by
+mirror_frame(), whose hand nobody sees: the hand block is then all zeros). Training also uses the OPPONENT's archived deploys this way
+(tools/brain_data.py, kind 3), which brings human plays and many more cards into the set.
 """
 from __future__ import annotations
 
@@ -39,8 +43,8 @@ RIVER_Y, TOWER_Y = 386.0, 545.0
 ZONES = (240.0, RIVER_Y, 480.0)                    # their back | their side | our side near the river | our tower zone
 NEAR_PX = 80.0                                      # about 2.7 tiles
 REACH_TILES = 3.0                                   # a troop's "reach" for the trade feature (a spell uses its own radius)
-VERSION = 2
-N_LANE, N_GLOBAL, N_ACTION = 26, 16, 36
+VERSION = 3
+N_LANE, N_GLOBAL, N_ACTION = 26, 17, 36
 N_FEATS = 2 * N_LANE + N_GLOBAL + N_ACTION
 N_STATE = 2 * N_LANE + N_GLOBAL                     # board-only part (the action block follows)
 NOT_ALONE_ROLES = ("support_behind_tank", "counter_push_only", "defence_only", "cycle_filler")
@@ -203,7 +207,9 @@ def board(frame: dict, kb: Optional[dict] = None) -> dict:
     g = [el / 10.0, min(t, 300.0) / 180.0, 1.0 if t >= 120.0 else 0.0, 1.0 if t >= 150.0 else 0.0,
          _f((frame.get("towers") or {}).get("your_king"), 1.0), min(_f(frame.get("opp_spent")), 15.0) / 10.0,
          opp / 10.0, (el - opp) / 10.0, min(_f(frame.get("since_ours"), 20.0), 20.0) / 20.0, min(_f(frame.get("since_theirs"), 20.0), 20.0) / 20.0]
-    g += _hand_vec(frame, el, kb)
+    known = frame.get("hand_known", True) is not False
+    g += _hand_vec(frame, el, kb) if known else [0.0] * 6
+    g.append(1.0 if known else 0.0)
     foes = [u for u in frame.get("units") or [] if u.get("team") == "enemy"]
     return {"lane": {ln: _lane_vec(frame, ln, kb) for ln in ("left", "right")}, "g": g, "el": el, "opp": opp, "foes": foes,
             "foe_val": [unit_value(u.get("type"), kb) * min(max(_f(u.get("hp"), 1.0), 0.1), 1.0) for u in foes],
@@ -269,6 +275,28 @@ def features(frame: dict, play: Optional[dict], kb: Optional[dict] = None, bd: O
     a = lane_of(_f(play.get("x"), CENTRE_X)) if play is not None else bd["hold_lane"]
     b = "right" if a == "left" else "left"
     return np.asarray(bd["lane"][a] + bd["lane"][b] + bd["g"] + action_vec(bd, play, kb), dtype=np.float32)
+
+
+_SWAP = {"your_left": "enemy_left", "your_right": "enemy_right", "your_king": "enemy_king"}
+_SWAP.update({v: k for k, v in list(_SWAP.items())})
+
+
+def mirror_y(y: float) -> float:
+    """The arena mirrors about the river (tiles: row r <-> 31 - r, towers at 214.5 / 557.5 px = 2 x 386). Left stays left: the opponent's
+    left from their seat is our right, but every feature is lane-relative and their screen-left tower faces our screen-left one."""
+    return 2.0 * RIVER_Y - float(y)
+
+
+def mirror_frame(frame: dict, our_spent: Optional[float] = None) -> dict:
+    """The board seen from the opponent's seat, written as if it were ours: y mirrored about the river, teams swapped, towers and loss
+    rates swapped, elixir <-> opponent estimate, the 'since' clocks swapped, hand unknown. our_spent: what WE played in the last 8 s,
+    which becomes their 'opp_spent'."""
+    units = [dict(u, y=round(mirror_y(u["y"]), 1), team={"enemy": "friendly", "friendly": "enemy"}.get(u.get("team"), u.get("team")))
+             for u in frame.get("units") or []]
+    sw = lambda d: {_SWAP.get(k, k): v for k, v in (d or {}).items()}
+    return {"elixir": frame.get("opp_elixir"), "opp_elixir": frame.get("elixir"), "t": frame.get("t"), "towers": sw(frame.get("towers")),
+            "loss": sw(frame.get("loss")), "units": units, "opp_spent": _f(our_spent), "since_ours": frame.get("since_theirs"),
+            "since_theirs": frame.get("since_ours"), "hand": [], "hand_known": False}
 
 
 def frame_from_state(state: dict, opp_spent: Optional[float] = None) -> dict:

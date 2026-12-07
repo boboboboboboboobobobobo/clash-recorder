@@ -1,4 +1,4 @@
-"""Training rows for the play scorer from the archived matches and the executor log.
+﻿"""Training rows for the play scorer from the archived matches and the executor log.
 
     python tools/brain_data.py            # writes state/brain/rows.jsonl.gz (frames + plays + labels) and state/brain/train.npz
 
@@ -10,6 +10,10 @@ timeline / events (recorder clock):
   * elixir: our elixir now / in 6, 12, 25 s; the opponent estimate now / then; elixir each side spent in those windows (opponent: the
     recorder's enemy_deploy assumed_cost; ours: the logged card costs)
   * win: the match result (1 / 0, None when unknown)
+Row kinds: 0 our play, 1 a quiet moment (hold), 2 our explore play, 3 an OPPONENT play mirrored into our seat (brain_feats.mirror_frame:
+board flipped about the river, teams / towers / elixir swapped, hand unknown; its labels swapped the same way, so "dealt" is what the
+opponent dealt; win is the opponent's result; "named" says whether the card is known, from the event's card or its only unit type).
+Opponent rows come from every archived match with a timeline, also those with no executor log of ours (no holds there).
 Reads only; nothing here touches the game.
 """
 from __future__ import annotations
@@ -171,8 +175,8 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
     mine, mine_w = plays[a0:a1], walls[a0:a1]
     fit = window_fit(mine)
     if fit is None or len(mine) < 4:
-        return []
-    left, top, s = fit
+        mine, mine_w, fit = [], [], None          # no plays of ours to place: only the opponent's rows
+    left, top, s = fit or (0.0, 0.0, 1.0)
     tt = [float(r.get("t") or 0.0) for r in tl]
     ut = [float(r.get("t") or 0.0) for r in un]
     series = {k: [(r.get("towers_abs") or {}).get(k) if (r.get("towers_src") or {}).get(k) != "destroyed" else 0.0 for r in tl] for k in TOWERS}
@@ -180,8 +184,8 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
     elx = [r.get("elixir") if isinstance(r.get("elixir"), (int, float)) else None for r in tl]
     goff = float(np.median([float(r["game_t"]) - t for r, t in zip(tl, tt) if isinstance(r.get("game_t"), (int, float))] or [0.0]))
     ev = read_jsonl(mdir / "events.jsonl")
-    opp = sorted((float(e["t"]), float(e.get("assumed_cost") or 3.0), _num(e.get("had")), _num(e.get("x"))) for e in ev
-                 if e.get("type") == "enemy_deploy" and isinstance(e.get("t"), (int, float)))
+    opp_ev = sorted((e for e in ev if e.get("type") == "enemy_deploy" and isinstance(e.get("t"), (int, float))), key=lambda e: float(e["t"]))
+    opp = [(float(e["t"]), float(e.get("assumed_cost") or 3.0), _num(e.get("had")), _num(e.get("x"))) for e in opp_ev]
     opp_t = [o[0] for o in opp]
     ours = sorted((float(e["t"]), bf.card_info(e.get("card"), kb)["cost"] or 0.0) for e in ev
                   if e.get("type") == "card_played" and isinstance(e.get("t"), (int, float)))
@@ -285,7 +289,45 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
             if fr is not None and lab is not None and isinstance(fr.get("elixir"), (int, float)):
                 rows.append({"t": round(t, 2), "kind": 1, "play": None, "frame": fr, "lab": lab, "win": win})
         t += HOLD_EVERY_S
+    if not play_ts:
+        rows = []                                  # no holds without our plays: a hold could not be told from an unlogged play
+    for e in opp_ev:                               # the opponent's plays, mirrored into our seat
+        t = float(e["t"])
+        x, y = _num(e.get("x")), _num(e.get("y"))
+        if t < 0.5 or t > t_end - 4.0 or x is None or y is None:
+            continue
+        fr, lab = frame_at(t - 0.5), label(t)
+        if fr is None or lab is None:
+            continue
+        card = opp_card(e)
+        cost = (bf.card_info(card, kb)["cost"] if card else None) or float(e.get("assumed_cost") or 3.0)
+        mf = bf.mirror_frame(fr, sum(c for (ot, c) in ours if t - 8.5 <= ot <= t - 0.5))
+        rows.append({"t": round(t, 2), "kind": 3, "named": bool(card), "named_late": bool(e.get("named_late")),
+                     "play": {"card": card, "cost": cost, "x": round(x, 1), "y": round(bf.mirror_y(y), 1)},
+                     "frame": mf, "lab": mirror_label(lab), "win": None if win is None else 1.0 - win})
     return rows
+
+
+def opp_card(e: dict):
+    """The opponent card of an enemy_deploy event: its name, else its only unit type, else None (unknown)."""
+    if e.get("card"):
+        return e["card"]
+    ty = {x for x in e.get("types") or [] if x}
+    return ty.pop() if len(ty) == 1 else None
+
+
+def _swap_el_key(k: str) -> str:
+    for a, b in (("ours", "opp"), ("opp", "ours")):
+        if k.startswith(a) or k.startswith("spent_" + a):
+            return k.replace(a, b, 1)
+    return k
+
+
+def mirror_label(lab: dict) -> dict:
+    """Labels seen from the opponent's seat: tower series swapped (their towers become 'your_'), elixir ours <-> theirs."""
+    sw = {"your_left": "enemy_left", "your_right": "enemy_right", "enemy_left": "your_left", "enemy_right": "your_right"}
+    el = {_swap_el_key(k): v for k, v in lab["el"].items() if not k.startswith("spent_opp_left")}
+    return {"dmg": {sw[k]: v for k, v in lab["dmg"].items()}, "rev": {sw[k]: v for k, v in lab["rev"].items()}, "el": el}
 
 
 def _num(v):
@@ -309,7 +351,7 @@ def main() -> int:
     kb = json.loads((ROOT / "cards.json").read_text(encoding="utf-8"))
     walls, plays = load_batches()
     print("logged plays:", len(plays))
-    X, Y, W, H, M = [], [], [], [], []
+    X, Y, W, H, M, NM = [], [], [], [], [], []
     names = []
     ROWS.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(ROWS, "wt", encoding="utf-8") as out:
@@ -330,14 +372,15 @@ def main() -> int:
                     W.append(np.nan if r["win"] is None else r["win"])
                     H.append(r["kind"])
                     M.append(r["m"])
+                    NM.append(1 if r.get("named", True) else 0)
     if not X:
         print("no rows")
         return 1
     np.savez_compressed(OUT, X=np.stack(X), Y=np.asarray(Y, np.float32), W=np.asarray(W, np.float32), H=np.asarray(H, np.int8),
-                        M=np.asarray(M, np.int32), names=np.asarray(names), n_feats=np.int32(bf.N_FEATS))
+                        M=np.asarray(M, np.int32), named=np.asarray(NM, np.int8), names=np.asarray(names), n_feats=np.int32(bf.N_FEATS))
     y, h = np.asarray(Y), np.asarray(H)
-    print("matches used: %d, rows: %d (plays %d, holds %d), tried-another-play rows: %d" % (
-        len(names), len(X), int((h != 1).sum()), int((h == 1).sum()), int((h == 2).sum())))
+    print("matches used: %d, rows: %d (our plays %d, holds %d, tried-another-play %d, opponent plays %d)" % (
+        len(names), len(X), int((h == 0).sum()), int((h == 1).sum()), int((h == 2).sum()), int((h == 3).sum())))
     print("mean damage dealt %.3f, taken %.3f (thousands of hp per %d s)" % (y[:, 0].mean(), y[:, 1].mean(), HORIZON_S))
     print("wrote", ROWS.relative_to(ROOT), "and", OUT.relative_to(ROOT))
     return 0

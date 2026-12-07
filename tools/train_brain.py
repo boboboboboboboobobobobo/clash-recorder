@@ -1,4 +1,4 @@
-"""Train the play scorer on state/brain/train.npz and test it on matches it never saw.
+﻿"""Train the play scorer on state/brain/train.npz and test it on matches it never saw.
 
     python tools/train_brain.py            # writes data/brain/weights.npz and prints the held-out numbers
 
@@ -61,8 +61,9 @@ class Adam:
                 net[i][k] -= lr * (self.m[i][k] / (1 - 0.9 ** self.step)) / (np.sqrt(self.v[i][k] / (1 - 0.999 ** self.step)) + 1e-8)
 
 
-def train(X, Y, W, seed: int = 0, epochs: int = EPOCHS) -> list:
-    """Y: (n, k) regression targets (Huber); W: (n,) win 1 / 0 / nan. Output k + 1 columns, the last a win logit."""
+def train(X, Y, W, seed: int = 0, epochs: int = EPOCHS, sw=None) -> list:
+    """Y: (n, k) regression targets (Huber); W: (n,) win 1 / 0 / nan; sw: optional (n,) row weights. Output k + 1 columns, the last a win
+    logit."""
     Y = Y.reshape(len(Y), -1)
     k = Y.shape[1]
     rng = np.random.default_rng(seed)
@@ -77,6 +78,8 @@ def train(X, Y, W, seed: int = 0, epochs: int = EPOCHS) -> list:
             g[:, :k] = np.clip(out[:, :k] - Y[idx], -1.0, 1.0)                    # Huber
             hw = has_w[idx]
             g[hw, k] = 0.5 * (1.0 / (1.0 + np.exp(-out[hw, k])) - W[idx][hw])     # cross-entropy, half weight
+            if sw is not None:
+                g *= sw[idx, None]
             opt.apply(net, acts, g / len(idx), lr)
     return net
 
@@ -127,6 +130,9 @@ def save(net: list, mu, sd, n_feats: int, path: Path = OUT, extra: dict | None =
 def main() -> int:
     d = np.load(SRC, allow_pickle=False)
     X, Y, W, H, M = d["X"], d["Y"], d["W"], d["H"], d["M"]
+    if "named" in d.files and os.environ.get("BRAIN_UNNAMED") != "1":    # unnamed opponent plays left out: best on held-out (2026-12-07)
+        keep = (H != 3) | (d["named"] > 0)
+        X, Y, W, H, M = X[keep], Y[keep], W[keep], H[keep], M[keep]
     if X.shape[1] != bf.N_FEATS:
         print("train set has %d features, brain_feats has %d: run tools/brain_data.py first" % (X.shape[1], bf.N_FEATS))
         return 1
@@ -151,7 +157,7 @@ def main() -> int:
         print("  win call right %.1f%%  vs %.1f%%  (always-majority %.1f%%)" % (
             100 * ((p[hw, 2] > 0) == (W[te][hw] > 0.5)).mean(), 100 * ((pb[hw, 2] > 0) == (W[te][hw] > 0.5)).mean(),
             100 * max(W[te][hw].mean(), 1 - W[te][hw].mean())))
-    plays = H[te] != 1
+    plays = H[te] == 0                           # our own plays (opponent rows, kind 3, are training data here)
     adv = net_p[plays] - net_pb[plays]
     base2 = forward(train(Xb[tr], Y[tr], W[tr], seed=1), Xb[te])[0]          # control: a second board-only model, another seed
     net_pc = base2[:, 0] - base2[:, 1]

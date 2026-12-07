@@ -42,6 +42,7 @@ SLOT_LOCKOUT_S = 2.0         # a slot that was just played shows the old card fo
 GAP_BETWEEN_PLAYS_S = 0.10
 MAX_PLAYS_PER_BATCH = 3
 EXPLORE_P = 0.35             # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off
+EXPLORE_FROM_S = 30.0        # not in the opening
 EXPLORE_UNTIL_S = 150.0      # not in the last stretch of a match
 EXPLORE_CLEAR_Y = 300.0      # no enemy unit at or below this line (reference px; the river is 386)
 
@@ -563,6 +564,10 @@ class Executor:
             p = batch[0]
             ref = p.get("to_ref")
             if p.get("fallback") or not ref or float(state.get("t") or 0.0) >= EXPLORE_UNTIL_S:
+                return batch
+            if float(state.get("t") or 0.0) < EXPLORE_FROM_S or any(not u.get("stale") for u in state.get("enemy_units") or []):
+                # 2026-12-07 (165557_m1/m2): an opening Mini P.E.K.K.A sent to the other lane while Barbarians were still at their back,
+                # tower down at 0:27. Only with no enemy unit anywhere on the board, and not in the opening.
                 return batch
             if any(isinstance(u.get("y"), (int, float)) and u["y"] >= EXPLORE_CLEAR_Y for u in state.get("enemy_units") or []):
                 return batch                                   # something of theirs is on the way: the advisor's answer stands

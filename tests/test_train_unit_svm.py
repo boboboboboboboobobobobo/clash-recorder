@@ -48,3 +48,16 @@ def test_override_label_file_wins_over_label_sheets(tmp_path, monkeypatch):
     (tmp_path / "state" / "label_sheets" / "labels_part1.json").write_text(json.dumps({"s1": ["Valkyrie", "Tesla"]}))
     monkeypatch.setattr(T, "ROOT", tmp_path)
     assert T.load_labels() == {"a.png": "Knight", "b.png": "Valkyrie", "c.png": "Inferno Tower"}
+
+
+def test_friendly_labels_read_sidecars(tmp_path, monkeypatch):
+    import json
+    d = tmp_path / "state" / "unit_crops_friendly"
+    d.mkdir(parents=True)
+    (d / "r_m1_t00100_f1.png").write_bytes(b"x")
+    (d / "r_m1_t00100_f1.json").write_text(json.dumps({"label": "Minion Horde"}), encoding="utf-8")
+    (d / "r_m1_t00200_f2.json").write_text(json.dumps({"label": "Knight"}), encoding="utf-8")     # no picture: skipped
+    monkeypatch.setattr(T, "ROOT", tmp_path)
+    lab = T.friendly_labels()
+    assert lab == {T.FRIENDLY_PREFIX + "r_m1_t00100_f1.png": "Minions"}
+    assert T.crop_path(next(iter(lab))) == d / "r_m1_t00100_f1.png"

@@ -145,16 +145,50 @@ def both(Xn: np.ndarray, Wm: np.ndarray, b: np.ndarray, P: list) -> np.ndarray:
     return g / g.sum(axis=1, keepdims=True)
 
 
+FRIENDLY_PREFIX = "friendly/"     # label keys of state/unit_crops_friendly crops (--friendly)
+
+
+def friendly_labels() -> dict:
+    """2026-12-07: crops of our own units, labelled by the recorder from the card we played (sidecar <crop>.json, friendly_crops.py).
+    Keys carry FRIENDLY_PREFIX. Blue team colour: they are added to TRAINING only (never a validation crop), and only with --friendly."""
+    out: dict = {}
+    for p in glob.glob(str(ROOT / "state" / "unit_crops_friendly" / "*.json")):
+        try:
+            lab = json.load(open(p, encoding="utf-8")).get("label")
+        except (OSError, ValueError):
+            continue
+        png = Path(p).with_suffix(".png")
+        if lab and png.exists():
+            out[FRIENDLY_PREFIX + png.name] = MERGE.get(lab, lab)
+    return out
+
+
+def late_labels() -> dict:
+    """2026-12-07: data/audit/unit_late_names_*.json {"labels": {crop: card}}: crops of tracks the recorder named consistently (>= 3 crops of the track
+    named the same card at type_p >= 0.8 by the svm, crop within 2.5 s of them; the model's not_a_unit probability of the crop < 0.2). On
+    human-labelled crops this rule agreed with the label 94 % of the time. TRAINING only, without jittered copies, never a validation crop.
+    Held-out runs: troops named right 87.4 -> 90.3 %, wrong 2.3 -> 2.1 % (notes/recorder_fields.md has no figures; see the report of 2026-12-07)."""
+    out: dict = {}
+    for p in sorted(glob.glob(str(ROOT / "data" / "audit" / "unit_late_names_*.json"))):
+        out.update(json.load(open(p, encoding="utf-8")).get("labels", {}))
+    return {f: MERGE.get(v, v) for f, v in out.items() if isinstance(v, str) and v}
+
+
+def crop_path(f: str) -> Path:
+    if f.startswith(FRIENDLY_PREFIX):
+        return ROOT / "state" / "unit_crops_friendly" / f[len(FRIENDLY_PREFIX):]
+    return ROOT / "state" / "unit_crops_wide" / f
+
+
 def build(files: list, labels: dict, classes: list, aug: int, rng, dtype=np.float32) -> tuple:
     """Feature rows of the crops and `aug` jittered copies of each. dtype float16 keeps the training set at about 1 GB (2026-12-07: the
     float32 list + array + standardised copy needed about 6 GB for 9,400 crops and the machine had 2-3 GB free)."""
-    wide = ROOT / "state" / "unit_crops_wide"
     ci = {c: i for i, c in enumerate(classes)}
     X = None
     y = []
     n = 0
     for f in files:
-        im = cv2.imread(str(wide / f))
+        im = cv2.imread(str(crop_path(f)))
         if im is None:
             continue
         lab = labels[f] if labels[f] in ci else "other"
@@ -167,6 +201,14 @@ def build(files: list, labels: dict, classes: list, aug: int, rng, dtype=np.floa
     if X is None:
         return np.zeros((0, 0), dtype), np.zeros(0, np.int64)
     return X[:n], np.asarray(y, np.int64)
+
+
+def with_late(Xy: tuple, files: list, late: dict, classes: list, rng) -> tuple:
+    """Append the late-named crops (no jittered copies) to a (X, y) training set."""
+    if not files:
+        return Xy
+    Xl, yl = build(files, late, classes, 0, rng, np.float16)
+    return np.concatenate([Xy[0], Xl]), np.concatenate([Xy[1], yl])
 
 
 def standardise(X: np.ndarray, chunk: int = 4096) -> tuple:
@@ -194,15 +236,24 @@ def main() -> None:
     ap.add_argument("--epochs", type=int, default=30)
     ap.add_argument("--folds", type=int, default=4)
     ap.add_argument("--no-save", action="store_true")
+    ap.add_argument("--friendly", action="store_true", help="also train on state/unit_crops_friendly (our own units, labelled from card_played)")
+    ap.add_argument("--no-late", action="store_true", help="do not train on data/audit/unit_late_names_*.json")
     ap.add_argument("--no-validate", action="store_true", help="skip the held-out folds (about 45 min) and keep the stored validation report")
     a = ap.parse_args()
     labels = load_labels()
     wide = ROOT / "state" / "unit_crops_wide"
     labels = {f: v for f, v in labels.items() if (wide / f).exists()}
-    cnt = collections.Counter(labels.values())
+    friendly = friendly_labels() if a.friendly else {}
+    if friendly:
+        print(len(friendly), "friendly crops (training only)")
+    late = {} if a.no_late else {f: v for f, v in late_labels().items() if f not in labels and (wide / f).exists()}
+    if late:
+        print(len(late), "late-named crops (training only, no jitter)")
+    labels_all = {**labels, **friendly}
+    cnt = collections.Counter(labels_all.values())
     # 2026-12-04: a class also needs crops in >= --min-matches matches, so it can be trained AND held out by match (the labels of
     # data/audit/unit_labels_20261204.json: Elixir Golem 37 crops in 2 matches, Executioner 23 in 1, stay in "other")
-    nm = collections.Counter(c for c, _m in {(v, f.split("_t")[0]) for f, v in labels.items()})
+    nm = collections.Counter(c for c, _m in {(v, f.split("_t")[0]) for f, v in labels_all.items()})
     classes = sorted(c for c, n in cnt.items() if n >= a.min_n and nm[c] >= a.min_matches) + ["other"]
     classes = list(dict.fromkeys(classes))
     print(len(labels), "labelled crops;", len(classes), "classes")
@@ -214,11 +265,11 @@ def main() -> None:
     per = collections.defaultdict(collections.Counter)
     for k in range(0 if a.no_validate else a.folds):
         test_runs = set(runs[k::a.folds])
-        tr = [f for f in labels if f[:15] not in test_runs]
+        tr = [f for f in labels if f[:15] not in test_runs] + [f for f in friendly if f[len(FRIENDLY_PREFIX):][:15] not in test_runs]
         te = [f for f in labels if f[:15] in test_runs]
         if not te or not tr:
             continue
-        Xtr, ytr = build(tr, labels, classes, a.aug, rng, np.float16)
+        Xtr, ytr = with_late(build(tr, labels_all, classes, a.aug, rng, np.float16), [f for f in late if f[:15] not in test_runs], late, classes, rng)
         mean, std = standardise(Xtr)
         Wm, b = softmax_train(Xtr, ytr, len(classes), a.l2, a.epochs)
         P = mlp_train(Xtr, ytr, len(classes))
@@ -251,7 +302,7 @@ def main() -> None:
             pass
     if a.no_save:
         return
-    X, y = build(list(labels), labels, classes, a.aug, rng, np.float16)
+    X, y = with_late(build(list(labels_all), labels_all, classes, a.aug, rng, np.float16), list(late), late, classes, rng)
     mean, std = standardise(X)
     Wm, b = softmax_train(X, y, len(classes), a.l2, a.epochs)
     P = mlp_train(X, y, len(classes))
@@ -259,7 +310,7 @@ def main() -> None:
     d.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(str(d / "weights.npz"), W=Wm.astype(np.float16), b=b, M1=P[0].astype(np.float16), c1=P[1], M2=P[2].astype(np.float16), c2=P[3])
     (d / "meta.json").write_text(json.dumps({"classes": classes, "mean": [round(float(v), 5) for v in mean], "std": [round(float(v), 5) for v in std],
-                                             "temp": 1.0, "features": us.FEATURE_VERSION, "l2": a.l2, "n_labels": len(labels), "validation": rep}), encoding="utf-8")
+                                             "temp": 1.0, "features": us.FEATURE_VERSION, "l2": a.l2, "n_labels": len(labels), "n_friendly": len(friendly), "n_late": len(late), "validation": rep}), encoding="utf-8")
     print("saved", d)
 
 

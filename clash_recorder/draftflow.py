@@ -217,6 +217,56 @@ def find_offers(img: np.ndarray, cfg: dict) -> Optional[list]:
     return boxes
 
 
+# 2026-12-07: the 'your deck' strip at the bottom of the real pick screen (8 slots, filled left to right as cards are picked). Measured on the
+# 2026-12-06 10:59-11:00 frames (626x1203 window -> 524x868 ref): slot i spans x 15+61.9*i .. +58, y 786-850. It names every slot of those
+# frames correctly (Zap, Archers, Prince, Wall Breakers, Rocket, Guards, Mini P.E.K.K.A). It is the source of truth for how many picks the
+# GAME has registered: it re-syncs a runner restarted mid-draft (11:00:25 run counted pick 7 as 'pick 1' and wrote a 2-card deck) and shows
+# whether a tap registered (pick 6 at 11:00:02-11:00:13: three taps, offer unchanged, the old runner gave up after 2 retries).
+REAL_STRIP_BOXES = [(int(15 + 61.9 * i), 786, int(15 + 61.9 * i) + 58, 850) for i in range(PICKS)]
+
+
+def strip_boxes(img: np.ndarray) -> Optional[list]:
+    """Boxes of the 8 deck-strip slots on the verified real pick screen (follows the title shift), else None."""
+    ref = _ref(img)
+    real = _find_real_pick_screen(ref)
+    if real is None:
+        return None
+    dx, dy = real[0][0] - REAL_OFFER_BOXES[0][0], real[0][1] - REAL_OFFER_BOXES[0][1]
+    return [(x0 + dx, y0 + dy, min(REF_W, x1 + dx), min(REF_H, y1 + dy)) for (x0, y0, x1, y1) in REAL_STRIP_BOXES]
+
+
+def read_strip(img: np.ndarray, matcher: Any, cache: Optional[dict] = None) -> Optional[list]:
+    """The drafted cards shown in the deck strip: a list of the FILLED slots (left to right) with the card name or None when a filled slot
+    cannot be named; None when this is not the real pick screen. A slot counts as filled when it shows an elixir drop; filled slots must be
+    contiguous from the left (else the read is rejected: None). `cache` ({slot: (signature, name)}) skips re-naming unchanged slots."""
+    boxes = strip_boxes(img)
+    if boxes is None:
+        return None
+    ref = _ref(img)
+    out: list = []
+    empty_seen = False
+    for i, b in enumerate(boxes):
+        c = ref[b[1]:b[3], b[0]:b[2]]
+        if c.size == 0 or not _has_card(c):
+            empty_seen = True
+            continue
+        if empty_seen:
+            return None
+        sig = cv2.resize(cv2.cvtColor(c, cv2.COLOR_BGR2GRAY), (8, 10), interpolation=cv2.INTER_AREA).astype(np.float32)
+        hit = cache.get(i) if cache is not None else None
+        if hit is not None and float(np.abs(hit[0] - sig).mean()) < 6.0:
+            name = hit[1]
+        else:
+            try:
+                name = matcher.identify(c)[0]
+            except Exception:
+                name = None
+            if cache is not None:
+                cache[i] = (sig, name)
+        out.append(name)
+    return out
+
+
 def opponent_boxes(img: np.ndarray) -> Optional[list]:
     """Boxes of the 'Opponent Chooses From' row on the verified real pick screen (follows the title shift), else None."""
     ref = _ref(img)
@@ -415,10 +465,20 @@ def write_draft_deck(deck: list, path: Path = DRAFT_DECK_PATH, partial: bool = F
         return None
 
 
-def note_unknown_cards(deck: list, path: Path = UNKNOWN_PATH, advisor_cards=ADVISOR_CARDS) -> list:
-    """Record drafted cards the advisor has no rules for in state/draft_unknown_cards.json; returns the names."""
-    known = {_norm(c) for c in advisor_cards}
-    miss = sorted({c for c in deck if c and _norm(c) not in known})
+def note_unknown_cards(deck: list, path: Path = UNKNOWN_PATH, advisor_cards=None) -> list:
+    """Record drafted cards the advisor has no rules for in state/draft_unknown_cards.json; returns the names.
+    2026-12-07: by default this uses the same coverage the draft scorer uses (draftscore.advisor_gaps: no name in advise.py / adv_*.py and no
+    cardlogic table entry); the old fixed 11-card ADVISOR_CARDS list called Wizard, Hog Rider, Valkyrie... 'unknown'. Pass advisor_cards
+    to use a fixed list instead."""
+    if advisor_cards is None:
+        try:
+            from . import draftscore
+            miss = sorted(set(draftscore.advisor_gaps(deck)))
+        except Exception:
+            miss = []
+    else:
+        known = {_norm(c) for c in advisor_cards}
+        miss = sorted({c for c in deck if c and _norm(c) not in known})
     if not miss:
         return []
     try:
@@ -444,7 +504,7 @@ class DraftRunner:
     forward), covered() -> bool, rect() -> rect | None.  tick(now) does one poll and returns a dict."""
 
     def __init__(self, env: Any, cfg: dict, matcher: CardMatcher, log: Callable[[dict], None], dry_run: bool = False,
-                 max_actions: int = 14, timeout_s: float = 600.0, frames_dir: Path = FRAMES_DIR,
+                 max_actions: int = 24, timeout_s: float = 600.0, frames_dir: Path = FRAMES_DIR,
                  cards_dir: Path = CARDS_DIR, picker: Optional[Callable] = None, confirm_ticks: int = 2,
                  after_pick_s: float = 6.0, save_frames: bool = True, require_real: Optional[bool] = None,
                  deck_path: Optional[Path] = None, blind_wait_s: float = BLIND_WAIT_S, complete_grace_s: float = COMPLETE_GRACE_S) -> None:
@@ -452,8 +512,14 @@ class DraftRunner:
         self.env, self.cfg, self.matcher, self.log = env, cfg, matcher, log
         self.dry_run, self.max_actions, self.timeout_s = dry_run, max_actions, timeout_s
         self.frames_dir, self.cards_dir = frames_dir, cards_dir
-        self.picker = picker or draft.choose_pick
+        if picker is None:
+            from . import draftscore      # 2026-12-07: deck-checklist scorer with look-ahead (draft.choose_pick stays the fallback)
+            picker = draftscore.choose_pick
+        self.picker = picker
         load_draft_extra()
+        self.strip_cache: dict = {}
+        self.last_strip: Optional[list] = None
+        self.tap_pick_no = 0                # pick number of the last tap (the strip shows whether it registered)
         self.screens = screens
         self.confirm_ticks, self.after_pick_s = confirm_ticks, after_pick_s
         self.save_frames = save_frames
@@ -577,6 +643,14 @@ class DraftRunner:
             self.unnamed_since = None
         self.last_sig = sig
         same_as_tap = self.last_tap_sig is not None and float(np.abs(sig - self.last_tap_sig).mean()) < 6.0
+        # the deck strip (real screen only) is the truth about how many picks the game registered
+        strip = read_strip(img, self.matcher, self.strip_cache)
+        if strip is not None:
+            self.last_strip = strip
+            settled = now - self.last_tap_t >= self.after_pick_s
+            mismatch = any(s and (not p or str(p).startswith("unknown_")) for s, p in zip(strip, self.picked))
+            if len(strip) > len(self.picked) or mismatch or (len(strip) < len(self.picked) and settled):
+                self._resync(strip, now)
         if self.complete and not (same_as_tap and now - self.last_tap_t >= self.after_pick_s):
             return {"result": "wait", "why": "8 picks done, waiting for the battle"}
         if self.stable < self.confirm_ticks:
@@ -584,19 +658,40 @@ class DraftRunner:
         if same_as_tap:
             if now - self.last_tap_t < self.after_pick_s:
                 return {"result": "wait", "why": "waiting for the next offer"}
-            if self.retries >= 2:
-                return self._stop("the same offer is still showing after the tap, 2 retries")
+            if strip is not None and len(strip) >= self.tap_pick_no:
+                return {"result": "wait", "why": "the tap registered (deck strip); waiting for the next offer"}
+            # the tap did not register: tap again (no give-up after N retries any more: the 11:00 draft lost picks 7-8 that way;
+            # max_actions, the timeout and F9 still bound it)
             self.retries += 1
-            self.log({"event": "retry", "pick": len(self.picked)})
-            self.picked.pop()
-            self.offers_log.pop()
-            if self.passed:
-                self.passed.pop()
-                self.opp_rows_by_pick.pop()
-            self.complete, self.complete_t = False, None      # the 8th tap did not register: pick it again
+            self.log({"event": "retry", "pick": len(self.picked), "retry": self.retries})
+            if strip is None:                  # no strip read: undo the unregistered pick by hand (the strip resync did it otherwise)
+                self.picked.pop()
+                self.offers_log.pop()
+                if self.passed:
+                    self.passed.pop()
+                    self.opp_rows_by_pick.pop()
+            self.complete, self.complete_t = len(self.picked) >= PICKS, (self.complete_t if len(self.picked) >= PICKS else None)
         else:
             self.retries = 0
         return self._pick(now, img, rect, boxes, sig)
+
+    def _resync(self, strip: list, now: float) -> None:
+        """Make self.picked match the deck strip's COUNT. Names: what we tapped (named from the big offer art) where known, else the strip's
+        name, else unknown_<n>."""
+        before = list(self.picked)
+        k = len(strip)
+        new = []
+        for i in range(k):
+            ours = before[i] if i < len(before) and before[i] and not str(before[i]).startswith("unknown_") else None
+            new.append(ours or strip[i] or (before[i] if i < len(before) and before[i] else f"unknown_{i + 1}"))
+        self.picked = new
+        for lst, pad in ((self.offers_log, []), (self.passed, []), (self.opp_rows_by_pick, None)):
+            del lst[k:]
+            while len(lst) < k:
+                lst.insert(0, pad)             # picks made before this runner started: nothing known about their offers
+        self.complete = k >= PICKS
+        self.complete_t = (self.complete_t or now) if self.complete else None
+        self.log({"event": "resync", "why": "deck strip differs from the runner's picks", "before": before, "after": list(new)})
 
     def _pick(self, now: float, img: np.ndarray, rect: Any, boxes: list, sig: np.ndarray) -> dict:
         n = len(self.picked) + 1
@@ -642,12 +737,22 @@ class DraftRunner:
             split = self.split_evidence()
             rec["split_evidence"] = split
             try:
-                r = self.picker(known, picked=list(self.picked), opponent_offered=list(self.opp_offers), split=split)
-            except TypeError:               # a picker without the split / opponent arguments (tests, older callers)
                 try:
-                    r = self.picker(known, picked=list(self.picked), opponent_offered=list(self.opp_offers))
-                except TypeError:
-                    r = self.picker(known, picked=list(self.picked))
+                    r = self.picker(known, picked=list(self.picked), opponent_offered=list(self.opp_offers), split=split)
+                except TypeError:               # a picker without the split / opponent arguments (tests, older callers)
+                    try:
+                        r = self.picker(known, picked=list(self.picked), opponent_offered=list(self.opp_offers))
+                    except TypeError:
+                        r = self.picker(known, picked=list(self.picked))
+                if r.get("pick") not in known:
+                    raise ValueError(f"picker returned {r.get('pick')!r}, not an offered card")
+            except Exception as e:              # a broken scorer must never cost a pick: old greedy picker, else the first named card
+                rec["picker_error"] = repr(e)[:200]
+                try:
+                    from . import draft
+                    r = draft.choose_pick(known, picked=list(self.picked))
+                except Exception:
+                    r = {"pick": known[0], "ranking": [{"card": known[0], "total": 0, "breakdown": {}, "notes": ["fallback"]}], "summary": {}}
             choice = r["pick"]
             idx = names.index(choice)
             rec["ranking"] = [{"card": x["card"], "total": x["total"], "breakdown": x["breakdown"], "notes": x["notes"]}
@@ -669,6 +774,9 @@ class DraftRunner:
                           else f"no offered card identified: took the {costs[idx]}-elixir card (keeps the deck near 3.4 avg)")
         rec["chosen_index"], rec["chosen"] = idx, choice
         tx, ty = box_center(boxes[idx])
+        if self.retries % 2 == 1:
+            ty -= 0.2 * (boxes[idx][3] - boxes[idx][1])     # a retry taps the upper art instead of the centre (still inside the card)
+            rec["retry_tap"] = self.retries
         # a green card art (potions, goblins) trips the green gem detector; on the verified 'Choose Your Card' screen there are
         # no price buttons, so the gem check only applies to screens recognised some other way
         if _find_real_pick_screen(_ref(img)) is None and self.screens.has_gem(_ref(img), (tx - 40, ty - 60, tx + 40, ty + 60)):
@@ -693,6 +801,7 @@ class DraftRunner:
             self.env.click(pt)
         self.actions += 1
         self.last_tap_sig, self.last_tap_t = sig, now
+        self.tap_pick_no = n
         self.picked.append(choice or names[idx] or f"unknown_{n}")
         if self.picked[-1] == f"unknown_{n}" and rec.get("read_costs"):
             self.blind_costs[self.picked[-1]] = rec["read_costs"][idx]

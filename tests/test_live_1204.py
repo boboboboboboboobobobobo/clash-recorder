@@ -537,6 +537,7 @@ def test_a_pekka_the_opponent_cannot_afford_is_charged_as_a_mini_pekka():
     m = O.OpponentModel(kb)
     m.mid, m.lo, m.hi = 4.5, 3.5, 5.5
     t = 40.0
+    m.last_t = t                 # the level above is the one at t (the first sample would otherwise add the regeneration since 0)
     for i in range(14):
         m.update(t, [{"team": "enemy", "x": 400.0, "y": 150.0 + 6 * i, "type": "P.E.K.K.A"}])
         t += 0.25

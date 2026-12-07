@@ -25,7 +25,8 @@ Rules (each can be switched off with its gate):
   D3 bridge spam: while a lane is being spammed, a defensive plan for it is cut to one card, and a first card dearer than the group's value +
      R29_MARGIN is swapped for the strongest cheaper card in hand that can hit the group. Not at R29_CAP elixir, not for a group worth R29_BIG, not
      with that tower under R29_TOWER.
-  D4 Goblin Barrel and D5 measured matchups: see their sections below (D5 runs after D2, so a swapped card never skips D2's wait).
+  D4 Goblin Barrel and D5 measured matchups: see their sections below (D5 runs after D2, so a swapped card never skips D2's wait). D6 (off) widens
+  D5's Arrows swap to Barbarian groups with untyped bodies.
 Only the Battle Ram numbers are measured; the other FAST_CHARGERS use the same rule on the stats table (no Hog Rider was typed in these matches).
 """
 from __future__ import annotations
@@ -393,6 +394,16 @@ D5_SWARM = {"Skeletons", "Goblins", "Spear Goblins", "Minions", "Minion Horde", 
             "Heal Spirit", "Bomber", "Princess", "Dart Goblin", "Firecracker", "Royal Recruits", "Rascals", "Goblins", "Barbarian Barrel"}
 D5_BUILDING_TARGETERS = {"Giant", "Golem", "Royal Giant", "Hog Rider", "Balloon", "Goblin Giant", "Electro Giant", "Lava Hound", "Ram Rider",
                          "Elixir Golem", "Goblin Barrel"}
+# ---- D6 Arrows on Barbarians with untyped bodies (2026-12-07-f) ----
+# D5 leaves Arrows alone as soon as one unit of the group is untyped (an untyped unit counts as a swarm unit the spell kills). Barbarians come five at a
+# time and the classifier types only some of them, so the defensive Arrows still went on Barbarian groups: in the 67 'ok' archived matches since
+# 2026-12-05, Arrows "heading down" a lane with Barbarians in the group or the reason 43 times in 38 losses (1.13 per match, that lane's tower lost
+# 310 hp in the next 15 s per cast) against 21 in 29 wins (0.72, 203 hp); other defensive Arrows 237 / 197 hp. D6 lets D5 treat such a group as
+# Barbarians: only Barbarians are named, the group has at most five units (one Barbarians card), and the swap happens only to a card of D5's
+# measured Barbarians row (Cannon 167 hp per push against Arrows 292); never D5's unmeasured cheapest-troop fallback. Unverified live; default
+# off: in the open-loop replay it changes 2026-12-06 decisions mostly in matches that were won (see the report of 2026-12-07-f).
+D6_GATE = False
+D6_MAX_UNITS = 5
 
 
 def _d5_main(group: list[dict], kb: dict) -> str | None:
@@ -429,12 +440,15 @@ def d5_matchup(state: dict, kb: dict, frame_scale: float, memory: dict, out: dic
         if main is None or untyped or named & D5_SWARM:
             return out
     elif untyped or not named:                                         # Arrows: every unit typed (killability is checked below)
-        return out
+        d6 = D6_GATE and untyped and named == {"Barbarians"} and len(group) <= D6_MAX_UNITS
+        if not d6:
+            return out
+    d6 = card == "Arrows" and bool(untyped)                            # only reachable through the D6 test above
     if card == "Arrows" and main is None:
         main = _d5_main(group, kb)
     cards = kb.get("cards") or {}
     if card == "Arrows":
-        if any(A.unit_stake(e, cards, "Arrows")[1] >= 0.5 for e in group):
+        if any(A.unit_stake(e, cards, "Arrows")[1] >= 0.5 for e in group if not (d6 and not e.get("type"))):
             return out                                                 # the spell kills something there: the chain's own rules decide
     elif named & {"Minions", "Bats", "Minion Horde", "Skeleton Dragons", "Baby Dragon", "Balloon", "Mega Minion", "Inferno Dragon", "Lava Hound"}:
         return out
@@ -451,7 +465,10 @@ def d5_matchup(state: dict, kb: dict, frame_scale: float, memory: dict, out: dic
     if opts:
         c = min(opts, key=lambda k: (row[k["name"]], k["cost"]))
         note = f"measured {main}: {card} {bad if bad is not None else '-'} hp, {c['name']} {row[c['name']]} hp per push"
-    elif card == "Arrows":
+        if d6:
+            note += f" (D6: {untyped} untyped unit(s) next to the Barbarians counted as Barbarians)"
+            memory["advdef_d6"] = int(memory.get("advdef_d6") or 0) + 1
+    elif card == "Arrows" and not d6:
         fb = [c for c in hand if not c["st"]["building"] and all(A.can_hit(c["name"], t) is not False for t in named)]
         if not fb:
             return out

@@ -70,7 +70,7 @@ def test_on_a_quiet_board_it_tries_another_troop_or_the_other_lane_never_a_spell
 
 
 def test_never_when_they_are_coming_a_tower_is_losing_hp_or_late_in_the_match():
-    for st in (_state(enemy_y=420.0), _state(loss=30.0), {**_state(), "t": 160.0}):
+    for st in (_state(enemy_y=420.0), _state(enemy_y=120.0), _state(loss=30.0), {**_state(), "t": 160.0}, {**_state(), "t": 10.0}):
         plan = _plan()
         assert _ex(1.0)._explore(st, plan, WIN, 0.0) is plan
     spell = [{**_plan()[0], "card": "Fireball", "slot": 2}]

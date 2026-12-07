@@ -86,6 +86,42 @@ def test_arrows_that_kill_nothing_become_a_troop_and_arrows_on_a_swarm_stay():
     assert out is plan                                                                                   # not the defensive spell
 
 
+# ---- D6: Arrows on Barbarians with untyped bodies (off in the live build) ----
+_BARB_WHY = "4 enemy units (Barbarians) heading down the left lane: Arrows aimed at the predicted spot"
+
+
+def _barbs(typed_n, untyped_n):
+    return [_u("Barbarians", tid=i) for i in range(typed_n)] + [_u(None, tid=10 + i) for i in range(untyped_n)]
+
+
+def test_d6_off_leaves_arrows_on_a_partly_typed_barbarian_group(monkeypatch):
+    monkeypatch.setattr(D, "D6_GATE", False)
+    out, plan, _ = _defend("Arrows", 3, _barbs(2, 2), ["Arrows", "Cannon", "Knight", "Valkyrie"], why=_BARB_WHY)
+    assert out is plan
+
+
+def test_d6_swaps_arrows_on_partly_typed_barbarians_for_the_measured_cannon(monkeypatch):
+    monkeypatch.setattr(D, "D6_GATE", True)
+    out, _, mem = _defend("Arrows", 3, _barbs(2, 2), ["Arrows", "Cannon", "Knight", "Valkyrie"], why=_BARB_WHY)
+    assert out["advdef"] == "matchup" and out["card"] == "Cannon" and "D6" in out["why"] and mem["advdef_d6"] == 1
+    out, _, _ = _defend("Arrows", 3, _barbs(1, 4), ["Arrows", "Cannon", "Knight", "Valkyrie"], why=_BARB_WHY)
+    assert out["card"] == "Cannon"                                                               # one card of five bodies, one of them typed
+
+
+def test_d6_stays_narrow(monkeypatch):
+    monkeypatch.setattr(D, "D6_GATE", True)
+    hand = ["Arrows", "Cannon", "Knight", "Valkyrie"]
+    for enemies in (_barbs(2, 4),                                                                # six bodies: more than one Barbarians card
+                    [_u("Barbarians", tid=1), _u("Skeletons", tid=2), _u(None, tid=3)],         # another named unit
+                    _barbs(0, 3)):                                                              # nothing named
+        out, plan, _ = _defend("Arrows", 3, enemies, hand, why=_BARB_WHY)
+        assert out is plan, enemies
+    out, plan, _ = _defend("Arrows", 3, _barbs(2, 2), ["Arrows", "Knight", "Valkyrie", "Mini P.E.K.K.A"], why=_BARB_WHY)
+    assert out is plan                                                                           # no measured card 100 hp better: no fallback troop
+    out, plan, _ = _defend("Arrows", 3, _barbs(2, 2), hand, why="enemy left tower is at 3%: Arrows finishes it")
+    assert out is plan                                                                           # not the defensive spell
+
+
 # ---- D5: scope ----
 def test_d5_leaves_non_defensive_plans_overrides_and_its_switch_alone(monkeypatch):
     hand = ["Cannon", "Knight", "Valkyrie", "Arrows"]
