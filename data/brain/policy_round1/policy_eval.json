@@ -1,0 +1,268 @@
+{
+ "time": "2026-12-07 08:07",
+ "step": 2,
+ "cache_groups": 48241,
+ "logged_rows": 31142,
+ "rule_play_unrepresentable": 0.0648,
+ "seeds": [
+  {
+   "seed": 0,
+   "test_matches": 116,
+   "q_corr": 0.43188193039002015,
+   "board_corr": 0.4288144988022664,
+   "hold_bias": -0.5,
+   "beta": 1.5,
+   "val_beta_awr_corr": {
+    "0.0": 0.05202722511856441,
+    "0.25": 0.054429147639350514,
+    "0.5": 0.05661912051040823,
+    "1.0": 0.06032049171473296,
+    "1.5": 0.06307516124166036,
+    "2.0": 0.06488359822759432,
+    "3.0": 0.06589542157768732,
+    "4.0": 0.06429364702233856,
+    "8.0": 0.05558911019954656
+   },
+   "val_beta_agree": {
+    "0.0": 0.8098765432098766,
+    "0.25": 0.8095679012345679,
+    "0.5": 0.8104938271604938,
+    "1.0": 0.8114197530864198,
+    "1.5": 0.8104938271604938,
+    "2.0": 0.8046296296296296,
+    "3.0": 0.7984567901234568,
+    "4.0": 0.7867283950617284,
+    "8.0": 0.7117283950617284
+   },
+   "agree_imitation": 0.8192,
+   "agree_all_imitation": 0.8101,
+   "playhold_imitation": 0.8454,
+   "agree_on_rule_plays_imitation": 0.1435,
+   "play_rate_imitation": 0.1014,
+   "choice_given_play_imitation": 0.4087,
+   "agree_awr": 0.7935,
+   "agree_all_awr": 0.7847,
+   "playhold_awr": 0.8287,
+   "agree_on_rule_plays_awr": 0.1722,
+   "play_rate_awr": 0.1446,
+   "choice_given_play_awr": 0.3708,
+   "agree_final": 0.787,
+   "agree_all_final": 0.7783,
+   "playhold_final": 0.8245,
+   "agree_on_rule_plays_final": 0.1757,
+   "play_rate_final": 0.1543,
+   "choice_given_play_final": 0.3731,
+   "choice_given_play_random": 0.0471,
+   "play_rate_rules": 0.1482,
+   "n_test_states": 5879,
+   "n_test_states_all": 5945,
+   "test_awr_corr_imitation": -0.0066,
+   "test_awr_corr_final": 0.0363,
+   "explore": {
+    "n": 27,
+    "mean_real_hp": 295.2,
+    "imitation": {
+     "acc": 0.4815,
+     "ci": [
+      0.307,
+      0.66
+     ],
+     "prefers_explore": 0.519
+    },
+    "final": {
+     "acc": 0.5926,
+     "ci": [
+      0.407,
+      0.755
+     ],
+     "prefers_explore": 0.407
+    },
+    "outcome_only": {
+     "acc": 0.5556,
+     "ci": [
+      0.373,
+      0.724
+     ],
+     "prefers_explore": 0.593
+    },
+    "always_rules": {
+     "acc": 0.3333
+    }
+   }
+  },
+  {
+   "seed": 1,
+   "test_matches": 116,
+   "q_corr": 0.439971103478188,
+   "board_corr": 0.4005860432370666,
+   "hold_bias": -1.0,
+   "beta": 3.0,
+   "val_beta_awr_corr": {
+    "0.0": 0.055991624480728995,
+    "0.25": 0.058745153534608636,
+    "0.5": 0.0613899472285308,
+    "1.0": 0.06633425919398377,
+    "1.5": 0.07076503161150073,
+    "2.0": 0.07460273068005313,
+    "3.0": 0.08042894091434456,
+    "4.0": 0.08441362704566475,
+    "8.0": 0.08868431956842665
+   },
+   "val_beta_agree": {
+    "0.0": 0.803621604745551,
+    "0.25": 0.8033093974399,
+    "0.5": 0.8033093974399,
+    "1.0": 0.803933812051202,
+    "1.5": 0.8029971901342492,
+    "2.0": 0.8008117389946925,
+    "3.0": 0.7998751170777396,
+    "4.0": 0.7939431782703715,
+    "8.0": 0.764907898844833
+   },
+   "agree_imitation": 0.8283,
+   "agree_all_imitation": 0.8209,
+   "playhold_imitation": 0.8599,
+   "agree_on_rule_plays_imitation": 0.1583,
+   "play_rate_imitation": 0.104,
+   "choice_given_play_imitation": 0.3982,
+   "agree_awr": 0.8068,
+   "agree_all_awr": 0.7996,
+   "playhold_awr": 0.8451,
+   "agree_on_rule_plays_awr": 0.2098,
+   "play_rate_awr": 0.1473,
+   "choice_given_play_awr": 0.4171,
+   "agree_final": 0.7974,
+   "agree_all_final": 0.7904,
+   "playhold_final": 0.8391,
+   "agree_on_rule_plays_final": 0.1985,
+   "play_rate_final": 0.1566,
+   "choice_given_play_final": 0.4008,
+   "choice_given_play_random": 0.0475,
+   "play_rate_rules": 0.1453,
+   "n_test_states": 5480,
+   "n_test_states_all": 5529,
+   "test_awr_corr_imitation": 0.0306,
+   "test_awr_corr_final": 0.066,
+   "explore": {
+    "n": 30,
+    "mean_real_hp": 185.0,
+    "imitation": {
+     "acc": 0.4,
+     "ci": [
+      0.246,
+      0.577
+     ],
+     "prefers_explore": 0.233
+    },
+    "final": {
+     "acc": 0.5333,
+     "ci": [
+      0.361,
+      0.698
+     ],
+     "prefers_explore": 0.367
+    },
+    "outcome_only": {
+     "acc": 0.6667,
+     "ci": [
+      0.488,
+      0.808
+     ],
+     "prefers_explore": 0.5
+    },
+    "always_rules": {
+     "acc": 0.3667
+    }
+   }
+  },
+  {
+   "seed": 2,
+   "test_matches": 116,
+   "q_corr": 0.4134486600522992,
+   "board_corr": 0.42923592581269576,
+   "hold_bias": -0.5,
+   "beta": 2.0,
+   "val_beta_awr_corr": {
+    "0.0": 0.050820042355303095,
+    "0.25": 0.05288155639642981,
+    "0.5": 0.05488586343939903,
+    "1.0": 0.058674797897135325,
+    "1.5": 0.062085481602608815,
+    "2.0": 0.0650122412173799,
+    "3.0": 0.06905745265498639,
+    "4.0": 0.07063249832098904,
+    "8.0": 0.062451856807604414
+   },
+   "val_beta_agree": {
+    "0.0": 0.8050617655920458,
+    "0.25": 0.805664356733956,
+    "0.5": 0.8038565833082254,
+    "1.0": 0.8017475143115396,
+    "1.5": 0.799939740885809,
+    "2.0": 0.7951190117505272,
+    "3.0": 0.7797529376318169,
+    "4.0": 0.7670985236517023,
+    "8.0": 0.6806266947875866
+   },
+   "agree_imitation": 0.8251,
+   "agree_all_imitation": 0.8174,
+   "playhold_imitation": 0.8553,
+   "agree_on_rule_plays_imitation": 0.1569,
+   "play_rate_imitation": 0.113,
+   "choice_given_play_imitation": 0.3843,
+   "agree_awr": 0.8116,
+   "agree_all_awr": 0.804,
+   "playhold_awr": 0.8442,
+   "agree_on_rule_plays_awr": 0.1835,
+   "play_rate_awr": 0.1362,
+   "choice_given_play_awr": 0.3963,
+   "agree_final": 0.8028,
+   "agree_all_final": 0.7953,
+   "playhold_final": 0.8367,
+   "agree_on_rule_plays_final": 0.1888,
+   "play_rate_final": 0.1476,
+   "choice_given_play_final": 0.387,
+   "choice_given_play_random": 0.0465,
+   "play_rate_rules": 0.1342,
+   "n_test_states": 5604,
+   "n_test_states_all": 5657,
+   "test_awr_corr_imitation": -0.0149,
+   "test_awr_corr_final": -0.0001,
+   "explore": {
+    "n": 29,
+    "mean_real_hp": 82.0,
+    "imitation": {
+     "acc": 0.4828,
+     "ci": [
+      0.314,
+      0.656
+     ],
+     "prefers_explore": 0.207
+    },
+    "final": {
+     "acc": 0.5517,
+     "ci": [
+      0.375,
+      0.716
+     ],
+     "prefers_explore": 0.207
+    },
+    "outcome_only": {
+     "acc": 0.6552,
+     "ci": [
+      0.473,
+      0.801
+     ],
+     "prefers_explore": 0.379
+    },
+    "always_rules": {
+     "acc": 0.4828
+    }
+   }
+  }
+ ],
+ "final": {
+  "beta": 2.0,
+  "hold_bias": -0.5
+ }
+}

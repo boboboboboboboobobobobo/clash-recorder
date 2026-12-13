@@ -55,8 +55,10 @@ class FastIdentifier:
 
     def scores(self, slot_bgr: np.ndarray, exclude_key: Optional[str] = None) -> np.ndarray:
         """Best min(art, badge) score per card class, -1 for a class with no example."""
-        art = (_shifted(ident._feat(slot_bgr, self.margin), ident.SHIFT) @ self.art_t).max(axis=0)
-        bad = (_shifted(ident._badge(slot_bgr), 2) @ self.badge_t).max(axis=0)
+        from .handart import single_thread_blas        # multi-threaded BLAS spin-waits on a busy machine: 47 ms vs 3 ms (handart.py)
+        with single_thread_blas():
+            art = (_shifted(ident._feat(slot_bgr, self.margin), ident.SHIFT) @ self.art_t).max(axis=0)
+            bad = (_shifted(ident._badge(slot_bgr), 2) @ self.badge_t).max(axis=0)
         s = np.minimum(art, bad)
         if exclude_key is not None:
             s = np.where(self.key_arr == exclude_key, -np.inf, s)

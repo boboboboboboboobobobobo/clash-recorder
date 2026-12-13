@@ -104,8 +104,15 @@ def test_deny_term_only_with_split_evidence():
     assert ds.deny_penalty("Knight", ["Knight", "Zap"], ["Hog Rider"], split=True)[0] <= 0.0
 
 
-def test_advisor_gaps_lists_cards_without_rules():
-    gaps = ds.advisor_gaps(["Wizard", "Mother Witch", "Knight", "unknown_3"])
+def test_advisor_gaps_lists_cards_without_rules(monkeypatch):
+    # every pool card has an advisor rule today (Mother Witch got a cardlogic entry), so the coverage of one card is faked here
+    real = ds.coverage
+    monkeypatch.setattr(ds, "coverage", lambda name: "data" if name == "Mother Witch" else real(name))
+    ds._C.pop("c:Mother Witch", None)
+    try:
+        gaps = ds.advisor_gaps(["Wizard", "Mother Witch", "Knight", "unknown_3"])
+    finally:
+        ds._C.pop("c:Mother Witch", None)
     assert gaps == ["Mother Witch"]
 
 

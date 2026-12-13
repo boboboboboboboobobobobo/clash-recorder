@@ -43,8 +43,8 @@ RIVER_Y, TOWER_Y = 386.0, 545.0
 ZONES = (240.0, RIVER_Y, 480.0)                    # their back | their side | our side near the river | our tower zone
 NEAR_PX = 80.0                                      # about 2.7 tiles
 REACH_TILES = 3.0                                   # a troop's "reach" for the trade feature (a spell uses its own radius)
-VERSION = 3
-N_LANE, N_GLOBAL, N_ACTION = 26, 17, 36
+VERSION = 4
+N_LANE, N_GLOBAL, N_ACTION = 26, 17, 44
 N_FEATS = 2 * N_LANE + N_GLOBAL + N_ACTION
 N_STATE = 2 * N_LANE + N_GLOBAL                     # board-only part (the action block follows)
 NOT_ALONE_ROLES = ("support_behind_tank", "counter_push_only", "defence_only", "cycle_filler")
@@ -52,6 +52,82 @@ NOT_ALONE_ROLES = ("support_behind_tank", "counter_push_only", "defence_only", "
 _PROFILE: dict = {}
 _INFO: dict = {}
 _VALUE: dict = {}
+
+
+_CS = None
+_MATCH: dict = {}
+
+
+def _cs():
+    """Version 4: clash_recorder.cardstats with our card levels and the enemy default level, loaded once; None when unavailable."""
+    global _CS
+    if _CS is None:
+        try:
+            import json
+            from pathlib import Path as _P
+            from clash_recorder import cardstats as cs
+            cs.load()
+            acct = json.loads((_P(__file__).resolve().parent / "data" / "account_levels.json").read_text(encoding="utf-8"))
+            _CS = (cs, acct.get("levels") or {}, int(acct.get("enemy_level_default", 11)))
+        except Exception:  # noqa: BLE001
+            _CS = False
+    return _CS or None
+
+
+def _spell_dmg(card: str) -> Optional[float]:
+    c = _cs()
+    if not c:
+        return None
+    key = ("spell", card)
+    if key not in _MATCH:
+        try:
+            d = c[0].card(card)["spell"]["damage"].get(str(c[1].get(card, c[2])))
+            _MATCH[key] = None if d is None else float(d) * (3.0 if card == "Arrows" else 1.0)
+        except Exception:  # noqa: BLE001
+            _MATCH[key] = None
+    return _MATCH[key]
+
+
+def _unit_hp(t: Optional[str]) -> Optional[float]:
+    c = _cs()
+    if not c or not t:
+        return None
+    key = ("hp", t)
+    if key not in _MATCH:
+        try:
+            _MATCH[key] = float(c[0].hp(t, c[2]))
+        except Exception:  # noqa: BLE001
+            _MATCH[key] = None
+    return _MATCH[key]
+
+
+def _duel(card: str, foe: Optional[str]) -> tuple:
+    """(seconds for our card to kill the foe card, seconds for the foe card to kill ours), None where it cannot or is unknown."""
+    c = _cs()
+    if not c or not card or not foe:
+        return None, None
+    key = ("duel", card, foe)
+    if key not in _MATCH:
+        try:
+            lv_us, lv_them = int(c[1].get(card, c[2])), c[2]
+            _MATCH[key] = (c[0].time_to_kill(card, foe, lv_us, lv_them), c[0].time_to_kill(foe, card, lv_them, lv_us))
+        except Exception:  # noqa: BLE001
+            _MATCH[key] = (None, None)
+    return _MATCH[key]
+
+
+def _card_power(card: str) -> tuple:
+    c = _cs()
+    if not c or not card:
+        return 0.0, 0.0
+    key = ("pow", card)
+    if key not in _MATCH:
+        try:
+            lv = int(c[1].get(card, c[2]))
+            _MATCH[key] = (float(c[0].group_dps(card, lv) or 0.0), float(c[0].group_hp(card, lv) or 0.0))
+        except Exception:  # noqa: BLE001
+            _MATCH[key] = (0.0, 0.0)
+    return _MATCH[key]
 
 
 def lane_of(x: float) -> str:
@@ -267,6 +343,32 @@ def action_vec(bd: dict, play: Optional[dict], kb: Optional[dict] = None) -> lis
     act[33] = min(math.hypot(x - tx, y - ty) / TILE_PX, 20.0) / 10.0
     act[34] = 1.0 if bd["attacked"][a] else 0.0
     act[35] = 1.0 if info["role"] in NOT_ALONE_ROLES and not ahead else 0.0
+    # ---- version 4: card-vs-card knowledge from the stats table (clash_recorder.cardstats) ----
+    if info["kind"] == "spell" and card:
+        dmg = _spell_dmg(card)
+        killed, swarm = 0.0, 0
+        for u, v, dd in zip(foes, bd["foe_val"], d):
+            if dd > reach:
+                continue
+            h = _unit_hp(u.get("type"))
+            hp_now = None if h is None else h * min(max(_f(u.get("hp"), 1.0), 0.05), 1.0)
+            if dmg is not None and hp_now is not None and hp_now <= dmg:
+                killed += v
+            if h is not None and h <= 300.0:
+                swarm += 1
+        act[36] = min(killed, 15.0) / 5.0                                  # elixir value the spell KILLS (not just touches)
+        act[37] = killed / val if val > 1e-6 else 0.0                       # share of the touched value that dies
+        act[38] = min(swarm, 8) / 4.0                                       # small units in the radius
+    elif d and card:
+        k = int(np.argmin(d))
+        ttk, ttd = _duel(card, foes[k].get("type"))
+        act[39] = (min(ttk, 20.0) / 10.0) if ttk is not None else 2.5     # our card kills the nearest enemy in ... s
+        act[40] = (min(ttd, 20.0) / 10.0) if ttd is not None else 2.5     # the nearest enemy kills our card in ... s
+        act[41] = 1.0 if (ttk is not None and (ttd is None or ttk < ttd)) else 0.0
+    if card and info["kind"] != "spell":
+        g_dps, g_hp = _card_power(card)
+        act[42] = min(g_dps, 1500.0) / 500.0
+        act[43] = min(g_hp, 6000.0) / 2000.0
     return act
 
 
@@ -314,6 +416,7 @@ def frame_from_state(state: dict, opp_spent: Optional[float] = None) -> dict:
     last = state.get("last_spend") if isinstance(state.get("last_spend"), dict) else {}
     hand = [{"card": h.get("card"), "cost": h.get("cost")} for h in state.get("hand") or [] if isinstance(h, dict) and h.get("state", "card") == "card"]
     return {"elixir": state.get("elixir"), "t": state.get("game_t") if isinstance(state.get("game_t"), (int, float)) else state.get("t"),
-            "towers": state.get("towers") or {}, "loss": state.get("hp_loss_rate") or {}, "units": units, "opp_spent": opp_spent,
+            "towers": state.get("towers") or {}, "towers_src": state.get("towers_src") or {}, "towers_abs": state.get("towers_abs") or {},
+            "loss": state.get("hp_loss_rate") or {}, "units": units, "opp_spent": opp_spent,
             "opp_elixir": opp.get("elixir_est"), "since_ours": now - _f(last.get("t"), now - 20.0),
             "since_theirs": now - _f(opp.get("last_deploy_t"), now - 20.0), "hand": hand}

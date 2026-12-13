@@ -1,7 +1,104 @@
 {
-  "source": "the user's own screenshots of the Battle Deck and Card Collection screens, 2026-11-25 about 22:00, plus the two Goblin Cage upgrades done through menu.py afterwards (level 5)",
-  "levels": {"Knight": 4, "Archers": 5, "Minions": 3, "Arrows": 1, "Spear Goblins": 4, "Giant": 3, "Musketeer": 4,
-             "Mini P.E.K.K.A": 5, "Skeletons": 1, "Fireball": 3, "Goblin Cage": 5},
-  "enemy_level_default": 4,
-  "enemy_level_note": "ASSUMPTION: the enemy level is not read by the recorder yet (the badge shows the digit but nothing parses it); 4 is a guess for a low-trophy account"
+ "source": "tools/scan_collection.py, 2026-12-06 01:46",
+ "enemy_level_default": 4,
+ "enemy_level_note": "ASSUMPTION: the enemy level is not read by the recorder yet (the badge shows the digit but nothing parses it); 4 is a guess for a low-trophy account",
+ "levels": {
+  "Knight": 4,
+  "Archers": 5,
+  "Minions": 3,
+  "Arrows": 1,
+  "Spear Goblins": 4,
+  "Giant": 3,
+  "Musketeer": 4,
+  "Mini P.E.K.K.A": 5,
+  "Skeletons": 1,
+  "Fireball": 3,
+  "Goblin Cage": 5
+ },
+ "collection": {
+  "Archers": {
+   "level": 5,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Arrows": {
+   "level": 1,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Fireball": {
+   "level": 3,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Giant": {
+   "level": 3,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Goblin Cage": {
+   "level": 5,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Knight": {
+   "level": 4,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Mini P.E.K.K.A": {
+   "level": 5,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Minions": {
+   "level": 3,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Musketeer": {
+   "level": 4,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Skeletons": {
+   "level": 1,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Spear Goblins": {
+   "level": 4,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "account_levels"
+  },
+  "Wizard": {
+   "level": null,
+   "have": null,
+   "need": null,
+   "unlocked": true,
+   "source": "scan"
+  }
+ }
 }

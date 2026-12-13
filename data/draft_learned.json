@@ -1,0 +1,353 @@
+{
+ "_note": "Built by clash_recorder/draftlearn.py from state/matches (read by draftscore). own.adj / opp.threat are checklist points; see the module docstring for the limits.",
+ "built": "2026-12-07 22:33:34",
+ "matches_used": 485,
+ "base_win_rate": 0.515,
+ "matches_with_named_opponent_cards": 186,
+ "base_win_rate_named": 0.608,
+ "params": {
+  "PRIOR_N": 20.0,
+  "GAIN": 6.0,
+  "CAP": 1.0,
+  "MIN_N": 8,
+  "OPP_MIN_SEEN": 2
+ },
+ "own": {
+  "Archers": {
+   "n": 59,
+   "wins": 32,
+   "adj": 0.121
+  },
+  "Arrows": {
+   "n": 476,
+   "wins": 248,
+   "adj": 0.032
+  },
+  "Balloon": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Battle Ram": {
+   "n": 381,
+   "wins": 214,
+   "adj": 0.263
+  },
+  "Bomb Tower": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Bomber": {
+   "n": 230,
+   "wins": 105,
+   "adj": -0.325
+  },
+  "Cannon": {
+   "n": 421,
+   "wins": 216,
+   "adj": -0.014
+  },
+  "Electro Wizard": {
+   "n": 2,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Fireball": {
+   "n": 10,
+   "wins": 6,
+   "adj": 0.169
+  },
+  "Giant": {
+   "n": 63,
+   "wins": 35,
+   "adj": 0.183
+  },
+  "Goblin Cage": {
+   "n": 20,
+   "wins": 14,
+   "adj": 0.554
+  },
+  "Guards": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Hog Rider": {
+   "n": 15,
+   "wins": 12,
+   "adj": 0.732
+  },
+  "Ice Spirit": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Ice Wizard": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Knight": {
+   "n": 472,
+   "wins": 244,
+   "adj": 0.009
+  },
+  "Mega Minion": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Mini P.E.K.K.A": {
+   "n": 471,
+   "wins": 249,
+   "adj": 0.076
+  },
+  "Minions": {
+   "n": 2,
+   "wins": 1,
+   "adj": 0.0
+  },
+  "Mortar": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Musketeer": {
+   "n": 228,
+   "wins": 111,
+   "adj": -0.158
+  },
+  "Night Witch": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "P.E.K.K.A": {
+   "n": 43,
+   "wins": 27,
+   "adj": 0.46
+  },
+  "Skeleton Dragons": {
+   "n": 192,
+   "wins": 113,
+   "adj": 0.397
+  },
+  "Skeletons": {
+   "n": 44,
+   "wins": 21,
+   "adj": -0.158
+  },
+  "Spear Goblins": {
+   "n": 12,
+   "wins": 7,
+   "adj": 0.153
+  },
+  "Valkyrie": {
+   "n": 422,
+   "wins": 218,
+   "adj": 0.006
+  },
+  "Witch": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  },
+  "Wizard": {
+   "n": 18,
+   "wins": 7,
+   "adj": -0.36
+  },
+  "Zap": {
+   "n": 1,
+   "wins": 0,
+   "adj": 0.0
+  }
+ },
+ "opp": {
+  "Archers": {
+   "n": 24,
+   "our_wins": 10,
+   "threat": 0.625
+  },
+  "Barbarians": {
+   "n": 68,
+   "our_wins": 45,
+   "threat": -0.251
+  },
+  "Battle Ram": {
+   "n": 46,
+   "our_wins": 28,
+   "threat": -0.005
+  },
+  "Bomber": {
+   "n": 16,
+   "our_wins": 14,
+   "threat": -0.713
+  },
+  "Cannon": {
+   "n": 30,
+   "our_wins": 20,
+   "threat": -0.213
+  },
+  "Executioner": {
+   "n": 2,
+   "our_wins": 1,
+   "threat": 0.0
+  },
+  "Fire Spirit": {
+   "n": 3,
+   "our_wins": 1,
+   "threat": 0.0
+  },
+  "Giant": {
+   "n": 121,
+   "our_wins": 77,
+   "threat": -0.148
+  },
+  "Goblin Cage": {
+   "n": 15,
+   "our_wins": 7,
+   "threat": 0.362
+  },
+  "Goblin Hut": {
+   "n": 9,
+   "our_wins": 7,
+   "threat": -0.317
+  },
+  "Goblins": {
+   "n": 25,
+   "our_wins": 15,
+   "threat": 0.025
+  },
+  "Hog Rider": {
+   "n": 5,
+   "our_wins": 2,
+   "threat": 0.0
+  },
+  "Inferno Tower": {
+   "n": 2,
+   "our_wins": 1,
+   "threat": 0.0
+  },
+  "Knight": {
+   "n": 69,
+   "our_wins": 43,
+   "threat": -0.073
+  },
+  "Mini P.E.K.K.A": {
+   "n": 70,
+   "our_wins": 45,
+   "threat": -0.165
+  },
+  "Minions": {
+   "n": 40,
+   "our_wins": 21,
+   "threat": 0.33
+  },
+  "Musketeer": {
+   "n": 51,
+   "our_wins": 31,
+   "threat": -0.001
+  },
+  "P.E.K.K.A": {
+   "n": 10,
+   "our_wins": 9,
+   "threat": -0.585
+  },
+  "Skeleton Dragons": {
+   "n": 48,
+   "our_wins": 30,
+   "threat": -0.074
+  },
+  "Skeletons": {
+   "n": 71,
+   "our_wins": 44,
+   "threat": -0.057
+  },
+  "Spear Goblins": {
+   "n": 50,
+   "our_wins": 29,
+   "threat": 0.118
+  },
+  "Tombstone": {
+   "n": 17,
+   "our_wins": 14,
+   "threat": -0.595
+  },
+  "Valkyrie": {
+   "n": 34,
+   "our_wins": 25,
+   "threat": -0.483
+  },
+  "Wizard": {
+   "n": 39,
+   "our_wins": 25,
+   "threat": -0.133
+  }
+ },
+ "drafts": {
+  "n": 4,
+  "wins": 0,
+  "losses": 4,
+  "enough_to_fit": false,
+  "rows": [
+   {
+    "deck": [
+     "Valkyrie",
+     "unknown_2",
+     "Goblin Giant",
+     "unknown_4",
+     "Ice Spirit",
+     "unknown_6",
+     "Mini P.E.K.K.A",
+     "unknown_8"
+    ],
+    "match": "20261126-210146_m1",
+    "result": "loss"
+   },
+   {
+    "deck": [
+     "Fireball",
+     "Electro Wizard",
+     "Balloon",
+     "Bomb Tower",
+     "Arrows",
+     "Skeletons",
+     "Valkyrie",
+     "Spear Goblins"
+    ],
+    "match": "20261127-112603_m1",
+    "result": "loss"
+   },
+   {
+    "deck": [
+     "Void",
+     "Fireball",
+     "Mega Minion",
+     "Hunter",
+     "Hog Rider",
+     "Bomber",
+     "Inferno Tower",
+     "Skeleton Army"
+    ],
+    "match": "20261127-120013_m1",
+    "result": "loss"
+   },
+   {
+    "deck": [
+     "Night Witch",
+     "Guards",
+     "Fireball",
+     "Fireball",
+     "Goblin Cage",
+     "Ice Wizard",
+     "Mortar",
+     "Zap"
+    ],
+    "match": "20261127-120013_m1",
+    "result": "loss"
+   }
+  ]
+ }
+}

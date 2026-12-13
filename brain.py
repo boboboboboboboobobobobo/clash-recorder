@@ -9,6 +9,8 @@ happened before they are allowed to decide.
     brain.pick(state, kb, play)      -> the option that WOULD replace the advisor's play, or None. Off unless BRAIN_PICK is True or the file
                                         state/brain_pick exists, and even then only on a quiet board with a margin of PICK_MARGIN. play.py
                                         does not call it to play anything; it only logs what it would have done.
+    brain.compare(state, kb, base, alts) -> predicted advantage of each alt over base, mean and spread over the seed ensemble
+                                        (weights.npz + weights_s*.npz); the executor's explore mode picks its alternative with it.
 """
 from __future__ import annotations
 
@@ -96,6 +98,26 @@ def rank(state: dict, kb: Optional[dict] = None, path: Path = WEIGHTS, extra: Op
         out.append(r)
     out.sort(key=lambda r: -r["value"])
     return out
+
+
+def ensemble_paths(path: Path = WEIGHTS) -> list:
+    """The shipped weights plus the extra-seed copies tools/train_brain.py writes next to them (weights_s1.npz, ...)."""
+    return [path] + sorted(path.parent.glob(path.stem + "_s*.npz"))
+
+
+def compare(state: dict, kb: Optional[dict], base: dict, alts: list, paths: Optional[list] = None) -> list:
+    """For each play in `alts`, the predicted advantage over `base` (value = dealt - taken, thousands of hp) on this board, by every net of
+    the ensemble: [{"adv": mean, "unc": spread across nets, "n": nets}]. [] when no usable weights. Used by the executor's explore mode to
+    try the alternatives the scorer is least sure about or disagrees most with the advisor on."""
+    nets = [n for n in (load(p) for p in (paths or ensemble_paths())) if n is not None]
+    if not nets or not alts:
+        return []
+    frame = bf.frame_from_state(state)
+    board = bf.board(frame, kb)
+    X = np.stack([bf.features(frame, o, kb, board) for o in [base] + list(alts)])
+    V = np.stack([(lambda y: y[:, 0] - y[:, 1])(_forward(n, X)) for n in nets])       # (nets, 1 + alts)
+    A = V[:, 1:] - V[:, :1]
+    return [{"adv": round(float(A[:, i].mean()), 3), "unc": round(float(A[:, i].std()), 3), "n": len(nets)} for i in range(A.shape[1])]
 
 
 def quiet(state: dict) -> bool:

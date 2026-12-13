@@ -38,6 +38,19 @@ ADV_GATE = True
 ADV_A_GATE = True
 ADV_B_GATE = True
 ADV_C_GATE = True
+# 2026-12-06 (i), measured on 301 archived matches with a result (148 W / 153 L), 463 win-condition plays at a standing tower, damage = that
+# tower's hp lost in 20 s.  Wins play 3.0 win conditions a match, losses 1.59.
+#   B1  a win condition ALONE (no troop of ours in the plan or in the lane) into a lane with 1+ enemy unit on their side: 273 hp (n 36;
+#       83 in lost matches, n 18) against 699 alone into an empty lane and 466 with a support troop.  Round B now also holds it (same timers).
+#   D   'counter-attack rule' holds that wait on the OPPONENT's elixir (no_push_opp_full..., survivor_but_opp_has_elixir..., single_elixir...)
+#       were 278 + 79 + 62 holds at 7+ elixir.  Damage does not depend on the opponent estimate (8+: 674 hp, under 2: 659, all: 664) nor on
+#       what they spent in the last 8 s (none: 717, 5+: 588-680), in wins or losses.  So at D_EL+ elixir, on such a hold, a quiet board and a
+#       lane with nothing of theirs on their side, the win condition goes there (open lane: 737 hp, 24 % under 50).
+ADV_B1_ALONE = True
+ADV_D_GATE = True
+ADV_D_EL = 7.0                # elixir needed (a 4-elixir ram leaves 3)
+ADV_D_GAP_S = 12.0            # not within this long of our last win condition
+ADV_D_WORDS = ("no_push_opp_full", "survivor_but_opp_has_elixir", "single_elixir_no_survivor_wait_for_double")
 
 ADV_B_MIN_DEF = 2             # enemy units on their side of the ram's lane that hold it on their own
 ADV_B_MAX_WAIT_S = 8.0        # the ram waits at most this long for the lane to clear ...
@@ -143,7 +156,7 @@ def _tower_up(state: dict, ln: str) -> bool:
 
 
 # ---- (B) -------------------------------------------------------------------------------------------------------------------------------------------
-def defended_lane_hold(state: dict, kb: dict, memory: dict, m: dict, out: dict, saved: dict | None) -> dict:
+def defended_lane_hold(state: dict, kb: dict, memory: dict, m: dict, out: dict, saved: dict | None, frame_scale: float = 1.0) -> dict:
     now, el = float(state["t"]), float(state["elixir"])
     if not ADV_B_GATE or out.get("action") != "play" or not out.get("plan"):
         m["b_since"] = None
@@ -157,6 +170,8 @@ def defended_lane_hold(state: dict, kb: dict, memory: dict, m: dict, out: dict, 
     n = _their_side(_units(state, "enemy_units"))
     if not _guarded(n, ln):
         m["b_since"] = None
+        if ADV_B1_ALONE and n[ln] >= 1 and _alone(state, kb, out, ln):
+            return _b1_escort(state, kb, out, ln, n[ln], frame_scale)
         return out
     if m.get("b_free") is not None and now < m["b_free"]:
         return out
@@ -170,6 +185,76 @@ def defended_lane_hold(state: dict, kb: dict, memory: dict, m: dict, out: dict, 
     return {"action": "hold", "adv_attack": "defended",
             "why": f"attack B: {n[ln]} enemy unit(s) on their side of the {ln} lane" + (f" and {n[ot]} in the {ot} lane" if n[ot] else "")
                    + f": {card} waits for an open lane (waited {now - since:.1f} of {ADV_B_MAX_WAIT_S:g} s; measured 276-541 hp of tower against 976)"}
+
+
+def _alone(state: dict, kb: dict, out: dict, ln: str) -> bool:
+    """B1: no other troop card of the plan goes down `ln` and no unit of ours stands in `ln` between our tower row and the bridge."""
+    for q in (out.get("plan") or [])[1:]:
+        c = q.get("card")
+        if q.get("lane") == ln and c and not A.is_spell_card(c) and not A.is_building_type(c):
+            return False
+    for u in _units(state, "friendly_units"):
+        if A.lane_of(u["x"]) == ln and A.RIVER_Y - 60 <= u["y"] <= A.MY_TOWER_Y + 15:
+            return False
+    return True
+
+
+def _support_pick(state: dict, kb: dict, avail: float, defs: list[dict]) -> tuple | None:
+    """The troop card that goes behind a win condition against `defs`: splash against a swarm, single target otherwise, then the cheapest.
+    (slot dict, ranged) or None."""
+    swarm = len(defs) >= 3 or any(A.is_swarm_type(u.get("type")) for u in defs)
+    cands = []
+    for sl in _hand(state, kb):
+        nm = sl["name"]
+        try:
+            pr = cl.profile(nm, kb)
+        except Exception:       # noqa: BLE001
+            continue
+        if pr.kind not in ("troop", "champion") or A._r8_is_wc(nm, kb) or pr.buildings_only or A.is_spell_card(nm) or A.is_building_type(nm):
+            continue
+        if sl["cost"] > avail + 1e-9:
+            continue
+        if defs and all(A.can_hit(nm, u.get("type")) is False for u in defs):
+            continue                                             # it cannot touch what came to defend (air)
+        st = A._r18_stats(nm, True)
+        splash = bool(st and st.get("splash"))
+        ranged = bool(st and st.get("range", 0) >= 3.0)
+        cands.append(((0 if splash == swarm else 1), sl["cost"], sl, ranged))
+    if not cands:
+        return None
+    cands.sort(key=lambda z: (z[0], z[1]))
+    return cands[0][2], cands[0][3]
+
+
+def _b1_escort(state: dict, kb: dict, out: dict, ln: str, n_def: int, frame_scale: float = 1.0) -> dict:
+    """B1: a lone win condition into a lane with an enemy unit on their side gets ONE troop behind it when that leaves ADV_A_LEFT; else unchanged."""
+    if not state.get("window"):
+        return out
+    enemies = _units(state, "enemy_units")
+    if not _quiet(state, enemies):
+        return out
+    el = float(state["elixir"])
+    spent = sum(float(q.get("cost") or 0.0) for q in out["plan"])
+    defs = [u for u in enemies if A.lane_of(u["x"]) == ln and u["y"] < A.RIVER_Y and not A.is_building_type(u.get("type"))]
+    used = {q.get("slot") for q in out["plan"]}
+    pick = _support_pick(state, kb, el - spent - ADV_A_LEFT, defs)
+    if pick is None or pick[0]["slot"] in used:
+        return out
+    sl, ranged = pick
+    p = out["plan"][0]
+    ref = p.get("to_ref") or [A.LANE_X[ln], A.BRIDGE_ROW_Y]
+    inward = 1.0 if ln == "left" else -1.0
+    tx, ty = float(ref[0]) + (1.0 if ranged else 0.5) * inward * A.TILE_PX, float(ref[1]) + (2.5 if ranged else 1.5) * A.TILE_PX
+    tx, ty = cl.safe_target(sl["name"], tx, ty, kb)
+    q = A._r8_mkplay(sl["slot"], sl["name"], sl["cost"], ln, tx, ty,
+                     f"attack B1: {p.get('card')} would go alone into the {ln} lane with {n_def} enemy unit(s) on their side: {sl['name']} behind it, "
+                     f"elixir {el - spent:.1f} -> {el - spent - sl['cost']:.1f} (alone into a defended lane: 273 hp of tower, 83 in lost matches; "
+                     f"with a support troop: 466)", "adv_attack_b1_escort", state["window"], frame_scale)
+    q["adv_attack"] = "b1_escort"
+    res = dict(out)
+    res["plan"] = list(out["plan"]) + [q]
+    res["elixir_after_plan"] = round(el - spent - sl["cost"], 1)
+    return res
 
 
 # ---- (A) -------------------------------------------------------------------------------------------------------------------------------------------
@@ -271,6 +356,50 @@ def counter_push(state: dict, kb: dict, frame_scale: float, memory: dict, m: dic
     return A._finish_r8([q], el, out.get("opponent_est", (state.get("opponent") or {}).get("elixir_est")))
 
 
+# ---- (D) -------------------------------------------------------------------------------------------------------------------------------------------
+def open_lane_push(state: dict, kb: dict, frame_scale: float, memory: dict, m: dict, out: dict) -> dict:
+    now, el = float(state["t"]), float(state["elixir"])
+    if not ADV_D_GATE or el < ADV_D_EL or not _hold_ok(out) or not state.get("window"):
+        return out
+    why = str(out.get("why") or "")
+    if not any(w in why for w in ADV_D_WORDS):
+        return out
+    push = m.get("push")
+    if isinstance(push, dict) and now - push["t"] < ADV_D_GAP_S:
+        return out
+    wc_t = (memory.get("r8") or {}).get("wc_t") if isinstance(memory.get("r8"), dict) else None
+    if _num(wc_t) and 0.0 <= now - wc_t < ADV_D_GAP_S:
+        return out
+    enemies = _units(state, "enemy_units")
+    if not _quiet(state, enemies):
+        return out
+    wcs = [sl for sl in _hand(state, kb) if A._r8_is_wc(sl["name"], kb) and sl["cost"] <= el - 3.0 + 1e-9]
+    if not wcs:
+        return out
+    n = _their_side(enemies)
+    lanes = [ln for ln in ("left", "right") if n[ln] == 0 and _tower_up(state, ln)]
+    if not lanes:
+        return out
+    tw = state.get("towers") or {}
+    ln = min(lanes, key=lambda k: (float(tw.get("enemy_" + k)) if _num(tw.get("enemy_" + k)) else 1.0, k))
+    sl = min(wcs, key=lambda z: z["cost"])
+    col, row, _src = cl._push_tile(cl.profile(sl["name"], kb), ln)
+    col, row = cl.clear_tile(col, row)
+    tx, ty = cl.tile_xy(col, row)
+    q = A._r8_mkplay(sl["slot"], sl["name"], sl["cost"], ln, tx, ty,
+                     f"attack D open lane: {el:.1f} elixir, nothing of theirs on their side of the {ln} lane or on our half: {sl['name']} goes now, "
+                     f"elixir {el:.1f} -> {el - sl['cost']:.1f} (the hold waited on the opponent's elixir, which measured no effect on ram damage: "
+                     f"674 hp at 8+ against 664 overall; was: {why[:90]})", "adv_attack_open_lane", state["window"], frame_scale)
+    q["adv_attack"] = "open_lane"
+    r8 = memory.get("r8")
+    if isinstance(r8, dict):
+        r8["wc_t"] = now
+    r18 = memory.get("r18")
+    if isinstance(r18, dict):
+        r18["push"] = {"t": now, "lane": ln, "card": sl["name"], "col": col, "row": row, "n": 0, "spell": 0}
+    return A._finish_r8([q], el, out.get("opponent_est", (state.get("opponent") or {}).get("elixir_est")))
+
+
 def _note(state: dict, kb: dict, m: dict, out: dict) -> None:
     """Remember the win condition this tick sends, and count troop cards that follow it down its lane."""
     now = float(state["t"])
@@ -299,11 +428,13 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict, sa
         return out
     try:
         m = _mem(state, memory, float(now))
-        res = defended_lane_hold(state, kb, memory, m, out, saved)
+        res = defended_lane_hold(state, kb, memory, m, out, saved, frame_scale)
         if res is out:
             res = reinforce(state, kb, frame_scale, m, out)
         if res is out:
             res = counter_push(state, kb, frame_scale, memory, m, out)
+        if res is out:
+            res = open_lane_push(state, kb, frame_scale, memory, m, out)
         _note(state, kb, m, res)
         m["clocks"] = _clocks(memory)
         return res

@@ -1,0 +1,104 @@
+{
+  "_doc": "Card -> archetype weights (a card counts once per match). score[a] = sum of weights + synergy bonuses. conf = top/(top+runner_up) * evidence, evidence = 1 - exp(-top/evidence_k). Advice entries: 'when' is a structured condition checked by archetype.advice_for(); 'do' is a structured action for the advisor to map onto its own plan types.",
+  "params": {"min_score": 1.5, "evidence_k": 3.0, "min_conf": 0.35},
+  "archetypes": {
+    "beatdown": "Golem / Giant / Electro Giant push with support behind it",
+    "hog_cycle": "Hog Rider cheap cycle, defends cheaply and hits the towers fast",
+    "bridge_spam": "Fast pressure at the bridge: rams, Bandit, Mini P.E.K.K.A, Dark Prince",
+    "log_bait": "Spell-bait: many cards the Log or Zap-type spell answers (barrel, princess, goblin gang)",
+    "siege": "X-Bow or Mortar placed at the river, defended by cheap cards",
+    "graveyard_control": "Graveyard (+Poison/Freeze) with tanky defence",
+    "air": "Balloon / Lava Hound with air support",
+    "miner_control": "Miner chip damage with Poison / Wall Breakers, defensive",
+    "splashyard": "Graveyard + splash defenders (Bowler, Executioner, Valkyrie, Baby Dragon)",
+    "pekka_bridge_spam": "P.E.K.K.A as the anchor plus bridge-spam cards",
+    "royal_giant": "Royal Giant / Royal Hogs pushing from the river"
+  },
+  "weights": {
+    "Golem": {"beatdown": 4}, "Giant": {"beatdown": 2.5, "royal_giant": 0.3}, "Electro Giant": {"beatdown": 4}, "Goblin Giant": {"beatdown": 3},
+    "Elixir Golem": {"beatdown": 2}, "Lava Hound": {"air": 4, "beatdown": 1}, "Balloon": {"air": 4}, "Night Witch": {"beatdown": 1.5, "air": 0.5},
+    "Mega Knight": {"beatdown": 1, "pekka_bridge_spam": 0.5}, "Sparky": {"beatdown": 1.5}, "Lumberjack": {"beatdown": 1, "air": 0.5},
+    "Baby Dragon": {"air": 1, "splashyard": 0.7, "beatdown": 0.5}, "Minions": {"air": 0.8, "beatdown": 0.3}, "Minion Horde": {"air": 1.2},
+    "Skeleton Dragons": {"air": 1.2}, "Inferno Dragon": {"air": 1.5, "beatdown": 0.5}, "Tornado": {"air": 0.6, "splashyard": 0.4, "beatdown": 0.3},
+    "Hog Rider": {"hog_cycle": 4}, "Skeletons": {"hog_cycle": 0.6, "log_bait": 0.3}, "Ice Spirit": {"hog_cycle": 0.8}, "Ice Golem": {"hog_cycle": 0.8},
+    "Fire Spirit": {"hog_cycle": 0.5, "log_bait": 0.4}, "Musketeer": {"hog_cycle": 1.0, "beatdown": 0.4}, "Cannon": {"hog_cycle": 1.0, "siege": 0.7},
+    "Tesla": {"hog_cycle": 0.8, "siege": 0.5}, "Skeleton Barrel": {"log_bait": 0.8}, "Bats": {"log_bait": 0.5, "air": 0.3},
+    "Battle Ram": {"bridge_spam": 2.5, "pekka_bridge_spam": 1.0}, "Ram Rider": {"bridge_spam": 2.5}, "Bandit": {"bridge_spam": 2.5, "pekka_bridge_spam": 1.5},
+    "Royal Ghost": {"bridge_spam": 1.5, "pekka_bridge_spam": 1.5}, "Dark Prince": {"bridge_spam": 1.5}, "Prince": {"bridge_spam": 1.5, "beatdown": 0.3},
+    "Mini P.E.K.K.A": {"bridge_spam": 1.0, "pekka_bridge_spam": 1.0}, "P.E.K.K.A": {"pekka_bridge_spam": 4, "beatdown": 0.5}, "Magic Archer": {"bridge_spam": 0.5, "pekka_bridge_spam": 0.5},
+    "Barbarians": {"bridge_spam": 0.5, "beatdown": 0.2}, "Elite Barbarians": {"bridge_spam": 1.5}, "Fisherman": {"bridge_spam": 0.5, "log_bait": 0.3},
+    "Goblin Barrel": {"log_bait": 3}, "Goblin Gang": {"log_bait": 2}, "Princess": {"log_bait": 2.5, "siege": 0.3}, "Dart Goblin": {"log_bait": 1.2},
+    "Spear Goblins": {"log_bait": 0.8}, "Goblins": {"log_bait": 1.0}, "Goblin Brawler": {"log_bait": 0.5, "bridge_spam": 0.3}, "Goblin Hut": {"log_bait": 1.0},
+    "Goblin Cage": {"log_bait": 0.4, "beatdown": 0.2}, "Rascals": {"log_bait": 1.2}, "Archers": {"log_bait": 0.4}, "Bomber": {"log_bait": 0.3, "splashyard": 0.3},
+    "Inferno Tower": {"siege": 0.3}, "X-Bow": {"siege": 5}, "Mortar": {"siege": 5}, "Tombstone": {"siege": 0.8, "log_bait": 0.3}, "Furnace": {"siege": 0.3},
+    "Graveyard": {"graveyard_control": 3.5, "splashyard": 2.5}, "Poison": {"graveyard_control": 1.5, "miner_control": 1.0, "splashyard": 1.0},
+    "Freeze": {"graveyard_control": 1.0}, "Valkyrie": {"splashyard": 1.0, "graveyard_control": 0.4, "beatdown": 0.2}, "Bowler": {"splashyard": 1.5, "graveyard_control": 0.5},
+    "Executioner": {"splashyard": 1.5}, "Wizard": {"splashyard": 0.8, "beatdown": 0.4, "siege": 0.2}, "Witch": {"splashyard": 0.8, "beatdown": 0.5},
+    "Knight": {"graveyard_control": 0.5, "miner_control": 0.3, "hog_cycle": 0.2}, "Miner": {"miner_control": 3.5}, "Wall Breakers": {"miner_control": 1.5, "log_bait": 0.5},
+    "Zappies": {"miner_control": 0.3, "hog_cycle": 0.2}, "Royal Giant": {"royal_giant": 4}, "Royal Hogs": {"royal_giant": 2.5, "hog_cycle": 0.5},
+    "Royal Recruits": {"royal_giant": 1.5}, "Lightning": {"royal_giant": 0.5, "beatdown": 0.5}
+  },
+  "synergy": [
+    {"all": ["Graveyard", "Poison"], "arch": "graveyard_control", "bonus": 1.5},
+    {"all": ["Graveyard", "Bowler"], "arch": "splashyard", "bonus": 1.5},
+    {"all": ["Graveyard", "Valkyrie"], "arch": "splashyard", "bonus": 1.0},
+    {"all": ["Graveyard", "Baby Dragon"], "arch": "splashyard", "bonus": 1.0},
+    {"all": ["P.E.K.K.A", "Battle Ram"], "arch": "pekka_bridge_spam", "bonus": 1.5},
+    {"all": ["P.E.K.K.A", "Bandit"], "arch": "pekka_bridge_spam", "bonus": 1.5},
+    {"all": ["Giant", "Wizard"], "arch": "beatdown", "bonus": 1.0},
+    {"all": ["Golem", "Night Witch"], "arch": "beatdown", "bonus": 1.5},
+    {"all": ["Balloon", "Lumberjack"], "arch": "air", "bonus": 1.5},
+    {"all": ["Goblin Barrel", "Princess"], "arch": "log_bait", "bonus": 1.5},
+    {"all": ["Hog Rider", "Musketeer"], "arch": "hog_cycle", "bonus": 0.8},
+    {"all": ["Battle Ram", "Bandit"], "arch": "bridge_spam", "bonus": 1.5},
+    {"all": ["Mini P.E.K.K.A", "Battle Ram"], "arch": "bridge_spam", "bonus": 1.5},
+    {"all": ["Royal Giant", "Lightning"], "arch": "royal_giant", "bonus": 1.0}
+  ],
+  "advice": {
+    "beatdown": [
+      {"key": "beatdown_punish_opposite", "when": {"min_conf": 0.4, "ctx": {"enemy_tank_placed": "back"}}, "do": {"type": "counter_push", "lane": "opposite_of_tank", "elixir_min": 5, "pref": "cheap_win_con"}, "text": "They put the tank at the back: attack the opposite lane while they pay for the push."},
+      {"key": "beatdown_split_tank", "when": {"min_conf": 0.4, "ctx": {"enemy_tank_crossed_river": true}}, "do": {"type": "defend", "answer": "high_dps_ground", "support": "kill_support_first"}, "text": "Tank crossed: kill the support first, then focus the tank with high-DPS troops."},
+      {"key": "beatdown_save_dps", "when": {"min_conf": 0.4}, "do": {"type": "reserve", "card_roles": ["high_dps_ground"], "min_elixir": 4}, "text": "Keep a high-DPS answer in hand; do not spend it on single-lane cycle cards."}
+    ],
+    "hog_cycle": [
+      {"key": "cycle_cheap_defence", "when": {"min_conf": 0.4}, "do": {"type": "defend", "prefer": "cheapest_answer", "avoid_overcommit": true}, "text": "Defend with the cheapest answer; do not overcommit elixir when the Hog arrives."},
+      {"key": "cycle_keep_building_answer", "when": {"min_conf": 0.4, "ctx": {"hog_seen_recently": true}}, "do": {"type": "reserve", "card_roles": ["building", "hog_answer"], "min_elixir": 3}, "text": "Hold a Hog answer in the cycle; the next push is a few cards away."}
+    ],
+    "bridge_spam": [
+      {"key": "spam_hold_elixir", "when": {"min_conf": 0.4}, "do": {"type": "defend", "prefer": "kill_then_counter", "avoid_overcommit": true}, "text": "Stay at the bridge with cheap defenders; counter-push only with elixir lead."},
+      {"key": "spam_no_back_win_con", "when": {"min_conf": 0.4, "ctx": {"our_elixir_below": 4}}, "do": {"type": "hold", "reason": "avoid_big_push_into_spam"}, "text": "Do not start a big push at low elixir, they punish quickly."}
+    ],
+    "log_bait": [
+      {"key": "bait_save_log", "when": {"min_conf": 0.4}, "do": {"type": "reserve", "card_roles": ["small_spell"], "against": ["Goblin Barrel", "Skeleton Barrel", "Goblin Gang", "Princess"], "min_elixir": 2}, "text": "Save Log/Zap for the Goblin Barrel; bait out their small spell first."},
+      {"key": "bait_big_spell_ready", "when": {"min_conf": 0.4, "any_seen": ["Princess", "Dart Goblin", "Goblin Gang"]}, "do": {"type": "reserve", "card_roles": ["big_spell"], "min_elixir": 4}, "text": "Keep Arrows or Fireball ready for the swarm and the princess."}
+    ],
+    "siege": [
+      {"key": "siege_tank_it", "when": {"min_conf": 0.35, "any_seen": ["X-Bow", "Mortar"]}, "do": {"type": "place", "card_roles": ["building", "tank"], "where": "tile_in_range_of_siege"}, "text": "Place a building or tank to pull the X-Bow / Mortar shots."},
+      {"key": "siege_pressure_back", "when": {"min_conf": 0.35}, "do": {"type": "counter_push", "lane": "siege_lane", "pref": "heavy_push"}, "text": "Their defence is cheap and stationary: build a big push to overwhelm it."}
+    ],
+    "graveyard_control": [
+      {"key": "gy_save_spell", "when": {"min_conf": 0.4}, "do": {"type": "reserve", "card_roles": ["spell_or_swarm_answer"], "against": ["Graveyard"], "min_elixir": 3}, "text": "Keep a splash or spell answer for the Graveyard; hit the tower's side when it lands."},
+      {"key": "gy_aggressive_push", "when": {"min_conf": 0.4}, "do": {"type": "counter_push", "lane": "any", "pref": "win_con_with_support"}, "text": "They are passive: build pressure while they hold elixir for the Graveyard."}
+    ],
+    "air": [
+      {"key": "air_hold_anti_air", "when": {"min_conf": 0.4}, "do": {"type": "reserve", "card_roles": ["anti_air"], "min_elixir": 3}, "text": "Hold anti-air for the Balloon / Lava Hound and kill the support separately."},
+      {"key": "air_place_building", "when": {"min_conf": 0.4, "any_seen": ["Balloon"]}, "do": {"type": "place", "card_roles": ["building"], "where": "centre_tile"}, "text": "Use a centre building to pull the Balloon."}
+    ],
+    "miner_control": [
+      {"key": "miner_cycle_defence", "when": {"min_conf": 0.4}, "do": {"type": "defend", "prefer": "cheap_pull", "avoid_overcommit": true}, "text": "Cheap defenders for the Miner; do not chase chip damage with big cards."},
+      {"key": "miner_punish_spells", "when": {"min_conf": 0.4}, "do": {"type": "counter_push", "lane": "opposite_of_miner", "pref": "win_con"}, "text": "Punish when their elixir is down after Miner + spell."}
+    ],
+    "splashyard": [
+      {"key": "splash_tank_hit", "when": {"min_conf": 0.4}, "do": {"type": "reserve", "card_roles": ["small_spell", "swarm"], "against": ["Graveyard"], "min_elixir": 3}, "text": "Their splash troops shred swarms; prefer single big targets and keep a spell for the Graveyard."},
+      {"key": "splash_hit_other_side", "when": {"min_conf": 0.4}, "do": {"type": "counter_push", "lane": "opposite_of_graveyard", "pref": "win_con"}, "text": "Push the lane without their splashers."}
+    ],
+    "pekka_bridge_spam": [
+      {"key": "pekka_swarm_kill", "when": {"min_conf": 0.4}, "do": {"type": "defend", "answer": "swarm_or_dps_kite", "avoid": ["single_target_low_hp"]}, "text": "Kite the P.E.K.K.A with cheap swarms and kill the bridge spam first."},
+      {"key": "pekka_no_overspend", "when": {"min_conf": 0.4}, "do": {"type": "defend", "prefer": "cheapest_answer", "avoid_overcommit": true}, "text": "Do not overspend on the P.E.K.K.A at the back; it is slow and they spam on the other lane."}
+    ],
+    "royal_giant": [
+      {"key": "rg_center_pull", "when": {"min_conf": 0.4}, "do": {"type": "place", "card_roles": ["building", "high_dps_ground"], "where": "tile_in_range_of_river"}, "text": "Stop the Royal Giant at the river with a building or high-DPS troop."},
+      {"key": "rg_counter_other_lane", "when": {"min_conf": 0.4}, "do": {"type": "counter_push", "lane": "opposite", "pref": "cheap_win_con"}, "text": "Punish the other lane while the Giant is far from the tower."}
+    ]
+  }
+}

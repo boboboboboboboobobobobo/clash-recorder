@@ -594,6 +594,291 @@ def d3_bridge_spam(state: dict, kb: dict, frame_scale: float, memory: dict, out:
     return res
 
 
+# ---- D7..D10 (2026-12-08-o) -----------------------------------------------------------------------------------------------------------------------
+# Each rule has its own switch; the replay numbers that set the defaults are in the report of task 2026-12-08-o (tests/test_adv_defense_1208.py).
+# D7 learned answer: brain_defense (held-out pair accuracy 0.640 vs D5 table 0.611) is good only on ground melee / mini-tank pushes, poor on air and
+#    on building-targeters, and biased toward 'no answer'. So: only a defensive first play, only when every typed unit of the lane group is one of
+#    D7_ATTACKERS (one untyped unit allowed, nothing flying), only troops as replacements, never a hold, never a building next to a building-
+#    targeter, and only when the replacement is predicted >= D7_MARGIN_HP better than the planned card at the same placement type. A card that
+#    D5's measured table rates well against that attacker (in the row, not one of D5_BAD) is only replaced by a card the table rates better
+#    (first replay: the model swapped the measured-best Cannon on Barbarians, 167 hp per push, for Knight / Valkyrie).
+# D8 fast answer: principles P09 (3+ enemy units on our half of a lane, answered in that lane within 4 s: +7.7 pp of a tower per situation, n 1321).
+#    When the chain holds although such a push has stood unanswered for D8_MIN_S, the cheapest splash troop / building that can hit every unit goes.
+# D9 king-front: tactics king_activation (opponents placing the answer in front of their king when an attacker reaches the princess tower: +22 hp
+#    net, +1.4 elixir edge, n 58; ours n 3). Moves a defensive troop's drop to the centre column 2.5 tiles above the king when a ground attacker has
+#    reached the tower and both princess towers stand.
+# D10 spend cap: notes/stuck_1600_report.md (11 of 13 recent losses: 2-3 cards on a small group, empty bar for the next big push). A further
+#    defensive card in a lane is held when the lane's cards in R29_WINDOW_S would cost more than the group's value + D10_MARGIN, and before
+#    D10_RESERVE_T s a further card must leave D10_RESERVE elixir. The first card a lane gets is never touched. Exits: a tower losing
+#    >= D10_FAST_HP_S hp/s or under R29_TOWER, R29_CAP elixir, a group worth R29_BIG.
+# Open-loop replay, 98 bot matches 2026-12-05 .. 12-06, 64082 ticks (all four off: byte-identical to the backup in state/backups/20261208-o):
+#   D7 20 decisions changed (10 in wins, 7 losses); the 6 with both cards in D5_TABLE: 214 -> 91 hp per push; brain 373 -> 179 hp. Promising, but
+#      left OFF: on, it swaps a deliberate kite decoy (test_advise_rules kite test) and breaks two D5 isolation tests; kite plans are now
+#      skipped; turn on after a live check.
+#   D8 0 changed: the chain already answers every 3+ unit push inside 4 s. OFF (no effect).
+#   D9 77 changed; D5 table 252 -> 252, brain 238 -> 205 (the model never saw king-front drops); it also moves bridge answers to a Battle Ram
+#      to the king. Evidence (+22 hp, n 58) too thin. OFF.
+#   D10 715 changed (707 plays -> holds, 2308 elixir kept, about 7 per match, in wins as often as losses); open-loop cannot show what the held
+#      cards would have saved or cost. Too broad to ship unmeasured. OFF.
+# interactions.json vetoes (D7, D8): a card that cannot hit a unit of the group (air), or that a named attacker one-shots.
+D7_GATE = False
+D7_MARGIN_HP = 150.0
+D7_ATTACKERS = {"Mini P.E.K.K.A", "Knight", "Valkyrie", "Barbarians", "P.E.K.K.A", "Battle Ram"}
+D8_GATE = False
+D8_MIN_UNITS = 3
+D8_MIN_S = 1.5            # the chain gets this long to answer by itself
+D8_MAX_S = 4.0            # P09's window
+D8_MIN_T = 3.0            # P19: never before 3 s (advise's own rule; D8 simply does not act before it)
+D9_GATE = False
+D9_REACH_Y = 467.5        # tactics.json king_threat_y
+D9_DX = 30.0
+D9_Y = 575.0              # 2.5 tiles above the king (king centre y 620.65)
+D10_GATE = False
+D10_MARGIN = 1.0
+D10_RESERVE = 3.0
+D10_RESERVE_T = 120.0
+D10_FAST_HP_S = 200.0
+_FLYING = {"Minions", "Bats", "Minion Horde", "Skeleton Dragons", "Baby Dragon", "Balloon", "Mega Minion", "Inferno Dragon", "Lava Hound",
+           "Electro Dragon", "Phoenix", "Flying Machine"}
+_IX: dict | None = None
+
+
+def _interactions() -> dict:
+    global _IX
+    if _IX is None:
+        try:
+            import json
+            from pathlib import Path
+            _IX = json.loads((Path(__file__).resolve().parent / "data" / "cards_knowledge" / "interactions.json").read_text(encoding="utf-8")).get("cards") or {}
+        except Exception:           # noqa: BLE001
+            _IX = {}
+    return _IX
+
+
+def _is_air(u: dict) -> bool:
+    t = u.get("type")
+    if t:
+        return t in _FLYING or bool((A._r18_stats(t, False) or {}).get("flying"))
+    return bool(u.get("air")) or (u.get("coarse") or {}).get("air_ground") == "air"
+
+
+def veto(card: str, group: list[dict]) -> str | None:
+    """Why this card is no answer to the group (interactions.json / stats), or None."""
+    st = A._r18_stats(card, True) or {}
+    named = {u.get("type") for u in group if u.get("type")}
+    if any(A.can_hit(card, t) is False for t in named):
+        return "cannot hit"
+    if any(_is_air(u) for u in group) and not st.get("air"):
+        return "cannot hit air"
+    ix = _interactions()
+    if named & {x.get("card") for x in (ix.get(card) or {}).get("one_shot_by") or []}:
+        return "one-shot"
+    if any(card in {x.get("card") for x in (ix.get(t) or {}).get("one_shots") or []} for t in named):
+        return "one-shot"
+    return None
+
+
+def _lane_group(state: dict, ln: str) -> list[dict]:
+    return [e for e in _units(state, "enemy_units") if A.lane_of(e["x"]) == ln and e["y"] >= D1_MIN_Y and not A.is_building_type(e.get("type"))
+            and not A.is_ghost(e)]
+
+
+def _defensive(out: dict, memory: dict, now: float, ln) -> bool:
+    return out.get("advdef") in ("fast", "matchup") or any(a.get("t") == now and a.get("lane") == ln for a in memory.get("answers") or [])
+
+
+def _swap_first(state, kb, frame_scale, memory, out, c, tx, ty, why, tag) -> dict:
+    """Replace plan[0] by card c at (tx, ty); the rest of the plan stays as far as the elixir goes; round 29's record follows."""
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    p = out["plan"][0]
+    card, ln = p.get("card"), p.get("lane")
+    q = A._r8_mkplay(c["slot"], c["name"], c["cost"], ln, tx, ty, why, "advdef_" + tag, win, frame_scale)
+    q["advdef"] = tag
+    keep, left = [], el - c["cost"]
+    for x in out["plan"][1:]:
+        pc = float(x.get("cost") or 0.0)
+        if x.get("slot") != c["slot"] and left - pc >= 0:
+            keep.append(x)
+            left -= pc
+    for a in memory.get("answers") or []:
+        if a.get("t") == now and a.get("lane") == ln and card in (a.get("cards") or []):
+            a["cards"] = [c["name"] if k == card else k for k in a["cards"]]
+            a["cost"] = float(a.get("cost") or 0.0) - float(p.get("cost") or 0.0) + c["cost"]
+    d = (_mem(memory, now).get("lane") or {}).get(ln)
+    if d and d.get("t") == now and d.get("card") == card:
+        d["card"] = c["name"]
+    res = A._finish_r8([q] + keep, el, out.get("opponent_est"))
+    res["advdef"] = tag
+    return res
+
+
+def d7_learned(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if out.get("action") != "play" or not out.get("plan") or out.get("advdef") in ("barrel", "spam", "wait"):
+        return out
+    now, el = float(state["t"]), float(state["elixir"])
+    p = out["plan"][0]
+    card, ln, ref = p.get("card"), p.get("lane"), p.get("to_ref")
+    if (not card or ln not in ("left", "right") or _is_fixed(p) or not state.get("window") or A.is_spell_card(card) or not ref
+            or not _defensive(out, memory, now, ln) or "kite" in str(p.get("why") or "").lower() or "kite" in str(p.get("rule") or "")):
+        return out
+    group = _lane_group(state, ln)
+    named = {u.get("type") for u in group if u.get("type")}
+    if not named or not named <= D7_ATTACKERS or sum(1 for u in group if not u.get("type")) > 1 or any(_is_air(u) for u in group):
+        return out
+    try:
+        import brain_defense as B
+    except Exception:               # noqa: BLE001
+        return out
+    s0 = B.score(state, kb, {"card": card, "x": float(ref[0]), "y": float(ref[1])}, ln)
+    if not s0:
+        return out
+    used = {x.get("slot") for x in out["plan"][1:]} | {p.get("slot")}
+    pool = {c["name"]: c for c in hand_cards(state, kb, el) if c["slot"] not in used and not c["st"]["building"] and veto(c["name"], group) is None}
+    if not pool:
+        return out
+    hand = [{"slot": c["slot"], "card": c["name"], "state": "card"} for c in pool.values()]
+    ranked = [r for r in B.rank_answers(state, kb, hand=hand, lane=ln) if r.get("card") in pool and r.get("placement") == s0["placement"]]
+    if not ranked:
+        return out
+    rows = [D5_TABLE[t] for t in named if t in D5_TABLE and card in D5_TABLE[t] and card not in D5_BAD.get(t, ())]
+    ranked = [r for r in ranked if all(r["card"] in row and row[r["card"]] < row[card] for row in rows)]   # never against the measured table
+    if not ranked:
+        return out
+    best = min(ranked, key=lambda r: (r["dmg"], pool[r["card"]]["cost"]))
+    if s0["dmg"] - best["dmg"] < D7_MARGIN_HP:
+        return out
+    c = pool[best["card"]]
+    why = (f"adv_defense learned answer: {c['name']} ({c['cost']:g}) instead of {card} on the {ln} {', '.join(sorted(named))}; brain_defense "
+           f"predicts {best['dmg']:.0f} hp against {s0['dmg']:.0f} at the {s0['placement']} spot (was: {str(p.get('why') or '')[:90]})")
+    memory["advdef_learned"] = int(memory.get("advdef_learned") or 0) + 1
+    return _swap_first(state, kb, frame_scale, memory, out, c, float(best["x"]), float(best["y"]), why, "learned")
+
+
+def d8_fast_answer(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    now, el, win = float(state["t"]), float(state["elixir"]), state.get("window")
+    md = _mem(memory, now)
+    pushes = md.setdefault("d8", {})
+    friendly = _units(state, "friendly_units")
+    best = None
+    for ln in ("left", "right"):
+        group = [e for e in _lane_group(state, ln) if e["y"] >= A.RIVER_Y]
+        if len(group) < D8_MIN_UNITS:
+            pushes.pop(ln, None)
+            continue
+        start = pushes.setdefault(ln, now)
+        if not (D8_MIN_S <= now - start <= D8_MAX_S):
+            continue
+        if any(a.get("lane") == ln and float(a.get("t") or -1e9) >= start - DEPLOY_S for a in memory.get("answers") or []):
+            continue
+        if any(A.lane_of(f["x"]) == ln and A.RIVER_Y - 10 <= f["y"] <= A.MY_TOWER_Y and not (A._r18_stats(f.get("type"), True) or {}).get("building")
+               and _dps(A._r18_stats(f.get("type"), True) or {"n": 0, "dmg": 0, "hit_s": 1}) >= DEFENDER_DPS for f in friendly if f.get("type")):
+            continue                                                   # a defender of ours is already in the lane
+        if best is None or len(group) > len(best[1]):
+            best = (ln, group)
+    if best is None or out.get("action") != "hold" or out.get("advdef") or now < D8_MIN_T or not win:
+        return out
+    ln, group = best
+    opts = [c for c in hand_cards(state, kb, el) if veto(c["name"], group) is None]
+    if not opts:
+        return out
+    c = min(opts, key=lambda k: (not k["st"]["splash"], k["cost"], k["name"]))
+    deep = max(group, key=lambda e: e["y"])
+    lead = A.DRAG_LATENCY_S + DEPLOY_S
+    tx, ty = placement(c, deep.get("type"), ln, position_at(deep, lead))
+    why = (f"adv_defense fast answer: {len(group)} enemy units on our half of the {ln} lane for {now - pushes[ln]:.1f} s with no answer; "
+           f"{c['name']} ({c['cost']:g}) (was: {str(out.get('why') or '')[:90]})")
+    q = A._r8_mkplay(c["slot"], c["name"], c["cost"], ln, tx, ty, why, "advdef_d8", win, frame_scale)
+    q["advdef"] = "d8"
+    memory.setdefault("answers", []).append({"t": now, "lane": ln, "x": deep["x"], "y": deep["y"], "n": len(group),
+                                             "types": sorted({e["type"] for e in group if e.get("type")}), "cards": [c["name"]], "cost": c["cost"]})
+    memory["advdef_d8"] = int(memory.get("advdef_d8") or 0) + 1
+    res = A._finish_r8([q], el, out.get("opponent_est"))
+    res["advdef"] = "d8"
+    return res
+
+
+def d9_king_front(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if out.get("action") != "play" or not out.get("plan"):
+        return out
+    now, win = float(state["t"]), state.get("window")
+    p = out["plan"][0]
+    card, ln = p.get("card"), p.get("lane")
+    if not card or ln not in ("left", "right") or _is_fixed(p) or not win or A.is_spell_card(card) or not _defensive(out, memory, now, ln):
+        return out
+    st = A._r18_stats(card, True)
+    tw = state.get("towers") or {}
+    if st is None or st["building"] or not all(_num(tw.get("your_" + k)) and tw["your_" + k] > 0 for k in ("left", "right")):
+        return out
+    group = _lane_group(state, ln)
+    if not any(e["y"] >= D9_REACH_Y and not _is_air(e) for e in group):
+        return out
+    sign = -1.0 if ln == "left" else 1.0
+    tx, ty = A.CENTER_X + sign * D9_DX, D9_Y
+    q = A._r8_mkplay(p["slot"], card, float(p.get("cost") or 0.0), ln, tx, ty,
+                     f"adv_defense king-front: {card} in front of the king to pull the {ln} attackers into its range. " + str(p.get("why") or ""),
+                     str(p.get("rule") or "advdef_king"), win, frame_scale)
+    q["advdef"] = "king"
+    memory["advdef_king"] = int(memory.get("advdef_king") or 0) + 1
+    res = A._finish_r8([q] + out["plan"][1:], float(state["elixir"]), out.get("opponent_est"))
+    res["advdef"] = out.get("advdef") or "king"
+    return res
+
+
+def d10_spend_cap(state: dict, kb: dict, memory: dict, out: dict) -> dict:
+    if out.get("action") != "play" or not out.get("plan") or out.get("advdef") in ("fast", "barrel", "wait"):
+        return out
+    now, el = float(state["t"]), float(state["elixir"])
+    p = out["plan"][0]
+    ln = p.get("lane")
+    if ln not in ("left", "right") or _is_fixed(p) or el >= A.R29_CAP:
+        return out
+    recs = [a for a in memory.get("answers") or [] if a.get("t") == now and a.get("lane") == ln]
+    if not recs:
+        return out                                                     # not a defensive plan
+    group = _lane_group(state, ln)
+    value = A.group_value(group, kb.get("cards") or {})
+    tw = (state.get("towers") or {}).get("your_" + ln)
+    if (value >= A.R29_BIG or float((state.get("hp_loss_rate") or {}).get("your_" + ln) or 0.0) >= D10_FAST_HP_S
+            or (_num(tw) and tw < A.R29_TOWER)):
+        return out
+    spent, _last = lane_spent(memory, ln, now, skip={id(a) for a in recs})
+    cap, reserve = value + D10_MARGIN, (D10_RESERVE if now < D10_RESERVE_T else 0.0)
+    keep, cut, left, lane_sum, first = [], [], el, spent, spent <= 0.0
+    for x in out["plan"]:
+        pc = float(x.get("cost") or 0.0)
+        if x.get("lane") != ln:
+            keep.append(x)
+            left -= pc
+            continue
+        if first:                                                      # the first card the lane gets is never touched
+            first = False
+        elif lane_sum + pc > cap or left - pc < reserve:
+            cut.append(x)
+            continue
+        keep.append(x)
+        left -= pc
+        lane_sum += pc
+    if not cut:
+        return out
+    names = [str(x.get("card")) for x in cut]
+    memory["advdef_cap"] = int(memory.get("advdef_cap") or 0) + 1
+    note = (f"adv_defense spend cap: the {ln} group is worth {value:.1f}, the lane already got {spent:.1f} in {A.R29_WINDOW_S:g} s"
+            + (f", {reserve:g} elixir stay in reserve before {D10_RESERVE_T:g} s" if reserve else "") + f"; {', '.join(names)} stay in hand")
+    for a in recs:
+        a["cards"] = [k for k in a.get("cards") or [] if k not in names]
+        a["cost"] = sum(float(x.get("cost") or 0.0) for x in keep if x.get("lane") == ln and x.get("card") in a["cards"])
+    if not keep or keep[0] is not p:
+        answers = memory["answers"]
+        answers[:] = [a for a in answers if not any(a is r for r in recs) or a.get("cards")]
+        if not keep:
+            return {"action": "hold", "advdef": "cap", "why": note}
+    q = dict(keep[0])
+    q["why"] = note + ". " + str(q.get("why") or "")
+    res = A._finish_r8([q] + keep[1:], el, out.get("opponent_est"))
+    res["advdef"] = out.get("advdef") or "cap"
+    return res
+
+
 def apply(state: dict, kb: dict, frame_scale: float, memory: dict | None, out: dict) -> dict:
     """Last step of advise.advise(). Never raises: on any error the plan it was given is returned unchanged."""
     if memory is None or not isinstance(out, dict) or not isinstance(state, dict):
@@ -610,6 +895,14 @@ def apply(state: dict, kb: dict, frame_scale: float, memory: dict | None, out: d
             out = d2_let_it_work(state, kb, memory, out)
         if D5_GATE:                                                    # after D2: a swapped card never skips D2's wait
             out = d5_matchup(state, kb, frame_scale, memory, out)
+        if D7_GATE:                                                    # after D5 / D6
+            out = d7_learned(state, kb, frame_scale, memory, out)
+        if D8_GATE:
+            out = d8_fast_answer(state, kb, frame_scale, memory, out)
+        if D10_GATE:
+            out = d10_spend_cap(state, kb, memory, out)
+        if D9_GATE:
+            out = d9_king_front(state, kb, frame_scale, memory, out)
         if D3_GATE:
             out = d3_bridge_spam(state, kb, frame_scale, memory, out, spam)
         return out

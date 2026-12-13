@@ -22,7 +22,9 @@ What it taps (reference px 524x868 mapped through the window rectangle, like men
                  the Battle tab when the bottom tab bar is visible     (tab bar verified on the saved menu frames)
                  a red close "X" button of a dialog                    (UNVERIFIED: needs --allow-unverified)
 It waits (no input) on in_battle, battle_transition, banner_overlay (VS page / result page animation) and
-matchmaking ("Searching for opponent": the Cancel button is never tapped, up to 300 s).
+matchmaking ("Searching for opponent": the Cancel button is never tapped, up to 300 s) and draft_pick (the Triple Draft
+"Choose Your Card" screen, clash_recorder.modes.screen_mode: recognised only, never tapped, up to 180 s; picks are
+tools/draft_mode.py's job).
 --upgrade-every N (off by default): on the home page, once N matches have finished since the last run, it runs
 tools/auto_upgrade.py (--go unless --dry-run; --upgrade-max-gold, --upgrade-max-upgrades) as a child process and
 waits for it. That tool is the only upgrade flow: gold only, coin-priced buttons, its own lock, gate and F9 check,
@@ -60,13 +62,14 @@ def game_locked(root: Path, stale_s: float = 600.0) -> bool:
     except OSError:
         return False
 sys.path.insert(0, str(ROOT))
-from clash_recorder import screens  # noqa: E402
+from clash_recorder import modes, screens  # noqa: E402
 from clash_recorder.inputs import VK_F9, inside  # noqa: E402
 from menu import ref_to_screen  # noqa: E402
 
 ACT_SCREENS = {"home": 8.0, "menu_other": 4.0, "result_play_again": 4.0, "result_ok": 4.0, "reward_screen": 1.5,
                "chest_reveal": 1.5}   # name -> cooldown after a tap (s)
-WAIT_LIMIT_S = {"in_battle": 1200.0, "battle_transition": 45.0, "banner_overlay": 60.0, "matchmaking": 300.0}   # stuck on a wait screen -> stop
+WAIT_LIMIT_S = {"in_battle": 1200.0, "battle_transition": 45.0, "banner_overlay": 60.0, "matchmaking": 300.0,
+                "draft_pick": 180.0}   # stuck on a wait screen -> stop
 UNVERIFIED: set = set()      # reward_screen left this set on 2026-12-04: real frame tests/fixtures/reward_card_fireball_20261204.png
 PLAY_AGAIN_TRIES, PLAY_AGAIN_PATIENCE_S = 3, 20.0   # then fall back to OK
 TAP_BOX = (45, 30)             # half-size (ref px) of the box checked for gem icons around a tap point
@@ -315,6 +318,9 @@ class Autopilot:
         img, rect = got
         res = screens.classify(img, self.cfg)
         name = res.name if res.confidence >= self.min_conf else "unknown"
+        if name == "unknown" and modes.screen_mode(img) == "draft_pick":    # mode screen: a wait screen, never a tap target
+            res = screens.ScreenResult("draft_pick", 0.9, None, "Triple Draft pick screen ('Choose Your Card' title)", True, res.details)
+            name = "draft_pick"
         self.streak = self.streak + 1 if name == self.prev else 1
         if name != self.prev:
             self.log({"event": "screen", "screen": name, "raw": res.name, "conf": round(res.confidence, 2), "why": res.why})

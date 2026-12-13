@@ -18,7 +18,7 @@ import advise
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"
 SHADOW_LOG = ROOT / "state" / "planner_shadow.jsonl"
-VALID = ("advise", "planner", "shadow", "ab")     # "ab": alternate planner / advise per match (live comparison)
+VALID = ("advise", "planner", "shadow", "ab", "policy", "policy_ab", "hybrid")     # "policy": the learned AI (brain_policy) decides, 2026-12-09 live trial     # "ab": alternate planner / advise per match (live comparison)
 AB_FILE = ROOT / "state" / "ab_engine.json"
 AB_SAME_MATCH_S = 420.0
 PLANNER_EVERY_S = 0.25
@@ -83,9 +83,133 @@ def _brief(out: dict) -> dict:
             "why": (out.get("why") or "")[:200]}
 
 
+POLICY_EVERY_S = 0.5
+POLICY_LOG = ROOT / "state" / "policy_live.jsonl"
+# 2026-12-12 live A/B, now of the reserve guard (brain_policy.RESERVE_GUARD; the defense round is always on): engine "policy_ab" plays even match numbers with it ("new") and
+# odd ones without ("old"); each match's arm goes to AB_LOG once. tools/ab_report.py splits the results by arm.
+AB_LOG = ROOT / "state" / "ab_arms.jsonl"
+
+
+def ab_arm(match) -> str:
+    return "new" if isinstance(match, int) and match % 2 == 0 else "old"
+
+
+def _policy(ex, state: dict, ab: bool = False) -> dict:
+    """Learned AI decides (brain_policy.pick). Between decisions: wait. Any error -> advise.advise for that tick (logged)."""
+    now = time.monotonic()
+    if now - getattr(ex, "_policy_t", -1e9) < POLICY_EVERY_S:
+        return {"action": "wait", "why": "policy: between decisions"}
+    ex._policy_t = now
+    try:
+        import brain_policy
+        arm = None
+        if ab:
+            import brain_options
+            arm = ab_arm(state.get("match"))
+            brain_options.DEFENSE_ROUND = True
+            brain_policy.RESERVE_GUARD = arm == "new"
+        else:
+            brain_policy.RESERVE_GUARD = True
+        if not ab and "brain_options" in __import__("sys").modules:
+            __import__("sys").modules["brain_options"].DEFENSE_ROUND = True
+        if getattr(ex, "_policy_match", None) != state.get("match"):
+            ex._policy_match, ex._policy_mem = state.get("match"), {}
+            if arm is not None:
+                try:
+                    with AB_LOG.open("a", encoding="utf-8") as f:
+                        f.write(json.dumps({"wall": time.time(), "run": state.get("run"), "match": state.get("match"), "arm": arm}) + "\n")
+                except OSError:
+                    pass
+        p = brain_policy.pick(state, ex.kb, memory=ex._policy_mem)
+        if p is None or p.get("slot") is None:
+            out = {"action": "wait", "why": "policy: hold", "rule": "policy"}
+        else:
+            win = state.get("window") or {"left": 0, "top": 0, "width": advise.REF_W, "height": advise.REF_H}
+            tx, ty = float(p["x"]), float(p["y"])
+            out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "lane": "left" if tx < advise.CENTER_X else "right",
+                   "from_frame": advise.to_frame(advise.SLOT_CENTERS_X[p["slot"]], advise.SLOT_Y, win, 1.0),
+                   "to_frame": advise.to_frame(tx, ty, win, 1.0), "to_ref": [round(tx), round(ty)], "rule": "policy",
+                   "why": f"policy{'[' + arm + ']' if arm else ''}: {p.get('card')} at {p.get('spot')} score {p.get('score')} adv {p.get('adv')}"}
+            out["plan"] = [dict(out)]
+        try:
+            with POLICY_LOG.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"wall": time.time(), "t": state.get("t"), "match": state.get("match"), "elixir": state.get("elixir"),
+                                    "out": _brief(out)}, default=str) + "\n")
+        except OSError:
+            pass
+        return out
+    except Exception as exc:            # noqa: BLE001
+        try:
+            ex.log({"event": "policy_error", "error": repr(exc)})
+        except Exception:               # noqa: BLE001
+            pass
+        return advise.advise(state, ex.kb, 1.0, ex.memory)
+
+
+def _hybrid(ex, state: dict) -> dict:
+    """2026-12-12 hybrid: the rules (advise.advise, with its live memory) decide WHEN to play; the learned AI (brain_policy.pick_forced, learned
+    placement) decides WHICH card and WHERE. Honest self-play, today's deck, 200 matches: 62 % vs rules 48 % vs policy 46 % (notes/selfplay_1212*).
+    Any error in the learned part -> the rules' own play."""
+    a = advise.advise(state, ex.kb, 1.0, ex.memory)
+    try:
+        import brain_policy
+        brain_policy.RESERVE_GUARD = False
+        if getattr(ex, "_policy_match", None) != state.get("match"):
+            ex._policy_match, ex._policy_mem = state.get("match"), {}
+        big = brain_policy.big_card_decision(state, ex.kb, a, ex._policy_mem)
+        if big is not None and big.get("action") == "wait":
+            return {"action": "wait", "why": "hybrid: " + big["why"], "rule": "hybrid"}
+        if big is None and a.get("action") != "play":
+            # DEFEND_OVERRIDE: the rules wait but units are on our half -> the AI answers them anyway
+            if getattr(brain_policy, "DEFEND_OVERRIDE", False) and float(state.get("elixir") or 0.0) >= brain_policy.DEF_EL and \
+                    sum(v for _, v in brain_policy.threat_units(state, ex.kb)) >= brain_policy.DEF_V:
+                p = brain_policy.pick_forced(state, ex.kb, memory=ex._policy_mem)
+                if p is not None and p.get("slot") is not None:
+                    a = dict(a, action="play", card=p.get("card"), cost=p.get("cost"), slot=p.get("slot"), why="defend override")
+                    big = p
+            if big is None:
+                return a
+        if getattr(brain_policy, "SWARM_FULL_RULES", False) and big is None and a.get("action") == "play" and \
+                brain_policy._swarm_seen(state, ex.kb, ex._policy_mem) >= brain_policy.BIG_SWARM_N:
+            return a
+        cards = None
+        if getattr(brain_policy, "SWARM_RULES_CARD", False) and a.get("action") == "play" and \
+                brain_policy._swarm_seen(state, ex.kb, ex._policy_mem) >= brain_policy.BIG_SWARM_N:
+            cards = {a.get("card")}
+        p = big if big is not None else brain_policy.pick_forced(state, ex.kb, memory=ex._policy_mem, cards=cards)
+        if p is None or p.get("slot") is None:
+            return a
+        win = state.get("window") or {"left": 0, "top": 0, "width": advise.REF_W, "height": advise.REF_H}
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "lane": "left" if tx < advise.CENTER_X else "right",
+               "from_frame": advise.to_frame(advise.SLOT_CENTERS_X[p["slot"]], advise.SLOT_Y, win, 1.0),
+               "to_frame": advise.to_frame(tx, ty, win, 1.0), "to_ref": [round(tx), round(ty)], "rule": "hybrid",
+               "why": f"hybrid: rules say play ({a.get('card')}); AI: {p.get('card')} at {p.get('spot')} score {p.get('score')}"}
+        out["plan"] = [dict(out)]
+        try:
+            with POLICY_LOG.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"wall": time.time(), "t": state.get("t"), "match": state.get("match"), "elixir": state.get("elixir"),
+                                    "out": _brief(out)}, default=str) + "\n")
+        except OSError:
+            pass
+        return out
+    except Exception as exc:            # noqa: BLE001
+        try:
+            ex.log({"event": "policy_error", "error": repr(exc)})
+        except Exception:               # noqa: BLE001
+            pass
+        return a
+
+
 def decide(ex, state: dict) -> dict:
     """What play.py's Executor calls instead of advise.advise(state, kb, 1.0, memory)."""
     eng = engine()
+    if eng == "hybrid":
+        return _hybrid(ex, state)
+    if eng == "policy":
+        return _policy(ex, state)
+    if eng == "policy_ab":
+        return _policy(ex, state, ab=True)
     if eng == "ab":
         eng = _ab_engine(ex, state)
     if eng == "planner":

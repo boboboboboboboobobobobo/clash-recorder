@@ -1,0 +1,372 @@
+{
+"counts": {
+"Archers": {
+"": 4,
+"?": 11,
+"Bomber": 1,
+"Goblins": 4,
+"Golden Knight": 1,
+"Tombstone": 1
+},
+"Balloon": {
+"?": 11
+},
+"Battle Ram": {
+"": 16,
+"?": 45,
+"Barbarians": 1,
+"Bomber": 1,
+"Giant": 2,
+"Knight": 1,
+"Minions": 3,
+"Skeletons": 2
+},
+"Bomb Tower": {
+"": 1,
+"?": 3
+},
+"Bomber": {
+"": 87,
+"?": 130,
+"Archers": 3,
+"Barbarians": 11,
+"Battle Ram": 1,
+"Bomber": 1,
+"Cannon": 1,
+"Giant": 3,
+"Goblin Cage": 1,
+"Goblin Hut": 1,
+"Goblins": 2,
+"Knight": 1,
+"Minions": 5,
+"Musketeer": 3,
+"P.E.K.K.A": 1,
+"Skeletons": 13,
+"Spear Goblins": 4,
+"Tombstone": 1
+},
+"Cannon": {
+"": 223,
+"?": 396,
+"Archers": 5,
+"Barbarians": 21,
+"Battle Ram": 4,
+"Bomber": 2,
+"Cannon": 6,
+"Giant": 15,
+"Goblin Cage": 1,
+"Goblin Hut": 1,
+"Goblins": 3,
+"Knight": 7,
+"Mini P.E.K.K.A": 5,
+"Minions": 3,
+"Musketeer": 11,
+"P.E.K.K.A": 7,
+"Skeleton Dragons": 8,
+"Skeletons": 29,
+"Spear Goblins": 16,
+"Tombstone": 2,
+"Valkyrie": 3,
+"Wizard": 2
+},
+"Electro Wizard": {
+"?": 4,
+"Giant": 1
+},
+"Giant": {
+"": 19,
+"?": 61,
+"Archers": 2,
+"Giant": 2,
+"Goblins": 7,
+"Minions": 5,
+"Musketeer": 4,
+"Skeleton Army": 1,
+"Skeletons": 4,
+"Valkyrie": 1
+},
+"Goblin Cage": {
+"": 10,
+"?": 25,
+"Archers": 3,
+"Giant": 2,
+"Goblins": 1,
+"Minions": 1,
+"Musketeer": 4,
+"Skeleton Army": 1,
+"Skeletons": 1
+},
+"Goblin Giant": {
+"Giant": 2
+},
+"Guards": {
+"": 1
+},
+"Hog Rider": {
+"": 3,
+"?": 1,
+"Skeleton Dragons": 1
+},
+"Ice Spirit": {
+"?": 2
+},
+"Ice Wizard": {
+"": 1,
+"?": 3
+},
+"Knight": {
+"": 323,
+"?": 601,
+"Archers": 11,
+"Barbarians": 39,
+"Battle Ram": 8,
+"Bomber": 6,
+"Cannon": 6,
+"Giant": 24,
+"Goblin Cage": 4,
+"Goblin Hut": 3,
+"Goblins": 11,
+"Knight": 6,
+"Mini P.E.K.K.A": 6,
+"Minion Horde": 1,
+"Minions": 9,
+"Musketeer": 9,
+"P.E.K.K.A": 1,
+"Skeleton Dragons": 5,
+"Skeletons": 29,
+"Spear Goblins": 13,
+"Tombstone": 3,
+"Valkyrie": 9,
+"Wizard": 3
+},
+"Mini P.E.K.K.A": {
+"": 255,
+"?": 456,
+"Archers": 7,
+"Barbarians": 12,
+"Battle Ram": 5,
+"Bomber": 2,
+"Cannon": 3,
+"Giant": 18,
+"Goblin Cage": 2,
+"Goblin Hut": 5,
+"Goblins": 15,
+"Knight": 6,
+"Mini P.E.K.K.A": 4,
+"Minions": 5,
+"Musketeer": 16,
+"Skeletons": 33,
+"Spear Goblins": 8,
+"Tombstone": 2,
+"Valkyrie": 6,
+"Wizard": 1
+},
+"Musketeer": {
+"": 77,
+"?": 152,
+"Archers": 3,
+"Barbarians": 5,
+"Battle Ram": 2,
+"Bomber": 2,
+"Cannon": 1,
+"Goblin Cage": 1,
+"Knight": 3,
+"Mini P.E.K.K.A": 1,
+"Minions": 2,
+"Musketeer": 8,
+"P.E.K.K.A": 1,
+"Skeletons": 11,
+"Spear Goblins": 1,
+"Tombstone": 2
+},
+"P.E.K.K.A": {
+"": 2,
+"?": 2,
+"Knight": 2,
+"P.E.K.K.A": 1
+},
+"Prince": {
+"?": 1
+},
+"Skeleton Dragons": {
+"": 32,
+"?": 46,
+"Barbarians": 3,
+"Giant": 2,
+"Knight": 2,
+"Musketeer": 1,
+"Skeleton Dragons": 2,
+"Spear Goblins": 1,
+"Valkyrie": 1,
+"Wizard": 2
+},
+"Skeletons": {
+"": 1,
+"?": 5,
+"Skeleton Army": 1
+},
+"Spear Goblins": {
+"?": 1
+},
+"Valkyrie": {
+"": 16,
+"?": 30,
+"Barbarians": 2,
+"Giant": 2,
+"Minions": 1,
+"Skeleton Dragons": 1,
+"Skeletons": 2,
+"Spear Goblins": 1,
+"Valkyrie": 1
+},
+"Wizard": {
+"": 3,
+"?": 5,
+"Wizard": 1
+}
+},
+"delay": {
+"Archers": 3.1999999999999886,
+"Barbarians": 2.8299999999999983,
+"Battle Ram": 2.3999999999999915,
+"Bomber": 3.8899999999999864,
+"Cannon": 1.7700000000000031,
+"Giant": 2.5700000000000074,
+"Goblin Cage": 2.8200000000000216,
+"Goblin Hut": 3.8799999999999955,
+"Goblins": 2.299999999999983,
+"Golden Knight": 1.1099999999999994,
+"Knight": 2.7050000000000054,
+"Mini P.E.K.K.A": 3.1199999999999957,
+"Minion Horde": 1.6200000000000045,
+"Minions": 3.7849999999999966,
+"Musketeer": 1.9050000000000011,
+"P.E.K.K.A": 1.7000000000000028,
+"Skeleton Army": 5.050000000000011,
+"Skeleton Dragons": 3.460000000000008,
+"Skeletons": 2.6350000000000016,
+"Spear Goblins": 3.0449999999999875,
+"Tombstone": 2.109999999999985,
+"Valkyrie": 1.9399999999999906,
+"Wizard": 2.0700000000000216
+},
+"n_any": {
+"Archers": 34,
+"Barbarians": 94,
+"Battle Ram": 20,
+"Bomber": 15,
+"Cannon": 17,
+"Giant": 73,
+"Goblin Cage": 9,
+"Goblin Hut": 10,
+"Goblins": 43,
+"Golden Knight": 1,
+"Knight": 28,
+"Mini P.E.K.K.A": 16,
+"Minion Horde": 1,
+"Minions": 34,
+"Musketeer": 56,
+"P.E.K.K.A": 11,
+"Skeleton Army": 3,
+"Skeleton Dragons": 17,
+"Skeletons": 124,
+"Spear Goblins": 44,
+"Tombstone": 11,
+"Valkyrie": 21,
+"Wizard": 9
+},
+"pos": {
+"Archers": [
+13.438858695652176,
+13.250692520775623
+],
+"Barbarians": [
+12.597373188405797,
+17.885041551246537
+],
+"Battle Ram": [
+13.787590579710145,
+13.109418282548475
+],
+"Bomber": [
+11.159420289855072,
+12.020775623268698
+],
+"Cannon": [
+8.254528985507248,
+9.610803324099724
+],
+"Giant": [
+12.730978260869565,
+14.541551246537395
+],
+"Goblin Cage": [
+9.46105072463768,
+8.49168975069252
+],
+"Goblin Hut": [
+8.5,
+4.84072022160665
+],
+"Goblins": [
+11.556159420289855,
+13.411357340720222
+],
+"Golden Knight": [
+1.8070652173913029,
+13.455678670360111
+],
+"Knight": [
+10.501811594202898,
+12.477839335180054
+],
+"Mini P.E.K.K.A": [
+12.940670289855074,
+15.727146814404431
+],
+"Minion Horde": [
+5.366847826086957,
+18.369806094182827
+],
+"Minions": [
+13.662137681159422,
+12.458448753462603
+],
+"Musketeer": [
+13.919836956521738,
+13.35595567867036
+],
+"P.E.K.K.A": [
+13.695652173913043,
+14.164819944598337
+],
+"Skeleton Army": [
+3.432971014492752,
+14.380886426592799
+],
+"Skeleton Dragons": [
+13.256340579710145,
+15.416897506925208
+],
+"Skeletons": [
+11.337409420289855,
+12.015235457063712
+],
+"Spear Goblins": [
+12.239583333333332,
+12.037396121883656
+],
+"Tombstone": [
+7.735507246376811,
+8.004155124653739
+],
+"Valkyrie": [
+13.127717391304348,
+13.062326869806094
+],
+"Wizard": [
+13.994565217391305,
+13.101108033240997
+]
+}
+}

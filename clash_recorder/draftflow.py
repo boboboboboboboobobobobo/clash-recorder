@@ -825,6 +825,12 @@ class DraftRunner:
                   "unknown_to_advisor": unknown, "why": why, "deck_file": str(written) if written else None,
                   "split_evidence": self.split_evidence(),
                   "learn": "after the match: python tools/draft_mode.py outcome win|loss|draw"})
+        if self.deck_path is not None:                      # live runs only (tests and dry runs write nothing): the opponent's likely deck
+            try:
+                from . import draft_intel
+                draft_intel.write_from_log(LOG_PATH, Path(self.deck_path).parent / "draft_opp_deck.json")
+            except Exception:
+                pass                                        # any failure = the old behaviour
         return {"result": "done", "why": why, "deck": list(self.picked), "unknown_to_advisor": unknown}
 
 

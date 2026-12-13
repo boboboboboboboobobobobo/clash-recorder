@@ -1,0 +1,13 @@
+{
+ "_note": "Arrows 48 hp/cast measured on run 20261207-174035 (8/8 clean digit reads); other spells = card table tower_dmg x 48/75 (same level gap). Rows-based 3 s drops (tools/spell_tower_dmg.py) are contaminated by troop hits (Arrows median 132), not used.",
+ "Arrows": 48.0,
+ "Fireball": 101.8,
+ "Zap": 30.7,
+ "The Log": 22.4,
+ "Rocket": 218.9,
+ "Poison": 107.5,
+ "Lightning": 169.6,
+ "Giant Snowball": 28.8,
+ "Earthquake": 94.1,
+ "Freeze": 23.7
+}

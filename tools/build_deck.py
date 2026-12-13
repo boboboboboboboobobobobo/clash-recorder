@@ -111,6 +111,35 @@ def proposal(res) -> dict:
             "caveats": caveats}
 
 
+def ai_proposal(levels: dict, current: list, fallback: dict) -> dict:
+    """2026-12-07: the deck comes from the learned deck brain (brain_deck.py, trained on archived match results), searched over the
+    cards the account file lists with a level (apply_deck.py can only find those in the collection). Same JSON shape as proposal()."""
+    try:
+        import brain_deck as bd
+        brain = bd.DeckBrain()
+        owned = [n for n in levels if levels.get(n)]
+        ranked = brain.search(owned, levels, top=3)
+    except Exception as exc:        # noqa: BLE001  no model / bad data: keep the old proposal, say why
+        fallback.setdefault("caveats", []).append("deck brain unavailable (%r); hand-written score used" % exc)
+        return fallback
+    if not ranked:
+        fallback.setdefault("caveats", []).append("deck brain found no legal deck in the owned cards; hand-written score used")
+        return fallback
+    best = ranked[0]
+    cur = brain.score(current, levels) if len(current) == 8 else None
+    names = list(best["deck"])
+    deck = [{"card": n, "level": levels.get(n), "cost": bd.cost(n)} for n in names]
+    return {"deck": deck, "avg_elixir": round(sum(bd.cost(n) for n in names) / 8.0, 2), "score": round(best["win"], 3),
+            "source": "brain_deck",
+            "runners_up": [{"deck": list(r["deck"]), "score": round(r["win"], 3)} for r in ranked[1:]],
+            "why": ["learned deck brain: predicted win %.0f%% [95%% %.0f-%.0f%%] vs the recent opponent pool" % (
+                        100 * best["win"], 100 * best["lo"], 100 * best["hi"])]
+                   + (["current deck predicted %.0f%%" % (100 * cur["win"])] if cur else []),
+            "swaps_vs_current": {"out": [n for n in current if n not in names], "in": [n for n in names if n not in current]},
+            "next_upgrade": fallback.get("next_upgrade"), "upgrade_order": fallback.get("upgrade_order", []),
+            "caveats": ["trained on few matches (see brain_deck report); retrain after each session with tools/train_brain_deck.py"]}
+
+
 def summary_line(prop: dict) -> str:
     if not prop.get("deck"):
         return "DECK: no proposal (not enough owned cards)"
@@ -169,6 +198,7 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-write", action="store_true", help="do not write notes/deck_proposal.json")
     ap.add_argument("--out", type=Path, default=PROPOSAL)
+    ap.add_argument("--rules", action="store_true", help="old hand-written deck score instead of the learned deck brain")
     a = ap.parse_args(argv)
     account = col.load_account(a.levels)
     levels = account.levels()
@@ -186,6 +216,8 @@ def main(argv=None) -> int:
         return 2
     res = build(levels, have, gold, trophies, current, a.top, a.assume_cards_ok, ref)
     prop = proposal(res)
+    if not a.rules:
+        prop = ai_proposal(levels, current, prop)
     if not a.no_write:
         a.out.write_text(json.dumps(prop, indent=1, ensure_ascii=False), encoding="utf-8")
     if a.json:

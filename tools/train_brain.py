@@ -1,6 +1,6 @@
 ﻿"""Train the play scorer on state/brain/train.npz and test it on matches it never saw.
 
-    python tools/train_brain.py            # writes data/brain/weights.npz and prints the held-out numbers
+    python tools/train_brain.py            # writes data/brain/weights.npz (+ weights_s1/_s2.npz, the seed ensemble) and prints the held-out numbers
 
 Small numpy network: features -> 64 -> 32 -> (damage dealt, damage taken, win logit). One match in five is held out whole.
 The same network trained with the play blanked out is the baseline: the gap between the two is what knowing the play adds.
@@ -23,8 +23,9 @@ TRIAL = os.environ.get("BRAIN_SET")
 SRC = ROOT / "state" / "brain" / (TRIAL or "train.npz")
 OUT = ROOT / "data" / "brain" / "weights.npz"
 N_STATE = bf.N_STATE
-HIDDEN = (64, 32)
+HIDDEN = (128, 64)              # 2026-12-08 sweep (tools/brain_sweep.py): adds 0.320 vs 0.280 for 64-32, every split
 EPOCHS, BATCH, LR, DECAY = 80, 256, 2e-3, 1e-4
+ENSEMBLE = 3                   # shipped net (seed 0) + weights_s1 / weights_s2: their disagreement is the explore mode's uncertainty
 
 
 def init(n_in: int, rng, n_out: int = 3) -> list:
@@ -170,8 +171,12 @@ def main() -> int:
     if TRIAL:
         return 0                                 # a trial set never replaces the shipped weights
     final = train(Xn, Y, W)                      # the shipped weights use every match
-    save(final, mu, sd, X.shape[1])
+    save(final, mu, sd, X.shape[1], extra={"n_rows": np.int32(len(X)), "n_matches": np.int32(int(M.max()) + 1)})
     print("saved", OUT.relative_to(ROOT), "(%d KB)" % (OUT.stat().st_size // 1024))
+    for s in range(1, ENSEMBLE):                 # extra seeds: the explore mode's uncertainty (brain.compare); never used to pick a play
+        p = OUT.with_name("%s_s%d.npz" % (OUT.stem, s))
+        save(train(Xn, Y, W, seed=s), mu, sd, X.shape[1], path=p)
+        print("saved", p.relative_to(ROOT))
     return 0
 
 

@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import random
 import statistics
 import sys
@@ -48,7 +49,9 @@ OUR_DECK = ["Archers", "Arrows", "Giant", "Goblin Cage", "Knight", "Mini P.E.K.K
 LIVE_DECK = ["Giant", "Cannon", "Arrows", "Bomber", "Mini P.E.K.K.A", "Knight", "Battle Ram", "Valkyrie"]
 # the deck of the last recorded run (20261127-212224, read from its card_played events): Musketeer where LIVE_DECK has the Giant
 CURRENT_DECK = ["Knight", "Bomber", "Valkyrie", "Arrows", "Cannon", "Mini P.E.K.K.A", "Battle Ram", "Musketeer"]
-DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK}
+# 2026-12-12 deck of the live games (read from the policy cache of 20261212-120419 / 130248)
+TODAY_DECK = ["P.E.K.K.A", "Mini P.E.K.K.A", "Knight", "Valkyrie", "Battle Ram", "Cannon", "Arrows", "Skeleton Dragons"]
+DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK}
 HONEST_DECISION_S = 0.25
 HONEST_DELAY_S = 0.4
 ARCHETYPES = {
@@ -233,6 +236,11 @@ def kb():
     return _KB
 
 
+def bf_kind(card) -> str:
+    import brain_feats
+    return brain_feats.card_info(card, kb())["kind"]
+
+
 def engine_call(name: str, state: dict, memory: dict) -> dict:
     if name == "planner":
         import planner
@@ -240,6 +248,116 @@ def engine_call(name: str, state: dict, memory: dict) -> dict:
     if name.startswith("planner_"):
         import importlib
         return importlib.import_module(name).plan(state, kb(), 1.0, memory)
+    if name.startswith("live"):
+        # live_<flag>=<value>[,...]: the live engine with brain_policy module flags changed, e.g. live_LEARNED_PLACE=0
+        import brain_policy
+        for kv in (name.split("_", 1)[1].split(";") if "_" in name else []):
+            k, v = kv.split("=")
+            cur = getattr(brain_policy, k)
+            setattr(brain_policy, k, v if isinstance(cur, str) else (v not in ("0", "False") if isinstance(cur, bool) else type(cur)(float(v))))
+    if name.startswith("live"):
+        # the live engine itself (engine_hook._hybrid with brain_policy's current flags)
+        import types
+        import engine_hook
+        ex = memory.setdefault("_ex", types.SimpleNamespace(kb=kb(), memory=memory, log=lambda d: None))
+        brain_policy.LAST_PHI = None
+        out = engine_hook._hybrid(ex, state)
+        if brain_policy.RERANK_LOG and out.get("action") == "play" and brain_policy.LAST_PHI is not None:
+            memory["_pending"] = brain_policy.LAST_PHI
+        return out
+    if name.startswith("hybx") or name.startswith("hybr"):
+        # outcome training: hybx = hybrid + threat guard + reranker (data/brain/rerank.json, or RERANK_PATH) with exploration EPS among
+        # the top EXPLORE_K; each chosen play is logged in memory["_pending"] for play_match to reward. hybr = the same, no exploration.
+        import advise
+        import brain_policy
+        import brain_rerank
+        a = advise.advise(state, kb(), 1.0, memory)
+        if "+big" in name:
+            # +big: the 7-elixir card is otherwise never played (rules spend at ~4). With it in hand and no push on our half: save for it
+            # (wait instead of other plays below its cost), and play it (AI places it) once the bar can pay for it.
+            hand = [h.get("card") for h in state.get("hand") or []]
+            el = float(state.get("elixir") or 0.0)
+            calm = sum(v for _, v in brain_policy.threat_units(state, kb())) < 3.0
+            if BIG_CARD in hand and calm:
+                if el >= BIG_COST:
+                    p = brain_policy.pick_forced(state, kb(), memory=memory.setdefault("_policy_mem", {}), cards={BIG_CARD})
+                    if p is not None and p.get("slot") is not None:
+                        tx, ty = float(p["x"]), float(p["y"])
+                        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"),
+                               "to_ref": [round(tx), round(ty)], "lane": "left" if tx < 290.0 else "right", "why": "big"}
+                        out["plan"] = [dict(out)]
+                        return out
+                elif a.get("action") == "play" and el - float(a.get("cost") or 3.0) < BIG_COST - SAVE_SLACK:
+                    return {"action": "wait", "why": "saving for the big card"}
+        if a.get("action") != "play":
+            return a
+        brain_policy.THREAT_GUARD, brain_policy.LANE_FOCUS, brain_policy.LEARNED_PLACE = True, False, True
+        mem = memory.setdefault("_policy_mem", {})
+        rows = brain_policy.candidates_forced(state, kb(), memory=mem)
+        if not rows:
+            return {"action": "wait", "why": "hybx: nothing answers"}
+        rp = os.environ.get("RERANK_PATH", str(brain_rerank.WEIGHTS))
+        if "@" in name:                    # hybr@data/brain/rerank_x.json: weights per engine name
+            rp = name.split("@", 1)[1]
+        rows = brain_rerank.adjust(rows, state, kb(), path=Path(rp))
+        rows.sort(key=lambda r: -r["score"])
+        rng = memory.setdefault("_rng", random.Random(hash((state.get("t"), len(rows))) & 0xffff))
+        pick = rows[0]
+        if name.startswith("hybx") and len(rows) > 1 and rng.random() < EPS:
+            pick = rng.choice(rows[:EXPLORE_K])
+        p = dict(pick["play"])
+        try:
+            p = brain_policy.place(state, p, kb(), mem)
+        except Exception:  # noqa: BLE001
+            pass
+        if p.get("slot") is None:
+            return a
+        memory["_pending"] = brain_rerank.phi(state, pick["play"], kb()).tolist()
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "to_ref": [round(tx), round(ty)],
+               "lane": "left" if tx < 290.0 else "right", "why": "hybx"}
+        out["plan"] = [dict(out)]
+        return out
+    if name.startswith("hyb"):
+        # hybrid: advise.advise decides WHEN (play or wait, and its memory as live); brain_policy decides WHAT and WHERE.
+        # hyb = any card of the hand, hyb_same = the card advise chose (policy only re-places it)
+        import advise
+        import brain_policy
+        a = advise.advise(state, kb(), 1.0, memory)
+        if a.get("action") != "play":
+            return a
+        brain_policy.RESERVE_GUARD = False
+        brain_policy.LEARNED_PLACE = True
+        if name == "hyb4" and bf_kind(a.get("card")) == "spell":
+            return a                     # hyb4: the rules' own spell play is kept (card and aim)
+        brain_policy.THREAT_GUARD = name in ("hyb2", "hyb3", "hyb4")
+        brain_policy.LANE_FOCUS = name == "hyb3"
+        mem = memory.setdefault("_policy_mem", {})
+        cards = {a.get("card")} if name == "hyb_same" else None
+        p = brain_policy.pick_forced(state, kb(), memory=mem, cards=cards)
+        if p is None or p.get("slot") is None:
+            return a
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "to_ref": [round(tx), round(ty)],
+               "lane": "left" if tx < 290.0 else "right", "why": "hyb"}
+        out["plan"] = [dict(out)]
+        return out
+    if name.startswith("policy"):
+        # the live engine (engine_hook._policy): brain_policy.pick every call; policy = reserve guard on, policy_ng = off,
+        # policy_nl = guard on, learned placement off
+        import brain_policy
+        brain_policy.RESERVE_GUARD = name != "policy_ng"
+        brain_policy.LEARNED_PLACE = name != "policy_nl"
+        brain_policy.RESERVE_MIN = float(name[8:]) if name.startswith("policy_r") else 3.0   # policy_r4 = reserve 4
+        mem = memory.setdefault("_policy_mem", {})
+        p = brain_policy.pick(state, kb(), memory=mem)
+        if p is None or p.get("slot") is None:
+            return {"action": "wait", "why": "policy: hold"}
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "to_ref": [round(tx), round(ty)],
+               "lane": "left" if tx < 290.0 else "right", "why": "policy"}
+        out["plan"] = [dict(out)]
+        return out
     import advise
     return advise.advise(state, kb(), 1.0, memory)
 
@@ -266,6 +384,8 @@ def play_match(args) -> dict:
     exec_rng = random.Random(f"exec-{seed}")
     bot = Bot(arch, random.Random(f"bot-{arch}-{seed}"), lvl, punish=honest)
     memory: dict = {}
+    decisions: list = []
+    dmg_track: list = []
     next_dec, next_bot, last_batch = 0.3, 0.55, -9.0
     ms = []
     plays = 0
@@ -274,6 +394,8 @@ def play_match(args) -> dict:
     nid = 0
     while not a.over:
         a.step(DT)
+        if not dmg_track or a.t - dmg_track[-1][0] >= 1.0:
+            dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1]))
         if honest:
             hist.append(a.clone())
             if len(hist) > 8:
@@ -333,6 +455,8 @@ def play_match(args) -> dict:
                         continue
                     x, y = x + exec_rng.gauss(0, 0.35), y + exec_rng.gauss(0, 0.35)
                 if a.deploy_card(0, card, x, y, delay=EXEC_LATENCY_S):
+                    if memory.get("_pending") is not None:
+                        decisions.append({"t": a.t, "phi": memory.pop("_pending"), "d0": (a.tower_dmg[0], a.tower_dmg[1])})
                     ours.play(slot)
                     done += 1
                     plays += 1
@@ -340,6 +464,7 @@ def play_match(args) -> dict:
             if done:
                 last_batch = a.t
     hp = a.tower_hps()
+    dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1]))
 
     def ratio(team):
         mx = sum((a.towers[team][k].max_hp if a.towers[team].get(k) is not None else 1.0) for k in ("left", "right", "king"))
@@ -356,7 +481,24 @@ def play_match(args) -> dict:
             "mean_elixir": round(statistics.fmean(elx), 2) if elx else None,
             "broke": round(sum(e <= 3.0 for e in elx) / len(elx), 3) if elx else None, "ms_p50": round(statistics.median(ms), 2) if ms else None,
             "ms_p99": round(sorted(ms)[int(0.99 * (len(ms) - 1))], 2) if ms else None, "ms": [round(x, 2) for x in ms[::7]], "cards": spent_cards,
-            "events": a.events}
+            "events": a.events, "decisions": _rewards(decisions, dmg_track, res)}
+
+
+REWARD_S, RESULT_W = 20.0, 0.5
+BIG_CARD, BIG_COST, SAVE_SLACK = "P.E.K.K.A", 7.0, 10.0
+EPS, EXPLORE_K = 0.3, 4
+
+
+def _rewards(decisions: list, track: list, res: int) -> list:
+    """Each logged play: (their tower damage - ours) in the REWARD_S s after it, per 1000 hp, + RESULT_W x match result."""
+    out = []
+    for d in decisions:
+        t1 = d["t"] + REWARD_S
+        later = [q for q in track if q[0] >= t1] or [track[-1]]
+        _, o1, e1 = later[0]
+        o0, e0 = d["d0"]
+        out.append({"phi": d["phi"], "r": round(((e1 - e0) - (o1 - o0)) / 1000.0 + RESULT_W * res, 4)})
+    return out
 
 
 def main() -> int:

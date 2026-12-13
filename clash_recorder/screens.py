@@ -72,7 +72,16 @@ NAMES = ("in_battle", "home", "result_play_again", "result_ok", "reward_screen",
 CHEST_WARM = ((5, 150, 110), (33, 255, 255))      # the orange-yellow background and floor
 CHEST_COIN = ((14, 60, 215), (30, 175, 255))      # the pale gold "?" coins of the bottom row (the floor is more saturated)
 CHEST_MIN = (0.60, 0.85, 0.60)                    # warm share of: the whole frame, the top band, the floor band
-CHEST_TAPS = ((283, 655), (283, 700), (160, 690), (410, 690))   # bare-floor candidates, first clean one wins
+# 2026-12-10: a second chest-reveal palette, pink sky over a teal floor (tests/fixtures/chest_reveal_pink_20261210.png, measured on 40
+# saved frames: top band median HSV (173, 130, 239), floor band (86, 187, 161)); autopilot sat on it from 13:32 to 15:20 unrecognised
+TAP_THROUGH = (283, 700)                          # recovery tap on an unknown page with no tab bar (bare lower middle, like CHEST_TAPS[1])
+CHEST_PINK = ((160, 60, 180), (180, 210, 255))     # the pink top band
+CHEST_TEAL = ((75, 110, 100), (100, 255, 230))     # the teal checkered floor
+CHEST_PINK_MIN = (0.80, 0.60)                      # pink share of the top band, teal share of the floor band
+CHEST_TAPS = ((283, 655), (283, 700), (160, 690), (410, 690), (283, 780), (283, 820), (130, 790), (445, 800), (190, 760))   # bare-floor candidates, first clean one wins
+# 2026-12-11: on the pink/teal card page the green "Upgrade Available" bar put gem-hue pixels in every upper candidate's
+# autopilot gem box (TAP_BOX 45x30) and autopilot refused for 33 min; a candidate must now also pass that gem test
+GEM_BOX = (45, 30)
 NAV_SLATE = ((98, 50, 60), (116, 140, 215))       # the bottom tab bar's slate blue (the battle HUD is far more saturated)
 NAV_BOX = (70, 798, 510, 858)
 NAV_MIN = 0.4                                     # menu frames measure 0.49-0.85, everything else <= 0.23
@@ -174,7 +183,15 @@ def _chest_reveal(hsv: np.ndarray) -> dict:
     """Features of the chest reveal page: {"warm": (frame, top, floor), "is": bool, "coins": [boxes], "tap": point or None}."""
     warm = _mask(hsv, *CHEST_WARM)
     f = (_frac(warm, (70, 40, 510, 850)), _frac(warm, (70, 40, 510, 150)), _frac(warm, (70, 690, 510, 850)))
-    out: dict = {"warm": tuple(round(v, 3) for v in f), "is": all(v >= m for v, m in zip(f, CHEST_MIN)), "coins": [], "tap": None}
+    out: dict = {"warm": tuple(round(v, 3) for v in f), "is": all(v >= m for v, m in zip(f, CHEST_MIN)), "coins": [], "tap": None,
+                 "palette": "orange"}
+    if not out["is"]:
+        pink, teal = _frac(_mask(hsv, *CHEST_PINK), (70, 40, 510, 150)), _frac(_mask(hsv, *CHEST_TEAL), (70, 690, 510, 850))
+        out["pink"] = (round(pink, 3), round(teal, 3))
+        if pink >= CHEST_PINK_MIN[0] and teal >= CHEST_PINK_MIN[1]:
+            out["is"], out["palette"] = True, "pink"
+            warm = _mask(hsv, *CHEST_TEAL)                # the bare-floor test below runs on the teal floor
+            out["warm"] = (round((pink + teal) / 2, 3), round(pink, 3), round(teal, 3))
     if not out["is"]:
         return out
     coin = _mask(hsv, *CHEST_COIN)
@@ -184,7 +201,8 @@ def _chest_reveal(hsv: np.ndarray) -> dict:
     for tx, ty in CHEST_TAPS:
         box = (tx - 22, ty - 22, tx + 22, ty + 22)
         on_coin = any(x - 10 < box[2] and box[0] < x + w + 10 and y - 10 < box[3] and box[1] < y + h + 10 for x, y, w, h in out["coins"])
-        if not on_coin and _frac(warm, box) >= 0.9:
+        gem_box = _mask(hsv[max(0, ty - GEM_BOX[1]):ty + GEM_BOX[1], max(0, tx - GEM_BOX[0]):tx + GEM_BOX[0]], *GEM_HSV)
+        if not on_coin and _frac(warm, box) >= 0.9 and int(gem_box.sum()) <= 12:
             out["tap"] = (tx, ty)
             break
     return out
@@ -225,6 +243,22 @@ def _cancel_button(hsv: np.ndarray, bgr: np.ndarray) -> Optional[tuple]:
     return None
 
 
+def reveal_like(hsv: np.ndarray) -> bool:
+    """A chest / reward reveal look in any palette: the top band and the floor band are each almost all one bright, saturated hue
+    (both chest palettes measured: >= 0.79 of each band bright and saturated, >= 0.9 of that within 12 hue steps of its median). Dialogs, menus, black or covered frames fail."""
+    for x0, y0, x1, y1 in ((70, 40, 510, 150), (70, 690, 510, 850)):
+        b = hsv[y0:y1, x0:x1].reshape(-1, 3).astype(np.int32)
+        ok = (b[:, 1] >= 70) & (b[:, 2] >= 140)
+        if ok.mean() < 0.75:
+            return False
+        h = b[ok, 0]
+        med = int(np.median(h))
+        d = np.minimum(np.abs(h - med), 180 - np.abs(h - med))
+        if (d <= 12).mean() < 0.9:
+            return False
+    return True
+
+
 def recovery_target(img: np.ndarray, attempt: int = 0, unverified: bool = True) -> Optional[dict]:
     """A safe way off a screen `classify` does not know, or None: see the module docstring. `attempt` (0, 1, 2...) walks
     the Battle tab's x candidates, because the tab sits further left when the window has no sidebar. With
@@ -239,7 +273,18 @@ def recovery_target(img: np.ndarray, attempt: int = 0, unverified: bool = True) 
     if nav >= NAV_MIN:
         tx = BATTLE_TAB_XS[min(attempt, len(BATTLE_TAB_XS) - 1)]
         return {"kind": "battle_tab", "tap": (tx, TAB_BATTLE[1]), "verified": True, "why": "tab bar visible (%.0f%% slate): Battle tab" % (nav * 100)}
-    return None
+    # 2026-12-10: no tab bar and no close X: a full-screen tap-through page the classifier does not know yet (a new chest / reward palette
+    # sat unrecognised for 108 min). Those pages advance on a tap anywhere; tap the bare lower middle, unless a button-like saturated blob
+    # (orange / green / blue: buy, upgrade, use gems) is near that point. autopilot's own gem check around the tap point still applies.
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    if not reveal_like(hsv):
+        return None
+    tx, ty = TAP_THROUGH
+    btn = _mask(hsv, (5, 170, 170), (30, 255, 255)) | _mask(hsv, (40, 150, 150), (75, 255, 255)) | _mask(hsv, (95, 170, 170), (115, 255, 255))
+    near = btn[ty - 60:ty + 60, tx - 110:tx + 110]
+    if any(w >= 90 and 35 <= h <= 110 and area / float(w * h) >= 0.6 for _x, _y, w, h, area in _blobs(near, 2500)):
+        return None
+    return {"kind": "tap_through", "tap": (tx, ty), "verified": True, "why": "unknown full-screen page, no tab bar or button near (%d,%d): tap through" % (tx, ty)}
 
 
 def classify(img: np.ndarray, cfg: dict[str, Any]) -> ScreenResult:
@@ -269,7 +314,7 @@ def classify(img: np.ndarray, cfg: dict[str, Any]) -> ScreenResult:
         d["coins"] = chest["coins"]
         f = chest["warm"]
         return ScreenResult("chest_reveal", round(min(1.0, 0.5 + f[0] / 2 + 0.02 * len(chest["coins"])), 2), chest["tap"],
-                            f"orange chest-reveal background {f[0]:.0%} (top {f[1]:.0%}, floor {f[2]:.0%}), "
+                            f"{chest['palette']} chest-reveal background {f[0]:.0%} (top {f[1]:.0%}, floor {f[2]:.0%}), "
                             f"{len(chest['coins'])} '?' coin(s); tap the floor to open", True, d)
 
     rb = _result_buttons(hsv, bgr)

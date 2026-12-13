@@ -25,6 +25,9 @@ B  a defensive building against an incoming push goes on one exact central tile:
 C  a ranged troop is not dropped in front of (or level with) our front-most unit in that lane: it goes two rows behind it.
 D1 a melee defender against troop-targeting attackers that have not reached the tower is not dropped on the outside of the lane: at least two
    columns inside the tower column, so the attacker is dragged toward the middle and both towers.
+F1 (2026-12-08, measured) a melee defender 1.5-4.5 tiles from the nearest ground attacker and level with or in front of it goes into its path, 2 rows
+   on our side of it (GATE_NEW_MELEE_PATH).
+F2 (2026-12-08, measured) a ranged defender dropped within 2.5 tiles of the nearest attacker goes straight back to 3 tiles from it (GATE_NEW_RANGED_GAP).
 D2 a troop is not dropped within 1.5 tiles of another of our troops (or of the play before it in the same plan): two columns to the side, so one
    splash does not hit both.
 E  the final tile is legal: our half (rows 17..31), not on our towers, or the pocket of a fallen enemy tower (rows 11..14 of that side). A ranged
@@ -293,6 +296,47 @@ def _rule_evo(col, row, state, down):
     return best[0], best[1], f"evolved Cannon: its landing barrage ({EVO_RADIUS:g} tiles) covers {best_key[0]} attackers from here"
 
 
+# ---- Cannon tiles (2026-12-08) -------------------------------------------------------------------------------------------------------------------
+# MEASURED (scratchpad place/an6.py, an7.py: 1,208 logged Cannon plays with an enemy troop on our half; evo = every 3rd Cannon of the match, as evo_next
+# counts; tower damage taken in 9 s against plays of a building vs the same attacker type / row band / count):
+# * evolved, no building-targeter: within 4 tiles of the nearest attacker -113 hp (n=83: <2.5 tiles -101 n=28, 2.5-4 tiles -126 n=55, se ~20-30);
+#   4+ tiles away -55 (n=180, se 17).  -> G1
+# * normal, no building-targeter: 2-4 columns off the centre line +59 (n=242, se 23); on the centre tiles (cols 7-10, rows 18-21) +2 (n=398, se 15). -> G2
+# * with a building-targeter (Giant 210 plays, Battle Ram 101): centre -11 / -8, off centre +6 / -62, in front of the tower +38 / +181 (n=21 / 17):
+#   the existing central rule (B) stays. Path deviation could only be tracked for ~120 plays (types flicker): pulled 0.32 centre, 0.28 off centre.
+GATE_NEW_EVO_ONTOP = True      # G1
+GATE_NEW_CANNON_CENTRE = True  # G2
+EVO_ONTOP_FAR = 4.0            # G1 applies when the nearest ground attacker is at least this far ...
+EVO_ONTOP_ROWS = 2.0           # ... and drops the Cannon this many rows on our side of it (inside the barrage radius)
+CANNON_CENTRE_COLS = 1.5       # G2: a normal Cannon further than this from the centre line goes to BUILDING_COL
+
+
+def _rule_evo_ontop(col, row, state, down):
+    if not GATE_NEW_EVO_ONTOP:
+        return None
+    foes = [u for u in _units(state, "enemy_units") if u["y"] >= T.RIVER_CENTRE_Y and not is_building(u.get("type"))]
+    if not foes or any(u.get("type") in _lock_types() for u in foes):
+        return None
+    a = _nearest_attacker(col, row, state, ground_only=True)
+    if a is None or a[2] < EVO_ONTOP_FAR:
+        return None
+    c = min(max(a[0], float(T.BRIDGE_COLS[0]) + 1.0), float(T.BRIDGE_COLS[1]) - 1.0)
+    r = max(a[1] + EVO_ONTOP_ROWS, float(T.FIRST_OWN_ROW))
+    if not legal((c, r), down):
+        c, r = nearest_legal(c, r, down)
+    return c, r, f"evolved Cannon: {EVO_ONTOP_ROWS:g} rows in front of the nearest attacker, so its landing barrage hits it"
+
+
+def _rule_cannon_centre(card, col, row, state):
+    if not GATE_NEW_CANNON_CENTRE or card != "Cannon":
+        return None
+    foes = [u for u in _units(state, "enemy_units") if u["y"] >= T.RIVER_CENTRE_Y and not is_building(u.get("type"))]
+    if not foes or any(u.get("type") in _lock_types() for u in foes) or abs(col - (T.COLS - 1) / 2.0) <= CANNON_CENTRE_COLS:
+        return None
+    ln = "left" if col < (T.COLS - 1) / 2.0 else "right"
+    return BUILDING_COL[ln], min(max(float(round(row)), 18.0), 21.0), "Cannon on the centre tile (2-4 columns off the centre measured worse)"
+
+
 # ---- the rules -----------------------------------------------------------------------------------------------------------------------------------
 def _rule_building(card, col, row, state):
     if not GATE_BUILDING or card in SIEGE:
@@ -368,6 +412,63 @@ def _rule_spread(col, row, lane, state, placed):
     return None
 
 
+# ---- distance to the attacker (2026-12-08) ---------------------------------------------------------------------------------------------------------
+# MEASURED (scratchpad place/an2.py, an3.py: 6,308 of our logged plays with an enemy troop on our half, tower damage we took in the next 9 s, each play
+# compared with the mean of plays against the same attacker type, attacker row (3-row band) and number of attackers):
+# * melee dropped level with (|row diff| <= 1) or in front of the nearest attacker at 2-4 tiles: +167 hp (n=63, se 56) level, +77 / +121 in front
+#   (n=47 / 21); dropped 1-3 rows behind it (between it and our towers): -21 hp (n=356, se 19).  -> F1
+# * ranged dropped within 2.5 tiles of the nearest attacker: +92 hp (n=66, se 46; named troop-targeters +108, n=38); at 2.5-4 tiles: -48 (n=157, se 23).
+#   -> F2
+# Not measured: the effect of the moved tiles themselves (no replay of the fight; the advisor replay only shows which plays move).
+GATE_NEW_MELEE_PATH = True    # F1: a melee defender beside / in front of a nearby attacker goes in its path, 2 rows on our side of it
+GATE_NEW_RANGED_GAP = True    # F2: a ranged defender dropped on top of an attacker goes back to 3 tiles from it
+MELEE_PATH_DIST = (1.5, 4.5)  # F1 applies when the nearest attacker is this far (tiles)
+MELEE_PATH_ROWS = 2.0         # F1: rows on our side of the attacker
+RANGED_GAP_MIN = 2.5          # F2 applies below this distance (tiles) ...
+RANGED_GAP_TO = 3.0           # ... and moves the drop straight back (toward our side) to this distance
+
+
+def _is_air(u: dict) -> bool:
+    return bool(u.get("air")) or ((u.get("coarse") or {}).get("air_ground") == "air")
+
+
+def _nearest_attacker(col: float, row: float, state: dict, ground_only: bool = False) -> Optional[tuple]:
+    best = None
+    for u in _units(state, "enemy_units"):
+        if u["y"] < T.RIVER_CENTRE_Y or is_building(u.get("type")) or (ground_only and _is_air(u)):
+            continue
+        c, r = _ground(u)
+        d = math.hypot(c - col, r - row)
+        if best is None or d < best[2]:
+            best = (c, r, d)
+    return best
+
+
+def _rule_melee_path(col, row, state):
+    if not GATE_NEW_MELEE_PATH:
+        return None
+    a = _nearest_attacker(col, row, state, ground_only=True)
+    if a is None or not MELEE_PATH_DIST[0] <= a[2] < MELEE_PATH_DIST[1] or row - a[1] > 1.0:
+        return None
+    c = min(max(a[0], float(T.BRIDGE_COLS[0])), float(T.BRIDGE_COLS[1]))      # not outside the tower column (measured worse: +122 hp, n=64)
+    return c, min(a[1] + MELEE_PATH_ROWS, float(T.ROWS - 1)), f"in the attacker's path {MELEE_PATH_ROWS:g} rows on our side of it, not beside it"
+
+
+def _rule_ranged_gap(col, row, state):
+    if not GATE_NEW_RANGED_GAP:
+        return None
+    a = _nearest_attacker(col, row, state)
+    if a is None or a[2] >= RANGED_GAP_MIN:
+        return None
+    dc = col - a[0]
+    if abs(dc) >= RANGED_GAP_TO:
+        return None
+    nr = a[1] + math.sqrt(RANGED_GAP_TO ** 2 - dc ** 2)
+    if nr <= row:
+        return None
+    return col, min(nr, float(T.ROWS - 1)), f"{RANGED_GAP_TO:g} tiles back from the attacker (it was dropped {a[2]:.1f} tiles from it)"
+
+
 def place(card: Optional[str], col: float, row: float, lane: Optional[str], state: dict, kb: Optional[dict], down: Iterable[str] = (),
           why: str = "", rule: str = "", placed: Iterable[tuple] = (), evo: bool = False) -> tuple:
     """The tile for `card` wanted at (col, row): (col, row, notes). Pure: no window, no memory."""
@@ -382,7 +483,8 @@ def place(card: Optional[str], col: float, row: float, lane: Optional[str], stat
     if building:
         half, r_lo, r_hi = BUILDING_BOX
         if not keep or (abs(col - (T.COLS - 1) / 2.0) <= half and r_lo <= row <= r_hi):      # a deliberate pull tile elsewhere is kept
-            res = (_rule_evo(col, row, state, down) if evo else None) or _rule_building(card, col, row, state)
+            res = ((_rule_evo(col, row, state, down) or _rule_evo_ontop(col, row, state, down)) if evo else None) or \
+                _rule_building(card, col, row, state) or (None if evo else _rule_cannon_centre(card, col, row, state))
     elif not keep and not wincon:
         if ranged:
             res = _rule_ranged(col, row, ln, state)
@@ -391,6 +493,11 @@ def place(card: Optional[str], col: float, row: float, lane: Optional[str], stat
     if res:
         col, row = res[0], res[1]
         notes.append(res[2])
+    if not building and not keep and not wincon and not on_enemy_side:           # F1 / F2 (2026-12-08)
+        res = _rule_ranged_gap(col, row, state) if ranged else _rule_melee_path(col, row, state)
+        if res:
+            col, row = res[0], res[1]
+            notes.append(res[2])
     if not building and not keep and not wincon and not on_enemy_side and row >= T.RIVER_ROWS[1]:
         res = _rule_spread(col, row, ln, state, placed)
         if res and legal((res[0], res[1]), down):

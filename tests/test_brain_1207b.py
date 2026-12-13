@@ -24,7 +24,7 @@ FRAME = {"elixir": 7.0, "opp_elixir": 3.0, "t": 80.0, "opp_spent": 4.0, "since_o
 
 
 def test_version_3_layout_and_hand_flag():
-    assert bf.VERSION == 3 and bf.N_GLOBAL == 17 and bf.N_FEATS == 2 * bf.N_LANE + bf.N_GLOBAL + bf.N_ACTION
+    assert bf.VERSION >= 3 and bf.N_GLOBAL == 17 and bf.N_FEATS == 2 * bf.N_LANE + bf.N_GLOBAL + bf.N_ACTION
     g = bf.board(FRAME, KB)["g"]
     assert len(g) == bf.N_GLOBAL and g[-1] == 1.0 and any(g[10:16])
     m = bf.board(dict(FRAME, hand_known=False), KB)["g"]
@@ -72,3 +72,16 @@ def test_load_refuses_version_2_weights(tmp_path):
     np.savez(p, mu=np.zeros(n, np.float32), sd=np.ones(n, np.float32), n_feats=np.int32(n), version=np.int32(2),
              w0=np.zeros((n, 3), np.float32), b0=np.zeros(3, np.float32))
     assert brain.load(p) is None
+
+
+def test_version_4_card_matchup_features():
+    """v4 (2026-12-08): the action block ends with spell kill value / share / swarm count and the troop duel against the nearest enemy."""
+    assert bf.VERSION == 4 and bf.N_ACTION == 44
+    fr = {"elixir": 7, "t": 60, "towers": {}, "loss": {}, "opp_spent": 0,
+          "units": [{"team": "enemy", "x": 200, "y": 470, "hp": 1.0, "type": "Hog Rider"}]}
+    knight = bf.features(fr, {"card": "Knight", "cost": 3, "x": 200, "y": 460}, KB)
+    pekka = bf.features(fr, {"card": "Mini P.E.K.K.A", "cost": 4, "x": 200, "y": 460}, KB)
+    assert len(knight) == bf.N_FEATS
+    assert pekka[-5] < knight[-5]          # the Mini P.E.K.K.A kills the Hog Rider faster than the Knight
+    hold = bf.features(fr, None, KB)
+    assert not any(hold[-8:])

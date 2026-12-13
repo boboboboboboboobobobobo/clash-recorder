@@ -1,5 +1,5 @@
 {
- "engine": "shadow",
+ "engine": "hybrid",
  "_provenance": "All ROI numbers are pixels inside a reference window of 524x868 (the 'Clash Royale - <account>' Google Play Games window, captured 2026-11-25 at the app's default size). Elixir bar x-extent (184..508) comes from 8 labeled frames: the bar's right end sat at 32.4 px per elixir and the 10-elixir end at x=511-403. Empty-slot threshold comes from 9 frames: empty slots had gray std <= 6.9, occupied slots >= 38.8. NOT verified: other window sizes (ROIs scale linearly, which is untested), other Google Play Games versions, dark/themed cards, and any game update that moves the HUD.",
  "window_title_contains": "Clash Royale",
  "window_title_excludes": [

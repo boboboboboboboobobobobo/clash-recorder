@@ -252,7 +252,7 @@ def test_latest_in_match(tmp_path):
     assert not df.latest_in_match(tmp_path / "none.json")
 
 
-def test_unknown_cards_file(tmp_path):
+def test_unknown_cards_file(tmp_path, monkeypatch):
     p = tmp_path / "u.json"
     fixed = df.ADVISOR_CARDS        # the old fixed list, still available on request
     miss = df.note_unknown_cards(["Knight", "Hog Rider", "Furnace", "Fireball"], p, fixed)
@@ -262,8 +262,16 @@ def test_unknown_cards_file(tmp_path):
     df.note_unknown_cards(["Hog Rider"], p, fixed)
     assert json.loads(p.read_text())["Hog Rider"]["count"] == 2
     assert df.note_unknown_cards(["Knight"], tmp_path / "x.json", fixed) == []
-    # default (2026-12-07): the scorer's coverage; Wizard / Hog Rider have rules, Mother Witch has none
-    assert df.note_unknown_cards(["Wizard", "Hog Rider", "Mother Witch"], tmp_path / "y.json") == ["Mother Witch"]
+    # default (2026-12-07): the scorer's coverage; Wizard / Hog Rider have rules. Mother Witch has one too by now, so its
+    # coverage is faked to check that a card without rules is reported
+    from clash_recorder import draftscore as ds
+    real = ds.coverage
+    monkeypatch.setattr(ds, "coverage", lambda name: "data" if name == "Mother Witch" else real(name))
+    ds._C.pop("c:Mother Witch", None)
+    try:
+        assert df.note_unknown_cards(["Wizard", "Hog Rider", "Mother Witch"], tmp_path / "y.json") == ["Mother Witch"]
+    finally:
+        ds._C.pop("c:Mother Witch", None)
 
 
 def test_save_exemplar_names(tmp_path):

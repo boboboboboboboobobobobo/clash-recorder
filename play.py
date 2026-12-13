@@ -41,7 +41,11 @@ PLAY_LOCKOUT_S = 1.8         # after a batch of plays: the elixir bar takes up t
 SLOT_LOCKOUT_S = 2.0         # a slot that was just played shows the old card for a moment
 GAP_BETWEEN_PLAYS_S = 0.10
 MAX_PLAYS_PER_BATCH = 3
-EXPLORE_P = 0.35             # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off
+EXPLORE_P = 0.8              # share of quiet-board plays that try another troop or the other lane (data for the trained scorer); a file state/explore_off turns it off.
+                             # 2026-12-08: at 0.35 it fired 25 times in ~32 matches (0.78 / match, so ~2.2 eligible quiet plays a match); 0.8 should give
+                             # ~1.8-2 / match, i.e. ~300 pairs in ~150 matches (estimate from those logs, not yet measured at 0.8)
+EXPLORE_MAX_PER_MATCH = 4    # never more than this many explore plays in one match
+EXPLORE_GREEDY = 0.75        # share of explore plays that take the alternative the scorer is least sure of / disagrees with most; the rest uniform
 EXPLORE_FROM_S = 30.0        # not in the opening
 EXPLORE_UNTIL_S = 150.0      # not in the last stretch of a match
 EXPLORE_CLEAR_Y = 300.0      # no enemy unit at or below this line (reference px; the river is 386)
@@ -557,9 +561,17 @@ class Executor:
 
     def _explore(self, state: dict, batch: list, win: dict, now: float) -> list:
         """Now and then, on a quiet board, play a different troop or the other lane than the advisor chose. The log marks the play, so the
-        trained scorer gets to see what the other choice leads to (every logged play used to be the rule's own, so it could not learn that)."""
+        trained scorer gets to see what the other choice leads to (every logged play used to be the rule's own, so it could not learn that).
+        2026-12-08: the advisor's original play rides along as q["orig"] (logged by _brain_note), so each explore row is a paired comparison;
+        the alternative is the one the seed ensemble (brain.compare) is least sure of or disagrees most with the advisor on (EXPLORE_GREEDY
+        of the time, else uniform); at most EXPLORE_MAX_PER_MATCH a match. Safety conditions unchanged: troops only, after EXPLORE_FROM_S,
+        before EXPLORE_UNTIL_S, no enemy unit on the board, none past EXPLORE_CLEAR_Y, no tower of ours losing hp."""
         try:
-            if self.explore_p <= 0 or len(batch) != 1 or self.stale or self.rng.random() >= self.explore_p:
+            if getattr(self, "_explore_m", None) is not self.m:            # self.m is replaced at every match start
+                self._explore_m, self._explore_n = self.m, 0
+            if self.explore_p <= 0 or len(batch) != 1 or self.stale or self._explore_n >= EXPLORE_MAX_PER_MATCH:
+                return batch
+            if self.rng.random() >= self.explore_p:
                 return batch
             p = batch[0]
             ref = p.get("to_ref")
@@ -588,21 +600,64 @@ class Executor:
                 if (j != p["slot"] and j < len(advise.SLOT_CENTERS_X) and troop(c) and isinstance(cost, (int, float)) and cost <= elx
                         and self.slot_t.get(j, -1e9) + SLOT_LOCKOUT_S <= now and self.cooloff.get(j, -1e9) <= now):
                     swaps.append((j, c, cost))
+            from clash_recorder import tiles
+            mirror_x = 2.0 * float(tiles.CENTRE_X) - float(ref[0])        # the arena centre is not the window centre
+            cands = [("card", j, c, cost) for j, c, cost in swaps]
+            if ref[1] >= advise.RIVER_Y:
+                cands.append(("lane", p["slot"], p.get("card"), p.get("cost")))
+            # 2026-12-07: once an enemy princess tower is down, also try the troop in that tower's pocket (past the bridge), so the brain
+            # gets real outcomes for playing up / going for the other tower (it had no pocket data at all: 0 of 35k logged plays).
+            pocket_xy = None
+            try:
+                import brain_feats, brain_options
+                down = sorted(brain_options.down_lanes(brain_feats.frame_from_state(state)))
+                if down:
+                    pocket_xy = brain_options.POCKET_SPOTS[self.rng.choice(down)][0]
+                    cands.append(("pocket", p["slot"], p.get("card"), p.get("cost")))
+            except Exception:        # noqa: BLE001
+                pocket_xy = None
+            if not cands:
+                return batch
+            orig = {"card": p.get("card"), "cost": p.get("cost"), "x": float(ref[0]), "y": float(ref[1])}
+            alts = [{"card": c[2], "cost": c[3], "x": float(ref[0]), "y": float(ref[1])} if c[0] == "card"
+                    else dict(orig, x=float(pocket_xy[0]), y=float(pocket_xy[1])) if c[0] == "pocket" else dict(orig, x=mirror_x)
+                    for c in cands]
+            sc = []
+            try:
+                import brain
+                sc = brain.compare(state, self.kb, orig, alts)
+            except Exception:        # noqa: BLE001  no weights / scorer broken: uniform choice, as before
+                sc = []
+            if pocket_xy is not None and self.rng.random() < 0.5:
+                k = len(cands) - 1                                # the pocket try is the rarest data: half the explore plays take it
+                how = "pocket"
+            elif sc and self.rng.random() < EXPLORE_GREEDY:
+                # most informative pair: the nets disagree among themselves (unc) or the mean says the advisor is far off (|adv|)
+                k = max(range(len(cands)), key=lambda i: sc[i]["unc"] + abs(sc[i]["adv"]))
+                how = "uncertain"
+            else:
+                k = self.rng.randrange(len(cands))
+                how = "uniform"
+            kind, j, c, cost = cands[k]
             q = dict(p)
-            if swaps and self.rng.random() < 0.5:
-                j, c, cost = self.rng.choice(swaps)
+            q["orig"] = {"card": p.get("card"), "slot": p.get("slot"), "cost": p.get("cost"), "to_ref": [float(ref[0]), float(ref[1])],
+                         "lane": p.get("lane")}
+            q["explore_pick"] = {"how": how, "n_alt": len(cands), **({"adv": sc[k]["adv"], "unc": sc[k]["unc"]} if sc else {})}
+            if kind == "card":
                 dx = (advise.SLOT_CENTERS_X[j] - advise.SLOT_CENTERS_X[p["slot"]]) * sx
                 q.update(slot=j, card=c, cost=cost, explore="card", why="trying %s where the plan had %s" % (c, p.get("card")),
                          from_frame=(p["from_frame"][0] + dx, p["from_frame"][1]))
-            elif ref[1] >= advise.RIVER_Y:
-                from clash_recorder import tiles
-                x = 2.0 * float(tiles.CENTRE_X) - float(ref[0])          # the arena centre is not the window centre
-                q.update(to_ref=[x, ref[1]], explore="lane", why="trying the other lane: " + str(p.get("why", ""))[:80],
-                         to_frame=(p["to_frame"][0] + (x - float(ref[0])) * sx, p["to_frame"][1]))
+            elif kind == "pocket":
+                px, py = float(pocket_xy[0]), float(pocket_xy[1])
+                q.update(to_ref=[px, py], explore="pocket", why="trying the pocket past the bridge: " + str(p.get("why", ""))[:60],
+                         to_frame=(p["to_frame"][0] + (px - float(ref[0])) * sx,
+                                   p["to_frame"][1] + (py - float(ref[1])) * float(win["height"]) / float(advise.REF_H)))
+            else:
+                q.update(to_ref=[mirror_x, ref[1]], explore="lane", why="trying the other lane: " + str(p.get("why", ""))[:80],
+                         to_frame=(p["to_frame"][0] + (mirror_x - float(ref[0])) * sx, p["to_frame"][1]))
                 if p.get("lane") in ("left", "right"):
                     q["lane"] = "right" if p["lane"] == "left" else "left"
-            else:
-                return batch
+            self._explore_n += 1
             return [q]
         except Exception as e:       # noqa: BLE001  never allowed to cost a play
             self.log({"event": "explore_error", "error": repr(e)})
@@ -611,6 +666,9 @@ class Executor:
     def _brain_note(self, state: dict, p: dict) -> dict:
         """Shadow scores of the trained model for this play and for holding; logged only, they decide nothing."""
         out = {"explore": p["explore"]} if p.get("explore") else {}
+        for k in ("orig", "explore_pick"):          # 2026-12-08 paired logging: the advisor's original play behind an explore play
+            if p.get("explore") and p.get(k):
+                out[k] = p[k]
         try:
             import brain
             if p.get("to_ref"):
@@ -698,7 +756,25 @@ class Executor:
         if gr is None:
             return {"result": "skip", "why": "the game window was not found"}
         if self.backend.foreground_root() != gr:
-            retry_s = min(FOCUS_RETRY_MAX_S, FOCUS_RETRY_S * (2 ** min(self.focus_fails, 2)))
+            if getattr(self, "focus_lost_t", None) is None:
+                self.focus_lost_t = now
+            # can drags reach the game anyway? (a drag goes to the window under the cursor, not to the foreground one.) Checked every tick
+            # (cached 0.2 s) so a toast over a corner never stops play; only a window over the cards or most of the arena does.
+            free = getattr(self.backend, "play_clear", None) or getattr(self.backend, "game_uncovered", None)
+            clear = None
+            if callable(free):
+                cache = getattr(self, "_clear_cache", None)
+                if cache is not None and now - cache[0] < 0.2:
+                    clear = cache[1]
+                else:
+                    try:
+                        clear = bool(free(gr))
+                    except Exception:       # noqa: BLE001
+                        clear = False
+                    self._clear_cache = (now, clear)
+            # when play is blocked the bank sits idle, so retry focus sooner (0.5, 1, 2 s); when play goes on, 2, 4, 8 s as before
+            retry_s = (min(2.0, 0.5 * (2 ** min(self.focus_fails, 2))) if clear is False
+                       else min(FOCUS_RETRY_MAX_S, FOCUS_RETRY_S * (2 ** min(self.focus_fails, 2))))
             if self.focus and now - self.last_focus_t >= retry_s:
                 self.last_focus_t = now
                 try:
@@ -712,26 +788,30 @@ class Executor:
                     self.m["focus_failures"] += 1
                     who = getattr(self.backend, "foreground_info", None)
                     self.log({"event": "focus_failed", "streak": self.focus_fails, "holder": who() if callable(who) else None,
-                              "detail": getattr(self.backend, "last_focus", None) or None})
+                              "detail": getattr(self.backend, "last_focus", None) or None, "play_clear": clear})
+                self._clear_cache = None
                 return {"result": "skip", "why": "bringing the game window to the front"}
-            # 2026-12-04 (191820_m1 29-78 s): a Windows notification toast held the foreground, every attempt to take it back failed and the
-            # bank sat at 10 for 49 s while the left tower fell. A mouse drag goes to the window under the cursor, not to the foreground one:
-            # once focus has failed and no other window covers the game, play anyway.
-            free = getattr(self.backend, "game_uncovered", None)
-            ok = False
-            if self.focus and self.focus_fails >= 1 and callable(free):
-                try:
-                    ok = bool(free(gr))
-                except Exception:       # noqa: BLE001
-                    ok = False
-            if not ok:
+            # 2026-12-04 (191820_m1 29-78 s) and 2026-12-06 (153302_m2): a Windows toast held the foreground, every attempt to take it back
+            # failed and the bank sat full while the left tower fell. Play unfocused whenever the game is visible and the cards are reachable;
+            # also when focus was never tried yet (--no-focus) or the first attempt has failed.
+            if not (self.focus_fails >= 1 or not self.focus) or not clear:
+                if clear is False and not getattr(self, "blocked_logged", False):
+                    self.blocked_logged = True
+                    self.log({"event": "play_blocked", "streak": self.focus_fails,
+                              "cover": getattr(self.backend, "last_cover", None), "holder": (getattr(self.backend, "foreground_info", None) or (lambda: None))()})
                 return {"result": "skip", "why": "the game window is not in front"}
+            self.blocked_logged = False
             if not self.unfocused_logged:
                 self.unfocused_logged = True
-                self.log({"event": "play_unfocused", "streak": self.focus_fails})
+                self.log({"event": "play_unfocused", "streak": self.focus_fails, "cover": getattr(self.backend, "last_cover", None)})
         else:
+            if getattr(self, "focus_lost_t", None) is not None:
+                self.log({"event": "focus_regained", "lost_s": round(now - self.focus_lost_t, 2), "streak": self.focus_fails,
+                          "played_unfocused": bool(self.unfocused_logged)})
+                self.focus_lost_t = None
             self.focus_fails = 0
             self.unfocused_logged = False
+            self.blocked_logged = False
         since = now - self.last_batch_t
         # wait only as long as needed: a batch is released as soon as its drags are seen to register (card left the slot or
         # elixir dropped), after MIN_LOCKOUT_S at the earliest; the full PLAY_LOCKOUT_S applies only while one is unconfirmed
@@ -773,7 +853,11 @@ class Executor:
                 if owed:
                     state = {**state, "elixir": max(0.0, state["elixir"] - owed)}          # the bar can lag the spend by 1.5-4 s
         try:
-            decision = engine_hook.decide(self, state)      # advise.advise unless config.json "engine" says planner (frame scale 1.0: physical px)
+            import brain_drive                              # 2026-12-07: learned policy drives when state/brain_drive exists (or BRAIN_DRIVE=1)
+            if brain_drive.enabled():
+                decision = brain_drive.decide(state, self.kb, 1.0, self.memory)
+            else:
+                decision = engine_hook.decide(self, state)  # advise.advise unless config.json "engine" says planner (frame scale 1.0: physical px)
         except Exception as e:                                           # malformed state must never kill the loop
             key = ("advise_error", repr(e)[:300])
             if key not in self.err_seen:                                 # once per match per distinct error, not 50 lines a second

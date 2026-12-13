@@ -5,6 +5,10 @@
     python tools/draft_mode.py --image F.png   # read one saved frame: print offered cards and the pick (no window, no input)
     python tools/draft_mode.py name CROP.png "Card Name"      # save a crop as a card exemplar
     python tools/draft_mode.py outcome win|loss|draw          # log the last draft's result (for tier learning)
+    python tools/draft_mode.py advise "Hog Rider,Cannon" --picked "Zap,Archers" [--pair] [--opp "Balloon,Minions,Bats"]
+                                               # offline: rank offered cards with the deck scorer (no window, no input).
+                                               # --pair = 2-card draft: the card you do not take goes to the opponent
+    python tools/draft_mode.py learn           # rebuild data/draft_learned.json from state/matches (per-card bot record)
 
 The USER enters Triple Draft by hand; this tool never navigates menus and taps only the 3 offered cards. It takes the shared
 lock state/game_lock, refuses if state/latest.json says a match is running or the first screen is a battle, polls every ~0.3 s
@@ -48,6 +52,33 @@ def read_image(path: Path, cfg: dict) -> int:
     return 0
 
 
+def _names(text: str) -> list:
+    return [x.strip() for x in (text or "").split(",") if x.strip()]
+
+
+def advise(offered: str, picked: str = "", opp: str = "", pair: bool = False, total: int = 8) -> int:
+    """Offline pick advice: prints the ranking of the offered cards. Never touches the game."""
+    from clash_recorder import draftscore
+    df.load_draft_extra()
+    off = _names(offered)
+    if not off:
+        print("no offered card given")
+        return 2
+    r = draftscore.choose_pick(off, picked=_names(picked), opponent_offered=[_names(opp)] if _names(opp) else None,
+                               mode="pair" if pair else None, total=total)
+    print("pick:", r["pick"])
+    for x in r["ranking"]:
+        print("  %-18s %7.2f  %s" % (x["card"], x["total"], x["breakdown"]))
+        for n in x["notes"][:6]:
+            print("      -", n)
+    return 0
+
+
+def learn() -> int:
+    from clash_recorder import draftlearn
+    return draftlearn.main()
+
+
 def log_outcome(result: str, log_path: Path = df.LOG_PATH) -> int:
     deck = None
     if log_path.exists():
@@ -75,6 +106,10 @@ def main(argv=None) -> int:
     ap.add_argument("--max-actions", type=int, default=24)
     ap.add_argument("--interval", type=float, default=0.3)
     ap.add_argument("--log", type=Path, default=df.LOG_PATH)
+    ap.add_argument("--picked", default="", help="advise: cards already drafted, comma separated")
+    ap.add_argument("--opp", default="", help="advise: cards the opponent was offered / holds, comma separated")
+    ap.add_argument("--pair", action="store_true", help="advise: 2-card draft, the other card goes to the opponent")
+    ap.add_argument("--total", type=int, default=8, help="advise: number of cards we draft ourselves")
     a = ap.parse_args(argv)
     cfg = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 
@@ -83,6 +118,10 @@ def main(argv=None) -> int:
         return 0
     if a.cmd and a.cmd[0] == "outcome" and len(a.cmd) == 2 and a.cmd[1] in ("win", "loss", "draw"):
         return log_outcome(a.cmd[1], a.log)
+    if a.cmd and a.cmd[0] == "advise" and len(a.cmd) == 2:
+        return advise(a.cmd[1], a.picked, a.opp, a.pair, a.total)
+    if a.cmd and a.cmd == ["learn"]:
+        return learn()
     if a.cmd:
         ap.error("unknown command")
     if a.image:

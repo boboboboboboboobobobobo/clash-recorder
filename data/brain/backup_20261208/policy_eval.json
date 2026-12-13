@@ -1,0 +1,94 @@
+{
+ "time": "2026-12-07 18:52",
+ "step": 2,
+ "cache_groups": 48241,
+ "logged_rows": 31142,
+ "rule_play_unrepresentable": 0.0648,
+ "seeds": [
+  {
+   "seed": 0,
+   "test_matches": 116,
+   "q_corr": 0.43188193039002015,
+   "board_corr": 0.4288144988022664,
+   "hold_bias": -2.0,
+   "beta": 1.5,
+   "val_beta_awr_corr": {
+    "0.0": 0.02467360089173381,
+    "0.25": 0.02689557193241988,
+    "0.5": 0.028931756457497498,
+    "1.0": 0.032400398148325155,
+    "1.5": 0.0350399760012898,
+    "2.0": 0.036886756376056005,
+    "3.0": 0.03848923314802023,
+    "4.0": 0.03829690433806329,
+    "8.0": 0.03639633553689856
+   },
+   "val_beta_agree": {
+    "0.0": 0.733641975308642,
+    "0.25": 0.730246913580247,
+    "0.5": 0.7299382716049383,
+    "1.0": 0.7268518518518519,
+    "1.5": 0.7243827160493828,
+    "2.0": 0.7175925925925926,
+    "3.0": 0.7101851851851851,
+    "4.0": 0.6938271604938272,
+    "8.0": 0.6256172839506173
+   },
+   "agree_imitation": 0.8251,
+   "agree_all_imitation": 0.816,
+   "playhold_imitation": 0.8586,
+   "agree_on_rule_plays_imitation": 0.163,
+   "play_rate_imitation": 0.1085,
+   "choice_given_play_imitation": 0.4018,
+   "agree_awr": 0.7314,
+   "agree_all_awr": 0.7233,
+   "playhold_awr": 0.7887,
+   "agree_on_rule_plays_awr": 0.2664,
+   "play_rate_awr": 0.2567,
+   "choice_given_play_awr": 0.4007,
+   "agree_final": 0.7243,
+   "agree_all_final": 0.7162,
+   "playhold_final": 0.7826,
+   "agree_on_rule_plays_final": 0.2572,
+   "play_rate_final": 0.2621,
+   "choice_given_play_final": 0.3869,
+   "choice_given_play_random": 0.0471,
+   "play_rate_rules": 0.1482,
+   "n_test_states": 5879,
+   "n_test_states_all": 5945,
+   "test_awr_corr_imitation": -0.0164,
+   "test_awr_corr_final": 0.0296,
+   "explore": {
+    "n": 27,
+    "mean_real_hp": 295.2,
+    "imitation": {
+     "acc": 0.3333,
+     "ci": [
+      0.186,
+      0.522
+     ],
+     "prefers_explore": 0.296
+    },
+    "final": {
+     "acc": 0.5556,
+     "ci": [
+      0.373,
+      0.724
+     ],
+     "prefers_explore": 0.37
+    },
+    "outcome_only": {
+     "acc": 0.5556,
+     "ci": [
+      0.373,
+      0.724
+     ],
+     "prefers_explore": 0.593
+    },
+    "always_rules": {
+     "acc": 0.3333
+    }
+   }
+  }
+ ]
+}

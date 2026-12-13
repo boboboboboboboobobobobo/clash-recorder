@@ -142,11 +142,14 @@ def match_gate(latest_path: Path = STATE / "latest.json", now: Optional[float] =
         st = json.loads(Path(latest_path).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return True, "no recorder state (screen check decides)"
-    if st.get("in_match"):
-        return False, "state/latest.json says in_match (status %s)" % st.get("status")
     wall = st.get("wall")
-    if isinstance(wall, (int, float)) and now - wall > max_age_s:
-        return True, "recorder state is %.0fs old (screen check decides)" % (now - wall)
+    age = now - wall if isinstance(wall, (int, float)) else None
+    # an in_match up to 10 min old still blocks (the recorder pauses while the window is covered); older is a stopped recorder's
+    # leftover (2026-12-07: a 72-min-old in_match blocked every deck run) and the screen check decides
+    if st.get("in_match") and (age is None or age <= 600.0):
+        return False, "state/latest.json says in_match (status %s)" % st.get("status")
+    if age is not None and age > max_age_s:
+        return True, "recorder state is %.0fs old (screen check decides)" % age
     return True, "recorder: not in a match (status %s)" % st.get("status")
 
 
@@ -251,9 +254,15 @@ def classify_page(img: np.ndarray, cfg: dict) -> Page:
     if res.name == "home":
         return Page("home", res.why, {"tap": res.tap})
     busy = {"screen": res.name, "tap": res.tap, "ok_tap": res.details.get("ok_tap")}
+    bgr = to_ref(img)
+    if res.name == "banner_overlay":
+        # 2026-12-07: the Collection page's new pink "Boosted" heading reads as the VS / result banner; a Card Collection header or a
+        # grid of card badges means a Cards page, not a match screen
+        g0 = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+        if _best_match(g0, "hdr_card_collection") >= HDR_MIN:          # header only: card badges alone also show on end screens
+            res = screens.ScreenResult("menu_other", res.confidence, None, "pink Boosted heading on a Cards page", False, res.details)
     if res.name in ("in_battle", "reward_screen", "chest_reveal", "matchmaking", "banner_overlay", "battle_transition"):
         return Page("busy", f"{res.name}: {res.why}", busy)
-    bgr = to_ref(img)
     use = find_use_button(bgr)
     if use is not None:
         det = _detail_upgrade(bgr, use)

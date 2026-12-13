@@ -3,89 +3,86 @@
   {
    "card": "Archers",
    "level": 5,
-   "cost": 3
+   "cost": 3.0
   },
   {
-   "card": "Arrows",
-   "level": 1,
-   "cost": 3
+   "card": "Fireball",
+   "level": 3,
+   "cost": 4.0
   },
   {
    "card": "Giant",
    "level": 3,
-   "cost": 5
-  },
-  {
-   "card": "Goblin Cage",
-   "level": 5,
-   "cost": 4
+   "cost": 5.0
   },
   {
    "card": "Mini P.E.K.K.A",
    "level": 5,
-   "cost": 4
+   "cost": 4.0
+  },
+  {
+   "card": "Minions",
+   "level": 3,
+   "cost": 3.0
   },
   {
    "card": "Musketeer",
    "level": 4,
-   "cost": 4
+   "cost": 4.0
   },
   {
    "card": "Skeletons",
    "level": 1,
-   "cost": 1
+   "cost": 1.0
   },
   {
    "card": "Spear Goblins",
    "level": 4,
-   "cost": 2
+   "cost": 2.0
   }
  ],
  "avg_elixir": 3.25,
- "score": 28.2,
+ "score": 0.836,
+ "source": "brain_deck",
  "runners_up": [
   {
    "deck": [
     "Archers",
-    "Arrows",
+    "Fireball",
     "Giant",
-    "Goblin Cage",
     "Knight",
     "Mini P.E.K.K.A",
+    "Minions",
     "Musketeer",
     "Spear Goblins"
    ],
-   "score": 28.16
+   "score": 0.836
   },
   {
    "deck": [
     "Archers",
-    "Arrows",
     "Fireball",
     "Giant",
     "Goblin Cage",
     "Mini P.E.K.K.A",
+    "Minions",
     "Musketeer",
     "Spear Goblins"
    ],
-   "score": 28.08
+   "score": 0.83
   }
  ],
  "why": [
-  "win condition: Giant (one only)",
-  "air answer: Archers, Musketeer, Spear Goblins",
-  "spell: Arrows",
-  "splash/swarm answer: Arrows",
-  "cheap cycle: Skeletons, Spear Goblins",
-  "score 28.20 vs current 25.98 (level-weighted strength + role bonuses; formula in deckbuilder.py)"
+  "learned deck brain: predicted win 84% [95% 75-90%] vs the recent opponent pool",
+  "current deck predicted 83%"
  ],
  "swaps_vs_current": {
   "out": [
    "Knight",
-   "Minions"
+   "Arrows"
   ],
   "in": [
-   "Goblin Cage",
+   "Fireball",
    "Skeletons"
   ]
  },
@@ -179,9 +176,6 @@
   }
  ],
  "caveats": [
-  "Valkyrie is owned but its level is unknown: assumed level 3 (re-read the Cards tab)",
-  "enemy level assumed 4; card roles from memory; scores are heuristics, never tested in a match",
-  "the top decks are within 0.03 points (near tie); runner-up: Archers, Arrows, Giant, Goblin Cage, Knight, Mini P.E.K.K.A, Musketeer, Spear Goblins",
-  "arena 1 derived from trophies with the 2023 table"
+  "trained on few matches (see brain_deck report); retrain after each session with tools/train_brain_deck.py"
  ]
 }

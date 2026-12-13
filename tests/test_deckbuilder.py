@@ -199,7 +199,7 @@ def test_rank_upgrades_is_pure_and_handles_partial_counts(levels):
 
 def test_proposal_json_and_last_line(tmp_path, capsys):
     out = tmp_path / "p.json"
-    assert build_deck.main(["--out", str(out)]) == 0
+    assert build_deck.main(["--out", str(out), "--rules"]) == 0      # the hand-written score; the default is now the deck brain
     lines = capsys.readouterr().out.strip().splitlines()
     assert lines[-1].startswith("DECK: ") and "avg elixir" in lines[-1]
     doc = json.loads(out.read_text(encoding="utf-8"))

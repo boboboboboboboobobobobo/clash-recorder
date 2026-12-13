@@ -1713,6 +1713,13 @@ def _advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = Non
                         and wt_hp is not None and wt_hp >= R13_SOAK_FLOOR
                         and not any(u["y"] >= MY_TOWER_Y - 60 for u in watch)):
                     ok = False
+                # 2026-12-08 (data/strategy/spell_value.json, 1,400 archived Arrows: 40 % landed on an empty radius, 4 % removed their cost):
+                # count what will be in the radius at the predicted landing, not at the press (cardlogic.CL_IX_ARROWS, off by default)
+                if ok and cl is not None and getattr(cl, "CL_IX_ARROWS", False):
+                    try:
+                        ok, _why = cl.arrows_ok(enemies, pl["x"], pl["y"], lead_s=pl.get("lead_s"), predict=predict_ground, kb=kb)
+                    except Exception:       # noqa: BLE001  the gate never breaks a defence
+                        pass
             else:   # Fireball: positive elixir trade by the cardstats table; a lone unit only when it is worth a lot more than the spell
                 need = pl["cost"] + (1.0 if pl["n"] == 1 else 0.0)
                 ok = pl["value"] >= need and can_spend_extra(pl["cost"], first=not plan)
@@ -3642,6 +3649,7 @@ DRAFT_DECK_PATH = ROOT / "state" / "draft_deck.json"
 DRAFT_DECK_MAX_AGE_S = 480.0     # the deck file binds only to a match first seen within this long after the draft (a draft match follows at once)
 DRAFT_REJECT_NAMES = 3           # this many distinct confident hand names outside the drafted deck in one match: it is not the draft match, ignore it
 R19_OPENING_CAP_ALL = True       # round 19: the opening-at-the-cap play also in non-draft matches (see draft_overlay)
+R32_OPENING_ONE = True           # round 32 (2026-12-08): at most one such opener before the first enemy deploy (False: as before)
 DRAFT_CAP = 9.6                  # 'at the cap' for the play-everything net (the bar reads 9.93 when full)
 DRAFT_CAP_DOUBLE = 9.0           # ... in double elixir (refill 0.71/s: 9.0 -> 10 in 1.4 s, the executor needs ~1 s per batch)
 DRAFT_DEAD_SPELL_S = 90.0        # a spell that has sat in hand this long is cycled (2 x the R7 dead-slot time)
@@ -3832,6 +3840,16 @@ def draft_overlay(state: dict, kb: dict, frame_scale: float, memory: dict, out: 
         troops = light or troops
         pick = min(troops, key=lambda s: (s["cost"], 0 if ("mini_tank" in s["prof"].roles or "tank" in s["prof"].roles) else 1, s["slot"]))
         where = "cheapest troop behind the princess tower (keeps elixir moving, shows nothing at the bridge)"
+    if pick is not None and nondraft and opening and R32_OPENING_ONE:
+        # round 32 (notes/stuck_1600_report.md): one at-the-cap opener before the first enemy deploy, not two (the bar was empty when the first push landed)
+        o1 = memory.get("r32_open")
+        if not isinstance(o1, dict) or o1.get("match") != state.get("match") or now < float(o1.get("t", 0.0)):
+            o1 = memory["r32_open"] = {"match": state.get("match"), "t": now, "n": 0}
+        o1["t"] = now
+        seen = (state.get("opponent") or {}).get("last_deploy_t") is not None or bool((state.get("opponent") or {}).get("deploys_seen"))
+        if o1["n"] >= 1 and not seen:
+            return out
+        o1["n"] += 1
     if pick is not None:
         col, row = cl.clear_tile(float(cl.LANE_COL[lane]), DRAFT_BACK_ROW)
         tx, ty = cl.tile_xy(col, row)
@@ -5611,6 +5629,188 @@ def r25_meet_gate(state: dict, kb: dict, frame_scale: float, out: dict) -> dict:
     return {**out, "plan": [q] + list(out["plan"][1:])}
 
 
+# ---- round 31: guard the cracked tower (2026-12-08, 351 archived decided matches + state/exec_log.jsonl plays) --------------------------------------
+# Crowns level (or ahead) and our weaker princess tower at 30 % or less: an attack (win condition, counter-push, starvation push, cycle card at the
+# bridge) sent down the OTHER lane was followed by that weak tower falling within 25 s in 22 of 57 plays (39 %; round 8 starvation pushes 9 of 21,
+# 43 %), against 4 of 34 (12 %) for the same starvation pushes while our weaker tower was above 60 %. Single elixir 10 of 26, double 9 of 27,
+# overtime 3 of 4; with one tower left each 5 of 5, all lost. The weak tower is where the match is decided (overtime: the first tower wins).
+#   - such a play is dropped when it leaves less than R31_KEEP elixir (an answer for the weak lane); at the cap (R31_CAP) it goes ahead
+#   - defensive plays (r20_defensive), spells, the finish override, plan P3 (last stand) and plays in the weak tower's lane are never touched
+#   - not while behind on crowns (the chase / pressure rules decide), not in the first R31_FROM_S
+R31_GATE = True
+R31_WEAK = 0.30
+R31_KEEP = 4.0
+R31_CAP = 9.5
+R31_FROM_S = 30.0
+
+
+def r31_guard_weak_tower(state: dict, kb: dict, memory: dict, out: dict) -> dict:
+    if not R31_GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    el, now = state.get("elixir"), state.get("t")
+    if not isinstance(el, (int, float)) or isinstance(el, bool) or el >= R31_CAP or not isinstance(now, (int, float)) or now < R31_FROM_S:
+        return out
+    r5 = memory.get("r5")
+    if not isinstance(r5, dict) or not isinstance(r5.get("tw"), dict):
+        return out
+    us, them = r5_crowns(r5, float(now))
+    if us < them:
+        return out
+    towers = state.get("towers") or {}
+    alive = {}
+    for ln in ("left", "right"):
+        v = towers.get("your_" + ln)
+        if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+            alive[ln] = float(v)
+        else:
+            rec = r5["tw"].get("your_" + ln) or {}
+            if not (rec.get("seen") and rec.get("none_since") is not None and now - rec["none_since"] >= TOWER_GONE_S):
+                return out                                      # unread, not known to be down: no guess
+    if not alive:
+        return out
+    weak = min(alive, key=lambda k: alive[k])
+    if alive[weak] > R31_WEAK:
+        return out
+    lanes = r20_incoming(state, None)
+    keep, e, dropped = [], float(el), []
+    for p in out["plan"]:
+        c = float(p.get("cost") or 0.0)
+        card, ln, why = p.get("card"), p.get("lane"), str(p.get("why") or "")
+        exempt = (ln == weak or ln not in ("left", "right") or (card and is_spell_card(card)) or why.startswith("OVERRIDE")
+                  or why.startswith("plan P3") or "crown tower" in why or r20_defensive(p, lanes, kb))
+        if not exempt and e - c < R31_KEEP:
+            dropped.append(p)
+            continue
+        keep.append(p)
+        e -= c
+    if not dropped:
+        return out
+    memory["r31_holds"] = int(memory.get("r31_holds") or 0) + 1
+    p = dropped[0]
+    msg = (f"round 31 guard: our {weak} tower is at {alive[weak] * 100:.0f} % with crowns {us}-{them}; {p.get('card') or 'the card'} in the "
+           f"{p.get('lane')} lane would leave {float(el) - float(p.get('cost') or 0.0):.1f} elixir (keep {R31_KEEP:g} for the {weak} lane)")
+    if keep:
+        return {**out, "plan": keep, "r31_dropped": [q.get("card") for q in dropped], "r31": msg}
+    return {"action": "hold", "r31": True, "why": msg + ": hold"}
+
+
+# ---- round 33: bank for one push when behind late (notes/stuck_1600_report.md, 2026-12-08) -----------------------------------------------------------
+# Behind on crowns at 120 s: 33 W / 87 L (archive); plan P3 sent single cards to the bridge every 4-6 s and never turned a loss. In the last minute
+# of regulation, behind on crowns, with no enemy troop on the way, an attacking play (not a defence, spell, finish or a play at the cap) is held
+# until R33_BANK elixir, so the win condition goes with its support (adv_synergy pairs Knight + Battle Ram) instead of alone.
+R33_GATE = True
+R33_FROM_S = 120.0
+R33_TO_S = 180.0
+R33_BANK = 8.0
+R33_LAST_S = 15.0               # the last seconds of regulation: no time to bank, anything goes
+R33_TANK_COST = 5.0              # a play this expensive (Giant) is not held: it is the slow front of a push already
+
+
+def r33_bank_push(state: dict, kb: dict, memory: dict, out: dict) -> dict:
+    if not R33_GATE or not isinstance(out, dict) or out.get("action") != "play" or not out.get("plan"):
+        return out
+    el, now = state.get("elixir"), state.get("t")
+    if not isinstance(el, (int, float)) or isinstance(el, bool) or el >= R33_BANK or not isinstance(now, (int, float)) or not R33_FROM_S <= now < R33_TO_S - R33_LAST_S:
+        return out
+    r5 = memory.get("r5")
+    if not isinstance(r5, dict) or not isinstance(r5.get("tw"), dict):
+        return out
+    us, them = r5_crowns(r5, float(now))
+    lanes = r20_incoming(state, None)
+    if us >= them or any(u["y"] >= THREAT_Y for g in lanes.values() for u in g):
+        return out
+    p = out["plan"][0]
+    card, why = p.get("card"), str(p.get("why") or "")
+    if (card and is_spell_card(card)) or why.startswith("OVERRIDE") or "crown tower" in why or r20_defensive(p, lanes, kb):
+        return out
+    if float(p.get("cost") or 0.0) >= R33_TANK_COST:
+        return out                                              # a heavy tank walks slowly: support follows it (rule 1e, round 15)
+    memory["r33_holds"] = int(memory.get("r33_holds") or 0) + 1
+    return {"action": "hold", "r33": True,
+            "why": f"round 33 bank: behind {us}-{them} with {R33_TO_S - now:.0f} s of regulation left; {card or 'the card'} waits until "
+                   f"{R33_BANK:g} elixir (now {float(el):.1f}) so the push goes in together"}
+
+
+# ---- round 40: the stuck heavy card (2026-12-07, run 20261206-223349, 118 decided matches) ---------------------------------------------------------
+# P.E.K.K.A was played 0.09 times a minute and not at all in 86 of 118 matches: once drawn it sat in hand for the rest of the match, so the bot
+# cycled 3 cards. Mean elixir 3.5, almost never 7 in the bank: nothing ever saved for it. Rule: a non-spell card costing R40_MIN_COST or more that has
+# been in hand R40_STUCK_S seconds is played (a) against a ground-only enemy push on our side of the river, in front of that unit, when elixir covers
+# it, or (b) at R40_CAP elixir with nothing coming, behind the princess tower of the lane whose enemy tower is weaker, as the front of the next push.
+R40_GATE = False
+R40_MIN_COST = 6.0
+R40_STUCK_S = 15.0
+R40_CAP = 9.0
+R40_DEF_Y = 400.0             # an enemy ground unit this far down (reference px, river 386) is a push on our side
+R40_BACK_ROW = 30.0
+
+
+def r40_stuck_heavy(state: dict, kb: dict, frame_scale: float, memory: dict, out: dict) -> dict:
+    if not R40_GATE or cl is None or not isinstance(out, dict) or not state.get("window") or not state.get("in_match"):
+        return out
+    el, now = state.get("elixir"), state.get("t")
+    if not isinstance(el, (int, float)) or isinstance(el, bool) or not isinstance(now, (int, float)):
+        return out
+    rec = memory.get("r40")
+    if not isinstance(rec, dict) or rec.get("match") != state.get("match"):
+        rec = memory["r40"] = {"match": state.get("match"), "seen": {}}
+    cards = kb.get("cards") or {}
+    heavy = None
+    names_now = set()
+    for h in state.get("hand") or []:
+        nm = h.get("card") if h.get("state") == "card" else None
+        if not nm:
+            continue
+        names_now.add(nm)
+        c = (cards.get(nm) or {}).get("cost")
+        if c is None:
+            c = cl.cost_of(nm, kb)
+        if c is None or float(c) < R40_MIN_COST or is_spell_card(nm) or is_building_type(nm):
+            continue
+        rec["seen"].setdefault(nm, float(now))
+        if now - rec["seen"][nm] >= R40_STUCK_S and float(el) >= float(c):
+            heavy = (h["slot"], nm, float(c))
+    for nm in list(rec["seen"]):
+        if nm not in names_now:
+            rec["seen"].pop(nm)                                  # played (or cycled): the clock restarts when it is drawn again
+    if heavy is None:
+        return out
+    plan = out.get("plan") or []
+    if any(p.get("card") == heavy[1] for p in plan):
+        return out
+    slot, nm, cost = heavy
+    if any(why.startswith("OVERRIDE") for why in (str(p.get("why") or "") for p in plan)):
+        return out
+    lanes = r20_incoming(state, None)
+    best = None
+    for ln, g in lanes.items():
+        ground = [u for u in g if u["y"] >= R40_DEF_Y]
+        if not ground or any(_r20_air(u) for u in g):
+            continue
+        front = max(ground, key=lambda u: u["y"])
+        if best is None or front["y"] > best[1]["y"]:
+            best = (ln, front)
+    if best is not None:
+        ln, u = best
+        tx, ty = float(u["x"]), min(float(u["y"]) + 45.0, 760.0)
+        why = f"round 40: {nm} has sat in hand {now - rec['seen'][nm]:.0f} s; it meets the ground push in the {ln} lane"
+    elif float(el) >= R40_CAP and not any(lanes.values()):
+        towers = state.get("towers") or {}
+        hp = {k: towers.get("enemy_" + k) for k in ("left", "right")}
+        ln = min(("left", "right"), key=lambda k: hp[k] if isinstance(hp[k], (int, float)) and hp[k] > 0 else 9.0)
+        tx, ty = cl.tile_xy(float(cl.LANE_COL[ln]), R40_BACK_ROW)
+        why = f"round 40: {nm} has sat in hand {now - rec['seen'][nm]:.0f} s at {float(el):.1f} elixir; it starts a push from behind the {ln} tower"
+    else:
+        return out
+    q = _r8_mkplay(slot, nm, cost, ln, tx, ty, why, "r40_heavy", state["window"], frame_scale)
+    q["r40"] = True
+    memory["r40_plays"] = int(memory.get("r40_plays") or 0) + 1
+    res = dict(q)
+    res["plan"] = [q]
+    res["elixir"] = round(float(el), 1)
+    res["elixir_after_plan"] = round(float(el) - cost, 1)
+    return res
+
+
 def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None) -> dict:
     """The play plan for one recorder state: every earlier round (`_advise_r20`), the round 22 lane priority, then the round 21 reserve gate."""
     memory = memory if memory is not None else {}
@@ -5676,4 +5876,23 @@ def advise(state: dict, kb: dict, frame_scale: float, memory: dict | None = None
             out = mod.apply(state, kb, frame_scale, memory, out, saved) if name == "adv_attack" else mod.apply(state, kb, frame_scale, memory, out)
         except Exception as exc:        # noqa: BLE001
             memory[name + "_error"] = repr(exc)
+    if R31_GATE:
+        try:
+            out = r31_guard_weak_tower(state, kb, memory, out)
+        except Exception as exc:        # noqa: BLE001
+            memory["r31_error"] = repr(exc)
+    if R33_GATE:
+        try:
+            out = r33_bank_push(state, kb, memory, out)
+        except Exception as exc:        # noqa: BLE001
+            memory["r33_error"] = repr(exc)
+    if R40_GATE:
+        try:
+            out = r40_stuck_heavy(state, kb, frame_scale, memory, out)
+        except Exception as exc:        # noqa: BLE001
+            memory["r40_error"] = repr(exc)
+    try:                                                            # 2026-12-08: value spells and defending under fire, only over a HOLD
+        out = __import__("adv_spell").apply(state, kb, frame_scale, memory, out)
+    except Exception as exc:        # noqa: BLE001
+        memory["adv_spell_error"] = repr(exc)
     return out

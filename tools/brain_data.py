@@ -42,7 +42,7 @@ HOLD_CLEAR_S = 2.5            # a hold sample has no play of ours this close
 DMG_CAP = 1500.0
 REVERT_HP = 150.0             # a "damage" that the reading later gains back by this much was a misread
 OUT = ROOT / "state" / "brain" / os.environ.get("BRAIN_SET", "train.npz")
-ROWS = ROOT / "state" / "brain" / "rows.jsonl.gz"
+ROWS = ROOT / "state" / "brain" / os.environ.get("BRAIN_ROWS", "rows.jsonl.gz")
 TOWERS = ("your_left", "your_right", "enemy_left", "enemy_right")
 CAP = 10.0
 
@@ -233,7 +233,8 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
         return {"elixir": r.get("elixir"), "t": gt if isinstance(gt, (int, float)) else r.get("t"), "towers": r.get("towers") or {},
                 "loss": r.get("hp_loss_rate") or {}, "units": units, "opp_spent": sum(c for (ot, c, _, _) in opp if t - 8.0 <= ot <= t),
                 "opp_elixir": round(opp_elixir(t), 2), "since_ours": round(t - ours_t[ko], 2) if ko >= 0 else 20.0,
-                "since_theirs": round(t - opp_t[kt], 2) if kt >= 0 else 20.0, "hand": hand(t)}
+                "since_theirs": round(t - opp_t[kt], 2) if kt >= 0 else 20.0, "hand": hand(t),
+                "towers_abs": r.get("towers_abs") or {}, "towers_max": r.get("towers_max") or {}, "towers_src": r.get("towers_src") or {}}
 
     def label(t: float) -> dict | None:
         i0 = bisect.bisect_right(tt, t) - 1
@@ -278,9 +279,14 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
         if not (-20 <= x <= bf.REF_W + 20 and 0 <= y <= bf.REF_H):
             continue
         cost = bf.card_info(p.get("card"), kb)["cost"]
-        rows.append({"t": round(t, 2), "kind": 2 if p.get("explore") else 0, "explore": p.get("explore"),
-                     "play": {"card": p.get("card"), "cost": cost, "x": round(x, 1), "y": round(y, 1), "slot": p.get("slot")},
-                     "frame": fr, "lab": lab, "win": win})
+        row = {"t": round(t, 2), "kind": 2 if p.get("explore") else 0, "explore": p.get("explore"),
+               "play": {"card": p.get("card"), "cost": cost, "x": round(x, 1), "y": round(y, 1), "slot": p.get("slot")},
+               "frame": fr, "lab": lab, "win": win}
+        if p.get("explore"):
+            o = explore_orig(p, row["play"], kb)
+            if o:
+                row["orig"] = o
+        rows.append(row)
         play_ts.append(t)
     t = 4.0
     while t < t_end - 4.0:
@@ -306,6 +312,23 @@ def match_rows(mdir: Path, walls: list, plays: list, kb: dict) -> list:
                      "play": {"card": card, "cost": cost, "x": round(x, 1), "y": round(bf.mirror_y(y), 1)},
                      "frame": mf, "lab": mirror_label(lab), "win": None if win is None else 1.0 - win})
     return rows
+
+
+def explore_orig(p: dict, play: dict, kb: dict) -> dict | None:
+    """The advisor's ORIGINAL play behind an explore play, in reference px: logged as p["orig"] since 2026-12-08 (paired logging); for older
+    logs rebuilt from the explore kind: "card" kept the spot (the card is in the why text), "lane" mirrored x about the arena centre."""
+    o = p.get("orig")
+    if isinstance(o, dict) and o.get("card") and isinstance(o.get("to_ref"), (list, tuple)):
+        return {"card": o["card"], "cost": bf.card_info(o["card"], kb)["cost"], "x": round(float(o["to_ref"][0]), 1),
+                "y": round(float(o["to_ref"][1]), 1), "slot": o.get("slot"), "src": "logged"}
+    if p.get("explore") == "card":
+        why = str(p.get("why") or "")
+        if "where the plan had " in why:
+            c = why.split("where the plan had ", 1)[1].strip()
+            return {"card": c, "cost": bf.card_info(c, kb)["cost"], "x": play["x"], "y": play["y"], "src": "rebuilt"}
+    if p.get("explore") == "lane":
+        return {"card": play["card"], "cost": play["cost"], "x": round(2.0 * bf.CENTRE_X - play["x"], 1), "y": play["y"], "src": "rebuilt"}
+    return None
 
 
 def opp_card(e: dict):

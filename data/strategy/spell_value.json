@@ -1,0 +1,2887 @@
+{
+ "control": {
+  "ring_false_vanish_rate": 0.2,
+  "ring_units": 430
+ },
+ "baseline_next15": {
+  "n": 7521,
+  "tower_dealt": 282.0,
+  "tower_taken": 191.0,
+  "enemy_tower_drop_2s": 24.0
+ },
+ "landing_delay_calibration": {
+  "0.3": {
+   "in": 2028,
+   "dead": 680,
+   "ring": 419,
+   "ring_dead": 97,
+   "kill_share": 0.335,
+   "control_share": 0.232,
+   "excess": 0.103
+  },
+  "0.45": {
+   "in": 1722,
+   "dead": 561,
+   "ring": 430,
+   "ring_dead": 86,
+   "kill_share": 0.326,
+   "control_share": 0.2,
+   "excess": 0.126
+  },
+  "0.6": {
+   "in": 1543,
+   "dead": 459,
+   "ring": 443,
+   "ring_dead": 83,
+   "kill_share": 0.297,
+   "control_share": 0.187,
+   "excess": 0.11
+  },
+  "0.9": {
+   "in": 1367,
+   "dead": 329,
+   "ring": 557,
+   "ring_dead": 87,
+   "kill_share": 0.241,
+   "control_share": 0.156,
+   "excess": 0.085
+  }
+ },
+ "by_spell": {
+  "Arrows": {
+   "n": 1400,
+   "units_in_radius_per_cast": 1.23,
+   "units_at_play_time_per_cast": 2.39,
+   "of_those_walked_out_before_landing": 0.07,
+   "of_those_gone_before_landing": 1.4,
+   "share_empty_radius": 0.405,
+   "share_no_unit_vanished": 0.752,
+   "dead_per_cast": 0.4,
+   "dead_per_cast_corr": 0.15,
+   "elixir_removed_per_cast": 0.42,
+   "elixir_removed_corr": 0.14,
+   "elixir_removed_id_only": 0.6,
+   "spell_cost": 3.0,
+   "net_corr": -2.86,
+   "net_gross": -2.58,
+   "share_removed_ge_cost": 0.044,
+   "next15_tower_dealt": 180.0,
+   "next15_tower_taken": 242.0,
+   "share_in_won_matches": 0.442
+  },
+  "Fireball": {
+   "n": 27,
+   "units_in_radius_per_cast": 1.07,
+   "units_at_play_time_per_cast": 1.7,
+   "of_those_walked_out_before_landing": 0.07,
+   "of_those_gone_before_landing": 0.48,
+   "share_empty_radius": 0.556,
+   "share_no_unit_vanished": 0.852,
+   "dead_per_cast": 0.22,
+   "dead_per_cast_corr": 0.01,
+   "elixir_removed_per_cast": 0.22,
+   "elixir_removed_corr": 0.0,
+   "elixir_removed_id_only": 0.25,
+   "spell_cost": 4.0,
+   "net_corr": -4.0,
+   "net_gross": -3.78,
+   "share_removed_ge_cost": 0.0,
+   "next15_tower_dealt": 31.0,
+   "next15_tower_taken": 214.0,
+   "share_in_won_matches": 0.481
+  },
+  "Zap": {
+   "n": 3,
+   "units_in_radius_per_cast": 2.0,
+   "units_at_play_time_per_cast": 2.67,
+   "of_those_walked_out_before_landing": 0.0,
+   "of_those_gone_before_landing": 0.67,
+   "share_empty_radius": 0.333,
+   "share_no_unit_vanished": 0.667,
+   "dead_per_cast": 1.0,
+   "dead_per_cast_corr": 0.6,
+   "elixir_removed_per_cast": 1.0,
+   "elixir_removed_corr": 0.6,
+   "elixir_removed_id_only": 1.0,
+   "spell_cost": 2.0,
+   "net_corr": -1.4,
+   "net_gross": -1.0,
+   "share_removed_ge_cost": 0.333,
+   "next15_tower_dealt": 1568.0,
+   "next15_tower_taken": 0.0,
+   "share_in_won_matches": 0.0
+  },
+  "Rocket": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  },
+  "The Log": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  },
+  "Poison": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  },
+  "Lightning": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  },
+  "Giant Snowball": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  },
+  "Freeze": {
+   "n": 0,
+   "note": "never cast in the archived matches"
+  }
+ },
+ "arrows": {
+  "all": {
+   "n": 1400,
+   "units_in_radius_per_cast": 1.23,
+   "units_at_play_time_per_cast": 2.39,
+   "of_those_walked_out_before_landing": 0.07,
+   "of_those_gone_before_landing": 1.4,
+   "share_empty_radius": 0.405,
+   "share_no_unit_vanished": 0.752,
+   "dead_per_cast": 0.4,
+   "dead_per_cast_corr": 0.15,
+   "elixir_removed_per_cast": 0.42,
+   "elixir_removed_corr": 0.14,
+   "elixir_removed_id_only": 0.6,
+   "spell_cost": 3.0,
+   "net_corr": -2.86,
+   "net_gross": -2.58,
+   "share_removed_ge_cost": 0.044,
+   "next15_tower_dealt": 180.0,
+   "next15_tower_taken": 242.0,
+   "share_in_won_matches": 0.442
+  },
+  "by_reason": {
+   "cap_dump": {
+    "n": 12,
+    "units_in_radius_per_cast": 0.0,
+    "units_at_play_time_per_cast": 0.0,
+    "of_those_walked_out_before_landing": 0.0,
+    "of_those_gone_before_landing": 0.0,
+    "share_empty_radius": 1.0,
+    "share_no_unit_vanished": 1.0,
+    "dead_per_cast": 0.0,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.0,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.0,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -3.0,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 22.0,
+    "next15_tower_taken": 30.0,
+    "share_in_won_matches": 0.833
+   },
+   "defence_clump": {
+    "n": 1098,
+    "units_in_radius_per_cast": 1.38,
+    "units_at_play_time_per_cast": 2.74,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.61,
+    "share_empty_radius": 0.343,
+    "share_no_unit_vanished": 0.722,
+    "dead_per_cast": 0.45,
+    "dead_per_cast_corr": 0.17,
+    "elixir_removed_per_cast": 0.46,
+    "elixir_removed_corr": 0.15,
+    "elixir_removed_id_only": 0.66,
+    "spell_cost": 3.0,
+    "net_corr": -2.85,
+    "net_gross": -2.54,
+    "share_removed_ge_cost": 0.046,
+    "next15_tower_dealt": 177.0,
+    "next15_tower_taken": 262.0,
+    "share_in_won_matches": 0.397
+   },
+   "other": {
+    "n": 45,
+    "units_in_radius_per_cast": 1.56,
+    "units_at_play_time_per_cast": 1.87,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 0.73,
+    "share_empty_radius": 0.4,
+    "share_no_unit_vanished": 0.689,
+    "dead_per_cast": 0.73,
+    "dead_per_cast_corr": 0.42,
+    "elixir_removed_per_cast": 0.77,
+    "elixir_removed_corr": 0.39,
+    "elixir_removed_id_only": 0.9,
+    "spell_cost": 3.0,
+    "net_corr": -2.61,
+    "net_gross": -2.23,
+    "share_removed_ge_cost": 0.111,
+    "next15_tower_dealt": 125.0,
+    "next15_tower_taken": 101.0,
+    "share_in_won_matches": 0.556
+   },
+   "push_spell": {
+    "n": 59,
+    "units_in_radius_per_cast": 1.0,
+    "units_at_play_time_per_cast": 2.93,
+    "of_those_walked_out_before_landing": 0.08,
+    "of_those_gone_before_landing": 2.07,
+    "share_empty_radius": 0.441,
+    "share_no_unit_vanished": 0.864,
+    "dead_per_cast": 0.2,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.2,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.44,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -2.8,
+    "share_removed_ge_cost": 0.017,
+    "next15_tower_dealt": 200.0,
+    "next15_tower_taken": 202.0,
+    "share_in_won_matches": 0.508
+   },
+   "tower_spell": {
+    "n": 186,
+    "units_in_radius_per_cast": 0.4,
+    "units_at_play_time_per_cast": 0.42,
+    "of_those_walked_out_before_landing": 0.03,
+    "of_those_gone_before_landing": 0.19,
+    "share_empty_radius": 0.72,
+    "share_no_unit_vanished": 0.892,
+    "dead_per_cast": 0.13,
+    "dead_per_cast_corr": 0.05,
+    "elixir_removed_per_cast": 0.22,
+    "elixir_removed_corr": 0.07,
+    "elixir_removed_id_only": 0.26,
+    "spell_cost": 3.0,
+    "net_corr": -2.93,
+    "net_gross": -2.78,
+    "share_removed_ge_cost": 0.027,
+    "next15_tower_dealt": 212.0,
+    "next15_tower_taken": 184.0,
+    "share_in_won_matches": 0.634
+   }
+  },
+  "by_target_class": {
+   "mixed": {
+    "n": 35,
+    "units_in_radius_per_cast": 3.46,
+    "units_at_play_time_per_cast": 3.26,
+    "of_those_walked_out_before_landing": 0.03,
+    "of_those_gone_before_landing": 0.69,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.457,
+    "dead_per_cast": 0.97,
+    "dead_per_cast_corr": 0.28,
+    "elixir_removed_per_cast": 1.45,
+    "elixir_removed_corr": 0.11,
+    "elixir_removed_id_only": 1.94,
+    "spell_cost": 3.0,
+    "net_corr": -2.89,
+    "net_gross": -1.55,
+    "share_removed_ge_cost": 0.257,
+    "next15_tower_dealt": 59.0,
+    "next15_tower_taken": 344.0,
+    "share_in_won_matches": 0.371
+   },
+   "none": {
+    "n": 567,
+    "units_in_radius_per_cast": 0.0,
+    "units_at_play_time_per_cast": 1.6,
+    "of_those_walked_out_before_landing": 0.05,
+    "of_those_gone_before_landing": 1.56,
+    "share_empty_radius": 1.0,
+    "share_no_unit_vanished": 1.0,
+    "dead_per_cast": 0.0,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.0,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.0,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -3.0,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 201.0,
+    "next15_tower_taken": 203.0,
+    "share_in_won_matches": 0.501
+   },
+   "ranged": {
+    "n": 32,
+    "units_in_radius_per_cast": 2.66,
+    "units_at_play_time_per_cast": 3.0,
+    "of_those_walked_out_before_landing": 0.16,
+    "of_those_gone_before_landing": 0.78,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.531,
+    "dead_per_cast": 1.03,
+    "dead_per_cast_corr": 0.5,
+    "elixir_removed_per_cast": 1.48,
+    "elixir_removed_corr": 0.56,
+    "elixir_removed_id_only": 1.9,
+    "spell_cost": 3.0,
+    "net_corr": -2.44,
+    "net_gross": -1.52,
+    "share_removed_ge_cost": 0.25,
+    "next15_tower_dealt": 149.0,
+    "next15_tower_taken": 265.0,
+    "share_in_won_matches": 0.406
+   },
+   "swarm": {
+    "n": 461,
+    "units_in_radius_per_cast": 2.32,
+    "units_at_play_time_per_cast": 3.17,
+    "of_those_walked_out_before_landing": 0.09,
+    "of_those_gone_before_landing": 1.3,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.54,
+    "dead_per_cast": 0.79,
+    "dead_per_cast_corr": 0.32,
+    "elixir_removed_per_cast": 0.68,
+    "elixir_removed_corr": 0.27,
+    "elixir_removed_id_only": 0.98,
+    "spell_cost": 3.0,
+    "net_corr": -2.73,
+    "net_gross": -2.32,
+    "share_removed_ge_cost": 0.05,
+    "next15_tower_dealt": 183.0,
+    "next15_tower_taken": 274.0,
+    "share_in_won_matches": 0.393
+   },
+   "tank_mixed": {
+    "n": 59,
+    "units_in_radius_per_cast": 1.69,
+    "units_at_play_time_per_cast": 2.02,
+    "of_those_walked_out_before_landing": 0.03,
+    "of_those_gone_before_landing": 1.08,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.661,
+    "dead_per_cast": 0.47,
+    "dead_per_cast_corr": 0.14,
+    "elixir_removed_per_cast": 1.37,
+    "elixir_removed_corr": 0.35,
+    "elixir_removed_id_only": 1.75,
+    "spell_cost": 3.0,
+    "net_corr": -2.65,
+    "net_gross": -1.63,
+    "share_removed_ge_cost": 0.288,
+    "next15_tower_dealt": 129.0,
+    "next15_tower_taken": 144.0,
+    "share_in_won_matches": 0.475
+   },
+   "untyped": {
+    "n": 246,
+    "units_in_radius_per_cast": 1.41,
+    "units_at_play_time_per_cast": 2.62,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.47,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.671,
+    "dead_per_cast": 0.42,
+    "dead_per_cast_corr": 0.14,
+    "elixir_removed_per_cast": 0.42,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_id_only": 0.61,
+    "spell_cost": 3.0,
+    "net_corr": -2.86,
+    "net_gross": -2.58,
+    "share_removed_ge_cost": 0.02,
+    "next15_tower_dealt": 157.0,
+    "next15_tower_taken": 278.0,
+    "share_in_won_matches": 0.407
+   }
+  },
+  "by_units_in_radius": {
+   "0": {
+    "n": 567,
+    "units_in_radius_per_cast": 0.0,
+    "units_at_play_time_per_cast": 1.6,
+    "of_those_walked_out_before_landing": 0.05,
+    "of_those_gone_before_landing": 1.56,
+    "share_empty_radius": 1.0,
+    "share_no_unit_vanished": 1.0,
+    "dead_per_cast": 0.0,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.0,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.0,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -3.0,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 201.0,
+    "next15_tower_taken": 203.0,
+    "share_in_won_matches": 0.501
+   },
+   "1": {
+    "n": 369,
+    "units_in_radius_per_cast": 1.0,
+    "units_at_play_time_per_cast": 2.52,
+    "of_those_walked_out_before_landing": 0.08,
+    "of_those_gone_before_landing": 1.63,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.648,
+    "dead_per_cast": 0.35,
+    "dead_per_cast_corr": 0.15,
+    "elixir_removed_per_cast": 0.42,
+    "elixir_removed_corr": 0.16,
+    "elixir_removed_id_only": 0.54,
+    "spell_cost": 3.0,
+    "net_corr": -2.84,
+    "net_gross": -2.58,
+    "share_removed_ge_cost": 0.03,
+    "next15_tower_dealt": 177.0,
+    "next15_tower_taken": 206.0,
+    "share_in_won_matches": 0.415
+   },
+   "2": {
+    "n": 210,
+    "units_in_radius_per_cast": 2.0,
+    "units_at_play_time_per_cast": 2.92,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.31,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.619,
+    "dead_per_cast": 0.57,
+    "dead_per_cast_corr": 0.17,
+    "elixir_removed_per_cast": 0.59,
+    "elixir_removed_corr": 0.12,
+    "elixir_removed_id_only": 0.91,
+    "spell_cost": 3.0,
+    "net_corr": -2.88,
+    "net_gross": -2.41,
+    "share_removed_ge_cost": 0.029,
+    "next15_tower_dealt": 170.0,
+    "next15_tower_taken": 329.0,
+    "share_in_won_matches": 0.381
+   },
+   "3": {
+    "n": 147,
+    "units_in_radius_per_cast": 3.0,
+    "units_at_play_time_per_cast": 3.13,
+    "of_those_walked_out_before_landing": 0.04,
+    "of_those_gone_before_landing": 0.8,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.483,
+    "dead_per_cast": 1.1,
+    "dead_per_cast_corr": 0.5,
+    "elixir_removed_per_cast": 1.13,
+    "elixir_removed_corr": 0.51,
+    "elixir_removed_id_only": 1.61,
+    "spell_cost": 3.0,
+    "net_corr": -2.49,
+    "net_gross": -1.87,
+    "share_removed_ge_cost": 0.17,
+    "next15_tower_dealt": 147.0,
+    "next15_tower_taken": 269.0,
+    "share_in_won_matches": 0.401
+   },
+   "4-5": {
+    "n": 94,
+    "units_in_radius_per_cast": 4.28,
+    "units_at_play_time_per_cast": 3.78,
+    "of_those_walked_out_before_landing": 0.14,
+    "of_those_gone_before_landing": 0.72,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.426,
+    "dead_per_cast": 1.41,
+    "dead_per_cast_corr": 0.56,
+    "elixir_removed_per_cast": 1.41,
+    "elixir_removed_corr": 0.43,
+    "elixir_removed_id_only": 1.96,
+    "spell_cost": 3.0,
+    "net_corr": -2.57,
+    "net_gross": -1.59,
+    "share_removed_ge_cost": 0.191,
+    "next15_tower_dealt": 140.0,
+    "next15_tower_taken": 376.0,
+    "share_in_won_matches": 0.394
+   },
+   "6+": {
+    "n": 13,
+    "units_in_radius_per_cast": 6.92,
+    "units_at_play_time_per_cast": 5.92,
+    "of_those_walked_out_before_landing": 0.31,
+    "of_those_gone_before_landing": 0.62,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.462,
+    "dead_per_cast": 1.31,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 1.09,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 1.91,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -1.91,
+    "share_removed_ge_cost": 0.154,
+    "next15_tower_dealt": 132.0,
+    "next15_tower_taken": 301.0,
+    "share_in_won_matches": 0.462
+   }
+  },
+  "by_class_and_units": {
+   "mixed / 1-2 units": {
+    "n": 7,
+    "units_in_radius_per_cast": 2.0,
+    "units_at_play_time_per_cast": 2.71,
+    "of_those_walked_out_before_landing": 0.14,
+    "of_those_gone_before_landing": 1.0,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.714,
+    "dead_per_cast": 0.29,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.19,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.41,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -2.81,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 119.0,
+    "next15_tower_taken": 217.0,
+    "share_in_won_matches": 0.286
+   },
+   "mixed / 3+ units": {
+    "n": 28,
+    "units_in_radius_per_cast": 3.82,
+    "units_at_play_time_per_cast": 3.39,
+    "of_those_walked_out_before_landing": 0.0,
+    "of_those_gone_before_landing": 0.61,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.393,
+    "dead_per_cast": 1.14,
+    "dead_per_cast_corr": 0.38,
+    "elixir_removed_per_cast": 1.77,
+    "elixir_removed_corr": 0.33,
+    "elixir_removed_id_only": 2.32,
+    "spell_cost": 3.0,
+    "net_corr": -2.67,
+    "net_gross": -1.23,
+    "share_removed_ge_cost": 0.321,
+    "next15_tower_dealt": 44.0,
+    "next15_tower_taken": 376.0,
+    "share_in_won_matches": 0.393
+   },
+   "ranged / 1-2 units": {
+    "n": 17,
+    "units_in_radius_per_cast": 1.41,
+    "units_at_play_time_per_cast": 2.29,
+    "of_those_walked_out_before_landing": 0.24,
+    "of_those_gone_before_landing": 1.06,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.706,
+    "dead_per_cast": 0.35,
+    "dead_per_cast_corr": 0.07,
+    "elixir_removed_per_cast": 0.76,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.82,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -2.24,
+    "share_removed_ge_cost": 0.118,
+    "next15_tower_dealt": 167.0,
+    "next15_tower_taken": 185.0,
+    "share_in_won_matches": 0.294
+   },
+   "ranged / 3+ units": {
+    "n": 15,
+    "units_in_radius_per_cast": 4.07,
+    "units_at_play_time_per_cast": 3.8,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 0.47,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.333,
+    "dead_per_cast": 1.8,
+    "dead_per_cast_corr": 0.99,
+    "elixir_removed_per_cast": 2.29,
+    "elixir_removed_corr": 1.2,
+    "elixir_removed_id_only": 3.11,
+    "spell_cost": 3.0,
+    "net_corr": -1.8,
+    "net_gross": -0.71,
+    "share_removed_ge_cost": 0.4,
+    "next15_tower_dealt": 128.0,
+    "next15_tower_taken": 355.0,
+    "share_in_won_matches": 0.533
+   },
+   "swarm / 1-2 units": {
+    "n": 283,
+    "units_in_radius_per_cast": 1.46,
+    "units_at_play_time_per_cast": 2.89,
+    "of_those_walked_out_before_landing": 0.08,
+    "of_those_gone_before_landing": 1.61,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.587,
+    "dead_per_cast": 0.51,
+    "dead_per_cast_corr": 0.21,
+    "elixir_removed_per_cast": 0.43,
+    "elixir_removed_corr": 0.17,
+    "elixir_removed_id_only": 0.63,
+    "spell_cost": 3.0,
+    "net_corr": -2.83,
+    "net_gross": -2.57,
+    "share_removed_ge_cost": 0.004,
+    "next15_tower_dealt": 198.0,
+    "next15_tower_taken": 256.0,
+    "share_in_won_matches": 0.399
+   },
+   "swarm / 3+ units": {
+    "n": 178,
+    "units_in_radius_per_cast": 3.69,
+    "units_at_play_time_per_cast": 3.62,
+    "of_those_walked_out_before_landing": 0.11,
+    "of_those_gone_before_landing": 0.8,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.466,
+    "dead_per_cast": 1.24,
+    "dead_per_cast_corr": 0.5,
+    "elixir_removed_per_cast": 1.06,
+    "elixir_removed_corr": 0.42,
+    "elixir_removed_id_only": 1.54,
+    "spell_cost": 3.0,
+    "net_corr": -2.58,
+    "net_gross": -1.94,
+    "share_removed_ge_cost": 0.124,
+    "next15_tower_dealt": 159.0,
+    "next15_tower_taken": 302.0,
+    "share_in_won_matches": 0.382
+   },
+   "tank_mixed / 1-2 units": {
+    "n": 50,
+    "units_in_radius_per_cast": 1.34,
+    "units_at_play_time_per_cast": 1.94,
+    "of_those_walked_out_before_landing": 0.02,
+    "of_those_gone_before_landing": 1.1,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.7,
+    "dead_per_cast": 0.34,
+    "dead_per_cast_corr": 0.07,
+    "elixir_removed_per_cast": 1.22,
+    "elixir_removed_corr": 0.27,
+    "elixir_removed_id_only": 1.52,
+    "spell_cost": 3.0,
+    "net_corr": -2.73,
+    "net_gross": -1.78,
+    "share_removed_ge_cost": 0.28,
+    "next15_tower_dealt": 136.0,
+    "next15_tower_taken": 151.0,
+    "share_in_won_matches": 0.46
+   },
+   "tank_mixed / 3+ units": {
+    "n": 9,
+    "units_in_radius_per_cast": 3.67,
+    "units_at_play_time_per_cast": 2.44,
+    "of_those_walked_out_before_landing": 0.11,
+    "of_those_gone_before_landing": 1.0,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.444,
+    "dead_per_cast": 1.22,
+    "dead_per_cast_corr": 0.49,
+    "elixir_removed_per_cast": 2.22,
+    "elixir_removed_corr": 0.8,
+    "elixir_removed_id_only": 3.0,
+    "spell_cost": 3.0,
+    "net_corr": -2.2,
+    "net_gross": -0.78,
+    "share_removed_ge_cost": 0.333,
+    "next15_tower_dealt": 88.0,
+    "next15_tower_taken": 105.0,
+    "share_in_won_matches": 0.556
+   },
+   "untyped / 1-2 units": {
+    "n": 222,
+    "units_in_radius_per_cast": 1.22,
+    "units_at_play_time_per_cast": 2.57,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.55,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.68,
+    "dead_per_cast": 0.37,
+    "dead_per_cast_corr": 0.13,
+    "elixir_removed_per_cast": 0.37,
+    "elixir_removed_corr": 0.13,
+    "elixir_removed_id_only": 0.54,
+    "spell_cost": 3.0,
+    "net_corr": -2.87,
+    "net_gross": -2.63,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 155.0,
+    "next15_tower_taken": 272.0,
+    "share_in_won_matches": 0.405
+   },
+   "untyped / 3+ units": {
+    "n": 24,
+    "units_in_radius_per_cast": 3.17,
+    "units_at_play_time_per_cast": 3.08,
+    "of_those_walked_out_before_landing": 0.04,
+    "of_those_gone_before_landing": 0.79,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.583,
+    "dead_per_cast": 0.88,
+    "dead_per_cast_corr": 0.24,
+    "elixir_removed_per_cast": 0.88,
+    "elixir_removed_corr": 0.24,
+    "elixir_removed_id_only": 1.33,
+    "spell_cost": 3.0,
+    "net_corr": -2.76,
+    "net_gross": -2.12,
+    "share_removed_ge_cost": 0.208,
+    "next15_tower_dealt": 181.0,
+    "next15_tower_taken": 337.0,
+    "share_in_won_matches": 0.417
+   }
+  },
+  "by_outcome_of_the_cast": {
+   "a unit vanished": {
+    "n": 347,
+    "units_in_radius_per_cast": 2.3,
+    "units_at_play_time_per_cast": 2.91,
+    "of_those_walked_out_before_landing": 0.05,
+    "of_those_gone_before_landing": 1.14,
+    "share_empty_radius": 0.0,
+    "share_no_unit_vanished": 0.0,
+    "dead_per_cast": 1.62,
+    "dead_per_cast_corr": 1.16,
+    "elixir_removed_per_cast": 1.71,
+    "elixir_removed_corr": 1.21,
+    "elixir_removed_id_only": 1.85,
+    "spell_cost": 3.0,
+    "net_corr": -1.79,
+    "net_gross": -1.29,
+    "share_removed_ge_cost": 0.179,
+    "next15_tower_dealt": 202.0,
+    "next15_tower_taken": 266.0,
+    "share_in_won_matches": 0.432
+   },
+   "nothing vanished": {
+    "n": 1053,
+    "units_in_radius_per_cast": 0.88,
+    "units_at_play_time_per_cast": 2.22,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.48,
+    "share_empty_radius": 0.538,
+    "share_no_unit_vanished": 1.0,
+    "dead_per_cast": 0.0,
+    "dead_per_cast_corr": 0.0,
+    "elixir_removed_per_cast": 0.0,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.18,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -3.0,
+    "share_removed_ge_cost": 0.0,
+    "next15_tower_dealt": 172.0,
+    "next15_tower_taken": 234.0,
+    "share_in_won_matches": 0.445
+   }
+  },
+  "by_side": {
+   "our_half": {
+    "n": 727,
+    "units_in_radius_per_cast": 1.17,
+    "units_at_play_time_per_cast": 2.45,
+    "of_those_walked_out_before_landing": 0.06,
+    "of_those_gone_before_landing": 1.55,
+    "share_empty_radius": 0.4,
+    "share_no_unit_vanished": 0.746,
+    "dead_per_cast": 0.39,
+    "dead_per_cast_corr": 0.15,
+    "elixir_removed_per_cast": 0.41,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_id_only": 0.6,
+    "spell_cost": 3.0,
+    "net_corr": -2.86,
+    "net_gross": -2.59,
+    "share_removed_ge_cost": 0.043,
+    "next15_tower_dealt": 170.0,
+    "next15_tower_taken": 221.0,
+    "share_in_won_matches": 0.356
+   },
+   "their_half": {
+    "n": 673,
+    "units_in_radius_per_cast": 1.29,
+    "units_at_play_time_per_cast": 2.32,
+    "of_those_walked_out_before_landing": 0.08,
+    "of_those_gone_before_landing": 1.23,
+    "share_empty_radius": 0.41,
+    "share_no_unit_vanished": 0.759,
+    "dead_per_cast": 0.41,
+    "dead_per_cast_corr": 0.16,
+    "elixir_removed_per_cast": 0.43,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_id_only": 0.59,
+    "spell_cost": 3.0,
+    "net_corr": -2.86,
+    "net_gross": -2.57,
+    "share_removed_ge_cost": 0.046,
+    "next15_tower_dealt": 190.0,
+    "next15_tower_taken": 265.0,
+    "share_in_won_matches": 0.535
+   }
+  },
+  "by_distance_to_nearest_tower_tiles": {
+   "0-2": {
+    "n": 214,
+    "units_in_radius_per_cast": 0.39,
+    "units_at_play_time_per_cast": 0.74,
+    "of_those_walked_out_before_landing": 0.04,
+    "of_those_gone_before_landing": 0.49,
+    "share_empty_radius": 0.734,
+    "share_no_unit_vanished": 0.897,
+    "dead_per_cast": 0.14,
+    "dead_per_cast_corr": 0.07,
+    "elixir_removed_per_cast": 0.17,
+    "elixir_removed_corr": 0.05,
+    "elixir_removed_id_only": 0.21,
+    "spell_cost": 3.0,
+    "net_corr": -2.95,
+    "net_gross": -2.83,
+    "share_removed_ge_cost": 0.019,
+    "next15_tower_dealt": 212.0,
+    "next15_tower_taken": 219.0,
+    "share_in_won_matches": 0.565
+   },
+   "2-4": {
+    "n": 133,
+    "units_in_radius_per_cast": 0.95,
+    "units_at_play_time_per_cast": 2.17,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.38,
+    "share_empty_radius": 0.459,
+    "share_no_unit_vanished": 0.812,
+    "dead_per_cast": 0.24,
+    "dead_per_cast_corr": 0.05,
+    "elixir_removed_per_cast": 0.33,
+    "elixir_removed_corr": 0.06,
+    "elixir_removed_id_only": 0.48,
+    "spell_cost": 3.0,
+    "net_corr": -2.94,
+    "net_gross": -2.67,
+    "share_removed_ge_cost": 0.03,
+    "next15_tower_dealt": 134.0,
+    "next15_tower_taken": 184.0,
+    "share_in_won_matches": 0.286
+   },
+   "4-7": {
+    "n": 577,
+    "units_in_radius_per_cast": 1.34,
+    "units_at_play_time_per_cast": 2.6,
+    "of_those_walked_out_before_landing": 0.05,
+    "of_those_gone_before_landing": 1.49,
+    "share_empty_radius": 0.355,
+    "share_no_unit_vanished": 0.735,
+    "dead_per_cast": 0.43,
+    "dead_per_cast_corr": 0.17,
+    "elixir_removed_per_cast": 0.46,
+    "elixir_removed_corr": 0.16,
+    "elixir_removed_id_only": 0.64,
+    "spell_cost": 3.0,
+    "net_corr": -2.84,
+    "net_gross": -2.54,
+    "share_removed_ge_cost": 0.05,
+    "next15_tower_dealt": 158.0,
+    "next15_tower_taken": 196.0,
+    "share_in_won_matches": 0.437
+   },
+   "7+": {
+    "n": 476,
+    "units_in_radius_per_cast": 1.56,
+    "units_at_play_time_per_cast": 2.94,
+    "of_those_walked_out_before_landing": 0.1,
+    "of_those_gone_before_landing": 1.69,
+    "share_empty_radius": 0.303,
+    "share_no_unit_vanished": 0.691,
+    "dead_per_cast": 0.52,
+    "dead_per_cast_corr": 0.21,
+    "elixir_removed_per_cast": 0.53,
+    "elixir_removed_corr": 0.19,
+    "elixir_removed_id_only": 0.75,
+    "spell_cost": 3.0,
+    "net_corr": -2.81,
+    "net_gross": -2.47,
+    "share_removed_ge_cost": 0.053,
+    "next15_tower_dealt": 205.0,
+    "next15_tower_taken": 325.0,
+    "share_in_won_matches": 0.437
+   }
+  },
+  "by_tower_included": {
+   "no_tower": {
+    "n": 1193,
+    "units_in_radius_per_cast": 1.36,
+    "units_at_play_time_per_cast": 2.68,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.57,
+    "share_empty_radius": 0.355,
+    "share_no_unit_vanished": 0.729,
+    "dead_per_cast": 0.44,
+    "dead_per_cast_corr": 0.17,
+    "elixir_removed_per_cast": 0.46,
+    "elixir_removed_corr": 0.16,
+    "elixir_removed_id_only": 0.65,
+    "spell_cost": 3.0,
+    "net_corr": -2.84,
+    "net_gross": -2.54,
+    "share_removed_ge_cost": 0.048,
+    "next15_tower_dealt": 175.0,
+    "next15_tower_taken": 252.0,
+    "share_in_won_matches": 0.412
+   },
+   "tower_in_radius": {
+    "n": 207,
+    "units_in_radius_per_cast": 0.48,
+    "units_at_play_time_per_cast": 0.7,
+    "of_those_walked_out_before_landing": 0.05,
+    "of_those_gone_before_landing": 0.38,
+    "share_empty_radius": 0.696,
+    "share_no_unit_vanished": 0.884,
+    "dead_per_cast": 0.15,
+    "dead_per_cast_corr": 0.05,
+    "elixir_removed_per_cast": 0.23,
+    "elixir_removed_corr": 0.07,
+    "elixir_removed_id_only": 0.28,
+    "spell_cost": 3.0,
+    "net_corr": -2.93,
+    "net_gross": -2.77,
+    "share_removed_ge_cost": 0.024,
+    "next15_tower_dealt": 207.0,
+    "next15_tower_taken": 186.0,
+    "share_in_won_matches": 0.618
+   }
+  },
+  "by_advisor_value": {
+   "2-3": {
+    "n": 529,
+    "units_in_radius_per_cast": 1.25,
+    "units_at_play_time_per_cast": 2.64,
+    "of_those_walked_out_before_landing": 0.06,
+    "of_those_gone_before_landing": 1.59,
+    "share_empty_radius": 0.38,
+    "share_no_unit_vanished": 0.752,
+    "dead_per_cast": 0.39,
+    "dead_per_cast_corr": 0.14,
+    "elixir_removed_per_cast": 0.38,
+    "elixir_removed_corr": 0.12,
+    "elixir_removed_id_only": 0.56,
+    "spell_cost": 3.0,
+    "net_corr": -2.88,
+    "net_gross": -2.62,
+    "share_removed_ge_cost": 0.034,
+    "next15_tower_dealt": 217.0,
+    "next15_tower_taken": 230.0,
+    "share_in_won_matches": 0.412
+   },
+   "3-4": {
+    "n": 217,
+    "units_in_radius_per_cast": 1.54,
+    "units_at_play_time_per_cast": 3.02,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.81,
+    "share_empty_radius": 0.272,
+    "share_no_unit_vanished": 0.668,
+    "dead_per_cast": 0.56,
+    "dead_per_cast_corr": 0.25,
+    "elixir_removed_per_cast": 0.56,
+    "elixir_removed_corr": 0.23,
+    "elixir_removed_id_only": 0.78,
+    "spell_cost": 3.0,
+    "net_corr": -2.77,
+    "net_gross": -2.44,
+    "share_removed_ge_cost": 0.055,
+    "next15_tower_dealt": 140.0,
+    "next15_tower_taken": 305.0,
+    "share_in_won_matches": 0.396
+   },
+   "4-6": {
+    "n": 262,
+    "units_in_radius_per_cast": 1.23,
+    "units_at_play_time_per_cast": 2.58,
+    "of_those_walked_out_before_landing": 0.08,
+    "of_those_gone_before_landing": 1.61,
+    "share_empty_radius": 0.37,
+    "share_no_unit_vanished": 0.748,
+    "dead_per_cast": 0.36,
+    "dead_per_cast_corr": 0.11,
+    "elixir_removed_per_cast": 0.44,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_id_only": 0.7,
+    "spell_cost": 3.0,
+    "net_corr": -2.86,
+    "net_gross": -2.56,
+    "share_removed_ge_cost": 0.05,
+    "next15_tower_dealt": 153.0,
+    "next15_tower_taken": 324.0,
+    "share_in_won_matches": 0.378
+   },
+   "6+": {
+    "n": 47,
+    "units_in_radius_per_cast": 2.26,
+    "units_at_play_time_per_cast": 3.96,
+    "of_those_walked_out_before_landing": 0.21,
+    "of_those_gone_before_landing": 2.15,
+    "share_empty_radius": 0.213,
+    "share_no_unit_vanished": 0.723,
+    "dead_per_cast": 0.49,
+    "dead_per_cast_corr": 0.04,
+    "elixir_removed_per_cast": 0.47,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_id_only": 0.84,
+    "spell_cost": 3.0,
+    "net_corr": -3.0,
+    "net_gross": -2.53,
+    "share_removed_ge_cost": 0.043,
+    "next15_tower_dealt": 222.0,
+    "next15_tower_taken": 164.0,
+    "share_in_won_matches": 0.362
+   },
+   "<=2": {
+    "n": 59,
+    "units_in_radius_per_cast": 1.07,
+    "units_at_play_time_per_cast": 2.2,
+    "of_those_walked_out_before_landing": 0.1,
+    "of_those_gone_before_landing": 1.29,
+    "share_empty_radius": 0.441,
+    "share_no_unit_vanished": 0.729,
+    "dead_per_cast": 0.44,
+    "dead_per_cast_corr": 0.23,
+    "elixir_removed_per_cast": 0.44,
+    "elixir_removed_corr": 0.22,
+    "elixir_removed_id_only": 0.52,
+    "spell_cost": 3.0,
+    "net_corr": -2.78,
+    "net_gross": -2.56,
+    "share_removed_ge_cost": 0.051,
+    "next15_tower_dealt": 162.0,
+    "next15_tower_taken": 163.0,
+    "share_in_won_matches": 0.373
+   }
+  },
+  "by_match_result": {
+   "loss": {
+    "n": 487,
+    "units_in_radius_per_cast": 1.36,
+    "units_at_play_time_per_cast": 2.69,
+    "of_those_walked_out_before_landing": 0.09,
+    "of_those_gone_before_landing": 1.55,
+    "share_empty_radius": 0.355,
+    "share_no_unit_vanished": 0.733,
+    "dead_per_cast": 0.4,
+    "dead_per_cast_corr": 0.13,
+    "elixir_removed_per_cast": 0.43,
+    "elixir_removed_corr": 0.11,
+    "elixir_removed_id_only": 0.65,
+    "spell_cost": 3.0,
+    "net_corr": -2.89,
+    "net_gross": -2.57,
+    "share_removed_ge_cost": 0.041,
+    "next15_tower_dealt": 151.0,
+    "next15_tower_taken": 355.0,
+    "share_in_won_matches": 0.0
+   },
+   "unknown": {
+    "n": 294,
+    "units_in_radius_per_cast": 1.27,
+    "units_at_play_time_per_cast": 2.43,
+    "of_those_walked_out_before_landing": 0.07,
+    "of_those_gone_before_landing": 1.42,
+    "share_empty_radius": 0.374,
+    "share_no_unit_vanished": 0.772,
+    "dead_per_cast": 0.37,
+    "dead_per_cast_corr": 0.12,
+    "elixir_removed_per_cast": 0.4,
+    "elixir_removed_corr": 0.12,
+    "elixir_removed_id_only": 0.55,
+    "spell_cost": 3.0,
+    "net_corr": -2.88,
+    "net_gross": -2.6,
+    "share_removed_ge_cost": 0.031,
+    "next15_tower_dealt": 178.0,
+    "next15_tower_taken": 210.0,
+    "share_in_won_matches": 0.0
+   },
+   "win": {
+    "n": 619,
+    "units_in_radius_per_cast": 1.11,
+    "units_at_play_time_per_cast": 2.13,
+    "of_those_walked_out_before_landing": 0.04,
+    "of_those_gone_before_landing": 1.26,
+    "share_empty_radius": 0.459,
+    "share_no_unit_vanished": 0.758,
+    "dead_per_cast": 0.42,
+    "dead_per_cast_corr": 0.2,
+    "elixir_removed_per_cast": 0.43,
+    "elixir_removed_corr": 0.18,
+    "elixir_removed_id_only": 0.57,
+    "spell_cost": 3.0,
+    "net_corr": -2.82,
+    "net_gross": -2.57,
+    "share_removed_ge_cost": 0.053,
+    "next15_tower_dealt": 202.0,
+    "next15_tower_taken": 168.0,
+    "share_in_won_matches": 1.0
+   }
+  },
+  "threshold_advisor_value": [
+   {
+    "min_adv_value": 2,
+    "n": 1080,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_gross": 0.44,
+    "share_removed_ge_cost": 0.043,
+    "share_no_unit_vanished": 0.731
+   },
+   {
+    "min_adv_value": 3,
+    "n": 998,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_gross": 0.44,
+    "share_removed_ge_cost": 0.042,
+    "share_no_unit_vanished": 0.736
+   },
+   {
+    "min_adv_value": 4,
+    "n": 419,
+    "elixir_removed_corr": 0.13,
+    "elixir_removed_gross": 0.47,
+    "share_removed_ge_cost": 0.053,
+    "share_no_unit_vanished": 0.723
+   },
+   {
+    "min_adv_value": 5,
+    "n": 227,
+    "elixir_removed_corr": 0.05,
+    "elixir_removed_gross": 0.39,
+    "share_removed_ge_cost": 0.031,
+    "share_no_unit_vanished": 0.744
+   },
+   {
+    "min_adv_value": 6,
+    "n": 90,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_gross": 0.4,
+    "share_removed_ge_cost": 0.022,
+    "share_no_unit_vanished": 0.733
+   },
+   {
+    "min_adv_value": 8,
+    "n": 8,
+    "elixir_removed_corr": 0.26,
+    "elixir_removed_gross": 0.96,
+    "share_removed_ge_cost": 0.125,
+    "share_no_unit_vanished": 0.625
+   }
+  ],
+  "threshold_advisor_n": [
+   {
+    "min_adv_n": 1,
+    "n": 1168,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_gross": 0.45,
+    "share_removed_ge_cost": 0.045,
+    "share_no_unit_vanished": 0.734
+   },
+   {
+    "min_adv_n": 2,
+    "n": 1026,
+    "elixir_removed_corr": 0.13,
+    "elixir_removed_gross": 0.46,
+    "share_removed_ge_cost": 0.046,
+    "share_no_unit_vanished": 0.724
+   },
+   {
+    "min_adv_n": 3,
+    "n": 830,
+    "elixir_removed_corr": 0.14,
+    "elixir_removed_gross": 0.48,
+    "share_removed_ge_cost": 0.048,
+    "share_no_unit_vanished": 0.714
+   },
+   {
+    "min_adv_n": 4,
+    "n": 310,
+    "elixir_removed_corr": 0.07,
+    "elixir_removed_gross": 0.48,
+    "share_removed_ge_cost": 0.039,
+    "share_no_unit_vanished": 0.7
+   },
+   {
+    "min_adv_n": 5,
+    "n": 118,
+    "elixir_removed_corr": 0.04,
+    "elixir_removed_gross": 0.54,
+    "share_removed_ge_cost": 0.042,
+    "share_no_unit_vanished": 0.678
+   }
+  ],
+  "threshold_units_in_radius": [
+   {
+    "min_n_in": 1,
+    "n": 833,
+    "elixir_removed_corr": 0.24,
+    "elixir_removed_gross": 0.71,
+    "share_removed_ge_cost": 0.074,
+    "share_no_unit_vanished": 0.583
+   },
+   {
+    "min_n_in": 2,
+    "n": 464,
+    "elixir_removed_corr": 0.3,
+    "elixir_removed_gross": 0.94,
+    "share_removed_ge_cost": 0.11,
+    "share_no_unit_vanished": 0.532
+   },
+   {
+    "min_n_in": 3,
+    "n": 254,
+    "elixir_removed_corr": 0.45,
+    "elixir_removed_gross": 1.24,
+    "share_removed_ge_cost": 0.177,
+    "share_no_unit_vanished": 0.461
+   },
+   {
+    "min_n_in": 4,
+    "n": 107,
+    "elixir_removed_corr": 0.37,
+    "elixir_removed_gross": 1.38,
+    "share_removed_ge_cost": 0.187,
+    "share_no_unit_vanished": 0.43
+   },
+   {
+    "min_n_in": 5,
+    "n": 39,
+    "elixir_removed_corr": 0.57,
+    "elixir_removed_gross": 1.64,
+    "share_removed_ge_cost": 0.231,
+    "share_no_unit_vanished": 0.385
+   },
+   {
+    "min_n_in": 6,
+    "n": 13,
+    "elixir_removed_corr": 0.0,
+    "elixir_removed_gross": 1.09,
+    "share_removed_ge_cost": 0.154,
+    "share_no_unit_vanished": 0.462
+   }
+  ],
+  "threshold_predicted_removed": [
+   {
+    "min_pred_removed": 0.5,
+    "n": 704,
+    "elixir_removed_corr": 0.29,
+    "elixir_removed_gross": 0.76,
+    "share_removed_ge_cost": 0.074,
+    "share_no_unit_vanished": 0.547
+   },
+   {
+    "min_pred_removed": 1.0,
+    "n": 655,
+    "elixir_removed_corr": 0.27,
+    "elixir_removed_gross": 0.75,
+    "share_removed_ge_cost": 0.073,
+    "share_no_unit_vanished": 0.554
+   },
+   {
+    "min_pred_removed": 1.5,
+    "n": 332,
+    "elixir_removed_corr": 0.37,
+    "elixir_removed_gross": 1.02,
+    "share_removed_ge_cost": 0.117,
+    "share_no_unit_vanished": 0.497
+   },
+   {
+    "min_pred_removed": 2.0,
+    "n": 295,
+    "elixir_removed_corr": 0.35,
+    "elixir_removed_gross": 1.01,
+    "share_removed_ge_cost": 0.122,
+    "share_no_unit_vanished": 0.515
+   },
+   {
+    "min_pred_removed": 3.0,
+    "n": 123,
+    "elixir_removed_corr": 0.37,
+    "elixir_removed_gross": 1.22,
+    "share_removed_ge_cost": 0.244,
+    "share_no_unit_vanished": 0.504
+   },
+   {
+    "min_pred_removed": 4.0,
+    "n": 38,
+    "elixir_removed_corr": 0.19,
+    "elixir_removed_gross": 1.15,
+    "share_removed_ge_cost": 0.211,
+    "share_no_unit_vanished": 0.605
+   }
+  ],
+  "threshold_value_in_radius": [
+   {
+    "min_in_value": 1,
+    "n": 781,
+    "elixir_removed_corr": 0.25,
+    "elixir_removed_gross": 0.74,
+    "share_removed_ge_cost": 0.079,
+    "share_no_unit_vanished": 0.585
+   },
+   {
+    "min_in_value": 2,
+    "n": 442,
+    "elixir_removed_corr": 0.29,
+    "elixir_removed_gross": 1.0,
+    "share_removed_ge_cost": 0.14,
+    "share_no_unit_vanished": 0.566
+   },
+   {
+    "min_in_value": 3,
+    "n": 262,
+    "elixir_removed_corr": 0.34,
+    "elixir_removed_gross": 1.24,
+    "share_removed_ge_cost": 0.237,
+    "share_no_unit_vanished": 0.546
+   },
+   {
+    "min_in_value": 4,
+    "n": 158,
+    "elixir_removed_corr": 0.28,
+    "elixir_removed_gross": 1.38,
+    "share_removed_ge_cost": 0.228,
+    "share_no_unit_vanished": 0.563
+   },
+   {
+    "min_in_value": 5,
+    "n": 82,
+    "elixir_removed_corr": 0.28,
+    "elixir_removed_gross": 1.62,
+    "share_removed_ge_cost": 0.268,
+    "share_no_unit_vanished": 0.573
+   },
+   {
+    "min_in_value": 6,
+    "n": 52,
+    "elixir_removed_corr": 0.15,
+    "elixir_removed_gross": 1.66,
+    "share_removed_ge_cost": 0.269,
+    "share_no_unit_vanished": 0.558
+   }
+  ]
+ },
+ "arrows_by_unit_type": {
+  "(untyped)": {
+   "units": 687,
+   "vanished": 205,
+   "predicted_dead": 687,
+   "predicted_and_vanished": 205,
+   "vanished_id_only": 321,
+   "vanish_rate": 0.3,
+   "vanish_rate_corr": 0.1,
+   "precision_of_prediction": 0.3
+  },
+  "Goblins": {
+   "units": 236,
+   "vanished": 105,
+   "predicted_dead": 236,
+   "predicted_and_vanished": 105,
+   "vanished_id_only": 125,
+   "vanish_rate": 0.44,
+   "vanish_rate_corr": 0.24,
+   "precision_of_prediction": 0.44
+  },
+  "Barbarians": {
+   "units": 223,
+   "vanished": 40,
+   "predicted_dead": 59,
+   "predicted_and_vanished": 23,
+   "vanished_id_only": 89,
+   "vanish_rate": 0.18,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": 0.39
+  },
+  "Minions": {
+   "units": 197,
+   "vanished": 74,
+   "predicted_dead": 197,
+   "predicted_and_vanished": 74,
+   "vanished_id_only": 95,
+   "vanish_rate": 0.38,
+   "vanish_rate_corr": 0.18,
+   "precision_of_prediction": 0.38
+  },
+  "Skeletons": {
+   "units": 103,
+   "vanished": 33,
+   "predicted_dead": 103,
+   "predicted_and_vanished": 33,
+   "vanished_id_only": 40,
+   "vanish_rate": 0.32,
+   "vanish_rate_corr": 0.12,
+   "precision_of_prediction": 0.32
+  },
+  "Archers": {
+   "units": 64,
+   "vanished": 28,
+   "predicted_dead": 7,
+   "predicted_and_vanished": 3,
+   "vanished_id_only": 37,
+   "vanish_rate": 0.44,
+   "vanish_rate_corr": 0.24,
+   "precision_of_prediction": 0.43
+  },
+  "Spear Goblins": {
+   "units": 39,
+   "vanished": 28,
+   "predicted_dead": 39,
+   "predicted_and_vanished": 28,
+   "vanished_id_only": 31,
+   "vanish_rate": 0.72,
+   "vanish_rate_corr": 0.52,
+   "precision_of_prediction": 0.72
+  },
+  "Mini P.E.K.K.A": {
+   "units": 24,
+   "vanished": 8,
+   "predicted_dead": 6,
+   "predicted_and_vanished": 2,
+   "vanished_id_only": 9,
+   "vanish_rate": 0.33,
+   "vanish_rate_corr": 0.13,
+   "precision_of_prediction": 0.33
+  },
+  "Giant": {
+   "units": 19,
+   "vanished": 4,
+   "predicted_dead": 2,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 4,
+   "vanish_rate": 0.21,
+   "vanish_rate_corr": 0.01,
+   "precision_of_prediction": 0.0
+  },
+  "Minion Horde": {
+   "units": 18,
+   "vanished": 3,
+   "predicted_dead": 18,
+   "predicted_and_vanished": 3,
+   "vanished_id_only": 4,
+   "vanish_rate": 0.17,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": 0.17
+  },
+  "Bomber": {
+   "units": 17,
+   "vanished": 9,
+   "predicted_dead": 1,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 10,
+   "vanish_rate": 0.53,
+   "vanish_rate_corr": 0.33,
+   "precision_of_prediction": 0.0
+  },
+  "Skeleton Army": {
+   "units": 17,
+   "vanished": 7,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 8,
+   "vanish_rate": 0.41,
+   "vanish_rate_corr": 0.21,
+   "precision_of_prediction": null
+  },
+  "Musketeer": {
+   "units": 16,
+   "vanished": 3,
+   "predicted_dead": 1,
+   "predicted_and_vanished": 1,
+   "vanished_id_only": 4,
+   "vanish_rate": 0.19,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": 1.0
+  },
+  "Valkyrie": {
+   "units": 15,
+   "vanished": 2,
+   "predicted_dead": 2,
+   "predicted_and_vanished": 1,
+   "vanished_id_only": 4,
+   "vanish_rate": 0.13,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": 0.5
+  },
+  "P.E.K.K.A": {
+   "units": 13,
+   "vanished": 1,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 1,
+   "vanish_rate": 0.08,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": null
+  },
+  "Skeleton Dragons": {
+   "units": 12,
+   "vanished": 3,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 5,
+   "vanish_rate": 0.25,
+   "vanish_rate_corr": 0.05,
+   "precision_of_prediction": null
+  },
+  "Tombstone": {
+   "units": 7,
+   "vanished": 3,
+   "predicted_dead": 1,
+   "predicted_and_vanished": 1,
+   "vanished_id_only": 3,
+   "vanish_rate": 0.43,
+   "vanish_rate_corr": 0.23,
+   "precision_of_prediction": 1.0
+  },
+  "Knight": {
+   "units": 7,
+   "vanished": 3,
+   "predicted_dead": 1,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 3,
+   "vanish_rate": 0.43,
+   "vanish_rate_corr": 0.23,
+   "precision_of_prediction": 0.0
+  },
+  "Battle Ram": {
+   "units": 3,
+   "vanished": 0,
+   "predicted_dead": 1,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 0,
+   "vanish_rate": 0.0,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": 0.0
+  },
+  "Cannon": {
+   "units": 1,
+   "vanished": 1,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 1,
+   "vanish_rate": 1.0,
+   "vanish_rate_corr": 0.8,
+   "precision_of_prediction": null
+  },
+  "Goblin Hut": {
+   "units": 1,
+   "vanished": 1,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 1,
+   "vanish_rate": 1.0,
+   "vanish_rate_corr": 0.8,
+   "precision_of_prediction": null
+  },
+  "Goblin Brawler": {
+   "units": 1,
+   "vanished": 0,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 0,
+   "vanish_rate": 0.0,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": null
+  },
+  "Heal Spirit": {
+   "units": 1,
+   "vanished": 0,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 0,
+   "vanish_rate": 0.0,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": null
+  },
+  "Wizard": {
+   "units": 1,
+   "vanished": 0,
+   "predicted_dead": 0,
+   "predicted_and_vanished": 0,
+   "vanished_id_only": 0,
+   "vanish_rate": 0.0,
+   "vanish_rate_corr": 0.0,
+   "precision_of_prediction": null
+  }
+ },
+ "arrows_prediction_check": {
+  "units": 1722,
+  "predicted_to_die": 1361,
+  "of_those_vanished": 479,
+  "share_vanished": 0.352,
+  "not_predicted_but_vanished": 82,
+  "control_ring_rate": 0.2
+ },
+ "arrows_hp_conf_split": {
+  "hp_conf>=0.6": {
+   "units": 38,
+   "predicted_to_die": 26,
+   "of_those_vanished": 5
+  },
+  "hp_conf<0.6": {
+   "units": 61,
+   "predicted_to_die": 37,
+   "of_those_vanished": 21
+  },
+  "no hp_conf (older matches)": {
+   "units": 1623,
+   "predicted_to_die": 1298,
+   "of_those_vanished": 453
+  }
+ },
+ "arrows_zero_vanish": {
+  "casts": 1053,
+  "of": 1400,
+  "share": 0.752,
+  "in_losses": 357,
+  "losses_total": 487
+ },
+ "arrows_tower": {
+  "casts": 207,
+  "tower_hp_drop_2s_mean": 67.0,
+  "median": 39.0,
+  "share_ge_40": 0.401,
+  "nominal_crown_tower_damage": 75,
+  "baseline_drop_2s_same_towers": 24.0
+ },
+ "tower_casts_by_tower_hp": {
+  "Arrows / tower hp before: rubble (reading 0)": {
+   "casts": 37,
+   "mean_drop_2s": 0.0,
+   "tower_reached_0_within_3s": 0,
+   "units_also_in_radius_per_cast": 0.22
+  },
+  "Arrows / tower hp before: 1-75 hp (Arrows can finish)": {
+   "casts": 78,
+   "mean_drop_2s": 25.5,
+   "tower_reached_0_within_3s": 59,
+   "units_also_in_radius_per_cast": 0.33
+  },
+  "Arrows / tower hp before: 76-159 (Fireball can finish)": {
+   "casts": 26,
+   "mean_drop_2s": 62.8,
+   "tower_reached_0_within_3s": 10,
+   "units_also_in_radius_per_cast": 0.58
+  },
+  "Arrows / tower hp before: 160-342 (Rocket can finish)": {
+   "casts": 40,
+   "mean_drop_2s": 163.3,
+   "tower_reached_0_within_3s": 17,
+   "units_also_in_radius_per_cast": 0.65
+  },
+  "Arrows / tower hp before: above 342": {
+   "casts": 26,
+   "mean_drop_2s": 143.0,
+   "tower_reached_0_within_3s": 3,
+   "units_also_in_radius_per_cast": 0.96
+  },
+  "Fireball / tower hp before: 1-75 hp (Arrows can finish)": {
+   "casts": 1,
+   "mean_drop_2s": 0.0,
+   "tower_reached_0_within_3s": 0,
+   "units_also_in_radius_per_cast": 0.0
+  },
+  "Fireball / tower hp before: 160-342 (Rocket can finish)": {
+   "casts": 1,
+   "mean_drop_2s": 35.0,
+   "tower_reached_0_within_3s": 0,
+   "units_also_in_radius_per_cast": 0.0
+  }
+ },
+ "fireball_cases": [
+  {
+   "won": "win",
+   "t": 93.4,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 261.0,
+   "taken_15": 226.0
+  },
+  {
+   "won": "win",
+   "t": 22.4,
+   "kind": "defence_clump",
+   "n_in": 0,
+   "n_in_cast": 1,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 5.0,
+   "side": "our_half",
+   "dist_tower_t": 5.8,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 27.6,
+   "kind": "defence_clump",
+   "n_in": 4,
+   "n_in_cast": 3,
+   "n_dead": 0,
+   "types": [
+    "?",
+    "Bomber",
+    "Goblins"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.0,
+   "side": "their_half",
+   "dist_tower_t": 5.6,
+   "dealt_15": 0.0,
+   "taken_15": 259.0
+  },
+  {
+   "won": "win",
+   "t": 29.5,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 259.0
+  },
+  {
+   "won": "win",
+   "t": 29.8,
+   "kind": "defence_clump",
+   "n_in": 0,
+   "n_in_cast": 2,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.3,
+   "side": "their_half",
+   "dist_tower_t": 8.5,
+   "dealt_15": 0.0,
+   "taken_15": 259.0
+  },
+  {
+   "won": "win",
+   "t": 8.5,
+   "kind": "defence_clump",
+   "n_in": 0,
+   "n_in_cast": 3,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.8,
+   "side": "their_half",
+   "dist_tower_t": 6.9,
+   "dealt_15": 66.0,
+   "taken_15": 553.0
+  },
+  {
+   "won": "win",
+   "t": 198.7,
+   "kind": "defence_clump",
+   "n_in": 1,
+   "n_in_cast": 5,
+   "n_dead": 0,
+   "types": [
+    "?"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.5,
+   "side": "our_half",
+   "dist_tower_t": 6.0,
+   "dealt_15": 129.0,
+   "taken_15": 129.0
+  },
+  {
+   "won": "win",
+   "t": 225.1,
+   "kind": "defence_clump",
+   "n_in": 1,
+   "n_in_cast": 1,
+   "n_dead": 0,
+   "types": [
+    "Bomber"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.0,
+   "side": "their_half",
+   "dist_tower_t": 5.5,
+   "dealt_15": 66.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 229.2,
+   "kind": "defence_clump",
+   "n_in": 1,
+   "n_in_cast": 1,
+   "n_dead": 0,
+   "types": [
+    "Goblins"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 5.0,
+   "side": "our_half",
+   "dist_tower_t": 7.3,
+   "dealt_15": 66.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 247.6,
+   "kind": "defence_clump",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.3,
+   "side": "our_half",
+   "dist_tower_t": 5.5,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 288.8,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 8.9,
+   "kind": "defence_clump",
+   "n_in": 3,
+   "n_in_cast": 3,
+   "n_dead": 2,
+   "types": [
+    "Archers",
+    "Goblins"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 3.0,
+   "adv_value": 4.2,
+   "side": "their_half",
+   "dist_tower_t": 7.8,
+   "dealt_15": 14.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "win",
+   "t": 8.9,
+   "kind": "defence_clump",
+   "n_in": 3,
+   "n_in_cast": 3,
+   "n_dead": 1,
+   "types": [
+    "Archers",
+    "Goblins"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.67,
+   "adv_value": 4.2,
+   "side": "their_half",
+   "dist_tower_t": 7.8,
+   "dealt_15": 7.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "loss",
+   "t": 106.6,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 195.0
+  },
+  {
+   "won": "loss",
+   "t": 48.8,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 14.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "loss",
+   "t": 49.2,
+   "kind": "defence_clump",
+   "n_in": 2,
+   "n_in_cast": 4,
+   "n_dead": 0,
+   "types": [
+    "Skeletons"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.0,
+   "side": "our_half",
+   "dist_tower_t": 2.5,
+   "dealt_15": 14.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "loss",
+   "t": 48.9,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "loss",
+   "t": 49.2,
+   "kind": "defence_clump",
+   "n_in": 3,
+   "n_in_cast": 4,
+   "n_dead": 0,
+   "types": [
+    "?",
+    "Giant",
+    "Skeletons"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.0,
+   "side": "our_half",
+   "dist_tower_t": 2.5,
+   "dealt_15": 14.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "loss",
+   "t": 59.8,
+   "kind": "defence_clump",
+   "n_in": 4,
+   "n_in_cast": 6,
+   "n_dead": 2,
+   "types": [
+    "Barbarians",
+    "Minion Horde",
+    "Minions"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 1.83,
+   "adv_value": 7.0,
+   "side": "our_half",
+   "dist_tower_t": 2.2,
+   "dealt_15": 0.0,
+   "taken_15": 891.0
+  },
+  {
+   "won": "loss",
+   "t": 127.1,
+   "kind": "tower_spell",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": "right",
+   "tower_drop_2s": 35.0,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "their_half",
+   "dist_tower_t": 1.3,
+   "dealt_15": 168.0,
+   "taken_15": 456.0
+  },
+  {
+   "won": "loss",
+   "t": 144.7,
+   "kind": "tower_spell",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": "right",
+   "tower_drop_2s": 0.0,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "their_half",
+   "dist_tower_t": 1.3,
+   "dealt_15": 13.0,
+   "taken_15": 560.0
+  },
+  {
+   "won": "loss",
+   "t": 232.6,
+   "kind": "defence_clump",
+   "n_in": 4,
+   "n_in_cast": 6,
+   "n_dead": 0,
+   "types": [
+    "?",
+    "Minions"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 7.0,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 340.0
+  },
+  {
+   "won": "unknown",
+   "t": 200.9,
+   "kind": "defence_clump",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 6.0,
+   "side": "their_half",
+   "dist_tower_t": 7.5,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  },
+  {
+   "won": "unknown",
+   "t": 19.3,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 553.0
+  },
+  {
+   "won": "unknown",
+   "t": 22.1,
+   "kind": "defence_clump",
+   "n_in": 2,
+   "n_in_cast": 2,
+   "n_dead": 0,
+   "types": [
+    "Goblins"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": 4.0,
+   "side": "their_half",
+   "dist_tower_t": 8.6,
+   "dealt_15": 0.0,
+   "taken_15": 553.0
+  },
+  {
+   "won": "unknown",
+   "t": 22.2,
+   "kind": "other",
+   "n_in": 0,
+   "n_in_cast": 0,
+   "n_dead": 0,
+   "types": [],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.0,
+   "adv_value": null,
+   "side": "our_half",
+   "dist_tower_t": 4.6,
+   "dealt_15": 0.0,
+   "taken_15": 553.0
+  },
+  {
+   "won": "unknown",
+   "t": 211.3,
+   "kind": "defence_clump",
+   "n_in": 1,
+   "n_in_cast": 2,
+   "n_dead": 1,
+   "types": [
+    "Skeletons"
+   ],
+   "tower": null,
+   "tower_drop_2s": null,
+   "removed": 0.33,
+   "adv_value": 4.4,
+   "side": "our_half",
+   "dist_tower_t": 3.5,
+   "dealt_15": 0.0,
+   "taken_15": 0.0
+  }
+ ],
+ "zap_cases": [
+  {
+   "won": "loss",
+   "t": 5.3,
+   "kind": "cardlogic",
+   "n_in": 3,
+   "n_dead": 0,
+   "types": [
+    "?"
+   ],
+   "removed": 0.0,
+   "adv_value": 2.0
+  },
+  {
+   "won": "loss",
+   "t": 7.5,
+   "kind": "cardlogic",
+   "n_in": 0,
+   "n_dead": 0,
+   "types": [],
+   "removed": 0.0,
+   "adv_value": 2.0
+  },
+  {
+   "won": "loss",
+   "t": 99.8,
+   "kind": "cardlogic",
+   "n_in": 3,
+   "n_dead": 3,
+   "types": [
+    "?"
+   ],
+   "removed": 3.0,
+   "adv_value": 3.0
+  }
+ ],
+ "kill_table": {
+  "Arrows": {
+   "account": {
+    "level": 1,
+    "damage": 144.0,
+    "kills": [
+     {
+      "card": "Minions",
+      "cost": 3,
+      "units": 3,
+      "hp": 119
+     },
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 69
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 42
+     },
+     {
+      "card": "Ice Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 119
+     },
+     {
+      "card": "Fire Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 119
+     },
+     {
+      "card": "Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 105
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 42
+     },
+     {
+      "card": "Goblin Gang",
+      "cost": 3,
+      "units": 3,
+      "hp": 105
+     },
+     {
+      "card": "Dart Goblin",
+      "cost": 3,
+      "units": 1,
+      "hp": 135
+     }
+    ]
+   },
+   "level11": {
+    "level": 11,
+    "damage": 366.0,
+    "kills": [
+     {
+      "card": "Archers",
+      "cost": 3,
+      "units": 2,
+      "hp": 304
+     },
+     {
+      "card": "Minions",
+      "cost": 3,
+      "units": 3,
+      "hp": 230
+     },
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 133
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 81
+     },
+     {
+      "card": "Ice Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Fire Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Bomber",
+      "cost": 2,
+      "units": 1,
+      "hp": 332
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 81
+     },
+     {
+      "card": "Goblin Gang",
+      "cost": 3,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Skeleton Army",
+      "cost": 3,
+      "units": 15,
+      "hp": 51
+     },
+     {
+      "card": "Dart Goblin",
+      "cost": 3,
+      "units": 1,
+      "hp": 260
+     }
+    ]
+   }
+  },
+  "Fireball": {
+   "account": {
+    "level": 3,
+    "damage": 325.0,
+    "kills": [
+     {
+      "card": "Archers",
+      "cost": 3,
+      "units": 2,
+      "hp": 158
+     },
+     {
+      "card": "Minions",
+      "cost": 3,
+      "units": 3,
+      "hp": 119
+     },
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 69
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 42
+     },
+     {
+      "card": "Ice Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 119
+     },
+     {
+      "card": "Fire Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 119
+     },
+     {
+      "card": "Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 105
+     },
+     {
+      "card": "Bomber",
+      "cost": 2,
+      "units": 1,
+      "hp": 172
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 42
+     },
+     {
+      "card": "Goblin Gang",
+      "cost": 3,
+      "units": 3,
+      "hp": 105
+     },
+     {
+      "card": "Dart Goblin",
+      "cost": 3,
+      "units": 1,
+      "hp": 135
+     },
+     {
+      "card": "Skeleton Dragons",
+      "cost": 4,
+      "units": 2,
+      "hp": 292
+     }
+    ]
+   },
+   "level11": {
+    "level": 11,
+    "damage": 689.0,
+    "kills": [
+     {
+      "card": "Archers",
+      "cost": 3,
+      "units": 2,
+      "hp": 304
+     },
+     {
+      "card": "Minions",
+      "cost": 3,
+      "units": 3,
+      "hp": 230
+     },
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 133
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 81
+     },
+     {
+      "card": "Ice Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Fire Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Bomber",
+      "cost": 2,
+      "units": 1,
+      "hp": 332
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 81
+     },
+     {
+      "card": "Goblin Gang",
+      "cost": 3,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Skeleton Army",
+      "cost": 3,
+      "units": 15,
+      "hp": 51
+     },
+     {
+      "card": "Dart Goblin",
+      "cost": 3,
+      "units": 1,
+      "hp": 260
+     },
+     {
+      "card": "Ice Wizard",
+      "cost": 3,
+      "units": 1,
+      "hp": 688
+     },
+     {
+      "card": "Barbarians",
+      "cost": 5,
+      "units": 5,
+      "hp": 670
+     },
+     {
+      "card": "Skeleton Dragons",
+      "cost": 4,
+      "units": 2,
+      "hp": 563
+     }
+    ]
+   }
+  },
+  "Zap": {
+   "account": {
+    "level": 1,
+    "damage": 75.0,
+    "kills": [
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 69
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 42
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 42
+     }
+    ]
+   },
+   "level11": {
+    "level": 11,
+    "damage": 192.0,
+    "kills": [
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 133
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 81
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 81
+     },
+     {
+      "card": "Skeleton Army",
+      "cost": 3,
+      "units": 15,
+      "hp": 51
+     }
+    ]
+   }
+  },
+  "Rocket": {
+   "account": {
+    "level": 1,
+    "damage": null,
+    "kills": []
+   },
+   "level11": {
+    "level": 11,
+    "damage": 1484.0,
+    "kills": [
+     {
+      "card": "Archers",
+      "cost": 3,
+      "units": 2,
+      "hp": 304
+     },
+     {
+      "card": "Minions",
+      "cost": 3,
+      "units": 3,
+      "hp": 230
+     },
+     {
+      "card": "Spear Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 133
+     },
+     {
+      "card": "Musketeer",
+      "cost": 4,
+      "units": 1,
+      "hp": 720
+     },
+     {
+      "card": "Mini P.E.K.K.A",
+      "cost": 4,
+      "units": 1,
+      "hp": 1361
+     },
+     {
+      "card": "Skeletons",
+      "cost": 1,
+      "units": 3,
+      "hp": 81
+     },
+     {
+      "card": "Ice Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Fire Spirit",
+      "cost": 1,
+      "units": 1,
+      "hp": 230
+     },
+     {
+      "card": "Goblins",
+      "cost": 2,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Bomber",
+      "cost": 2,
+      "units": 1,
+      "hp": 332
+     },
+     {
+      "card": "Bats",
+      "cost": 2,
+      "units": 5,
+      "hp": 81
+     },
+     {
+      "card": "Goblin Gang",
+      "cost": 3,
+      "units": 3,
+      "hp": 202
+     },
+     {
+      "card": "Skeleton Army",
+      "cost": 3,
+      "units": 15,
+      "hp": 51
+     },
+     {
+      "card": "Mega Minion",
+      "cost": 3,
+      "units": 1,
+      "hp": 837
+     },
+     {
+      "card": "Miner",
+      "cost": 3,
+      "units": 1,
+      "hp": 1210
+     },
+     {
+      "card": "Dart Goblin",
+      "cost": 3,
+      "units": 1,
+      "hp": 260
+     },
+     {
+      "card": "Ice Wizard",
+      "cost": 3,
+      "units": 1,
+      "hp": 688
+     },
+     {
+      "card": "Dark Prince",
+      "cost": 4,
+      "units": 1,
+      "hp": 1200
+     },
+     {
+      "card": "Baby Dragon",
+      "cost": 4,
+      "units": 1,
+      "hp": 1152
+     },
+     {
+      "card": "Electro Wizard",
+      "cost": 4,
+      "units": 1,
+      "hp": 713
+     },
+     {
+      "card": "Barbarians",
+      "cost": 5,
+      "units": 5,
+      "hp": 670
+     },
+     {
+      "card": "Wizard",
+      "cost": 5,
+      "units": 1,
+      "hp": 720
+     },
+     {
+      "card": "Witch",
+      "cost": 5,
+      "units": 1,
+      "hp": 838
+     },
+     {
+      "card": "Skeleton Dragons",
+      "cost": 4,
+      "units": 2,
+      "hp": 563
+     }
+    ]
+   }
+  },
+  "The Log": {
+   "account": {
+    "level": 1,
+    "damage": null,
+    "kills": []
+   },
+   "level11": {
+    "level": 11,
+    "damage": null,
+    "kills": []
+   }
+  }
+ },
+ "recommended_thresholds": {
+  "arrows_defence": {
+   "min_units_in_radius_at_landing": 3,
+   "min_value_in_radius_elixir": 5,
+   "evidence": {
+    "units_in_radius>=3": {
+     "min_n_in": 3,
+     "n": 254,
+     "elixir_removed_corr": 0.45,
+     "elixir_removed_gross": 1.24,
+     "share_removed_ge_cost": 0.177,
+     "share_no_unit_vanished": 0.461
+    },
+    "value_in_radius>=5": {
+     "min_in_value": 5,
+     "n": 82,
+     "elixir_removed_corr": 0.28,
+     "elixir_removed_gross": 1.62,
+     "share_removed_ge_cost": 0.268,
+     "share_no_unit_vanished": 0.573
+    },
+    "best_bucket_with_30_casts": {
+     "min_n_in": 5,
+     "n": 39,
+     "elixir_removed_corr": 0.57,
+     "elixir_removed_gross": 1.64,
+     "share_removed_ge_cost": 0.231,
+     "share_no_unit_vanished": 0.385
+    }
+   },
+   "target_types_worth_it": "ranged support (Musketeer, Archers, Bomber, Wizard) 3+ units: 2.29 removed gross, 40% of casts reach the cost (15 casts); mixed 3+ units 32% (28 casts); pure swarm 3+ units 12% (178 casts); 1-2 swarm units 0.4% (283 casts): never",
+   "never": [
+    "empty radius at the predicted landing",
+    "1-2 units of any kind unless a ranged unit or a mid-hp unit the tower cannot reach",
+    "units the account's Arrows cannot kill (kill_table.Arrows.account), counted as dying",
+    "an Arrows echo / stuck arrows read as units"
+   ],
+   "note": "No threshold gives a positive average: the best subgroups remove 1.2 to 2.3 elixir for a 3-elixir spell. Arrows pays only through tower damage (75 per cast) or by saving a tower hit, which the 15-second tower numbers do not show (casts where a unit vanished: tower damage taken 266, nothing vanished 234)."
+  },
+  "arrows_tower_finish": {
+   "cast_only_if_reading_between_hp": [
+    1,
+    75
+   ],
+   "never_when_reading": 0,
+   "reached_zero_within_3s_when_1_to_75": "59 of 78",
+   "rubble_casts": "37 of 208"
+  },
+  "fireball": {
+   "data": "27 casts, none with Musketeer + tower; thresholds from the stats table, unverified",
+   "musketeer_plus_tower": "Fireball (account level 3: 325 damage) leaves a level-4 Musketeer (374 hp) with 49 hp and hits the tower for 159; level 11 (689) still does not one-shot a level-11 Musketeer (720). Worth casting only when the Musketeer is within the radius of a tower we are attacking so the tower or a troop finishes it; the advisor's killed >= 0.5 rule already counts it."
+  },
+  "rocket": {
+   "data": "never cast",
+   "finish_tower_below": 342,
+   "note": "advisor tower_spell_choice finish rule matches (left <= 342)"
+  },
+  "zap": {
+   "data": "3 casts",
+   "finish_tower_below": 48
+  }
+ },
+ "advisor_rules": [
+  {
+   "rule": "defence Arrows (advise.py ~1685-1715, R18_ARROWS on)",
+   "condition": "plan_spell aims at the group's predicted spot (lead = state age + drag + flight) with radius 3.5 - 0.4 tiles. ok = badge_ok or card_ok, and not an echo of our own last Arrows. badge_ok: clump_n >= 3 and killed >= 3 and (dominant unit untyped / swarm type or killed >= 4). card_ok: eff_killed (units per card) >= 3 and (untyped / swarm or eff_killed >= 4) and (value >= cost - 0.5 or lane tower <= 0.4). Vetoes: lane tower > 0.4 and value < cost - 0.5; double elixir and eff_killed < 4 and tower >= 0.4 and nobody at our tower; R1 reserve unless a winning swarm spell; a pending troop answer unless a winning swarm spell. 'killed' = unit_stake fraction >= 0.5, Arrows = 48 x 3 = 144 damage (account level 1); an untyped unit counts as a 1-elixir unit that always dies; a unit hit but not killed (fraction < 0.9) counts 0.35 of its share (R20_CHIP_SHARE).",
+   "measured": "At the logged play the radius holds 2.7 units (advisor counts 3.0); at landing 1.4. 34% of defence casts land on an empty radius, 72% make no unit vanish. Corrected removal 0.15 elixir per cast (3 spent). The advisor's claimed value does not predict removal (value >= 5: 0.05, >= 6: 0.0 corrected)."
+  },
+  {
+   "rule": "defence Fireball (advise.py ~1716)",
+   "condition": "ok = value >= cost + (1 if one unit) and can_spend_extra; no kill count needed; radius 2.5 - 0.4; best of Arrows / Fireball by value - cost.",
+   "measured": "27 casts: 15 land on an empty radius, 2 made units vanish (3.0 and 0.67 elixir), corrected removal 0.0 per cast for 4 spent."
+  },
+  {
+   "rule": "offence Fireball (advise.py 2218-2227)",
+   "condition": "elixir - 4 >= 2; units with 100 <= y < 290 (their side); killed >= 2 and value >= cost + OFFENCE_SPELL_MARGIN (1.0).",
+   "measured": "No cast with this reason text ('clumped on their side') in the archive: 0 of 27 Fireballs."
+  },
+  {
+   "rule": "tower spell (advise.py 638-678, rule 1b at 2188-2216)",
+   "condition": "finish: tower hit points left <= spell crown-tower damage (Arrows 75, Fireball 159, Zap 48, Log 35, Poison 168, Rocket 342, Lightning 265) + one bar pixel (none when the printed digits are read); follow-up: left <= damage + friendly units at the tower x 60 dps x 3 s; chip: damage >= 100, opponent drained, left <= 3 x damage, elixir - cost >= reserve. A destroyed tower (towers_src 'destroyed') is skipped; aim on the tower centre, moved toward units within radius - 0.4.",
+   "measured": "Arrows at a tower reading 1-75 hp: 59 of 78 casts see it reach 0 within 3 s. 37 of 208 tower-aimed Arrows (18%) were cast at a tower already reading 0 (111 elixir for nothing). Fireball: 2 tower casts (a reading of 160-342 and one of 1-75), neither finished."
+  },
+  {
+   "rule": "push spell (round 18, advise.py ~4346)",
+   "condition": "a spell aimed at enemy units meeting our win condition in a lane.",
+   "measured": "59 Arrows: 1.0 unit in the radius at landing, corrected removal 0.0, 86% make nothing vanish."
+  },
+  {
+   "rule": "other spells (cardlogic.defence_spell, SPELL_RULES)",
+   "condition": "small: killed >= 2 and net >= 0; small_area: killed >= 3, net >= -0.5; area: killed >= 2, net >= +1; big: killed >= 1, net >= +1.5; big3: value >= cost + 1 and n >= 2; freeze: group worth >= 8 at the tower; at least one NAMED unit in the group.",
+   "measured": "Zap: 3 casts (one removed 3 untyped units); Rocket, Log, Poison, Lightning, Snowball: never cast. No measurement possible."
+  },
+  {
+   "rule": "R13_DE_ARROWS_MIN = 4 (advise.py 3213)",
+   "condition": "double elixir: Arrows only when they kill >= 4 (per card) while the lane tower is healthy.",
+   "measured": "Consistent with the measurement: removal rises with units in radius (1: 0.16, 3: 0.51, 4-5: 0.43 corrected), never reaching the cost."
+  }
+ ],
+ "meta": {
+  "matches_with_spell_casts": 402,
+  "casts_measured": 1430,
+  "headline_landing_delay_s": 0.45,
+  "method": "cast time = executor play aligned to the recorder clock (tools/brain_data.py); landing = cast + the advisor's own 'N s ahead' lead + delay; units in radius = enemy, non-stale, within the spell radius (tiles) of the aim at the last frame before landing; vanished = no same track id and no same-type enemy within 50 px in any frame 1.0-2.0 s after landing; control ring = units 1-2 radii from the aim, their vanish rate is subtracted (corr); elixir value = card cost / units per card per unit (untyped = 1.0, the advisor's assumption); next 15 s = tower hit points lost (3-frame median) of both sides",
+  "spell_levels_assumed": {
+   "Knight": 4,
+   "Archers": 5,
+   "Minions": 3,
+   "Arrows": 1,
+   "Spear Goblins": 4,
+   "Giant": 3,
+   "Musketeer": 4,
+   "Mini P.E.K.K.A": 5,
+   "Skeletons": 1,
+   "Fireball": 3,
+   "Goblin Cage": 5
+  },
+  "enemy_level": 4
+ }
+}

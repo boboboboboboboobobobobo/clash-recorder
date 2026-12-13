@@ -75,7 +75,9 @@ def test_match_gate(tmp_path):
     ok, why = d.match_gate(p, now)
     assert not ok and "in_match" in why
     p.write_text(json.dumps({"status": "occluded", "in_match": True, "wall": now - 500}))
-    assert d.match_gate(p, now)[0] is False                      # in_match wins even when occluded or stale
+    assert d.match_gate(p, now)[0] is False                      # in_match wins even when occluded or stale (up to 10 min)
+    p.write_text(json.dumps({"status": "occluded", "in_match": True, "wall": now - 4000}))
+    assert d.match_gate(p, now)[0] is True                       # a stopped recorder's leftover: the screen check decides
     p.write_text(json.dumps({"status": "ok", "in_match": False, "wall": now}))
     assert d.match_gate(p, now)[0] is True
     p.write_text("not json")
@@ -196,9 +198,8 @@ def test_taps_for_popup_buttons():
 
 
 def test_plan_swaps_for_the_proposal_is_knight_minions_out():
-    target = d.load_proposal()
-    assert sorted(target) == sorted(["Archers", "Arrows", "Giant", "Goblin Cage", "Mini P.E.K.K.A", "Musketeer",
-                                     "Skeletons", "Spear Goblins"])
+    target = ["Archers", "Arrows", "Giant", "Goblin Cage", "Mini P.E.K.K.A", "Musketeer", "Skeletons", "Spear Goblins"]
+    # (notes/deck_proposal.json is now written by the deck brain, so its content changes; the swap planning is what is tested)
     plan = d.plan_swaps(DECK_NOW, target)
     assert plan == [(0, "Knight", "Goblin Cage"), (2, "Minions", "Skeletons")]
 

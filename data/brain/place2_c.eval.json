@@ -1,0 +1,18 @@
+{
+ "recent": {
+  "n": 1358,
+  "learned": 1.682,
+  "random": 3.473,
+  "learned_within_0.25": 0.535,
+  "menu_oracle": 0.714,
+  "menu_n": 1358
+ },
+ "holdout": {
+  "n": 1917,
+  "learned": 0.872,
+  "random": 1.741,
+  "learned_within_0.25": 0.728,
+  "menu_oracle": 0.407,
+  "menu_n": 1917
+ }
+}

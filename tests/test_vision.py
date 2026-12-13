@@ -84,3 +84,60 @@ def test_read_elixir_ignores_gap_under_number_bubble():
 
 def test_read_elixir_empty_crop():
     assert v.read_elixir(np.zeros((0, 0, 3), np.uint8), (0, 0, 0), (1, 1, 1), 3, 0.2, 10) is None
+
+
+# ---- read_elixir_exact (2026-12-08): whole elixir snapped to a segment separator, charging fraction from the light fill
+MAG = (200, 40, 200)       # BGR, inside config hsv 135..170
+LIGHT = (180, 110, 70)     # BGR light-blue charging fill (H ~108, S ~150, V ~180)
+DARK = (60, 20, 20)
+
+
+def _bar(magenta_to: int, light_to: int = 0, w: int = 300) -> np.ndarray:
+    bar = np.zeros((20, w, 3), np.uint8)
+    bar[:] = DARK
+    bar[:, :magenta_to] = MAG
+    if light_to > magenta_to:
+        bar[:, magenta_to:light_to] = LIGHT
+    return bar
+
+
+def _exact(bar):
+    return v.read_elixir_exact(bar, (135, 90, 130), (170, 255, 255), 3, 0.2, 10)
+
+
+@pytest.mark.parametrize("offset_px", [-8, -3, 0, 4, 7])
+def test_exact_whole_ignores_layout_offset(offset_px):
+    # the run ends 0.27 .. -0.23 of an elixir (30 px per elixir) off its separator: still the same whole count
+    whole, total = _exact(_bar(120 + offset_px))
+    assert whole == 4.0 and total == 4.0
+
+
+def test_exact_fraction_is_measured_from_the_run_end():
+    for offset_px in (-6, 0, 5):
+        end = 120 + offset_px
+        whole, total = _exact(_bar(end, end + 15))
+        assert whole == 4.0
+        assert total == pytest.approx(4.5, abs=0.04)
+
+
+def test_exact_full_bar_with_banner_over_the_middle():
+    bar = _bar(300)
+    bar[2:18, 90:210] = (240, 240, 240)       # 'Elixir bar is full!' text across the middle
+    assert _exact(bar) == (10.0, 10.0)
+
+
+def test_exact_empty_and_small_values():
+    assert _exact(np.zeros((0, 0, 3), np.uint8)) is None
+    assert _exact(_bar(0)) == (0.0, 0.0)
+    whole, total = _exact(_bar(30, 45))
+    assert whole == 1.0 and total == pytest.approx(1.5, abs=0.04)
+
+
+def test_exact_fraction_never_reaches_next_whole():
+    whole, total = _exact(_bar(120, 150))
+    assert whole == 4.0 and total < 5.0
+
+
+def test_analyze_publishes_whole_numbers_and_fraction():
+    rd = analyze_window_image(load("elixir4_full_hand"), CFG)
+    assert rd.elixir == 4.0 and 4.0 <= rd.elixir_frac < 5.0

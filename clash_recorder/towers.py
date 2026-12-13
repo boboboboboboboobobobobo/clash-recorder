@@ -43,6 +43,47 @@ DIGIT_DIR = Path(__file__).resolve().parent.parent / "exemplars_digits"
 # Drop plausibility (round 9). A tower can lose at most about DROP_BASE of its maximum in one look plus DROP_RATE HP per second since the
 # last look that was believed (a Rocket + Fireball + a Mini P.E.K.K.A in the same second is about 1100 HP on a 1890 tower; ASSUMPTION, level 11 tower
 # damage from data/cards_all.json ~ 650 for a Rocket at 35 % crown-tower reduction). A faster fall must repeat on DROP_CONFIRM reads.
+# Tower maximum HP by level (princess / king). Seen in the archives as full-bar reads: princess 1890 2030 2184 2352 2534 3052, king 3096 3312 3768
+# 4824; the others are the game's level table (1750 and 1624 are in tests/fixtures/tower_truth.json). Maxima learned from digits are snapped to the
+# nearest entry within MAX_SNAP: a king printed 3566 / 3528 / 3766 on a 3568 / 3768 bar (6 / 8 confusions) used to become the maximum.
+PRINCESS_HP = (1400, 1512, 1624, 1750, 1890, 2030, 2184, 2352, 2534, 2786, 3052)
+KING_HP = (2400, 2568, 2736, 2904, 3096, 3312, 3568, 3768, 4008, 4392, 4824)
+MAX_SNAP = 0.035
+DIGIT_TIGHT = 0.05        # a number within this share of the maximum (+ 100 HP/s) of the held value beats a bar that says otherwise
+BAR_HIGH_S = 8.0          # window of the bar high-water mark (see TowerTracker.update)
+BAR_HIGH_TOL = 0.05
+BAR_SHORT_S = 1.5
+BAR_STILL = 0.06          # the bar fill moved less than this since the last number: the number still holds when this frame's number is unreadable
+
+
+def snap_max(group: str, mx: float, frac: Optional[float] = None) -> float:
+    """Level maximum for a full-bar read `mx`: when the bar was a little short of full (`frac` < 0.985) the entry whose fill fraction mx / entry
+    matches the bar best (2075 on a 0.93 bar is a 2184 tower, not 2030), else the nearest entry within MAX_SNAP; `mx` unchanged when nothing is near."""
+    tab = KING_HP if group.endswith("_king") else PRINCESS_HP
+    if frac is not None and 0.5 <= frac < 0.985:
+        cand = [(abs(mx / v - frac), v) for v in tab if v >= mx * 0.99]
+        if cand and min(cand)[0] <= 0.06:
+            return float(min(cand)[1])
+    best = min(tab, key=lambda v: abs(v - mx))
+    return float(best) if abs(best - mx) <= MAX_SNAP * best else float(mx)
+
+
+def repair_digits(value: Optional[int], frac: Optional[float], group: str, mx: Optional[float]) -> tuple[Optional[int], bool]:
+    """(value, repaired). A 3-digit number on a tower whose bar is far fuller than that number allows lost its last digit ('207' for 2070-2079 on
+    a 0.93 bar of a 2184 tower, 20261127-112603 m1: the maximum was learned as 207 and every later read was 'over the maximum'). The value is
+    replaced by the middle of the range the missing digit leaves (+-0.3 %) when THAT agrees with the bar. Never for a number that agrees already."""
+    if value is None or frac is None or not 100 <= value <= 999:
+        return value, False
+    tab = KING_HP if group.endswith("_king") else PRINCESS_HP
+    maxima = [mx] if mx else list(tab)
+    if any(abs(value / m - frac) <= 0.1 for m in maxima):
+        return value, False
+    cand = value * 10 + 5
+    if any(cand - 5 <= m * 1.03 and abs(cand / m - frac) <= 0.08 for m in maxima):
+        return cand, True
+    return value, False
+
+
 DROP_BASE = 0.08
 DROP_RATE = 900.0
 DROP_CONFIRM = 3
@@ -80,7 +121,7 @@ REVIVE_N_STRONG, REVIVE_S_STRONG = 8, 1.0
 # search bands for the crown of each princess plate (reference px: x0, y0, x1, y1) and the team of each tower
 _CROWN_BAND = {"enemy_left": (122, 120, 170, 190), "enemy_right": (368, 120, 412, 190),
                "your_left": (122, 528, 170, 596), "your_right": (368, 528, 412, 596)}
-_KING_BAND = {"enemy_king": (236, 24, 360, 104), "your_king": (236, 626, 360, 716)}
+_KING_BAND = {"enemy_king": (236, 24, 360, 120), "your_king": (236, 626, 360, 716)}
 _BAR_LEN = 52.0           # ref px, princess bar incl. outline (std 72)
 
 GLYPH = (10, 14)          # canvas (w, h) a glyph is normalised to
@@ -121,12 +162,15 @@ class BarRead:
 
 # ----------------------------------------------------------------------------------------------------- locating bars
 
-def _crowns(img: np.ndarray, band: tuple, sx: float, sy: float) -> list[tuple]:
+CROWN_LOOSE_V = 120      # a dimmed frame (overlay, spell preview, end-of-match fade) keeps the crown's hue but not its brightness
+
+
+def _crowns(img: np.ndarray, band: tuple, sx: float, sy: float, loose: bool = False) -> list[tuple]:
     x0, y0, x1, y1 = int(band[0] * sx), int(band[1] * sy), int(band[2] * sx), int(band[3] * sy)
     if y1 <= y0 or x1 <= x0:
         return []
     hsv = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2HSV)
-    g = cv2.inRange(hsv, (19, 150, 170), (33, 255, 255))
+    g = cv2.inRange(hsv, (19, 120 if loose else 150, CROWN_LOOSE_V if loose else 170), (33, 255, 255))
     g = cv2.morphologyEx(g, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     n, _, st, _ = cv2.connectedComponentsWithStats(g)
     out = []
@@ -378,14 +422,16 @@ def _digits_in(img: np.ndarray, team: str, x0: int, x1: int, y0: int, y1: int, s
 def read_princess(img: np.ndarray, name: str, sx: float, sy: float, reader: Optional[DigitReader] = None,
                   digits: bool = True) -> BarRead:
     team = _team(name)
-    crowns = _crowns(img, _CROWN_BAND[name], sx, sy)
     best = None
-    for c in sorted(crowns, key=lambda c: -c[4]):
-        x, y, w, h, _ = c
-        cy, bs = y + h // 2, x + w - int(2 * sx)
-        sp = _bar_span(img, team, bs, cy, sx, sy, 3, _BAR_LEN)
-        if sp is not None:
-            best = (c, sp, cy)
+    for loose in (False, True):          # the dim-crown pass only runs when the normal one found no bar
+        for c in sorted(_crowns(img, _CROWN_BAND[name], sx, sy, loose), key=lambda c: -c[4]):
+            x, y, w, h, _ = c
+            cy, bs = y + h // 2, x + w - int(2 * sx)
+            sp = _bar_span(img, team, bs, cy, sx, sy, 3, _BAR_LEN)
+            if sp is not None:
+                best = (c, sp, cy)
+                break
+        if best is not None:
             break
     if best is None:
         return BarRead(False)
@@ -469,7 +515,8 @@ def read_king(img: np.ndarray, name: str, sx: float, sy: float, reader: Optional
             above = gold[max(0, r - 4):r, a:b + 1].mean(axis=1) if r > 0 else np.zeros(1)
             win = gold[r2 + 1:r2 + 1 + int(10 * sy), a:b + 1].mean(axis=1) if r2 + 1 < n else np.zeros(1)
             hit = np.flatnonzero(win >= 0.4)
-            if above.size and above.max() >= 0.4 and hit.size:
+            # the printed number sits on the top frame row of an enemy plate and hides much of its gold: a firm bottom frame row lets 0.25 do
+            if above.size and hit.size and (above.max() >= 0.4 or (above.max() >= 0.25 and win.max() >= 0.7)):
                 r2 = r2 + 1 + int(hit[0]) - 1          # the interior runs down to the bottom frame row (digits may cover it)
                 break
         r = r2 + 1
@@ -676,6 +723,11 @@ class TowerState:
     strong_destroy: bool = False          # destroyed from a low value (perception round): reviving it needs more reads
     long_hist: list = field(default_factory=list)   # [(t, hp)] believed values of the last LOSS_RATE_WINDOW_S (destroy evidence)
     destroyed_t: Optional[float] = None
+    bar_hist: list = field(default_factory=list)  # [(t, bar fraction)] raw bar reads of the last BAR_HIGH_S seconds
+    rejected_over: int = 0                # numbers above the highest HP the tower's level allows, dropped
+    repaired: int = 0                     # numbers whose lost last digit was restored from the bar (repair_digits)
+    dig_hp: Optional[float] = None        # that number (anchor for bar-only frames: hp = dig_hp + (bar - dig_bar) x maximum)
+    dig_bar: Optional[float] = None       # bar fill read on the frame the believed value came from a printed number (see BAR_STILL)
 
 
 class TowerTracker:
@@ -701,13 +753,27 @@ class TowerTracker:
     def reset(self) -> None:
         self.state = {n: TowerState() for n in ALL}
         self._last_t: Optional[float] = None
+        self._cur_bar: Optional[float] = None
+        self._anchored = False
         self.max_hp: dict[str, Optional[float]] = {}
         self._est: dict[str, list[float]] = {}
         self._full: dict[str, list[int]] = {}
+        self._full_frac: dict[str, dict[int, list[float]]] = {}
 
     @staticmethod
     def _grp(name: str) -> str:
         return name.split("_")[0] + ("_king" if name.endswith("king") else "_princess")
+
+    def _cap(self, name: str) -> float:
+        """Highest HP this tower can show: its learned maximum, else its level's table entry, else the table's top."""
+        g = self._grp(name)
+        mx = self.max_hp.get(g)
+        if mx:
+            return float(mx)
+        pm = self.max_hp.get(name.split("_")[0] + "_princess")
+        if g.endswith("_king") and pm in PRINCESS_HP:
+            return float(KING_HP[PRINCESS_HP.index(pm)])
+        return float((KING_HP if g.endswith("_king") else PRINCESS_HP)[-1])
 
     def _learn(self, name: str, r: BarRead) -> None:
         g = self._grp(name)
@@ -716,6 +782,7 @@ class TowerTracker:
         if r.frac is not None and r.frac >= 0.93:
             self._full.setdefault(g, []).append(r.value)
             self._full[g] = self._full[g][-60:]
+            self._full_frac.setdefault(g, {}).setdefault(r.value, []).append(r.frac)
         elif r.frac is not None and r.frac >= 0.15:
             if g.endswith("_king") and not self._full.get(g):
                 prior = self.max_hp.get(g.split("_")[0] + "_princess")
@@ -726,9 +793,16 @@ class TowerTracker:
         if self._full.get(g):
             vals = self._full[g]
             top = max(set(vals), key=lambda v: (vals.count(v), v))
-            self.max_hp[g] = float(top)
+            fr = self._full_frac.get(g, {}).get(top) or [1.0]
+            self.max_hp[g] = snap_max(g, float(top), float(np.median(fr)))
         elif self._est.get(g):
-            self.max_hp[g] = float(np.median(self._est[g]))
+            self.max_hp[g] = snap_max(g, float(np.median(self._est[g])))
+        team = g.split("_")[0]
+        pm, kg = self.max_hp.get(team + "_princess"), team + "_king"
+        if g == kg and pm in PRINCESS_HP and not self._full.get(kg):      # only once THIS king printed a readable number
+            # a team's towers share one level: with the princess maximum known, the king's is the table entry of that level. A king bar read
+            # off (0.67 for 0.81) made value / fraction swing the learned king maximum between 3568 and 3768 inside one match.
+            self.max_hp[kg] = float(KING_HP[PRINCESS_HP.index(pm)])
 
     @staticmethod
     def _unproven_empty_king(st: "TowerState", r: BarRead) -> bool:
@@ -760,6 +834,10 @@ class TowerTracker:
         return hp, frac, conf, src
 
     def _accept(self, st: TowerState, hp: float, frac: Optional[float], conf: float, src: str, t: float) -> None:
+        if src.startswith("digits") and src != "digits_held":
+            st.dig_bar, st.dig_hp = self._cur_bar, hp
+        elif src.startswith("bar") and not self._anchored:
+            st.dig_bar = st.dig_hp = None            # an estimate from the bar alone: nothing to anchor on
         st.hp = hp
         if frac is not None:
             st.frac = round(float(frac), 4)
@@ -859,11 +937,37 @@ class TowerTracker:
                 st.history = [(t, st.hp)]
                 st.long_hist = [(t, st.hp)]
                 continue
+            cap = self._cap(n)
+            if r.value is not None and r.value > cap * 1.03:
+                # above anything this tower can have (8528 on a king of 3568: misread, and with no maximum known yet it was believed and held for
+                # 340 frames of 20261204-213230 m179)
+                r = BarRead(r.present, r.frac, None, None, 0.0, r.box, r.fill_px, r.bar_px, r.glyphs)
+                st.rejected_over += 1
+            rv, fixed = repair_digits(r.value, r.frac, self._grp(n), self.max_hp.get(self._grp(n)))
+            if fixed:
+                r = BarRead(r.present, r.frac, str(rv), rv, min(r.digit_conf, 0.6), r.box, r.fill_px, r.bar_px, r.glyphs)
+                st.repaired += 1
             self._learn(n, r)
             mx = self.max_hp.get(self._grp(n))
             if r.value is not None and r.digit_conf >= 0.45 and (not mx or r.value <= mx * 1.03):
                 st.last_dig = (t, float(r.value))
             hp, frac, conf, src = self._candidate(r, mx)
+            self._cur_bar, self._anchored = r.frac, False
+            if r.frac is not None:
+                st.bar_hist = [(tt, f) for tt, f in st.bar_hist if t - tt <= BAR_HIGH_S] + [(t, r.frac)]
+            if (src == "bar" and r.value is None and st.hp is not None and st.dig_bar is not None and st.dig_hp is not None and mx
+                    and r.frac is not None and r.frac > 0.0):
+                # no readable number on this frame: the bar is read RELATIVE to the frame the believed number was read on (fraction x maximum
+                # is only good to a few percent, and a king bar can sit 0.15 off for a whole match: 20261204-213230 m91 king 3098 printed for
+                # 43 s, 2371 published; m151 king 3138 -> 2947 -> 3138 on every skipped number). A bar that moved less than BAR_STILL is noise.
+                fh = max([f for tt, f in st.bar_hist if t - tt <= BAR_SHORT_S] + [r.frac])    # a one-frame dip of the bar is not damage
+                d = fh - st.dig_bar
+                est = st.dig_hp if d >= -BAR_STILL else max(0.0, st.dig_hp + d * mx)
+                if est == st.dig_hp:
+                    hp, frac, conf, src = est, est / mx, st.conf, "digits_held"
+                else:
+                    hp, frac, conf, src = est, est / mx, 0.4, "bar"
+                    self._anchored = True
             if hp is None:                        # no maximum known yet and no readable number: the bar fraction alone (never rises)
                 if frac is not None:
                     st.frac = round(float(frac if st.frac is None else min(frac, st.frac)), 4)
@@ -874,12 +978,21 @@ class TowerTracker:
                 # (frac 0.0 on a healthy tower: 0.005 * 1890 = 9, 0.005 * 3052 = 15) pinned the tower. Digits that continue the believed value win.
                 dig = float(r.value) if (r.value is not None and r.digit_conf >= 0.45 and r.value <= mx * 1.03) else None
                 allowed0 = DROP_BASE * mx + DROP_RATE * max(0.0, t - (st.last_t if st.last_t is not None else t))
+                tight = DIGIT_TIGHT * mx + 100.0 * max(0.0, t - (st.last_t if st.last_t is not None else t))
                 if (dig is not None and ((r.frac or 0.0) <= 0.15 or (n.endswith("king") and r.digit_conf >= DIGIT_WIN_CONF))
-                        and st.hp - allowed0 <= dig <= st.hp * 1.04 + 8):
+                        and st.hp - allowed0 <= dig <= st.hp * 1.04 + 8) or (
+                        dig is not None and r.digit_conf >= 0.5 and st.hp - min(allowed0, tight) <= dig <= st.hp * 1.04 + 8):
+                    # (second clause: a dim frame can make the bar read far too low while the number barely moved: 1267 HP printed, fill read 12 %)
                     hp, frac, conf, src = dig, dig / mx, 0.6, "digits_continuity"
                 elif dig is None and (r.frac or 0.0) <= 0.01 and st.hp > 0.12 * mx:
                     st.conf, st.source = round(min(st.conf, 0.3), 2), "bar_empty_ignored"     # an empty bar without a number on a healthy tower: unknown, not 9
                     continue
+            if (src == "bar" and r.value is not None and r.digit_conf >= 0.45 and mx and r.value <= mx * 1.03 and len(st.bar_hist) >= 2
+                    and abs(r.value / mx - max(f for _, f in st.bar_hist)) <= BAR_HIGH_TOL):
+                # the bar reads off on this frame (king bars alternate 0.67 / 0.81 for one printed 3098) but the highest bar read of the last
+                # BAR_HIGH_S seconds agrees with the number. A tower's bar only falls, so a transient low read is the bar's fault, a steady one
+                # (the high-water mark follows it down) is damage: 20261204-213230 m91 3098 printed for 30 s, 2371 published.
+                hp, frac, conf, src = float(r.value), r.value / mx, 0.75, "digits_stable"
             if n.endswith("king") and st.hp is not None and st.first_t is not None and t - st.first_t <= KING_FIRST_S:
                 # the first seconds of a king bar: when the newest KING_FIRST_N reads agree on a value far from the believed one, the first read
                 # was the misread: re-seed (history too, so hp_loss_rate does not count the jump)
@@ -903,7 +1016,13 @@ class TowerTracker:
             allowed = DROP_BASE * scale + DROP_RATE * dt
             if hp > st.hp * 1.04 + 8:             # above what the tower had: noise, or the held value was the misread
                 st.pending = None
-                good = src == "digits+bar" and conf >= 0.75
+                good = src in ("digits+bar", "digits_stable") and conf >= 0.75
+                if good and st.dig_bar is None and mx and st.last_t is not None:
+                    # the held value is only an estimate from the bar (a number could not be read, or an empty-looking bar): a number that
+                    # agrees with the bar replaces it at once (20261204-213230 m128 king: 17 held from an empty bar, 62 printed)
+                    st.corrections += 1
+                    self._accept(st, hp, frac, min(conf, 0.7), src + "+from_bar", t)
+                    continue
                 if good and st.higher and abs(hp - st.higher[-1][1]) <= 0.05 * scale + 8:
                     st.higher.append((t, hp, frac))
                 elif good:
@@ -917,11 +1036,29 @@ class TowerTracker:
                 else:
                     st.conf, st.source = round(min(st.conf, 0.3), 2), src + "+held"
                 continue
-            st.higher = []
             if hp >= st.hp - allowed:             # a believable fall (or no fall)
                 fr = frac if (frac is None or st.frac is None) else min(frac, st.frac)
+                if hp > st.hp + 2 and src in ("digits+bar", "digits_stable") and conf >= 0.75:
+                    # a number a little above the held value (inside the noise band): the held value may be the misread or a bar estimate
+                    # (20261206-211427 m2 enemy left held 2047 for 8 s while 2122 was printed every frame). Same rule as above: RAISE_CONFIRM
+                    # consistent reads replace it, otherwise the held value stays.
+                    if st.higher and abs(hp - st.higher[-1][1]) <= 0.05 * scale + 8:
+                        st.higher.append((t, hp, frac))
+                    else:
+                        st.higher = [(t, hp, frac)]
+                    if len(st.higher) >= RAISE_CONFIRM:
+                        hs = sorted(h[1] for h in st.higher)
+                        st.corrections += 1
+                        self._accept(st, float(hs[len(hs) // 2]), st.higher[-1][2], min(conf, 0.7), src + "+corrected", t)
+                        continue
+                    keep = list(st.higher)
+                    self._accept(st, min(hp, st.hp), fr, conf, src, t)
+                    st.higher = keep
+                    continue
+                st.higher = []
                 self._accept(st, min(hp, st.hp), fr, conf, src, t)
                 continue
+            st.higher = []
             # a fall faster than a tower can lose HP: believe it only when it stays low
             pend = st.pending
             if pend is not None and hp <= st.hp - 0.5 * (st.hp - pend["hp"]):

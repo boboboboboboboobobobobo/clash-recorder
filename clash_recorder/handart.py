@@ -26,7 +26,11 @@ self-learning that saves confidently named in-game crops as exemplars (exemplars
 """
 from __future__ import annotations
 
+import contextlib
+import ctypes
+import glob
 import json
+import os
 import queue
 import threading
 import time
@@ -66,6 +70,66 @@ NEXT_W, NEXT_H = 52, 64
 NEXT_MARGIN = 0.08
 NEXT_ZOOMS = (1.10, 1.22, 1.34)
 NEXT_CENTRE = (26.0, 31.0)
+
+
+# 2026-12-08: the template matches are a few small float32 matrix products. numpy's OpenBLAS runs them on every core and, when the machine
+# is busy (the game, the capture and the other vision threads), its worker threads spin-wait for each other: the same 49x1496 @ 1496x431
+# product took 47-77 ms with 12 BLAS threads and 2.7-3.7 ms with one (measured under 100 % CPU load), so a card entering a slot cost a
+# 160 ms spike on the analysis thread. `single_thread_blas()` runs the products on the calling thread only; it changes nothing else.
+_BLAS_LOCK = threading.Lock()
+_BLAS_USERS = 0
+_BLAS_PREV = 1
+_BLAS_FN: tuple = ()
+
+
+def _blas_fns() -> tuple:
+    global _BLAS_FN
+    if not _BLAS_FN:
+        fns = None
+        try:
+            libs = glob.glob(os.path.join(os.path.dirname(np.__file__), os.pardir, "numpy.libs", "*openblas*"))
+            libs = [x for x in libs if x.lower().endswith((".dll", ".so", ".dylib")) or ".so" in x.lower()]
+            if libs:
+                lib = ctypes.CDLL(libs[0])
+                for pre in ("scipy_openblas_", "openblas_"):
+                    g, st = getattr(lib, pre + "get_num_threads64_", None), getattr(lib, pre + "set_num_threads64_", None)
+                    if g is None or st is None:
+                        g, st = getattr(lib, pre + "get_num_threads", None), getattr(lib, pre + "set_num_threads", None)
+                    if g is not None and st is not None:
+                        fns = (g, st)
+                        break
+        except Exception:
+            fns = None
+        _BLAS_FN = fns or (None, None)
+    return _BLAS_FN
+
+
+@contextlib.contextmanager
+def single_thread_blas():
+    """BLAS on one thread for the duration (re-entrant, safe across our threads; a no-op when the BLAS library cannot be found)."""
+    global _BLAS_USERS, _BLAS_PREV
+    get, st = _blas_fns()
+    if get is None:
+        yield
+        return
+    with _BLAS_LOCK:
+        if _BLAS_USERS == 0:
+            try:
+                _BLAS_PREV = max(1, int(get()))
+                st(1)
+            except Exception:
+                pass
+        _BLAS_USERS += 1
+    try:
+        yield
+    finally:
+        with _BLAS_LOCK:
+            _BLAS_USERS -= 1
+            if _BLAS_USERS == 0:
+                try:
+                    st(_BLAS_PREV)
+                except Exception:
+                    pass
 
 
 def _flat(img: np.ndarray) -> np.ndarray:
@@ -213,6 +277,22 @@ class HandArt:
         else:
             self.bank = self.next_bank = self.coarse = None
         self.cost_arr = np.array([-1 if c is None else int(c) for c in self.costs])
+        self.warm()
+
+    def warm(self) -> None:
+        """Run each matching path once on synthetic crops (coloured, greyed, 'Next') so the first real card entering a slot does not pay the
+        one-off costs (BLAS and OpenCV buffers, first-call allocation) inside the play loop. Templates themselves are built in __init__."""
+        if self.bank is None:
+            return
+        try:
+            rng = np.random.default_rng(0)
+            col = rng.integers(0, 255, (139, 110, 3), dtype=np.uint8)
+            for crop in (col, cv2.cvtColor(cv2.cvtColor(col, cv2.COLOR_BGR2GRAY), cv2.COLOR_GRAY2BGR)):
+                self.rank(crop, cost=3)
+                self.read_cost(crop)
+            self.rank(col[:64, :52], cost=None, nxt=True)
+        except Exception:
+            pass
 
     def __len__(self) -> int:
         return len(self.names)
@@ -245,6 +325,10 @@ class HandArt:
         return np.array(idx, dtype=np.intp) if idx else None
 
     def rank(self, crop_bgr: np.ndarray, cost: Optional[int] = None, nxt: bool = False, only: Optional[np.ndarray] = None) -> list:
+        with single_thread_blas():
+            return self._rank(crop_bgr, cost, nxt, only)
+
+    def _rank(self, crop_bgr: np.ndarray, cost: Optional[int], nxt: bool, only: Optional[np.ndarray]) -> list:
         """[(name, score)] best first. `cost` overrides the digit read from the drop (None: read it; not done for 'next'). `only`: library
         indices to score (perception round 2026-11-27: a drafted deck; every other card scores -1)."""
         if self.bank is None or crop_bgr is None or crop_bgr.size == 0 or min(crop_bgr.shape[:2]) < 20:

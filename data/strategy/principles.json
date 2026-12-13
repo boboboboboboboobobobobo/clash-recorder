@@ -1,0 +1,1732 @@
+{
+ "_meta": {
+  "version": 1,
+  "purpose": "strategic principles with situation conditions in bot quantities; measured by tools/principles_check.py",
+  "conditions_vocabulary": [
+   "our_elixir",
+   "opp_elixir_est",
+   "enemy_units_on_our_half(_lane)",
+   "friendly_survivor_hp",
+   "tower_hp (enemy_left/right/king, your_*)",
+   "game_t / phase",
+   "crowns (ahead/behind/even)",
+   "hand",
+   "opp_cycle"
+  ],
+  "source_key": {
+   "Rxx": "data/pro_gameplay_rules.json rule id",
+   "PT": "data/pro_techniques.json",
+   "CYC": "data/cycle_rules.json",
+   "WEB": "public guides: sportskeeda elixir management, pocketgamer strategy primer, segmentnext elixir roles, lootbar elixir guide"
+  },
+  "note": "phase = single <120 s, double 120-180, overtime 180-240, triple 240+; opp_elixir_est is reconstructed from enemy_deploy events in the checker."
+ },
+ "principles": [
+  {
+   "id": "P01",
+   "name": "Never sit at the elixir cap early",
+   "category": "elixir",
+   "situation": {
+    "our_elixir": ">=9.5",
+    "game_t": "<120",
+    "enemy_units_on_our_half": "any"
+   },
+   "action": {
+    "card_role": "cheapest useful card or the cycle card",
+    "zone": "own half, lane with the weaker enemy tower",
+    "timing": "within 3 s of reaching the cap"
+   },
+   "why": "Elixir that overflows is free elixir for the opponent; every second at 10 is lost income.",
+   "exceptions": [
+    "first 10 s when we deliberately wait to see their opening",
+    "hand holds only a card that would be a clear negative trade and a defence is imminent"
+   ],
+   "measure": {
+    "detector": "elixir_leak",
+    "params": {
+     "min_elixir": 9.5,
+     "gt_max": 120,
+     "window_s": 3.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R05 data/pro_gameplay_rules.json",
+    "WEB:sportskeeda elixir management"
+   ]
+  },
+  {
+   "id": "P02",
+   "name": "Spend at the cap in double elixir",
+   "category": "elixir",
+   "situation": {
+    "our_elixir": ">=9.5",
+    "game_t": "120..180"
+   },
+   "action": {
+    "card_role": "any card that keeps tempo; prefer the cheapest win-condition support",
+    "zone": "lane where our tower is healthier",
+    "timing": "within 2 s"
+   },
+   "why": "In double elixir the cap is hit twice as fast, so the same idle second wastes twice as much.",
+   "exceptions": [
+    "holding a counter for a visible enemy win condition that is about to cross"
+   ],
+   "measure": {
+    "detector": "elixir_leak",
+    "params": {
+     "min_elixir": 9.5,
+     "gt_min": 120,
+     "gt_max": 180,
+     "window_s": 2.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R05 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P03",
+   "name": "Overtime: do not leak, do not overspend",
+   "category": "elixir",
+   "situation": {
+    "our_elixir": ">=9.0",
+    "game_t": ">=180"
+   },
+   "action": {
+    "card_role": "cheap cycle card or small push",
+    "zone": "split between lanes if both enemy towers are alive",
+    "timing": "within 2 s"
+   },
+   "why": "In overtime the first tower decides the match; unused elixir is a lost small push, but an all-in is a lost match.",
+   "exceptions": [
+    "we lead on towers and the enemy has no elixir to attack: bank"
+   ],
+   "measure": {
+    "detector": "elixir_leak",
+    "params": {
+     "min_elixir": 9.0,
+     "gt_min": 180,
+     "window_s": 2.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R09 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P04",
+   "name": "Punish a drained opponent",
+   "category": "tempo",
+   "situation": {
+    "opp_elixir_est": "<=3",
+    "our_elixir": ">=6",
+    "enemy_units_on_our_half": 0,
+    "game_t": ">=20"
+   },
+   "action": {
+    "card_role": "win condition or tank with support (cost>=4)",
+    "zone": "lane opposite their last play or the weaker enemy tower",
+    "timing": "within 6 s"
+   },
+   "why": "With 3 or less they cannot answer a real push; the push costs us what it costs them to stop it, plus they lose a tower.",
+   "exceptions": [
+    "opponent estimate is high-error after many unseen plays or spells",
+    "their key counter is in hand and cheap"
+   ],
+   "measure": {
+    "detector": "opp_drained_punish",
+    "params": {
+     "opp_max": 3.0,
+     "our_min": 6.0,
+     "min_cost": 4,
+     "window_s": 6.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "events.jsonl:enemy_deploy.assumed_cost"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R03 data/pro_gameplay_rules.json",
+    "R11 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P05",
+   "name": "Punish a drained opponent in double elixir",
+   "category": "tempo",
+   "situation": {
+    "opp_elixir_est": "<=4",
+    "our_elixir": ">=7",
+    "game_t": ">=120"
+   },
+   "action": {
+    "card_role": "two-card push, tank first then support",
+    "zone": "lane with the weaker enemy tower",
+    "timing": "within 5 s"
+   },
+   "why": "Elixir comes back twice as fast, so the window is shorter; commit fast or it is gone.",
+   "exceptions": [
+    "we have just lost a lane and need the elixir to defend"
+   ],
+   "measure": {
+    "detector": "opp_drained_punish",
+    "params": {
+     "opp_max": 4.0,
+     "our_min": 7.0,
+     "min_cost": 4,
+     "gt_min": 120,
+     "window_s": 5.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "events.jsonl:enemy_deploy.assumed_cost"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R03 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P06",
+   "name": "Answer a push in the opposite lane",
+   "category": "tempo",
+   "situation": {
+    "enemy_deploy_cost": ">=4",
+    "enemy_deploy_lane": "L or R",
+    "our_elixir": ">=5",
+    "game_t": ">=15"
+   },
+   "action": {
+    "card_role": "win condition or medium push",
+    "zone": "opposite lane to the enemy deploy",
+    "timing": "within 6 s of their deploy"
+   },
+   "why": "They spent elixir on one side; the other side is now defended by less elixir than they have on the board.",
+   "exceptions": [
+    "our cheap defence would leave us with less than 3 elixir against a push already at the tower"
+   ],
+   "measure": {
+    "detector": "opposite_lane_punish",
+    "params": {
+     "min_cost": 4,
+     "our_min": 5.0,
+     "window_s": 6.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "events.jsonl:enemy_deploy.x",
+     "units.jsonl:friendly track first seen"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R03 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P07",
+   "name": "Opposite-lane punish after a heavy enemy deploy (5+)",
+   "category": "tempo",
+   "situation": {
+    "enemy_deploy_cost": ">=5",
+    "our_elixir": ">=6"
+   },
+   "action": {
+    "card_role": "tank or win condition",
+    "zone": "opposite lane",
+    "timing": "within 6 s"
+   },
+   "why": "A 5+ elixir deploy leaves them with the least elixir to defend a second lane.",
+   "exceptions": [
+    "double-lane both towers are low: finish the damaged tower"
+   ],
+   "measure": {
+    "detector": "opposite_lane_punish",
+    "params": {
+     "min_cost": 5,
+     "our_min": 6.0,
+     "window_s": 6.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "events.jsonl:enemy_deploy.x"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R03 data/pro_gameplay_rules.json",
+    "R31 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P08",
+   "name": "Defend the push when two or more units cross",
+   "category": "defence",
+   "situation": {
+    "enemy_units_on_our_half_lane": ">=2",
+    "tower_hp_lane": "any"
+   },
+   "action": {
+    "card_role": "defensive card from the hand, ranged or building first",
+    "zone": "own half in the pushed lane, 3-5 tiles behind the tower",
+    "timing": "before they reach the tower, within 5 s of crossing"
+   },
+   "why": "Defending early under the tower's fire is the cheapest way to win the trade.",
+   "exceptions": [
+    "an enemy push into a full-health tower we can afford to tank while we punish elsewhere (see P20)"
+   ],
+   "measure": {
+    "detector": "react_to_push",
+    "params": {
+     "min_units": 2,
+     "window_s": 5.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:enemy side,x,y"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R02 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P09",
+   "name": "Answer a three-unit push in its own lane",
+   "category": "defence",
+   "situation": {
+    "enemy_units_on_our_half_lane": ">=3"
+   },
+   "action": {
+    "card_role": "counter from hand: splash/spell vs swarm, tank killer vs tank",
+    "zone": "same lane",
+    "timing": "within 4 s"
+   },
+   "why": "A mixed push does most damage when not answered in its lane; a lane-less answer is a wasted one.",
+   "exceptions": [
+    "spell would hit nothing yet; wait for them to stack"
+   ],
+   "measure": {
+    "detector": "react_to_push",
+    "params": {
+     "min_units": 3,
+     "window_s": 4.0,
+     "same_lane": true
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:x,y,side"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R02 data/pro_gameplay_rules.json",
+    "R28 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P10",
+   "name": "Counter-push with the survivors",
+   "category": "tempo",
+   "situation": {
+    "enemy_units_on_our_half_lane": "dropped to 0 after >=2 s",
+    "friendly_survivor_hp": ">=0.3",
+    "our_elixir": ">=4"
+   },
+   "action": {
+    "card_role": "support or tank behind the survivor",
+    "zone": "same lane, behind the survivor",
+    "timing": "within 6 s after the last enemy unit dies"
+   },
+   "why": "Surviving units are already paid for; backing them up turns a defence into a push at no extra elixir.",
+   "exceptions": [
+    "survivor is a low-value unit that dies to the first tower shot",
+    "enemy cycle counter is back in hand"
+   ],
+   "measure": {
+    "detector": "counter_push",
+    "params": {
+     "min_survivor_hp": 0.3,
+     "our_min": 4.0,
+     "window_s": 6.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:friendly hp,side,x"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R02 data/pro_gameplay_rules.json",
+    "WEB:pocketgamer strategy primer"
+   ]
+  },
+  {
+   "id": "P11",
+   "name": "Attack the weaker enemy tower",
+   "category": "pressure",
+   "situation": {
+    "enemy_left_hp-enemy_right_hp": "|diff|>=0.2",
+    "game_t": ">=30"
+   },
+   "action": {
+    "card_role": "win condition and support",
+    "zone": "the lane of the lower-HP enemy princess tower",
+    "timing": "every push while the gap exists"
+   },
+   "why": "Damage concentrated on one tower kills it, and a dead tower opens the pocket and the king; spread damage is mostly healed by nothing and wasted by the crown rule.",
+   "exceptions": [
+    "the healthier lane has the enemy's win condition counter missing from cycle"
+   ],
+   "measure": {
+    "detector": "focus_weak_tower",
+    "params": {
+     "gap": 0.2,
+     "gt_min": 30
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "timeline.jsonl:towers",
+     "units.jsonl:friendly first seen"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R04 data/pro_gameplay_rules.json",
+    "R17 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P12",
+   "name": "Behind on crowns: trade towers, do not wall",
+   "category": "pressure",
+   "situation": {
+    "crowns": "behind",
+    "game_t": ">=150"
+   },
+   "action": {
+    "card_role": "win condition push in the weaker enemy lane",
+    "zone": "lane of the weaker enemy tower",
+    "timing": "every available push"
+   },
+   "why": "A lost lane cannot be defended forever; trading keeps the crown race alive and forces them to defend.",
+   "exceptions": [
+    "opponent has the 1-tower lead and no elixir; a clean defence + counter works better"
+   ],
+   "measure": {
+    "detector": "focus_weak_tower",
+    "params": {
+     "gap": 0.1,
+     "gt_min": 150,
+     "crowns": "behind"
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "timeline.jsonl:towers_src"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R15 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P13",
+   "name": "Overtime: hit the weaker tower",
+   "category": "pressure",
+   "situation": {
+    "game_t": ">=180",
+    "both_enemy_princess_alive": true
+   },
+   "action": {
+    "card_role": "win condition + one support",
+    "zone": "lane of the weaker enemy tower",
+    "timing": "as soon as the cycle is back"
+   },
+   "why": "In overtime the first extra tower wins; chip damage on the weaker side decides it.",
+   "exceptions": [
+    "our own tower is the weaker one and in danger"
+   ],
+   "measure": {
+    "detector": "focus_weak_tower",
+    "params": {
+     "gap": 0.1,
+     "gt_min": 180
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "timeline.jsonl:towers"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R09 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P14",
+   "name": "Small spells need value",
+   "category": "spells",
+   "situation": {
+    "our_spell": "Arrows/Zap/The Log/Giant Snowball",
+    "enemy_units_visible": ">=3"
+   },
+   "action": {
+    "card_role": "small spell",
+    "zone": "on the cluster, ahead of the units' movement",
+    "timing": "only when >=3 units or a kill is guaranteed"
+   },
+   "why": "A 2-3 elixir spell that hits one unit is a negative trade; hits on three is a positive one.",
+   "exceptions": [
+    "finishing a tower, or reset of a charge (Inferno, Sparky)"
+   ],
+   "measure": {
+    "detector": "spell_value",
+    "params": {
+     "cards": [
+      "Arrows",
+      "Zap",
+      "The Log",
+      "Giant Snowball",
+      "Barbarian Barrel"
+     ],
+     "min_units": 3
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:enemy count"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R06 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P15",
+   "name": "Medium spells need two targets",
+   "category": "spells",
+   "situation": {
+    "our_spell": "Fireball/Poison/Rocket/Lightning",
+    "enemy_units_visible": ">=2"
+   },
+   "action": {
+    "card_role": "damage spell",
+    "zone": "on the stack of support behind the tank",
+    "timing": "after the stack forms; not on the first reflex"
+   },
+   "why": "A 4+ elixir spell must kill or hurt something worth more than itself.",
+   "exceptions": [
+    "tower finish in the last 20 s"
+   ],
+   "measure": {
+    "detector": "spell_value",
+    "params": {
+     "cards": [
+      "Fireball",
+      "Poison",
+      "Rocket",
+      "Lightning",
+      "Earthquake"
+     ],
+     "min_units": 2
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:enemy count"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R06 data/pro_gameplay_rules.json",
+    "R07 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P16",
+   "name": "Do not drop a 5+ elixir card into a full-elixir opponent",
+   "category": "elixir",
+   "situation": {
+    "our_play_cost": ">=5",
+    "opp_elixir_est": ">7"
+   },
+   "action": {
+    "card_role": "hold; play a 2-3 elixir card to cycle",
+    "zone": "anywhere safe",
+    "timing": "until opp estimate <=7 or they commit"
+   },
+   "why": "A big push into a full bar is answered with elixir to spare and a counter-push.",
+   "exceptions": [
+    "double elixir where the bar refills in seconds",
+    "we are behind and need to force the game"
+   ],
+   "measure": {
+    "detector": "big_play_into_full_opp",
+    "params": {
+     "cost_min": 5,
+     "opp_max": 7.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "events.jsonl:enemy_deploy.assumed_cost"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R17 data/pro_gameplay_rules.json",
+    "WEB:segmentnext elixir"
+   ]
+  },
+  {
+   "id": "P17",
+   "name": "Keep a 2-elixir reserve when the board is empty",
+   "category": "elixir",
+   "situation": {
+    "enemy_units_on_arena": 0,
+    "game_t": ">=20"
+   },
+   "action": {
+    "card_role": "play only if elixir after the play is >=2",
+    "zone": "n/a",
+    "timing": "always"
+   },
+   "why": "A zero bar on an empty board loses to the next single deploy.",
+   "exceptions": [
+    "spending to the floor to finish a tower"
+   ],
+   "measure": {
+    "detector": "reserve_floor",
+    "params": {
+     "reserve_min": 2.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R05 data/pro_gameplay_rules.json",
+    "WEB:lootbar elixir guide"
+   ]
+  },
+  {
+   "id": "P18",
+   "name": "After a tower falls, use the pocket lane",
+   "category": "pressure",
+   "situation": {
+    "enemy_princess_destroyed": true
+   },
+   "action": {
+    "card_role": "tank or ranged unit in the open lane",
+    "zone": "enemy half of the dead tower's lane, outside the live tower's range",
+    "timing": "within 20 s"
+   },
+   "why": "The open side lets us place closer to the king; the enemy has fewer defending angles.",
+   "exceptions": [
+    "our lane is the one collapsing"
+   ],
+   "measure": {
+    "detector": "pocket_pressure",
+    "params": {
+     "window_s": 20.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "timeline.jsonl:towers_src=destroyed"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R24 data/pro_gameplay_rules.json",
+    "PT:F1 data/pro_techniques.json"
+   ]
+  },
+  {
+   "id": "P19",
+   "name": "Do not play before 3 s",
+   "category": "opening",
+   "situation": {
+    "game_t": "<10",
+    "plays_so_far": 0
+   },
+   "action": {
+    "card_role": "cheap card, never the tank first",
+    "zone": "behind the bridge",
+    "timing": "after ~3 s"
+   },
+   "why": "The first seconds are for reading the opponent's opening; a 0 s play shows our hand for free.",
+   "exceptions": [
+    "we hold the only counter the opponent's fast start cannot beat"
+   ],
+   "measure": {
+    "detector": "first_play_delay",
+    "params": {
+     "min_s": 3.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R01 data/pro_gameplay_rules.json",
+    "notes/playbook.md"
+   ]
+  },
+  {
+   "id": "P20",
+   "name": "Let the tower take one cheap unit",
+   "category": "defence",
+   "situation": {
+    "enemy_units_on_our_half": 1,
+    "enemy_deploy_cost": "<=3",
+    "our_tower_hp_lane": ">=0.6",
+    "our_elixir": "<=7"
+   },
+   "action": {
+    "card_role": "no card",
+    "zone": "n/a",
+    "timing": "hold for ~4 s"
+   },
+   "why": "A tower kills a lone cheap unit for free; using a card to do it only breaks even.",
+   "exceptions": [
+    "unit would reach a tower with <60% HP, or a charge (Prince, Ram)"
+   ],
+   "measure": {
+    "detector": "let_tower_tank",
+    "params": {
+     "tower_min": 0.6,
+     "max_enemy_cost": 3,
+     "our_max": 7.0
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played",
+     "units.jsonl:enemy single"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R13 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P21",
+   "name": "Ahead: avoid 5+ elixir pushes",
+   "category": "tempo",
+   "situation": {
+    "crowns": "ahead",
+    "game_t": ">=120"
+   },
+   "action": {
+    "card_role": "cheap cycle, defend",
+    "zone": "anywhere",
+    "timing": "ongoing"
+   },
+   "why": "A lead is protected by not exposing the elixir bar to a counter-push.",
+   "exceptions": [
+    "opponent has no elixir and the second crown ends the game"
+   ],
+   "measure": {
+    "detector": "ahead_overcommit",
+    "params": {
+     "cost_min": 5,
+     "gt_min": 120,
+     "crowns": "ahead"
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R17 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P22",
+   "name": "Ahead in overtime: stay cheap",
+   "category": "tempo",
+   "situation": {
+    "crowns": "ahead",
+    "game_t": ">=180"
+   },
+   "action": {
+    "card_role": "cheap defenders, cycle",
+    "zone": "own half",
+    "timing": "ongoing"
+   },
+   "why": "One enemy counter-push can erase an overtime lead.",
+   "exceptions": [
+    "an uncovered king tower on their side"
+   ],
+   "measure": {
+    "detector": "ahead_overcommit",
+    "params": {
+     "cost_min": 5,
+     "gt_min": 180,
+     "crowns": "ahead"
+    },
+    "log_fields": [
+     "timeline.jsonl:elixir",
+     "timeline.jsonl:game_t",
+     "events.jsonl:card_played"
+    ],
+    "status": "measurable_now"
+   },
+   "sources": [
+    "R09 data/pro_gameplay_rules.json",
+    "R17 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P23",
+   "name": "Bait first, then the real threat",
+   "category": "bait",
+   "situation": {
+    "opp_cycle": "key counter (Log/Zap/Arrows) used less than 4 plays ago"
+   },
+   "action": {
+    "card_role": "bait card",
+    "zone": "same lane",
+    "timing": "bait, then win condition when their counter is out of cycle"
+   },
+   "why": "A spell on the bait is not in hand for the win condition.",
+   "exceptions": [
+    "they have two small spells"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "opponent cycle position per card is not logged as a field; add opponent.cycle to timeline",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R10 R18 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P24",
+   "name": "Track the opponent cycle",
+   "category": "cycle",
+   "situation": {
+    "opp_cycle": "4 cards seen"
+   },
+   "action": {
+    "card_role": "play the win condition when their counter is 4+ plays back",
+    "zone": "lane with the weaker tower",
+    "timing": "at that moment"
+   },
+   "why": "A card is back after four other plays.",
+   "exceptions": [
+    "unseen spell plays"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "opponent.cycle in latest.json is not archived in timeline.jsonl",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R10 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P25",
+   "name": "Kite with a cheap unit",
+   "category": "kiting",
+   "situation": {
+    "enemy_melee_unit_in_lane": true,
+    "our_cheap_unit": "in hand"
+   },
+   "action": {
+    "card_role": "cheap melee or ranged unit",
+    "zone": "4-5 tiles from the tower line, toward the opposite side",
+    "timing": "as soon as the unit steps over the river"
+   },
+   "why": "The tower and the cheap unit trade damage for a card's worth of elixir.",
+   "exceptions": [
+    "splash defenders"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "track-level unit pairing (our unit target and distance) is not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R22 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P26",
+   "name": "Split two units into two lanes when a lane is equal",
+   "category": "split",
+   "situation": {
+    "our_elixir": ">=8",
+    "enemy_units": "none"
+   },
+   "action": {
+    "card_role": "two cheap threats",
+    "zone": "one per lane",
+    "timing": "when elixir >=8"
+   },
+   "why": "Forces two defences from them.",
+   "exceptions": [
+    "one spell hits both"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "our play coordinates are not in card_played events (only in exec_log screen coords)",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R19 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P27",
+   "name": "Do not trigger the enemy King Tower",
+   "category": "king",
+   "situation": {
+    "enemy_king": "asleep"
+   },
+   "action": {
+    "card_role": "avoid placing pulls that put units next to king",
+    "zone": "n/a",
+    "timing": "n/a"
+   },
+   "why": "An active king shoots our units.",
+   "exceptions": [
+    "a free activation of our own king is useful"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "king activation flag not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R12 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P28",
+   "name": "Pull to activate our own King Tower",
+   "category": "king",
+   "situation": {
+    "our_king": "asleep",
+    "enemy_unit": "melee tank approaching"
+   },
+   "action": {
+    "card_role": "cheap pull unit",
+    "zone": "behind the king, tile 8.5",
+    "timing": "when the tank crosses"
+   },
+   "why": "A king that fires early kills the push for free.",
+   "exceptions": [
+    "a lone ranged unit would solve it"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "king activation flag and our_king hp change not archived with cause",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R12 B1-B8 data/pro_techniques.json"
+   ]
+  },
+  {
+   "id": "P29",
+   "name": "Pull with a building",
+   "category": "pull",
+   "situation": {
+    "enemy_wc": "Hog/Giant/Ram",
+    "building": "in hand"
+   },
+   "action": {
+    "card_role": "building",
+    "zone": "4 tiles from the river in line with both towers",
+    "timing": "when the win condition crosses"
+   },
+   "why": "A pulled win condition spends its time walking between two towers that both shoot it, so a 3-elixir building trades for a 4-5 elixir attacker.",
+   "exceptions": [
+    "tower already low"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "enemy unit type per track is untyped half the time",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R21 R23 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P30",
+   "name": "Spell the swarm or the support, not the tank",
+   "category": "spells",
+   "situation": {
+    "enemy": "tank + support stack"
+   },
+   "action": {
+    "card_role": "small spell on support",
+    "zone": "behind the tank",
+    "timing": "when stacked"
+   },
+   "why": "The support behind the tank is the cheap-to-kill, expensive-in-total part; the tank dies to units anyway.",
+   "exceptions": [
+    "tower-finish"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "spell target location is not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R06 R07 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P31",
+   "name": "Split support so one spell misses",
+   "category": "split",
+   "situation": {
+    "our_support": ">=2"
+   },
+   "action": {
+    "card_role": "support units",
+    "zone": "spread by 2+ tiles",
+    "timing": "at deploy"
+   },
+   "why": "One splash then misses half.",
+   "exceptions": [
+    "no enemy spell"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "our unit positions per play not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R30 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P32",
+   "name": "Keep the spell cycle in hand against Hog/Barrel",
+   "category": "defence",
+   "situation": {
+    "enemy_wc": "Goblin Barrel/Hog"
+   },
+   "action": {
+    "card_role": "Log/Arrows ready",
+    "zone": "on the spawn area",
+    "timing": "reserve elixir 2-3"
+   },
+   "why": "A free answer lives in cycle.",
+   "exceptions": [
+    "no spell in deck"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "our hand per frame is not archived in timeline.jsonl",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R06 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P33",
+   "name": "Hold the tank until the opponent has spent",
+   "category": "tempo",
+   "situation": {
+    "opp_elixir_est": "<5",
+    "our_elixir": ">=8"
+   },
+   "action": {
+    "card_role": "tank first",
+    "zone": "behind the king for a slow push",
+    "timing": "when opp<=5"
+   },
+   "why": "A tank is a long investment: starting it when they are spent means the support arrives before their answer is affordable.",
+   "exceptions": [
+    "opponent has a hard counter in cycle"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "opp elixir estimate is not archived (reconstructed only)",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R31 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P34",
+   "name": "Overtime: the player who makes no mistake wins",
+   "category": "overtime",
+   "situation": {
+    "game_t": ">=180"
+   },
+   "action": {
+    "card_role": "alternate small pushes",
+    "zone": "both lanes",
+    "timing": "every cycle"
+   },
+   "why": "At 180 s the first extra tower wins; the player who gives the opponent no cheap tower hit and keeps a reserve wins most overtimes.",
+   "exceptions": [
+    "lead"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "principle holds as an attitude; no direct metric",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R09 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P35",
+   "name": "Final minute: spells go to the tower",
+   "category": "spells",
+   "situation": {
+    "game_t": ">=170",
+    "enemy_tower_hp": "<=spell_damage"
+   },
+   "action": {
+    "card_role": "spell on tower",
+    "zone": "n/a",
+    "timing": "when the enemy tower is in range"
+   },
+   "why": "In the last 30 s a tower HP lead decides a draw on crowns, so spells go to the tower when no unit target is worth more.",
+   "exceptions": [
+    "defence needed"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "tower hit points per spell are not linked to the play",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R08 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P36",
+   "name": "Fireball chip: tower damage vs a unit",
+   "category": "spells",
+   "situation": {
+    "enemy_tower_hp": "small"
+   },
+   "action": {
+    "card_role": "medium spell",
+    "zone": "tower",
+    "timing": "when no better target"
+   },
+   "why": "A damage spell with no worthwhile troop target is still worth its elixir when the enemy tower is within its damage of dying, because crowns are the score.",
+   "exceptions": [
+    "swarm"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "spell target location not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R08 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P37",
+   "name": "Hold your win condition for the second elixir minute",
+   "category": "tempo",
+   "situation": {
+    "game_t": "<120",
+    "our_hand": "win condition"
+   },
+   "action": {
+    "card_role": "no card",
+    "zone": "n/a",
+    "timing": "until the opponent plays two cards"
+   },
+   "why": "The first minute is single elixir; whoever shows the win condition first lets the opponent answer it with a full counter, so information first.",
+   "exceptions": [
+    "early punishing"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "hand not archived",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R01 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P38",
+   "name": "Place in the pocket behind the tower",
+   "category": "pocket",
+   "situation": {
+    "our_tower": "in danger"
+   },
+   "action": {
+    "card_role": "ranged defender",
+    "zone": "behind our tower",
+    "timing": "when enemy approaches"
+   },
+   "why": "A tower behind the defender shields it from the attacker and adds its own damage; the dead zone beside our tower is hard for attackers to reach.",
+   "exceptions": [
+    "splash"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "placement coordinates not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R24 F2 data/pro_techniques.json"
+   ]
+  },
+  {
+   "id": "P39",
+   "name": "Centre pull for single-target melee",
+   "category": "pull",
+   "situation": {
+    "enemy_unit": "Mini P.E.K.K.A/Knight/Prince"
+   },
+   "action": {
+    "card_role": "Skeletons or cheap unit",
+    "zone": "centre between the princess towers",
+    "timing": "when 4+ rows from tower"
+   },
+   "why": "Both towers shoot.",
+   "exceptions": [
+    "splash"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "unit pairing not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "A1 data/pro_techniques.json"
+   ]
+  },
+  {
+   "id": "P40",
+   "name": "Do not defend a lost lane with every card",
+   "category": "defence",
+   "situation": {
+    "our_tower_lane": "will fall",
+    "our_elixir": "<4"
+   },
+   "action": {
+    "card_role": "let it fall",
+    "zone": "n/a",
+    "timing": "ongoing"
+   },
+   "why": "Spending every card to save a tower that will fall anyway is a negative trade; the elixir is better kept for the counter-push or for the other lane.",
+   "exceptions": [
+    "king damage"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "tower-fall prediction not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R15 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P41",
+   "name": "Build a defence that cycles quickly",
+   "category": "cycle",
+   "situation": {
+    "our_deck_avg_cost": "<=3.6"
+   },
+   "action": {
+    "card_role": "cheap cycle",
+    "zone": "own half",
+    "timing": "between pushes"
+   },
+   "why": "A low average cost returns the defensive cards sooner, so the same defence is available twice as often.",
+   "exceptions": [
+    "high-cost deck"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "deck cost not archived with the match",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "CYC data/cycle_rules.json"
+   ]
+  },
+  {
+   "id": "P42",
+   "name": "Out-cycle their counter",
+   "category": "cycle",
+   "situation": {
+    "opp_cycle": "counter 3 back"
+   },
+   "action": {
+    "card_role": "cycle 2 cheap cards then win condition",
+    "zone": "lane with the weaker tower",
+    "timing": "at the moment"
+   },
+   "why": "Their counter is not in hand.",
+   "exceptions": [
+    "unseen cards"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "opponent cycle not in timeline",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "E2 data/pro_techniques.json"
+   ]
+  },
+  {
+   "id": "P43",
+   "name": "Start the push in the back for a long approach",
+   "category": "tempo",
+   "situation": {
+    "our_elixir": ">=8"
+   },
+   "action": {
+    "card_role": "tank",
+    "zone": "behind the king, lane-aligned",
+    "timing": "when the opponent is spent"
+   },
+   "why": "A slow approach buys time to build elixir.",
+   "exceptions": [
+    "fast win conditions"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "placement not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R31 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P44",
+   "name": "Do not over-commit in the same lane",
+   "category": "tempo",
+   "situation": {
+    "lane_units_ours": ">=3 and stalled"
+   },
+   "action": {
+    "card_role": "hold",
+    "zone": "n/a",
+    "timing": "until the stall resolves"
+   },
+   "why": "Adding cards to a stalled push in the same lane feeds the defender's tower and counter; the stall is information, not a reason to add.",
+   "exceptions": [
+    "tower low"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "stall state not archived",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R04 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P45",
+   "name": "Switch lane when a same-lane push stalls",
+   "category": "tempo",
+   "situation": {
+    "push_lane": "stalled 6+ s"
+   },
+   "action": {
+    "card_role": "new threat",
+    "zone": "opposite lane",
+    "timing": "when the first stalls"
+   },
+   "why": "A stalled lane has already shown its defence; a fresh threat in the other lane meets a defence that has not yet answered.",
+   "exceptions": [
+    "tower low"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "stalls not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R04 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P46",
+   "name": "Defend, then check their counter",
+   "category": "defence",
+   "situation": {
+    "defence_just_ended": true
+   },
+   "action": {
+    "card_role": "hold 1-2 s",
+    "zone": "n/a",
+    "timing": "after defending"
+   },
+   "why": "After our defence ends, the opponent usually has spent cards on the push and counters with what they have left; a one-second check avoids a leak.",
+   "exceptions": [
+    "we lead"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "counter-push by enemy not detected",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R02 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P47",
+   "name": "Use the spell to reset a charge",
+   "category": "spells",
+   "situation": {
+    "enemy_unit": "charging"
+   },
+   "action": {
+    "card_role": "Zap/Log",
+    "zone": "on unit",
+    "timing": "at charge start"
+   },
+   "why": "A 1-2 elixir spell that resets a charge (Prince, Ram, Inferno, Sparky) wipes out the investment of a 4-5 elixir card.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "charge state not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R26 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P48",
+   "name": "Block the bridge with a building vs bridge spam",
+   "category": "defence",
+   "situation": {
+    "enemy_bridge_spam": true
+   },
+   "action": {
+    "card_role": "building",
+    "zone": "one and a half rows below the river",
+    "timing": "at first spam"
+   },
+   "why": "A building one and a half rows below the river blocks the spawn path of bridge-spam cards and pulls them into the tower's range.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "building plays unlabelled",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R21 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P49",
+   "name": "Do not feed the enemy tower with a tank into a cannon",
+   "category": "pressure",
+   "situation": {
+    "enemy_building": "in lane"
+   },
+   "action": {
+    "card_role": "support first to kill it",
+    "zone": "own lane",
+    "timing": "before tank"
+   },
+   "why": "A tank that walks into a defensive building loses most of its HP before the tower fires; support must remove the building first.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "enemy buildings are not typed",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R23 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P50",
+   "name": "Spell the building before the push",
+   "category": "spells",
+   "situation": {
+    "enemy_building": "in lane"
+   },
+   "action": {
+    "card_role": "spell",
+    "zone": "building",
+    "timing": "with push"
+   },
+   "why": "A small spell on a defensive building during a push removes the single card that stops the push, for less elixir than the building cost.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "building typed fields",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R06 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P51",
+   "name": "Keep the king tower safe from Hog/Rocket combos",
+   "category": "king",
+   "situation": {
+    "enemy_wc": "Hog + spell"
+   },
+   "action": {
+    "card_role": "defend with building",
+    "zone": "own",
+    "timing": "early"
+   },
+   "why": "The king tower takes the spell finish after the princess towers fall; keeping a building in cycle prevents the combination that ends the match.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "king damage cause not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R12 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P52",
+   "name": "Use ability when it wins the trade",
+   "category": "abilities",
+   "situation": {
+    "our_champion": "ready"
+   },
+   "action": {
+    "card_role": "ability",
+    "zone": "target stack",
+    "timing": "when value"
+   },
+   "why": "Abilities are strong only when they cover a whole stack or a decisive moment; used on reflex they spend a cooldown on nothing.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "ability flag not logged",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R25 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P53",
+   "name": "Count elixir after every interaction",
+   "category": "elixir",
+   "situation": {
+    "interaction": "ended"
+   },
+   "action": {
+    "card_role": "recompute opp estimate",
+    "zone": "n/a",
+    "timing": "after each interaction"
+   },
+   "why": "The estimate of the opponent's elixir is only useful if it is updated after every exchange: add regen, subtract the cost of what they played.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "opp estimate not archived frame by frame (opponent snapshot in latest.json only)",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R11 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P54",
+   "name": "Do not chase a unit with a card when the tower will do",
+   "category": "defence",
+   "situation": {
+    "enemy": "1 unit on tower side"
+   },
+   "action": {
+    "card_role": "hold",
+    "zone": "n/a",
+    "timing": "n/a"
+   },
+   "why": "A lone ranged unit at the tower is shot by the tower while it shoots the tower; sending a card to kill it usually gives it away at even value.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "covered by P20; detector is limited to cost<=3 deploys",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R13 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P55",
+   "name": "Defend air with air-capable cards first",
+   "category": "defence",
+   "situation": {
+    "enemy_air": true
+   },
+   "action": {
+    "card_role": "anti-air",
+    "zone": "near tower",
+    "timing": "on crossing"
+   },
+   "why": "Ground-only defenders do nothing against air; spending them first leaves the real anti-air card out of hand when the air unit crosses.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "air flag is in units coarse.air_ground but not tied to our reaction",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R28 data/pro_gameplay_rules.json"
+   ]
+  },
+  {
+   "id": "P56",
+   "name": "Do not defend a graveyard-like swarm with a single big card",
+   "category": "defence",
+   "situation": {
+    "enemy_swarm": true
+   },
+   "action": {
+    "card_role": "cheap splash",
+    "zone": "behind tower",
+    "timing": "on spawn"
+   },
+   "why": "A swarm from Graveyard or Barrel is stopped by one cheap splash unit; a big single-target card is a negative trade against it.",
+   "exceptions": [
+    "none"
+   ],
+   "measure": {
+    "detector": null,
+    "missing": "spawn card unknown",
+    "log_fields": [],
+    "status": "needs_new_field"
+   },
+   "sources": [
+    "R27 data/pro_gameplay_rules.json"
+   ]
+  }
+ ]
+}

@@ -178,15 +178,33 @@ LOOKALIKE = {"P.E.K.K.A": "Mini P.E.K.K.A"}       # a bigger card the classifier
 SPRITE_FAMILIES = ({"Skeletons", "Skeleton Army"}, {"Goblins", "Spear Goblins", "Goblin Gang"}, {"Minions", "Minion Horde"})
 RECENT_CARD_S = 8.0
 RECENT_PLAYS_S = 15.0
+PRIOR_MIN_P, PRIOR_MARGIN = 0.2, 0.15   # draft prior: a family member is preferred only when this likely and this much likelier than the typed name
 SWARM_OF = {"Skeletons": "Skeleton Army", "Minions": "Minion Horde", "Goblins": "Goblin Gang"}
 
 
-def resolve_family(name: str, n_units: int, pool) -> str:
+def _prior_pick(name: str, prior) -> str:
+    """Draft prior (draft_intel.OppDeck): among the cards one sprite stands for, the one the opponent most likely holds; `name` when unclear."""
+    try:
+        fam = next((f for f in SPRITE_FAMILIES if name in f), None)
+        if fam is None:
+            return name
+        cand = [c for c in fam if not prior.is_impossible(c)]
+        if name not in cand and not cand:
+            return name
+        best = max(cand, key=lambda c: (prior.p_has(c), c == name))
+        if best != name and prior.p_has(best) >= PRIOR_MIN_P and prior.p_has(best) - prior.p_has(name) >= PRIOR_MARGIN:
+            return best
+    except Exception:
+        pass
+    return name
+
+
+def resolve_family(name: str, n_units: int, pool, prior=None) -> str:
     """The card a sprite-family type stands for, given the cards the opponent can hold (perception round 2026-11-27): a 'Skeletons' badge from an
     opponent whose draft pool has Skeleton Army and not Skeletons is the Skeleton Army (3 elixir, 15 units, ~1 badge seen). With both (or neither)
     in the pool the name stays, except that 4+ badges of one deploy pick the bigger swarm when it is possible."""
     if not pool:
-        return name
+        return _prior_pick(name, prior) if prior is not None else name
     fam = next((f for f in SPRITE_FAMILIES if name in f), None)
     if fam is None:
         return name
@@ -195,7 +213,7 @@ def resolve_family(name: str, n_units: int, pool) -> str:
         return inside[0]
     if len(inside) > 1 and n_units >= 4 and SWARM_OF.get(name) in inside:
         return SWARM_OF[name]
-    return name
+    return _prior_pick(name, prior) if prior is not None else name
 
 
 def group_cost(types: list, table: dict | None = None) -> float | None:
@@ -262,9 +280,12 @@ class OpponentModel:
         self.mid = self.lo = self.hi = self.start
         self.table = type_cards(self.kb)
         self._next_id = 0
+        self.prior = None                    # optional draft_intel.OppDeck: weights typing between look-alike cards (None = old behaviour)
+        self._prior_seen: dict = {}
         self.pool: Optional[set] = None      # cards the opponent can hold (draft pool) or was seen with: resolves sprite families
         self.collectors: list = []           # game second at which each Elixir Collector of theirs was placed
         self.parents: dict = {}              # track id -> {type, x, y, t}: spawners and death-spawn parents seen in the last PARENT_LINGER_S
+        self.extra_plays: list = []          # (t, card) plays the tracker cannot see (note_play): card cycle only
 
     # ---- regeneration -------------------------------------------------------------------------------------------
     def _advance(self, t: float) -> None:
@@ -403,8 +424,8 @@ class OpponentModel:
             self.merged += 1                       # untyped units born next to a deploy of the last moments: part of it
             self._join_members(t, x, y, members)
             return
-        if self.pool:
-            pairs = [(resolve_family(tt, n_units, self.pool) if tt else tt, m) for tt, m in pairs]
+        if self.pool or self.prior is not None:
+            pairs = [(resolve_family(tt, n_units, self.pool, self.prior) if tt else tt, m) for tt, m in pairs]
         split = self._split_cards(pairs)
         if not split:
             self._charge(t, None, n_units, x, y, [m for m in members if m is not None])
@@ -451,6 +472,8 @@ class OpponentModel:
         self.deploys.append({"t": round(t - BADGE_DELAY_S, 2), "units": n_units, "x": round(x), "y": round(y),
                              "assumed_cost": mid_c, "typed": strong, "types": [name] if strong else [], "card": name,
                              "over_budget": over, "had": round(have, 1), "_members": list(members), "mirror": mirror})
+        if strong:
+            self._observe_prior(name)
         if name == "Elixir Collector":
             self.collectors.append(t - BADGE_DELAY_S + self.clock_offset_s)
 
@@ -695,8 +718,8 @@ class OpponentModel:
             # (a name seen on one sample of a dying unit re-priced a play as "Wizard": the name must have held for RETYPE_VOTES samples)
             pairs = [(by_id[m]["type"], m) for m in d.get("_members") or [] if m in by_id and by_id[m].get("type")
                      and by_id[m]["votes"].get(by_id[m]["type"], 0) >= self.RETYPE_VOTES]
-            if self.pool:
-                pairs = [(resolve_family(tt, d["units"], self.pool), m) for tt, m in pairs]
+            if self.pool or self.prior is not None:
+                pairs = [(resolve_family(tt, d["units"], self.pool, self.prior), m) for tt, m in pairs]
             split = self._split_cards(pairs)
             if not split:
                 continue
@@ -726,6 +749,17 @@ class OpponentModel:
             if over:
                 self.over_budget += 1
             d.update(assumed_cost=cost, typed=True, types=[name], card=name, retyped=True, over_budget=over)
+            self._observe_prior(name)
+
+    def _observe_prior(self, name: str) -> None:
+        """A card named confidently (held for RETYPE_VOTES samples): tell the draft prior it was seen. Never raises."""
+        if self.prior is None or not name:
+            return
+        try:
+            self._prior_seen[name] = self._prior_seen.get(name, 0) + 1
+            self.prior.observe(self._prior_seen)
+        except Exception:
+            pass
 
     def snapshot(self) -> dict[str, Any]:
         return {
@@ -748,6 +782,133 @@ class OpponentModel:
             "basis": "tracked units (type voted per track), one play per card at the card's cost, unnamed plays by group size and never more "
                      "than they held; spawn of a parent seen moments ago is free; spells are not seen (the estimate is an upper guess); "
                      "over_budget counts the named plays that cost more than the estimate held (estimate re-synced)",
+            **self.cycle().snapshot(),
+        }
+
+    # ---- card cycle (2026-12-08) --------------------------------------------------------------------------------
+    def note_play(self, t: float, card: Optional[str]) -> None:
+        """A play the unit tracker cannot see (an inferred spell, e.g. from spells.py): it enters the card cycle only, never the elixir
+        estimate (the caller charges elixir itself if it wants to)."""
+        self.extra_plays.append((float(t), card))
+
+    def cycle(self) -> "CardCycle":
+        """The opponent's card cycle rebuilt from the current deploys (deploys are re-typed, merged and removed after the fact, so the cycle
+        is recomputed rather than kept) plus the plays given to note_play."""
+        cc = CardCycle()
+        plays = [(d["t"], cycle_card(d, self.table)) for d in self.deploys] + list(getattr(self, "extra_plays", []))
+        for t, card in sorted(plays, key=lambda p: p[0]):
+            if card is not False:
+                cc.play(t, card)
+        return cc
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Card cycle (2026-12-08). 8-card deck, 4 in hand; a played card goes to the back of a 4-card queue and is drawn again after 4 more
+# plays (same rule as opponent_deck.py / cycle.py). So the 4 cards NOT in hand are the last 4 plays: a card with k plays after its last
+# play (k = 0..3) cannot be in hand, and is back after 4 - k more plays. Every miss (an unseen spell, a play the tracker lost) makes the
+# real k larger than the seen k, so "out of hand" can be wrong only when plays are missed or a play is misnamed; "in hand possible" is
+# never wrong for that reason. Unnamed plays advance the cycle (they are a card) but name nothing. Mirror: the Mirror card cycles, the
+# copied card does not.
+DECK_SIZE, QUEUE_SIZE = 8, 4
+KEY_SPELLS = ("Fireball", "Arrows", "Zap", "The Log", "Rocket")
+CARD_ALIASES = {"Log": "The Log"}
+WIN_CONDITIONS = ("Giant", "Hog Rider", "Battle Ram", "Balloon", "Golem", "Royal Giant", "Goblin Giant", "Electro Giant", "Lava Hound",
+                  "X-Bow", "Mortar", "Graveyard", "Goblin Barrel", "Miner", "Ram Rider", "Wall Breakers", "Elixir Golem", "Goblin Drill",
+                  "Skeleton Barrel", "Three Musketeers", "P.E.K.K.A", "Royal Hogs")
+NOT_CARDS = {"Goblin Brawler", "Golemite", "Elixir Golemite", "Lava Pups"}     # spawn of another card, never played
+
+
+def cycle_card(d: dict, table: dict | None = None):
+    """The card one deploy put into the cycle: the Mirror for a mirrored play, None for an unnamed play, False for something that is not a
+    play (a spawn named as a card, a free Brawler)."""
+    if d.get("mirror"):
+        return "Mirror"
+    card = d.get("card")
+    if card is None:
+        types = d.get("types") or []
+        card = types[0] if len(types) == 1 else None
+    if card is None:
+        return None if (d.get("assumed_cost") or 0) > 0 or not d.get("typed") else False
+    card = CARD_ALIASES.get(card, card)
+    if card in NOT_CARDS or (table and card in table and not table[card][0]):
+        return False
+    return card
+
+
+class CardCycle:
+    """Feed every play in order with play(t, card) (card None = unnamed play)."""
+
+    def __init__(self) -> None:
+        self.plays: list = []           # (t, card or None)
+        self.last_idx: dict = {}        # card -> index of its last play
+        self.count: dict = {}           # card -> times played
+        self.repeats: list = []         # (card, plays between) for a card played again before 4 other plays: a miss or a misname
+
+    def play(self, t: float, card: Optional[str]) -> None:
+        card = CARD_ALIASES.get(card, card) if card else None
+        n = len(self.plays)
+        if card is not None:
+            if card in self.last_idx and n - self.last_idx[card] - 1 < QUEUE_SIZE:
+                self.repeats.append((card, n - self.last_idx[card] - 1))
+            self.last_idx[card] = n
+            self.count[card] = self.count.get(card, 0) + 1
+        self.plays.append((t, card))
+
+    def deck(self) -> dict:
+        """Seen cards (first-seen order, up to 8; with more than 8 names, the 8 most played: the rest are misnames) and unknown slots."""
+        names = sorted(self.last_idx, key=lambda c: min(i for i, (_, k) in enumerate(self.plays) if k == c))
+        extra = []
+        if len(names) > DECK_SIZE:
+            keep = set(sorted(names, key=lambda c: (-self.count[c], names.index(c)))[:DECK_SIZE])
+            extra = [c for c in names if c not in keep]
+            names = [c for c in names if c in keep]
+        return {"cards": names, "unknown_slots": DECK_SIZE - len(names), "complete": len(names) == DECK_SIZE, "extra": extra}
+
+    def plays_since(self, card: str) -> Optional[int]:
+        card = CARD_ALIASES.get(card, card)
+        i = self.last_idx.get(card)
+        return None if i is None else len(self.plays) - i - 1
+
+    def plays_until_back(self, card: str) -> int:
+        """0 = may be in hand; k = needs k more plays (seen ones; missed plays only shorten it)."""
+        k = self.plays_since(card)
+        return 0 if k is None else max(0, QUEUE_SIZE - k)
+
+    def in_hand_possible(self, card: str) -> bool:
+        return self.plays_until_back(card) == 0
+
+    def out_of_cycle(self, cards) -> list:
+        """Those of `cards` that cannot be in their hand now."""
+        return [CARD_ALIASES.get(c, c) for c in cards if not self.in_hand_possible(c)]
+
+    def counter_out(self, counters) -> bool:
+        """True when every card of `counters` they have shown is out of hand and at least one was shown (e.g. their only small spell)."""
+        shown = [c for c in counters if CARD_ALIASES.get(c, c) in self.last_idx]
+        return bool(shown) and all(not self.in_hand_possible(c) for c in shown)
+
+    def spell_out(self, spell: str) -> bool:
+        return not self.in_hand_possible(spell)
+
+    def hand(self) -> Optional[list]:
+        """Their exact hand: only when all 8 cards are known and the last 4 plays are named and distinct."""
+        dk = self.deck()
+        q = [c for _, c in self.plays[-QUEUE_SIZE:]]
+        if not dk["complete"] or dk["extra"] or len(q) < QUEUE_SIZE or None in q or len(set(q)) < QUEUE_SIZE:
+            return None
+        return [c for c in dk["cards"] if c not in q]
+
+    def snapshot(self) -> dict:
+        dk = self.deck()
+        per = {c: {"in_hand_possible": self.in_hand_possible(c), "plays_until_back": self.plays_until_back(c),
+                   "last_t": self.plays[self.last_idx[c]][0], "played": self.count[c]} for c in dk["cards"]}
+        out = [c for c in dk["cards"] if not per[c]["in_hand_possible"]]
+        return {
+            "opp_deck": dk,
+            "opp_cycle": {"plays": len(self.plays), "queue": [c for _, c in reversed(self.plays[-QUEUE_SIZE:])], "hand": self.hand(),
+                          "cards": per, "repeats": len(self.repeats)},
+            "opp_out_of_cycle": {"cards": out, "key_spells": [c for c in out if c in KEY_SPELLS],
+                                 "win_conditions": [c for c in out if c in WIN_CONDITIONS],
+                                 "key_spells_shown": [c for c in dk["cards"] if c in KEY_SPELLS]},
         }
 
 

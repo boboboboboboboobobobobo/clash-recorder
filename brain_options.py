@@ -66,12 +66,49 @@ def _legal(x: float, y: float, down, spell: bool) -> bool:
 
 
 def down_lanes(frame: dict) -> set:
+    # 2026-12-07: a destroyed tower reads as bar None + towers_src 'destroyed' (hp 0), not 0.0, so the pocket (past the bridge) was never
+    # offered and spells kept targeting rubble. Same test as advise.enemy_tower_destroyed.
     tw = frame.get("towers") or {}
-    return {ln for ln in ("left", "right") if isinstance(tw.get("enemy_" + ln), (int, float)) and tw["enemy_" + ln] <= 0.0}
+    src = frame.get("towers_src") or {}
+    ab = frame.get("towers_abs") or {}
+    out = set()
+    for ln in ("left", "right"):
+        k = "enemy_" + ln
+        v, a = tw.get(k), ab.get(k)
+        if (isinstance(v, (int, float)) and v <= 0.0) or src.get(k) == "destroyed" or (v is None and isinstance(a, (int, float)) and a <= 0):
+            out.add(ln)
+    return out
 
 
-def options_frame(frame: dict, kb: Optional[dict] = None, hand: Optional[list] = None) -> list:
-    """All candidate plays on this frame (frame as brain_feats builds it; hand defaults to frame['hand']). The first entry is None (hold)."""
+# 2026-12-11 defense round (user's live review; tools/defense_bench.py measures it). Options the AI could pick that no good player makes:
+#  * a building anywhere but the building / centre-pull tiles (it was offered at the bridge, in front of the towers, on the enemy)
+#  * a support troop (profile hp < SUPPORT_HP) in our tank's lane CLOSER to the enemy than the tank: it walks first and the tower locks
+#    onto it (Skeleton Dragons ahead of our P.E.K.K.A); instead a "behind_tank_<lane>" spot BEHIND_TANK_ROWS behind the lead tank is offered
+#  * cycling at a king_ / behind_ spot while enemies worth >= PUSH_V elixir are on our half and none is within CYCLE_NEAR_PX of the spot
+#  * a troop at the bridge / in the pocket (y < FAR_Y) while enemies worth >= IGNORE_V elixir are on our half (ignoring their push)
+# DEFENSE_ROUND False gives back the options of before this round, exactly (engine "policy_ab" alternates it per match: live A/B)
+DEFENSE_ROUND = True
+BUILDING_SPOTS = ("building_left", "building_right", "kite_centre")
+TANK_HP, SUPPORT_HP = 1500.0, 1000.0
+BEHIND_TANK_ROWS = 2.5
+PUSH_V, CYCLE_NEAR_PX = 3.0, 160.0
+IGNORE_V, FAR_Y = 4.0, 440.0       # push worth this much on our half: no troop at the bridge / in the pocket (tools/blunder_check ignore_push)
+
+
+def _hp(card) -> float:
+    p = bf._profile(card)
+    return float(getattr(p, "hp", 0) or 0) if p is not None else 0.0
+
+
+def _alias(x: float, y: float) -> str:
+    """The fixed troop spot nearest (x, y): what a new spot stands for in the policy's spot one-hot."""
+    return min(TROOP_SPOTS, key=lambda k: math.hypot(TROOP_SPOTS[k][0] - x, TROOP_SPOTS[k][1] - y))
+
+
+def options_frame(frame: dict, kb: Optional[dict] = None, hand: Optional[list] = None, shadow: bool = False) -> list:
+    """All candidate plays on this frame (frame as brain_feats builds it; hand defaults to frame['hand']). The first entry is None (hold).
+    shadow=True also returns the options the defense round removes, flagged "shadow": True: brain_policy counts them in the play / hold
+    mass the net was trained with (the urge to play that card stays) but never picks one."""
     el = _f(frame.get("elixir"), 0.0)
     down = down_lanes(frame)
     units = frame.get("units") or []
@@ -87,7 +124,27 @@ def options_frame(frame: dict, kb: Optional[dict] = None, hand: Optional[list] =
         if ln in down:
             for k, xy in enumerate(POCKET_SPOTS[ln]):
                 spots["pocket_%s_%d" % (ln, k)] = xy
-    troop_spots = [(k, x, y) for k, (x, y) in spots.items() if _legal(x, y, down, False)]
+    # our lead tank per lane (the one closest to the enemy) and the spot behind it
+    tanks = {}
+    for u in units:
+        if u.get("team") == "enemy" or _hp(u.get("type")) < TANK_HP or _f(u.get("hp"), 1.0) <= 0.15:
+            continue
+        ln = bf.lane_of(u["x"])
+        if ln not in tanks or u["y"] < tanks[ln]["y"]:
+            tanks[ln] = u
+    for ln, u in tanks.items():
+        c, r = T.ref_to_tile(u["x"], u["y"])
+        c, r = AP.nearest_legal(c, max(r + BEHIND_TANK_ROWS, AP.OWN_ROWS[0]), down)
+        spots["behind_tank_" + ln] = _xy(c, r)
+    all_spots = [(k, x, y) for k, (x, y) in spots.items() if _legal(x, y, down, False)]
+    troop_spots = all_spots
+    ours = [u for u in foes if u["y"] >= T.RIVER_BOTTOM_Y]
+    if sum(bf.unit_value(u.get("type"), kb) for u in ours) >= PUSH_V:
+        troop_spots = [(k, x, y) for k, x, y in troop_spots
+                       if not (k.startswith("king_") or k.startswith("behind_left") or k.startswith("behind_right"))
+                       or min(math.hypot(u["x"] - x, u["y"] - y) for u in ours) <= CYCLE_NEAR_PX]
+    if sum(bf.unit_value(u.get("type"), kb) for u in ours) >= IGNORE_V:
+        troop_spots = [(k, x, y) for k, x, y in troop_spots if y >= FAR_Y or k.startswith("on_enemy_")]
     # spell spots: the largest clump, the most valuable unit, the enemy towers
     spell_spots = []
     if foes:
@@ -113,11 +170,27 @@ def options_frame(frame: dict, kb: Optional[dict] = None, hand: Optional[list] =
         if info["kind"] == "spell":
             spots_c = spell_spots + (tower_spots if info["tower_dmg"] > 0 else [])
         elif info["kind"] == "building":
-            spots_c = [s for s in troop_spots if not s[0].startswith("pocket")]
+            spots_c = [s for s in troop_spots if s[0] in BUILDING_SPOTS]
+            old_c = [s for s in all_spots if not s[0].startswith("pocket") and not s[0].startswith("behind_tank_")]
         else:
-            spots_c = troop_spots
+            spots_c = [s for s in troop_spots if not s[0].startswith("behind_tank_")]
+            if 0 < _hp(card) < SUPPORT_HP and not info["wincon"]:
+                # a support troop goes behind our tank in its lane, never ahead of it (the on-enemy defense spot stays)
+                spots_c = [(k, x, y) for k, x, y in troop_spots
+                           if k.startswith("on_enemy_") or bf.lane_of(x) not in tanks or y >= tanks[bf.lane_of(x)]["y"] - 15]
+            old_c = [s for s in all_spots if not s[0].startswith("behind_tank_")]
+        if info["kind"] == "spell":
+            old_c = spots_c
+        if not DEFENSE_ROUND:
+            spots_c, old_c = old_c, []
+        for name, x, y in (old_c if shadow else []):
+            if (name, x, y) not in spots_c:
+                out.append({"card": card, "cost": cost, "x": x, "y": y, "slot": slot_i, "spot": name, "shadow": True})
         for name, x, y in spots_c:
-            out.append({"card": card, "cost": cost, "x": x, "y": y, "slot": slot_i, "spot": name})
+            o = {"card": card, "cost": cost, "x": x, "y": y, "slot": slot_i, "spot": name}
+            if name.startswith("behind_tank_"):
+                o["as"] = _alias(x, y)
+            out.append(o)
     return out
 
 

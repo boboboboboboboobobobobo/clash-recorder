@@ -1,0 +1,50 @@
+{
+ "time": "2026-12-07 07:35",
+ "seeds": 3,
+ "rows": 34268,
+ "matches": 585,
+ "explore_rows": 162,
+ "general": {
+  "ours": {
+   "n": 14100,
+   "full": 0.4841,
+   "full_ensemble": 0.5403,
+   "base": 0.4768,
+   "control": 0.4718,
+   "adds": 0.2905,
+   "adds_control": 0.2663
+  },
+  "all_ours_kinds": {
+   "n": 20834,
+   "full": 0.4799,
+   "full_ensemble": 0.5329,
+   "base": 0.472,
+   "control": 0.466,
+   "adds": 0.2852,
+   "adds_control": 0.2586
+  }
+ },
+ "seed_spread_full": 0.1429,
+ "explore": {
+  "n": 162,
+  "corr": 0.2058,
+  "corr_ci": [
+   0.0848,
+   0.3344
+  ],
+  "perm_p": 0.0046,
+  "acc": 0.5617,
+  "acc_ci": [
+   0.4848,
+   0.6358
+  ],
+  "n_big": 145,
+  "acc_big": 0.5379,
+  "acc_big_ci": [
+   0.4569,
+   0.6171
+  ],
+  "mean_pred_adv": -0.0833,
+  "mean_real": 0.0958
+ }
+}

@@ -92,6 +92,7 @@ class WinInput:
                   u.GetSystemMetrics(SM_CXVIRTUALSCREEN), u.GetSystemMetrics(SM_CYVIRTUALSCREEN))
         self.button_down = False
         self.last_focus: dict = {}
+        self.last_cover: dict = {}
 
     def _send(self, flags: int, p: Optional[Point] = None, data: int = 0) -> None:
         dx = dy = 0
@@ -169,8 +170,16 @@ class WinInput:
     def bring_to_front(self, hwnd: int) -> bool:
         """Give the game window the foreground (see force_foreground: ALT trick, BringWindowToTop, AttachThreadInput, retries with
         backoff). Returns True when it really is in front afterwards; `self.last_focus` holds the details of the attempt."""
-        self.last_focus = force_foreground(_Win32Focus(self.user32), hwnd)
+        self.last_focus = force_foreground(_Win32Focus(self.user32), hwnd, tries=3)
         return bool(self.last_focus["ok"])
+
+    def play_clear(self, hwnd: int) -> bool:
+        """Can drags reach the game even though it does not hold the foreground? A drag goes to the window under the cursor, so what
+        matters is that nothing sits over the card bar or over most of the arena (see judge_cover). Details in `self.last_cover`."""
+        samples, total = _sample_cover(hwnd)
+        ok, why = judge_cover(samples, total)
+        self.last_cover = {"ok": ok, "why": why, "covering": [f"{c['class']}|{c['title']}" for c in samples][:4]}
+        return ok
 
     def game_uncovered(self, hwnd: int) -> bool:
         """True when no other top-level window owns any sample pixel of the game window (a toast in a screen corner holds the
@@ -195,6 +204,10 @@ class WinInput:
 VK_MENU = 0x12
 KEYEVENTF_KEYUP = 0x0002
 SW_SHOW, SW_RESTORE = 5, 9
+ASFW_ANY = -1
+SPI_GETFOREGROUNDLOCKTIMEOUT, SPI_SETFOREGROUNDLOCKTIMEOUT = 0x2000, 0x2001
+SWP_NOSIZE, SWP_NOMOVE, SWP_NOACTIVATE = 0x0001, 0x0002, 0x0010
+HWND_TOPMOST, HWND_NOTOPMOST = -1, -2
 FOCUS_BACKOFF_S = (0.05, 0.1, 0.2, 0.4)
 
 
@@ -237,6 +250,28 @@ class _Win32Focus:
     def set_fg(self, h: int) -> None:
         self.u.SetForegroundWindow(h)
 
+    def allow_any(self) -> None:
+        """AllowSetForegroundWindow(ASFW_ANY): lets any process (the game) take the foreground from us."""
+        self.u.AllowSetForegroundWindow(ASFW_ANY)
+
+    def lock_timeout(self, ms: Optional[int]) -> Optional[int]:
+        """Read (ms=None) or set the foreground-lock timeout (SPI_*FOREGROUNDLOCKTIMEOUT, not persisted); 0 = no lock after input."""
+        if ms is None:
+            v = wintypes.DWORD(0)
+            self.u.SystemParametersInfoW(SPI_GETFOREGROUNDLOCKTIMEOUT, 0, ctypes.byref(v), 0)
+            return int(v.value)
+        self.u.SystemParametersInfoW(SPI_SETFOREGROUNDLOCKTIMEOUT, 0, ctypes.c_void_p(int(ms)), 0)
+        return None
+
+    def topmost_pulse(self, h: int) -> None:
+        """Raise above everything (TOPMOST) and drop back to a normal window: covers the game by z-order even when focus is refused."""
+        flags = SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE
+        self.u.SetWindowPos(h, HWND_TOPMOST, 0, 0, 0, 0, flags)
+        self.u.SetWindowPos(h, HWND_NOTOPMOST, 0, 0, 0, 0, flags)
+
+    def switch_to(self, h: int) -> None:
+        self.u.SwitchToThisWindow(h, True)
+
     def describe(self, h: int) -> str:
         if not h:
             return "none"
@@ -262,7 +297,17 @@ def force_foreground(api, hwnd: int, tries: int = 4, backoff=FOCUS_BACKOFF_S, sl
         if api.root(fg) == want:
             return {"ok": True, "tries": n, "holder": ""}
         cur, fgt, tgt = api.current_thread(), api.thread_of(fg), api.thread_of(hwnd)
+        # try 1: the standard sequence. From try 2 on (a toast / flyout / lock screen keeps the foreground) add the heavier remedies:
+        # AllowSetForegroundWindow(ANY), foreground-lock timeout 0 for the call, and after SetForegroundWindow a TOPMOST pulse +
+        # SwitchToThisWindow so at least the z-order is right.
+        heavy = n >= 2
+        old_lock = None
         try:
+            if heavy and hasattr(api, "allow_any"):
+                api.allow_any()
+            if heavy and hasattr(api, "lock_timeout"):
+                old_lock = api.lock_timeout(None)
+                api.lock_timeout(0)
             api.show(hwnd, SW_RESTORE if api.iconic(hwnd) else SW_SHOW)
             api.alt_tap()
             api.attach(cur, fgt, True)
@@ -270,14 +315,72 @@ def force_foreground(api, hwnd: int, tries: int = 4, backoff=FOCUS_BACKOFF_S, sl
             try:
                 api.to_top(hwnd)
                 api.set_fg(hwnd)
+                if heavy and hasattr(api, "switch_to") and api.root(api.foreground()) != want:
+                    api.switch_to(hwnd)
+                if heavy and hasattr(api, "topmost_pulse") and api.root(api.foreground()) != want:
+                    api.topmost_pulse(hwnd)
             finally:
                 api.attach(cur, tgt, False)
                 api.attach(cur, fgt, False)
         except Exception as e:                      # a failing call must not stop the retries
             holder = f"error {e!r}"
+        finally:
+            if old_lock is not None:
+                try:
+                    api.lock_timeout(old_lock)
+                except Exception:                   # noqa: BLE001
+                    pass
         if api.root(api.foreground()) == want:
             return {"ok": True, "tries": n, "holder": ""}
         if n < tries:
             sleep(backoff[min(n - 1, len(backoff) - 1)])
     holder = api.describe(api.foreground()) if hasattr(api, "describe") else holder
     return {"ok": False, "tries": n, "holder": holder}
+
+
+# Playing while the game is visible but not focused (2026-12-06 153302_m2: a "New notification" toast held the foreground, focus failed
+# twice, 283 ticks were skipped with the bank full and the left tower lost ~900 hp in ~10 s). A drag goes to the window under the cursor, so
+# only a window over the cards or over most of the arena really blocks it. The old test (any of 9 samples covered, anywhere) refused to play
+# when a toast merely overlapped a corner.
+CARD_BAR_FY = 0.85
+MAX_ARENA_COVER = 1 / 3
+PLAY_GRID = tuple((fx, fy) for fy in (0.12, 0.28, 0.44, 0.6, 0.76) for fx in (0.15, 0.5, 0.85)) + \
+    tuple((fx, fy) for fy in (0.88, 0.94, 0.985) for fx in (0.1, 0.3, 0.5, 0.7, 0.9))
+
+
+def judge_cover(covered: list, total_arena: Optional[int] = None) -> Tuple[bool, str]:
+    """Decide from the covered grid samples (dicts with fx, fy) whether drags can still reach the game. Any covered sample on the card
+    bar (fy >= CARD_BAR_FY) blocks play; so does an arena covered over MAX_ARENA_COVER of its samples. Returns (ok, reason)."""
+    if total_arena is None:
+        total_arena = sum(1 for _, fy in PLAY_GRID if fy < CARD_BAR_FY)
+    bar = [c for c in covered if c["fy"] >= CARD_BAR_FY]
+    arena = [c for c in covered if c["fy"] < CARD_BAR_FY]
+    if bar:
+        return False, f"card bar covered at {len(bar)} points"
+    if total_arena and len(arena) / total_arena > MAX_ARENA_COVER:
+        return False, f"arena covered at {len(arena)}/{total_arena} points"
+    return True, "clear" if not arena else f"only {len(arena)}/{total_arena} arena points covered"
+
+
+def _sample_cover(hwnd: int):
+    """(covered samples, number of arena samples that are on screen) over PLAY_GRID; a minimised window counts as fully covered."""
+    from . import window as _w
+    u = ctypes.windll.user32  # type: ignore[attr-defined]
+    if u.IsIconic(hwnd):
+        return [{"fx": 0.5, "fy": 0.99, "title": "minimised", "class": ""}], 1
+    rect = _w.get_rect(hwnd)
+    if rect is None:
+        return [{"fx": 0.5, "fy": 0.99, "title": "no rect", "class": ""}], 1
+    mine = u.GetAncestor(hwnd, _w.GA_ROOT)
+    sw, sh = u.GetSystemMetrics(0), u.GetSystemMetrics(1)
+    out, arena = [], 0
+    for fx, fy in PLAY_GRID:
+        px, py = rect.left + int(rect.width * fx), rect.top + int(rect.height * fy)
+        if py >= sh or px >= sw or px < 0 or py < 0:
+            continue
+        if fy < CARD_BAR_FY:
+            arena += 1
+        owner = _w.root_at_point(px, py)
+        if owner != mine and not _w._is_overlay(owner) and not (fy > 0.95 and _w._is_taskbar(owner)):
+            out.append({"fx": fx, "fy": fy, "title": _w._safe_title(owner), "class": _w._class_name(owner)})
+    return out, arena

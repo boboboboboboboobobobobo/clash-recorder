@@ -11,7 +11,8 @@
    "research, corrected with card_facts tags / stats",
    "review 2026-12-06: judgement"
   ],
-  "review_20261206": "Second review: Dart Goblin, Little Prince, Phoenix, Minion Horde, Bomber -> support_behind_tank; Rascals, Knight -> counter_push_only; Royal Recruits, Furnace, Goblins, Goblin Gang, Ronin, Cannon Cart, Royal Ghost, Mighty Miner kept but low confidence. All are game-knowledge judgement, not wiki facts."
+  "review_20261206": "Second review: Dart Goblin, Little Prince, Phoenix, Minion Horde, Bomber -> support_behind_tank; Rascals, Knight -> counter_push_only; Royal Recruits, Furnace, Goblins, Goblin Gang, Ronin, Cannon Cart, Royal Ghost, Mighty Miner kept but low confidence. All are game-knowledge judgement, not wiki facts.",
+  "review_20261208": "Card coverage: Zappies -> support_behind_tank (anti-reset support), Goblin Demolisher -> defence_only (defensive splash); event_cards: roles for the 8 event-only cards in cards_all.json that card_facts.json lacks. Judgement, low confidence."
  },
  "cards": {
   "Archer Queen": {
@@ -633,16 +634,16 @@
    "type": "spell"
   },
   "Goblin Demolisher": {
-   "attack_role": "support_behind_tank",
-   "attack_how": "Hold it until a tank, a win condition or a surviving unit is already crossing; then place it 2-3 tiles behind that unit so the front absorbs the tower fire.",
-   "attack_when": "Only when a friendly tank, win condition or survivor is on the board; never alone across the bridge.",
-   "defend_against": "Fights from behind the tower: ranged / splash against swarms and air, or a mini-tank next to the tower.",
-   "defend_placement": "Behind the princess tower of the lane (ranged / air) or next to it (melee splash).",
+   "attack_role": "defence_only",
+   "attack_how": "Keep it for defence; on offence it is useful only as a bait or when elixir is at the cap and nothing else is playable (then behind the tower).",
+   "attack_when": "When the opponent attacks; as a dead-slot play behind the tower after 45 s in hand.",
+   "defend_against": "Its main job; place it where the attacker walks into range. Goblin Demolisher: ground splash against swarms and mid-health ground pushes.",
+   "defend_placement": "Behind the princess tower of the lane (ranged) or at the centre tile (swarm).",
    "bad_against": "Fireball, Knight; spells: Fireball",
    "spawns": null,
    "evolution": null,
    "confidence": "low",
-   "basis": "research, corrected with card_facts tags / stats",
+   "basis": "review 2026-12-06: judgement",
    "cost": 4.0,
    "type": "troop"
   },
@@ -1759,18 +1760,124 @@
    "type": "spell"
   },
   "Zappies": {
-   "attack_role": "defence_only",
-   "attack_how": "Keep it for defence; on offence it is useful only as a bait or when elixir is at the cap and nothing else is playable (then behind the tower).",
-   "attack_when": "When the opponent attacks; as a dead-slot play behind the tower after 45 s in hand.",
-   "defend_against": "Its main job; place it where the attacker walks into range.",
-   "defend_placement": "Behind the princess tower of the lane (ranged) or at the centre tile (swarm).",
+   "attack_role": "support_behind_tank",
+   "attack_how": "Hold it until a tank, a win condition or a surviving unit is already crossing; then place it 2-3 tiles behind that unit so the front absorbs the tower fire. Zappies: stun resets an Inferno / Sparky charge and slows defenders while the tank walks in.",
+   "attack_when": "Only when a friendly tank, win condition or survivor is on the board; never alone across the bridge.",
+   "defend_against": "Fights from behind the tower: ranged / splash against swarms and air, or a mini-tank next to the tower.",
+   "defend_placement": "Behind the princess tower of the lane (ranged / air) or next to it (melee splash).",
    "bad_against": "Arrows, Fireball, Knight; spells: Arrows",
    "spawns": "three zappies",
    "evolution": null,
    "confidence": "low",
-   "basis": "research, corrected with card_facts tags / stats",
+   "basis": "review 2026-12-06: judgement",
    "cost": 4.0,
    "type": "troop"
+  }
+ },
+ "event_cards": {
+  "Santa Hog Rider": {
+   "attack_how": "Send it across the bridge at the lane tile next to the river so it reaches the tower before the defence is ready; it ignores troops and goes for buildings.",
+   "attack_when": "Quiet board and 6+ elixir after the card, the opponent just spent in the other lane or is drained, or elixir is at the cap.",
+   "defend_against": "It cannot fight troops (buildings only); keep it out of defence and use it to counter-attack.",
+   "defend_placement": "n/a",
+   "attack_role": "win_condition_fast",
+   "bad_against": "Cannon, Tornado, Mini P.E.K.K.A",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event Hog Rider variant: buildings-only fast win condition"
+  },
+  "Super Ice Golem": {
+   "attack_how": "Drop it in the back, behind the princess tower of the lane, and let it walk; once it passes the river put ranged or splash cards 2-3 tiles behind it.",
+   "attack_when": "At 8-9+ elixir with no enemy tank on our half, after the first 45 s; never into a lane where they have a building.",
+   "defend_against": "It cannot fight troops (buildings only); in defence it only soaks, so do not play it against a push.",
+   "defend_placement": "n/a",
+   "attack_role": "win_condition_heavy",
+   "bad_against": "Inferno Tower, P.E.K.K.A",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event tank that targets buildings: play from the back with support"
+  },
+  "Super Lava Hound": {
+   "attack_how": "Drop it in the back, behind the princess tower of the lane, and let it walk; once it passes the river put ranged or splash cards 2-3 tiles behind it.",
+   "attack_when": "At 8-9+ elixir with no enemy tank on our half, after the first 45 s; never into a lane where they have a building.",
+   "defend_against": "It cannot fight troops (buildings only); in defence it only soaks, so do not play it against a push.",
+   "defend_placement": "n/a",
+   "attack_role": "win_condition_heavy",
+   "bad_against": "Inferno Dragon, Musketeer",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event air tank: play from the back with air support"
+  },
+  "Raging Prince": {
+   "attack_how": "Put it at the bridge in the lane the opponent has just left weak, so it meets the tower defence alone while we still have elixir to follow up; it should force a reply.",
+   "attack_when": "Quiet board, spare elixir of 3 or more after the card, about every 12 s at most; also to punish an enemy spend or to join a surviving unit.",
+   "defend_against": "A fast or sturdy melee unit: meet ground attackers at the bridge side of our tower and let both towers help; a good punisher of a spent push.",
+   "defend_placement": "Toward the middle of the lane at row 20-22 so both towers shoot the attacker.",
+   "attack_role": "bridge_pressure",
+   "bad_against": "Skeleton Army, Guards, buildings",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event charging prince: bridge pressure like Prince"
+  },
+  "Super Mini P.E.K.K.A": {
+   "attack_how": "Do not send it across alone. Play it as a defender in front of the tower; if it survives, push with it and add support behind it.",
+   "attack_when": "After it has survived a defence; then 2 support cards behind it. A dead slot may be played behind the tower.",
+   "defend_against": "A solid answer to ground pushes; it stays alive and becomes the front of our counter-push.",
+   "defend_placement": "In front of the tower (row 22), so it survives and walks on.",
+   "attack_role": "counter_push_only",
+   "bad_against": "Skeleton Army, Guards",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event tank killer: defend a tank, then push with the survivor"
+  },
+  "Super Archers": {
+   "attack_how": "Hold it until a tank, a win condition or a surviving unit is already crossing; then place it 2-3 tiles behind that unit so the front absorbs the tower fire.",
+   "attack_when": "Only when a friendly tank, win condition or survivor is on the board; never alone across the bridge.",
+   "defend_against": "Fights from behind the tower: ranged / splash against swarms and air, or a mini-tank next to the tower.",
+   "defend_placement": "Behind the princess tower of the lane (ranged / air) or next to it (melee splash).",
+   "attack_role": "support_behind_tank",
+   "bad_against": "Fireball, Lightning",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event ranged splash support"
+  },
+  "Super Magic Archer": {
+   "attack_how": "Hold it until a tank, a win condition or a surviving unit is already crossing; then place it 2-3 tiles behind that unit so the front absorbs the tower fire.",
+   "attack_when": "Only when a friendly tank, win condition or survivor is on the board; never alone across the bridge.",
+   "defend_against": "Fights from behind the tower: ranged / splash against swarms and air, or a mini-tank next to the tower.",
+   "defend_placement": "Behind the princess tower of the lane (ranged / air) or next to it (melee splash).",
+   "attack_role": "support_behind_tank",
+   "bad_against": "Fireball, Lightning",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event long-range piercing support"
+  },
+  "Super Witch": {
+   "attack_how": "Hold it until a tank, a win condition or a surviving unit is already crossing; then place it 2-3 tiles behind that unit so the front absorbs the tower fire.",
+   "attack_when": "Only when a friendly tank, win condition or survivor is on the board; never alone across the bridge.",
+   "defend_against": "Fights from behind the tower: ranged / splash against swarms and air, or a mini-tank next to the tower.",
+   "defend_placement": "Behind the princess tower of the lane (ranged / air) or next to it (melee splash).",
+   "attack_role": "support_behind_tank",
+   "bad_against": "Fireball, Lightning",
+   "spawns": null,
+   "evolution": null,
+   "confidence": "low",
+   "basis": "review 2026-12-08: judgement (event card)",
+   "note": "event spawning splash support"
   }
  }
 }

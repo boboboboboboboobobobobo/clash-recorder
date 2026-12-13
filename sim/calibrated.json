@@ -1,0 +1,29 @@
+{
+ "collide": true,
+ "dmg": {},
+ "generic": {
+  "medium/ground/melee": {
+   "dps": 150.0,
+   "hp": 540.0
+  }
+ },
+ "hp": {
+  "Barbarians": 0.55,
+  "Goblins": 0.75,
+  "Musketeer": 1.3,
+  "P.E.K.K.A": 0.55,
+  "Wizard": 1.3
+ },
+ "push_k": 1.0,
+ "retarget_s": 1.0,
+ "role_dmg": {
+  "tank": 1.3
+ },
+ "role_hp": {
+  "tank": 0.6
+ },
+ "role_speed": {},
+ "speed": {},
+ "tower_levels": true,
+ "tower_mult": 0.55
+}

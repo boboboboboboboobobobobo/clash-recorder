@@ -253,9 +253,8 @@ def analyze_window_image(img: np.ndarray, cfg: dict[str, Any], identifier=None,
     next_card = next_cost = None
     if in_hud and icon_ok:
         bar = v.crop(img, v.scale_box(tuple(bar_cfg["roi"]), ref, size))
-        elixir = v.read_elixir(bar, hsv_lo, hsv_hi, bar_cfg["gap_px"],
-                               bar_cfg["lead_gap_fraction"], bar_cfg["max_elixir"])
-        elixir_frac = v.read_elixir_frac(bar, elixir, bar_cfg["max_elixir"], bar_cfg["gap_px"])
+        ex = v.read_elixir_exact(bar, hsv_lo, hsv_hi, bar_cfg["gap_px"], bar_cfg["lead_gap_fraction"], bar_cfg["max_elixir"])
+        elixir, elixir_frac = ex if ex is not None else (None, None)     # whole elixir snapped to a separator + charging fraction (vision.read_elixir_exact)
         lap("elixir")
         if slot_cache is not None:
             slot_cache.new_frame()

@@ -161,17 +161,28 @@ def test_battle_hud_wins_over_pasted_result_buttons():
 
 
 def test_no_saved_frame_is_a_result_page_except_the_labelled_ones():
-    seen = []
+    # state/ends keeps the frames taken after each match. last_hud / after_2s still show the battle (or the pop-up over
+    # it): they must never read as a result page. after_first / after_grace are often the real post-battle page (Play Again
+    # + OK buttons; 46 of the 47 flagged ones were checked by eye on 2026-12-08, the 47th is the "New Arena Reached" page
+    # with its OK button), so those may be flagged. Fixtures and exemplars stay strict: only the labelled ones.
+    battle, strict = [], []
     for pat in ("state/ends/*.jpg", "state/autopilot_unknown/*.png", "tests/fixtures/*.png", "data/screens/*.png"):
         for p in sorted(ROOT.glob(pat)):
             img = cv2.imread(str(p))
             if img is None or img.shape[0] < 600:
                 continue
             r = screens.classify(img, CFG)
-            if r.name in ("result_play_again", "result_ok"):
-                seen.append(p.name)
-    assert set(seen) <= {"result_play_again.png", "result_play_again_real.png"}, seen
-    assert "result_play_again_real.png" in seen
+            if r.name not in ("result_play_again", "result_ok"):
+                continue
+            if pat.startswith("state/ends"):
+                if not p.stem.endswith(("after_first", "after_grace")):
+                    battle.append(p.name)
+                assert r.details.get("hud", 0.0) == 0.0, p.name         # a result page never carries the battle HUD
+            else:
+                strict.append(p.name)
+    assert not battle, battle
+    assert set(strict) <= {"result_play_again.png", "result_play_again_real.png"}, strict
+    assert "result_play_again_real.png" in strict
 
 
 def test_home_and_menu_frames_are_not_result_pages():

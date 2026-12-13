@@ -1,0 +1,2822 @@
+{
+ "meta": {
+  "matches": 449,
+  "matches_with_result": 352,
+  "horizon_s": 15.0,
+  "thresholds": {
+   "kite_offpath_px": 55,
+   "kite_center_gain_px": 45,
+   "kite_dev_px": 30,
+   "kite_window_s": 4.0,
+   "kite_reach_px": 230,
+   "cp_survivor_age_s": 5.0,
+   "cp_defence_window_s": 12.0,
+   "cp_cross_window_s": 8.0,
+   "split_debounce_s": 15.0,
+   "split_window_s": 6.0,
+   "tank_cheap_cost": 3,
+   "tank_ignore_s": 7.0,
+   "tank_punish_s": 10.0,
+   "big_cost": 5,
+   "big_sum": 6,
+   "big_sum_window_s": 4.0,
+   "punish_s": 8.0,
+   "offence_y": 476.0,
+   "spell_min_units": 2,
+   "spell_tower_slack_px": 30,
+   "cycle_cheap_cost": 2,
+   "cycle_min": 2,
+   "cycle_window_s": 10.0,
+   "king_zone_dx": 65,
+   "king_threat_y": 467.5,
+   "pocket_y": 356.0
+  }
+ },
+ "tactics": [
+  {
+   "tactic": "kite",
+   "detection_rule": "own troop dropped >= 55 px off the attackers' lane, >= 45 px nearer the centre, while foe ground units are on the own half within 230 px; attackers then move >= 30 px toward the centre within 4.0 s",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a foe ground attacker that targets troops is on our half in lane L heading for the tower AND we hold a cheap troop: place it 2-3 tiles toward the centre from the lane path (x = lane x +- 60-90 px toward centre, 2 tiles in front of the attacker) so the attacker walks toward the centre and both towers shoot it.",
+   "bot": {
+    "instances": 332,
+    "candidates": 5037,
+    "adoption_rate": 0.066,
+    "per_match": 0.739,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 332,
+       "mean": 290.8,
+       "se": 49.47
+      },
+      "without": {
+       "n": 4705,
+       "mean": 246.49,
+       "se": 9.85
+      },
+      "diff": {
+       "diff": 44.31,
+       "se": 50.44,
+       "z": 0.88
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 332,
+       "mean": 425.36,
+       "se": 37.24
+      },
+      "without": {
+       "n": 4705,
+       "mean": 356.73,
+       "se": 8.11
+      },
+      "diff": {
+       "diff": 68.63,
+       "se": 38.11,
+       "z": 1.8
+      }
+     },
+     "net": {
+      "with": {
+       "n": 332,
+       "mean": -134.56,
+       "se": 64.75
+      },
+      "without": {
+       "n": 4705,
+       "mean": -110.23,
+       "se": 12.77
+      },
+      "diff": {
+       "diff": -24.33,
+       "se": 66.0,
+       "z": -0.37
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 332,
+       "mean": -5.54,
+       "se": 0.31
+      },
+      "without": {
+       "n": 4705,
+       "mean": -5.04,
+       "se": 0.1
+      },
+      "diff": {
+       "diff": -0.5,
+       "se": 0.33,
+       "z": -1.54
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.49,
+     "n_with": 157,
+     "without": 0.474,
+     "n_without": 173
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m40",
+      "t": 174.76,
+      "card": "Knight",
+      "lane": "left",
+      "x": 269,
+      "y": 470,
+      "deviation_px": 40.6,
+      "off_path": true,
+      "dealt": 9000.0,
+      "taken": 0.0,
+      "net": 9000.0,
+      "elixir_edge": -2.5
+     },
+     {
+      "match": "20261204-213230_m179",
+      "t": 268.03,
+      "card": "Bomber",
+      "lane": "right",
+      "x": 290,
+      "y": 490,
+      "deviation_px": 82.4,
+      "off_path": true,
+      "dealt": 8439.0,
+      "taken": 0.0,
+      "net": 8439.0,
+      "elixir_edge": -2.5
+     },
+     {
+      "match": "20261204-213230_m154",
+      "t": 164.36,
+      "card": "Knight",
+      "lane": "left",
+      "x": 230,
+      "y": 479,
+      "deviation_px": 37.1,
+      "off_path": true,
+      "dealt": 7920.0,
+      "taken": 0.0,
+      "net": 7920.0,
+      "elixir_edge": -16.0
+     },
+     {
+      "match": "20261204-213230_m21",
+      "t": 162.79,
+      "card": "Mini P.E.K.K.A",
+      "lane": "right",
+      "x": 280,
+      "y": 497,
+      "deviation_px": 55.6,
+      "off_path": true,
+      "dealt": 2595.0,
+      "taken": 0.0,
+      "net": 2595.0,
+      "elixir_edge": -10.5
+     },
+     {
+      "match": "20261205-185706_m5",
+      "t": 279.07,
+      "card": "Knight",
+      "lane": "right",
+      "x": 351,
+      "y": 480,
+      "deviation_px": 76.8,
+      "off_path": true,
+      "dealt": 2454.0,
+      "taken": 0.0,
+      "net": 2454.0,
+      "elixir_edge": -4.47
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 104,
+    "candidates": 2647,
+    "adoption_rate": 0.039,
+    "per_match": 0.232,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 104,
+       "mean": 174.35,
+       "se": 39.48
+      },
+      "without": {
+       "n": 2543,
+       "mean": 181.1,
+       "se": 7.33
+      },
+      "diff": {
+       "diff": -6.75,
+       "se": 40.15,
+       "z": -0.17
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 104,
+       "mean": 362.85,
+       "se": 100.99
+      },
+      "without": {
+       "n": 2543,
+       "mean": 371.39,
+       "se": 12.33
+      },
+      "diff": {
+       "diff": -8.54,
+       "se": 101.74,
+       "z": -0.08
+      }
+     },
+     "net": {
+      "with": {
+       "n": 104,
+       "mean": -188.5,
+       "se": 110.6
+      },
+      "without": {
+       "n": 2543,
+       "mean": -190.29,
+       "se": 14.19
+      },
+      "diff": {
+       "diff": 1.79,
+       "se": 111.51,
+       "z": 0.02
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 104,
+       "mean": 1.18,
+       "se": 0.53
+      },
+      "without": {
+       "n": 2543,
+       "mean": -0.39,
+       "se": 0.14
+      },
+      "diff": {
+       "diff": 1.57,
+       "se": 0.55,
+       "z": 2.86
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.5,
+     "n_with": 58,
+     "without": 0.492,
+     "n_without": 250
+    },
+    "examples": [
+     {
+      "match": "20261206-211427_m7",
+      "t": 17.59,
+      "card": "Spear Goblins",
+      "lane": "left",
+      "x": 280,
+      "y": 554,
+      "deviation_px": 62.1,
+      "off_path": true,
+      "dealt": 2229.0,
+      "taken": 0.0,
+      "net": 2229.0,
+      "elixir_edge": 2.0
+     },
+     {
+      "match": "20261127-183423_m4",
+      "t": 32.53,
+      "card": "Archers",
+      "lane": "right",
+      "x": 326,
+      "y": 552,
+      "deviation_px": 55.7,
+      "off_path": true,
+      "dealt": 1898.0,
+      "taken": 0.0,
+      "net": 1898.0,
+      "elixir_edge": -6.5
+     },
+     {
+      "match": "20261205-185706_m6",
+      "t": 72.19,
+      "card": null,
+      "lane": "right",
+      "x": 285,
+      "y": 552,
+      "deviation_px": 82.8,
+      "off_path": true,
+      "dealt": 1638.0,
+      "taken": 0.0,
+      "net": 1638.0,
+      "elixir_edge": -5.0
+     },
+     {
+      "match": "20261127-183423_m4",
+      "t": 67.23,
+      "card": null,
+      "lane": "left",
+      "x": 281,
+      "y": 492,
+      "deviation_px": 49.7,
+      "off_path": true,
+      "dealt": 1574.0,
+      "taken": 0.0,
+      "net": 1574.0,
+      "elixir_edge": -14.0
+     },
+     {
+      "match": "20261204-162636_m1",
+      "t": 22.82,
+      "card": "Archers",
+      "lane": "left",
+      "x": 260,
+      "y": 534,
+      "deviation_px": 43.9,
+      "off_path": true,
+      "dealt": 1143.0,
+      "taken": 0.0,
+      "net": 1143.0,
+      "elixir_edge": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "building_pull",
+   "detection_rule": "same as kite but the card is a building",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a foe building-targeter (Giant, Hog, Ram, Royal Giant, Golem, Balloon) crosses the bridge AND we hold a building: place the building in the centre (x ~ centre, 3-4 tiles in front of the king) so it is pulled across both towers.",
+   "bot": {
+    "instances": 320,
+    "candidates": 1299,
+    "adoption_rate": 0.246,
+    "per_match": 0.713,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 320,
+       "mean": 260.73,
+       "se": 39.21
+      },
+      "without": {
+       "n": 979,
+       "mean": 305.37,
+       "se": 24.27
+      },
+      "diff": {
+       "diff": -44.64,
+       "se": 46.11,
+       "z": -0.97
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 320,
+       "mean": 483.93,
+       "se": 38.45
+      },
+      "without": {
+       "n": 979,
+       "mean": 376.05,
+       "se": 17.23
+      },
+      "diff": {
+       "diff": 107.88,
+       "se": 42.13,
+       "z": 2.56
+      }
+     },
+     "net": {
+      "with": {
+       "n": 320,
+       "mean": -223.2,
+       "se": 54.42
+      },
+      "without": {
+       "n": 979,
+       "mean": -70.68,
+       "se": 29.91
+      },
+      "diff": {
+       "diff": -152.52,
+       "se": 62.1,
+       "z": -2.46
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 320,
+       "mean": -6.63,
+       "se": 0.28
+      },
+      "without": {
+       "n": 979,
+       "mean": -5.55,
+       "se": 0.17
+      },
+      "diff": {
+       "diff": -1.08,
+       "se": 0.33,
+       "z": -3.3
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.491,
+     "n_with": 163,
+     "without": 0.478,
+     "n_without": 113
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m86",
+      "t": 139.91,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 257,
+      "y": 469,
+      "deviation_px": 30.9,
+      "off_path": true,
+      "dealt": 7890.0,
+      "taken": 163.0,
+      "net": 7727.0,
+      "elixir_edge": -6.5
+     },
+     {
+      "match": "20261204-213230_m72",
+      "t": 174.74,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 290,
+      "y": 470,
+      "deviation_px": 37.3,
+      "off_path": true,
+      "dealt": 5000.0,
+      "taken": 506.0,
+      "net": 4494.0,
+      "elixir_edge": -8.5
+     },
+     {
+      "match": "20261204-213230_m40",
+      "t": 177.19,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 291,
+      "y": 470,
+      "deviation_px": 41.7,
+      "off_path": true,
+      "dealt": 3440.0,
+      "taken": 0.0,
+      "net": 3440.0,
+      "elixir_edge": 1.0
+     },
+     {
+      "match": "20261204-213230_m83",
+      "t": 164.27,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 256,
+      "y": 467,
+      "deviation_px": 37.0,
+      "off_path": true,
+      "dealt": 3408.0,
+      "taken": 325.0,
+      "net": 3083.0,
+      "elixir_edge": -5.5
+     },
+     {
+      "match": "20261205-123725_m1",
+      "t": 127.45,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 291,
+      "y": 469,
+      "deviation_px": 65.6,
+      "off_path": true,
+      "dealt": 2596.0,
+      "taken": 553.0,
+      "net": 2043.0,
+      "elixir_edge": -11.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 28,
+    "candidates": 157,
+    "adoption_rate": 0.178,
+    "per_match": 0.062,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 28,
+       "mean": 166.68,
+       "se": 57.62
+      },
+      "without": {
+       "n": 129,
+       "mean": 172.07,
+       "se": 33.79
+      },
+      "diff": {
+       "diff": -5.39,
+       "se": 66.8,
+       "z": -0.08
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 28,
+       "mean": 188.75,
+       "se": 64.72
+      },
+      "without": {
+       "n": 129,
+       "mean": 571.53,
+       "se": 102.88
+      },
+      "diff": {
+       "diff": -382.78,
+       "se": 121.54,
+       "z": -3.15
+      }
+     },
+     "net": {
+      "with": {
+       "n": 28,
+       "mean": -22.07,
+       "se": 90.29
+      },
+      "without": {
+       "n": 129,
+       "mean": -399.47,
+       "se": 109.37
+      },
+      "diff": {
+       "diff": 377.4,
+       "se": 141.82,
+       "z": 2.66
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 28,
+       "mean": -0.43,
+       "se": 0.88
+      },
+      "without": {
+       "n": 129,
+       "mean": -1.39,
+       "se": 0.62
+      },
+      "diff": {
+       "diff": 0.96,
+       "se": 1.08,
+       "z": 0.89
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.429,
+     "n_with": 14,
+     "without": 0.522,
+     "n_without": 67
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m118",
+      "t": 47.86,
+      "card": "Goblin Cage",
+      "lane": "left",
+      "x": 269,
+      "y": 528,
+      "deviation_px": 40.9,
+      "off_path": true,
+      "dealt": 1318.0,
+      "taken": 0.0,
+      "net": 1318.0,
+      "elixir_edge": -12.0
+     },
+     {
+      "match": "20261204-213230_m85",
+      "t": 157.46,
+      "card": "Goblin Cage",
+      "lane": "left",
+      "x": 291,
+      "y": 528,
+      "deviation_px": 77.6,
+      "off_path": true,
+      "dealt": 661.0,
+      "taken": 0.0,
+      "net": 661.0,
+      "elixir_edge": -2.0
+     },
+     {
+      "match": "20261204-202949_m1",
+      "t": 32.21,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 240,
+      "y": 490,
+      "deviation_px": 44.2,
+      "off_path": true,
+      "dealt": 493.0,
+      "taken": 0.0,
+      "net": 493.0,
+      "elixir_edge": 0.0
+     },
+     {
+      "match": "20261206-165557_m2",
+      "t": 194.48,
+      "card": "Cannon",
+      "lane": "right",
+      "x": 263,
+      "y": 544,
+      "deviation_px": 73.6,
+      "off_path": true,
+      "dealt": 478.0,
+      "taken": 68.0,
+      "net": 410.0,
+      "elixir_edge": -3.0
+     },
+     {
+      "match": "20261204-213230_m74",
+      "t": 49.08,
+      "card": "Cannon",
+      "lane": "left",
+      "x": 263,
+      "y": 526,
+      "deviation_px": 60.7,
+      "off_path": true,
+      "dealt": 362.0,
+      "taken": 0.0,
+      "net": 362.0,
+      "elixir_edge": 1.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "counter_push",
+   "detection_rule": "own troop added in a lane defended in the last 12.0 s while own units tracked >= 5.0 s are alive there; the push crosses the river within 8.0 s",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN after a defence our defending units in lane L are alive with >= 40% hp and moving up AND elixir >= 3: add support (tank in front if they are ranged, ranged behind if they are melee) behind them in lane L within 4 s instead of starting a fresh push elsewhere.",
+   "bot": {
+    "instances": 969,
+    "candidates": 4879,
+    "adoption_rate": 0.199,
+    "per_match": 2.158,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 969,
+       "mean": 529.86,
+       "se": 32.7
+      },
+      "without": {
+       "n": 3910,
+       "mean": 208.97,
+       "se": 9.62
+      },
+      "diff": {
+       "diff": 320.89,
+       "se": 34.09,
+       "z": 9.41
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 969,
+       "mean": 111.38,
+       "se": 8.69
+      },
+      "without": {
+       "n": 3910,
+       "mean": 355.51,
+       "se": 9.03
+      },
+      "diff": {
+       "diff": -244.13,
+       "se": 12.53,
+       "z": -19.48
+      }
+     },
+     "net": {
+      "with": {
+       "n": 969,
+       "mean": 418.48,
+       "se": 32.73
+      },
+      "without": {
+       "n": 3910,
+       "mean": -146.54,
+       "se": 13.26
+      },
+      "diff": {
+       "diff": 565.02,
+       "se": 35.31,
+       "z": 16.0
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 969,
+       "mean": -6.5,
+       "se": 0.19
+      },
+      "without": {
+       "n": 3910,
+       "mean": -4.32,
+       "se": 0.11
+      },
+      "diff": {
+       "diff": -2.18,
+       "se": 0.22,
+       "z": -9.93
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.578,
+     "n_with": 223,
+     "without": 0.292,
+     "n_without": 106
+    },
+    "examples": [
+     {
+      "match": "20261205-123725_m15",
+      "t": 208.8,
+      "card": "Valkyrie",
+      "lane": "left",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 10491.0,
+      "taken": 786.0,
+      "net": 9705.0,
+      "elixir_edge": -12.0
+     },
+     {
+      "match": "20261205-123725_m15",
+      "t": 211.34,
+      "card": "Bomber",
+      "lane": "left",
+      "survivors": 2,
+      "crossed": true,
+      "dealt": 10491.0,
+      "taken": 786.0,
+      "net": 9705.0,
+      "elixir_edge": -5.0
+     },
+     {
+      "match": "20261206-015107_m2",
+      "t": 192.34,
+      "card": "Valkyrie",
+      "lane": "right",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 9225.0,
+      "taken": 136.0,
+      "net": 9089.0,
+      "elixir_edge": -18.0
+     },
+     {
+      "match": "20261204-213230_m154",
+      "t": 164.36,
+      "card": "Knight",
+      "lane": "left",
+      "survivors": 2,
+      "crossed": true,
+      "dealt": 7920.0,
+      "taken": 0.0,
+      "net": 7920.0,
+      "elixir_edge": -16.0
+     },
+     {
+      "match": "20261204-213230_m154",
+      "t": 173.63,
+      "card": "Musketeer",
+      "lane": "left",
+      "survivors": 2,
+      "crossed": true,
+      "dealt": 7920.0,
+      "taken": 0.0,
+      "net": 7920.0,
+      "elixir_edge": -11.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 921,
+    "candidates": 3706,
+    "adoption_rate": 0.249,
+    "per_match": 2.051,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 921,
+       "mean": 384.92,
+       "se": 17.59
+      },
+      "without": {
+       "n": 2785,
+       "mean": 146.75,
+       "se": 6.79
+      },
+      "diff": {
+       "diff": 238.17,
+       "se": 18.86,
+       "z": 12.63
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 921,
+       "mean": 257.32,
+       "se": 19.17
+      },
+      "without": {
+       "n": 2785,
+       "mean": 312.25,
+       "se": 10.79
+      },
+      "diff": {
+       "diff": -54.93,
+       "se": 22.0,
+       "z": -2.5
+      }
+     },
+     "net": {
+      "with": {
+       "n": 921,
+       "mean": 127.6,
+       "se": 25.63
+      },
+      "without": {
+       "n": 2785,
+       "mean": -165.5,
+       "se": 12.4
+      },
+      "diff": {
+       "diff": 293.1,
+       "se": 28.47,
+       "z": 10.29
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 921,
+       "mean": 1.89,
+       "se": 0.17
+      },
+      "without": {
+       "n": 2785,
+       "mean": -3.27,
+       "se": 0.19
+      },
+      "diff": {
+       "diff": 5.16,
+       "se": 0.25,
+       "z": 20.24
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.498,
+     "n_with": 245,
+     "without": 0.507,
+     "n_without": 69
+    },
+    "examples": [
+     {
+      "match": "20261127-120013_m1",
+      "t": 27.67,
+      "card": "Minions",
+      "lane": "right",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 3052.0,
+      "taken": 0.0,
+      "net": 3052.0,
+      "elixir_edge": 2.5
+     },
+     {
+      "match": "20261126-231530_m2",
+      "t": 125.36,
+      "card": null,
+      "lane": "right",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 2894.0,
+      "taken": 0.0,
+      "net": 2894.0,
+      "elixir_edge": -13.0
+     },
+     {
+      "match": "20261206-015107_m4",
+      "t": 37.19,
+      "card": "Wizard",
+      "lane": "left",
+      "survivors": 2,
+      "crossed": true,
+      "dealt": 2352.0,
+      "taken": 0.0,
+      "net": 2352.0,
+      "elixir_edge": -3.0
+     },
+     {
+      "match": "20261206-193422_m5",
+      "t": 33.74,
+      "card": "Skeleton Dragons",
+      "lane": "left",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 2230.0,
+      "taken": 0.0,
+      "net": 2230.0,
+      "elixir_edge": 5.0
+     },
+     {
+      "match": "20261206-193422_m5",
+      "t": 33.74,
+      "card": "Skeletons",
+      "lane": "left",
+      "survivors": 1,
+      "crossed": true,
+      "dealt": 2230.0,
+      "taken": 0.0,
+      "net": 2230.0,
+      "elixir_edge": 5.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "split_push",
+   "detection_rule": "own units on the foe half in both lanes at the same moment (vs one lane), one instance per 15.0 s",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN we have a unit crossing the river in lane L (a survivor or push) AND elixir >= 4 AND the opponent spent >= 4 in the last 6 s: add a cheap ground attacker at the bridge of the other lane so both lanes are pressured at once.",
+   "bot": {
+    "instances": 400,
+    "candidates": 2535,
+    "adoption_rate": 0.158,
+    "per_match": 0.891,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 400,
+       "mean": 634.79,
+       "se": 34.44
+      },
+      "without": {
+       "n": 2135,
+       "mean": 342.3,
+       "se": 13.0
+      },
+      "diff": {
+       "diff": 292.49,
+       "se": 36.81,
+       "z": 7.95
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 400,
+       "mean": 112.52,
+       "se": 13.75
+      },
+      "without": {
+       "n": 2135,
+       "mean": 198.73,
+       "se": 8.99
+      },
+      "diff": {
+       "diff": -86.21,
+       "se": 16.43,
+       "z": -5.25
+      }
+     },
+     "net": {
+      "with": {
+       "n": 400,
+       "mean": 522.27,
+       "se": 35.86
+      },
+      "without": {
+       "n": 2135,
+       "mean": 143.58,
+       "se": 15.0
+      },
+      "diff": {
+       "diff": 378.69,
+       "se": 38.87,
+       "z": 9.74
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 400,
+       "mean": -1.98,
+       "se": 0.33
+      },
+      "without": {
+       "n": 2135,
+       "mean": -1.53,
+       "se": 0.15
+      },
+      "diff": {
+       "diff": -0.45,
+       "se": 0.36,
+       "z": -1.24
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.619,
+     "n_with": 197,
+     "without": 0.329,
+     "n_without": 143
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m12",
+      "t": 126.32,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 4186.0,
+      "taken": 308.0,
+      "net": 3878.0,
+      "elixir_edge": -10.0
+     },
+     {
+      "match": "20261204-213230_m83",
+      "t": 162.48,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3740.0,
+      "taken": 325.0,
+      "net": 3415.0,
+      "elixir_edge": -5.5
+     },
+     {
+      "match": "20261204-213230_m111",
+      "t": 32.49,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 2773.0,
+      "taken": 0.0,
+      "net": 2773.0,
+      "elixir_edge": -6.0
+     },
+     {
+      "match": "20261206-162410_m1",
+      "t": 136.1,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 2580.0,
+      "taken": 0.0,
+      "net": 2580.0,
+      "elixir_edge": 8.0
+     },
+     {
+      "match": "20261204-213230_m41",
+      "t": 156.44,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 2676.0,
+      "taken": 174.0,
+      "net": 2502.0,
+      "elixir_edge": -4.5
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 489,
+    "candidates": 2828,
+    "adoption_rate": 0.173,
+    "per_match": 1.089,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 489,
+       "mean": 561.82,
+       "se": 32.68
+      },
+      "without": {
+       "n": 2339,
+       "mean": 315.69,
+       "se": 11.35
+      },
+      "diff": {
+       "diff": 246.13,
+       "se": 34.59,
+       "z": 7.11
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 489,
+       "mean": 191.76,
+       "se": 20.35
+      },
+      "without": {
+       "n": 2339,
+       "mean": 249.07,
+       "se": 12.67
+      },
+      "diff": {
+       "diff": -57.31,
+       "se": 23.97,
+       "z": -2.39
+      }
+     },
+     "net": {
+      "with": {
+       "n": 489,
+       "mean": 370.06,
+       "se": 39.64
+      },
+      "without": {
+       "n": 2339,
+       "mean": 66.63,
+       "se": 16.79
+      },
+      "diff": {
+       "diff": 303.43,
+       "se": 43.05,
+       "z": 7.05
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 489,
+       "mean": 4.68,
+       "se": 0.3
+      },
+      "without": {
+       "n": 2339,
+       "mean": 3.51,
+       "se": 0.15
+      },
+      "diff": {
+       "diff": 1.17,
+       "se": 0.34,
+       "z": 3.49
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.559,
+     "n_with": 202,
+     "without": 0.473,
+     "n_without": 146
+    },
+    "examples": [
+     {
+      "match": "20261204-172639_m2",
+      "t": 100.36,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3935.0,
+      "taken": 0.0,
+      "net": 3935.0,
+      "elixir_edge": 0
+     },
+     {
+      "match": "20261204-213230_m3",
+      "t": 121.65,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3524.0,
+      "taken": 0.0,
+      "net": 3524.0,
+      "elixir_edge": 4.0
+     },
+     {
+      "match": "20261204-213230_m150",
+      "t": 29.49,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3326.0,
+      "taken": 0.0,
+      "net": 3326.0,
+      "elixir_edge": 8.0
+     },
+     {
+      "match": "20261127-120013_m1",
+      "t": 117.71,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3271.0,
+      "taken": 0.0,
+      "net": 3271.0,
+      "elixir_edge": 3.0
+     },
+     {
+      "match": "20261204-213230_m142",
+      "t": 67.96,
+      "lanes": [
+       "left",
+       "right"
+      ],
+      "dealt": 3255.0,
+      "taken": 0.0,
+      "net": 3255.0,
+      "elixir_edge": 7.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "tower_tank_punish",
+   "detection_rule": "foe troop <= 3 elixir left to the tower (no own card in that lane for 7.0 s) and an own attack in the other lane within 10.0 s (vs answering the cheap troop)",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a single foe troop <= 3 elixir (no tank behind it) enters lane L AND that princess tower is above 50% AND no other foe unit is on our half: do NOT answer it; instead, if elixir >= 5, attack the other lane at the bridge within 10 s (the tower kills the cheap unit; their elixir went into the wrong lane).",
+   "bot": {
+    "instances": 337,
+    "candidates": 1868,
+    "adoption_rate": 0.18,
+    "per_match": 0.751,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 337,
+       "mean": 363.13,
+       "se": 37.79
+      },
+      "without": {
+       "n": 1531,
+       "mean": 176.56,
+       "se": 11.32
+      },
+      "diff": {
+       "diff": 186.57,
+       "se": 39.45,
+       "z": 4.73
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 337,
+       "mean": 147.73,
+       "se": 19.72
+      },
+      "without": {
+       "n": 1531,
+       "mean": 229.51,
+       "se": 12.22
+      },
+      "diff": {
+       "diff": -81.78,
+       "se": 23.2,
+       "z": -3.53
+      }
+     },
+     "net": {
+      "with": {
+       "n": 337,
+       "mean": 215.4,
+       "se": 42.71
+      },
+      "without": {
+       "n": 1531,
+       "mean": -52.95,
+       "se": 16.45
+      },
+      "diff": {
+       "diff": 268.35,
+       "se": 45.77,
+       "z": 5.86
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 337,
+       "mean": 1.92,
+       "se": 0.53
+      },
+      "without": {
+       "n": 1531,
+       "mean": 1.69,
+       "se": 0.26
+      },
+      "diff": {
+       "diff": 0.23,
+       "se": 0.59,
+       "z": 0.39
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.606,
+     "n_with": 137,
+     "without": 0.431,
+     "n_without": 144
+    },
+    "examples": [
+     {
+      "match": "20261206-095721_m2",
+      "t": 164.75,
+      "foe_card": "Minions",
+      "lane": "right",
+      "dealt": 8693.0,
+      "taken": 0.0,
+      "net": 8693.0,
+      "elixir_edge": -8.0
+     },
+     {
+      "match": "20261204-213230_m157",
+      "t": 123.72,
+      "foe_card": "Skeletons",
+      "lane": "right",
+      "dealt": 2847.0,
+      "taken": 48.0,
+      "net": 2799.0,
+      "elixir_edge": -4.94
+     },
+     {
+      "match": "20261204-213230_m18",
+      "t": 53.54,
+      "foe_card": "Knight",
+      "lane": "left",
+      "dealt": 1998.0,
+      "taken": 0.0,
+      "net": 1998.0,
+      "elixir_edge": -1.0
+     },
+     {
+      "match": "20261204-191820_m6",
+      "t": 110.85,
+      "foe_card": "Minions",
+      "lane": "left",
+      "dealt": 1970.0,
+      "taken": 0.0,
+      "net": 1970.0,
+      "elixir_edge": 0.56
+     },
+     {
+      "match": "20261204-213230_m134",
+      "t": 119.37,
+      "foe_card": "Knight",
+      "lane": "left",
+      "dealt": 1797.0,
+      "taken": 0.0,
+      "net": 1797.0,
+      "elixir_edge": -1.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 476,
+    "candidates": 2146,
+    "adoption_rate": 0.222,
+    "per_match": 1.06,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 476,
+       "mean": 395.42,
+       "se": 28.79
+      },
+      "without": {
+       "n": 1670,
+       "mean": 236.31,
+       "se": 11.34
+      },
+      "diff": {
+       "diff": 159.11,
+       "se": 30.94,
+       "z": 5.14
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 476,
+       "mean": 407.59,
+       "se": 26.94
+      },
+      "without": {
+       "n": 1670,
+       "mean": 280.62,
+       "se": 13.19
+      },
+      "diff": {
+       "diff": 126.97,
+       "se": 30.0,
+       "z": 4.23
+      }
+     },
+     "net": {
+      "with": {
+       "n": 476,
+       "mean": -12.17,
+       "se": 41.42
+      },
+      "without": {
+       "n": 1670,
+       "mean": -44.31,
+       "se": 17.67
+      },
+      "diff": {
+       "diff": 32.14,
+       "se": 45.03,
+       "z": 0.71
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 476,
+       "mean": 1.04,
+       "se": 0.33
+      },
+      "without": {
+       "n": 1670,
+       "mean": 0.38,
+       "se": 0.18
+      },
+      "diff": {
+       "diff": 0.66,
+       "se": 0.38,
+       "z": 1.76
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.472,
+     "n_with": 214,
+     "without": 0.581,
+     "n_without": 105
+    },
+    "examples": [
+     {
+      "match": "20261126-210146_m1",
+      "t": 0.99,
+      "foe_card": "Ice Spirit",
+      "lane": "right",
+      "dealt": 6074.0,
+      "taken": 0.0,
+      "net": 6074.0,
+      "elixir_edge": 1.0
+     },
+     {
+      "match": "20261204-213230_m131",
+      "t": 8.34,
+      "foe_card": "Knight",
+      "lane": "left",
+      "dealt": 3385.0,
+      "taken": 0.0,
+      "net": 3385.0,
+      "elixir_edge": 9.0
+     },
+     {
+      "match": "20261204-213230_m39",
+      "t": 52.68,
+      "foe_card": "Bomber",
+      "lane": "right",
+      "dealt": 3384.0,
+      "taken": 0.0,
+      "net": 3384.0,
+      "elixir_edge": 1.0
+     },
+     {
+      "match": "20261126-224313_m1",
+      "t": 79.29,
+      "foe_card": "Knight",
+      "lane": "left",
+      "dealt": 3289.0,
+      "taken": 30.0,
+      "net": 3259.0,
+      "elixir_edge": 2.5
+     },
+     {
+      "match": "20261204-213230_m162",
+      "t": 0.94,
+      "foe_card": "Bomber",
+      "lane": "left",
+      "dealt": 3116.0,
+      "taken": 0.0,
+      "net": 3116.0,
+      "elixir_edge": 2.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "opposite_lane_punish",
+   "detection_rule": "foe card >= 5 elixir or >= 6 elixir in 4.0 s; own attack (troop placed at y < bridge+90 px) in the other lane within 8.0 s",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN the opponent plays a card >= 5 elixir (or >= 6 elixir within 4 s) in lane L behind/at their side AND our towers are not under attack in lane L right now AND we hold >= 4 elixir with a troop able to attack: play that troop at the bridge of the OTHER lane (tile row 16-17, lane x of other(L)) within 8 s; keep >= 3 elixir for the defence of L when the big push crosses.",
+   "bot": {
+    "instances": 253,
+    "candidates": 1806,
+    "adoption_rate": 0.14,
+    "per_match": 0.563,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 253,
+       "mean": 448.67,
+       "se": 59.04
+      },
+      "without": {
+       "n": 1553,
+       "mean": 220.74,
+       "se": 12.58
+      },
+      "diff": {
+       "diff": 227.93,
+       "se": 60.37,
+       "z": 3.78
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 253,
+       "mean": 238.06,
+       "se": 26.56
+      },
+      "without": {
+       "n": 1553,
+       "mean": 274.03,
+       "se": 13.27
+      },
+      "diff": {
+       "diff": -35.97,
+       "se": 29.69,
+       "z": -1.21
+      }
+     },
+     "net": {
+      "with": {
+       "n": 253,
+       "mean": 210.61,
+       "se": 64.83
+      },
+      "without": {
+       "n": 1553,
+       "mean": -53.29,
+       "se": 18.15
+      },
+      "diff": {
+       "diff": 263.9,
+       "se": 67.32,
+       "z": 3.92
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 253,
+       "mean": 2.16,
+       "se": 0.61
+      },
+      "without": {
+       "n": 1553,
+       "mean": 3.11,
+       "se": 0.22
+      },
+      "diff": {
+       "diff": -0.95,
+       "se": 0.65,
+       "z": -1.47
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.595,
+     "n_with": 148,
+     "without": 0.388,
+     "n_without": 178
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m40",
+      "t": 172.97,
+      "foe_card": null,
+      "lane": "right",
+      "burst": 6.5,
+      "answer": "Knight",
+      "dealt": 9000.0,
+      "taken": 0.0,
+      "net": 9000.0,
+      "elixir_edge": -9.5
+     },
+     {
+      "match": "20261206-095721_m2",
+      "t": 164.75,
+      "foe_card": "Minions",
+      "lane": "right",
+      "burst": 7.0,
+      "answer": "Cannon",
+      "dealt": 8693.0,
+      "taken": 0.0,
+      "net": 8693.0,
+      "elixir_edge": -8.0
+     },
+     {
+      "match": "20261204-213230_m202",
+      "t": 167.0,
+      "foe_card": "Battle Ram",
+      "lane": "right",
+      "burst": 7.5,
+      "answer": "Cannon",
+      "dealt": 2882.0,
+      "taken": 358.0,
+      "net": 2524.0,
+      "elixir_edge": -7.5
+     },
+     {
+      "match": "20261204-213230_m49",
+      "t": 240.25,
+      "foe_card": "P.E.K.K.A",
+      "lane": "right",
+      "burst": 7.0,
+      "answer": "Bomber",
+      "dealt": 2308.0,
+      "taken": 0.0,
+      "net": 2308.0,
+      "elixir_edge": 6.0
+     },
+     {
+      "match": "20261204-213230_m41",
+      "t": 155.14,
+      "foe_card": null,
+      "lane": "right",
+      "burst": 7.0,
+      "answer": "Cannon",
+      "dealt": 2472.0,
+      "taken": 174.0,
+      "net": 2298.0,
+      "elixir_edge": -4.5
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 224,
+    "candidates": 2069,
+    "adoption_rate": 0.108,
+    "per_match": 0.499,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 224,
+       "mean": 355.83,
+       "se": 39.09
+      },
+      "without": {
+       "n": 1845,
+       "mean": 307.09,
+       "se": 11.85
+      },
+      "diff": {
+       "diff": 48.74,
+       "se": 40.85,
+       "z": 1.19
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 224,
+       "mean": 281.65,
+       "se": 35.59
+      },
+      "without": {
+       "n": 1845,
+       "mean": 294.33,
+       "se": 16.36
+      },
+      "diff": {
+       "diff": -12.68,
+       "se": 39.17,
+       "z": -0.32
+      }
+     },
+     "net": {
+      "with": {
+       "n": 224,
+       "mean": 74.18,
+       "se": 49.27
+      },
+      "without": {
+       "n": 1845,
+       "mean": 12.77,
+       "se": 20.27
+      },
+      "diff": {
+       "diff": 61.41,
+       "se": 53.28,
+       "z": 1.15
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 224,
+       "mean": 0.1,
+       "se": 0.66
+      },
+      "without": {
+       "n": 1845,
+       "mean": 5.47,
+       "se": 0.15
+      },
+      "diff": {
+       "diff": -5.37,
+       "se": 0.68,
+       "z": -7.93
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.438,
+     "n_with": 128,
+     "without": 0.556,
+     "n_without": 198
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m131",
+      "t": 8.34,
+      "foe_card": "Knight",
+      "lane": "left",
+      "burst": 6.0,
+      "answer": "Minions",
+      "dealt": 3385.0,
+      "taken": 0.0,
+      "net": 3385.0,
+      "elixir_edge": 9.0
+     },
+     {
+      "match": "20261126-210146_m1",
+      "t": 7.82,
+      "foe_card": "Electro Wizard",
+      "lane": "left",
+      "burst": 8.0,
+      "answer": null,
+      "dealt": 3037.0,
+      "taken": 0.0,
+      "net": 3037.0,
+      "elixir_edge": -9.0
+     },
+     {
+      "match": "20261204-213230_m162",
+      "t": 3.54,
+      "foe_card": "Mini P.E.K.K.A",
+      "lane": "left",
+      "burst": 6.0,
+      "answer": "Archers",
+      "dealt": 2321.0,
+      "taken": 0.0,
+      "net": 2321.0,
+      "elixir_edge": 10.0
+     },
+     {
+      "match": "20261204-213230_m12",
+      "t": 6.48,
+      "foe_card": "Musketeer",
+      "lane": "right",
+      "burst": 6.0,
+      "answer": "Giant",
+      "dealt": 2030.0,
+      "taken": 0.0,
+      "net": 2030.0,
+      "elixir_edge": 4.0
+     },
+     {
+      "match": "20261126-220241_m10",
+      "t": 84.36,
+      "foe_card": "Giant",
+      "lane": "left",
+      "burst": 5.0,
+      "answer": null,
+      "dealt": 1951.0,
+      "taken": 0.0,
+      "net": 1951.0,
+      "elixir_edge": -2.5
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "spell_value",
+   "detection_rule": "own damage spell whose radius covers a foe tower and >= 2 foe units",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a damage spell's radius around a foe princess tower holds >= 2 foe units (support behind their push or a defending group at the tower): cast it centred so it clips the tower too.",
+   "bot": {
+    "instances": 66,
+    "candidates": 1345,
+    "adoption_rate": 0.049,
+    "per_match": 0.147,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 66,
+       "mean": 369.85,
+       "se": 64.11
+      },
+      "without": {
+       "n": 1279,
+       "mean": 243.94,
+       "se": 15.82
+      },
+      "diff": {
+       "diff": 125.91,
+       "se": 66.03,
+       "z": 1.91
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 66,
+       "mean": 187.65,
+       "se": 48.61
+      },
+      "without": {
+       "n": 1279,
+       "mean": 332.64,
+       "se": 15.15
+      },
+      "diff": {
+       "diff": -144.99,
+       "se": 50.92,
+       "z": -2.85
+      }
+     },
+     "net": {
+      "with": {
+       "n": 66,
+       "mean": 182.2,
+       "se": 72.47
+      },
+      "without": {
+       "n": 1279,
+       "mean": -88.7,
+       "se": 22.35
+      },
+      "diff": {
+       "diff": 270.9,
+       "se": 75.84,
+       "z": 3.57
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 66,
+       "mean": -3.4,
+       "se": 0.77
+      },
+      "without": {
+       "n": 1279,
+       "mean": -3.95,
+       "se": 0.2
+      },
+      "diff": {
+       "diff": 0.55,
+       "se": 0.8,
+       "z": 0.69
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.667,
+     "n_with": 48,
+     "without": 0.461,
+     "n_without": 271
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m76",
+      "t": 158.59,
+      "card": "Arrows",
+      "units_hit": 2,
+      "tower": true,
+      "dealt": 2025.0,
+      "taken": 0.0,
+      "net": 2025.0,
+      "elixir_edge": -9.0
+     },
+     {
+      "match": "20261205-123725_m21",
+      "t": 154.25,
+      "card": "Arrows",
+      "units_hit": 2,
+      "tower": true,
+      "dealt": 2145.0,
+      "taken": 174.0,
+      "net": 1971.0,
+      "elixir_edge": 6.5
+     },
+     {
+      "match": "20261204-213230_m58",
+      "t": 179.35,
+      "card": "Arrows",
+      "units_hit": 2,
+      "tower": true,
+      "dealt": 2152.0,
+      "taken": 286.0,
+      "net": 1866.0,
+      "elixir_edge": -12.0
+     },
+     {
+      "match": "20261204-213230_m52",
+      "t": 49.69,
+      "card": "Arrows",
+      "units_hit": 4,
+      "tower": true,
+      "dealt": 1450.0,
+      "taken": 0.0,
+      "net": 1450.0,
+      "elixir_edge": 5.5
+     },
+     {
+      "match": "20261204-213230_m31",
+      "t": 74.44,
+      "card": "Arrows",
+      "units_hit": 3,
+      "tower": true,
+      "dealt": 1489.0,
+      "taken": 315.0,
+      "net": 1174.0,
+      "elixir_edge": 3.5
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 0,
+    "candidates": 0,
+    "adoption_rate": null,
+    "per_match": 0.0,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 0
+      },
+      "diff": null
+     },
+     "taken": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 0
+      },
+      "diff": null
+     },
+     "net": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 0
+      },
+      "diff": null
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 0
+      },
+      "diff": null
+     }
+    },
+    "match_win_rate": {
+     "with": null,
+     "n_with": 0,
+     "without": null,
+     "n_without": 0
+    },
+    "examples": []
+   }
+  },
+  {
+   "tactic": "cycle_to_key",
+   "detection_rule": ">= 2 cards of <= 2 elixir in the 10.0 s before a key card (win condition or 5+ troop), played with no foe unit on the own half",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN no foe unit is on our half AND our key card is 1-2 cards away AND we hold a card <= 2 elixir: play the cheap card safely (behind the king / at the back) to bring the key card into the hand sooner.",
+   "bot": {
+    "instances": 1,
+    "candidates": 931,
+    "adoption_rate": 0.001,
+    "per_match": 0.002,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 1,
+       "mean": 0.0,
+       "se": null
+      },
+      "without": {
+       "n": 930,
+       "mean": 643.2,
+       "se": 25.16
+      },
+      "diff": null
+     },
+     "taken": {
+      "with": {
+       "n": 1,
+       "mean": 0.0,
+       "se": null
+      },
+      "without": {
+       "n": 930,
+       "mean": 175.27,
+       "se": 12.73
+      },
+      "diff": null
+     },
+     "net": {
+      "with": {
+       "n": 1,
+       "mean": 0.0,
+       "se": null
+      },
+      "without": {
+       "n": 930,
+       "mean": 467.92,
+       "se": 27.95
+      },
+      "diff": null
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 1,
+       "mean": -3.0,
+       "se": null
+      },
+      "without": {
+       "n": 930,
+       "mean": -3.43,
+       "se": 0.24
+      },
+      "diff": null
+     }
+    },
+    "match_win_rate": {
+     "with": 1.0,
+     "n_with": 1,
+     "without": 0.535,
+     "n_without": 301
+    },
+    "examples": [
+     {
+      "match": "20261126-172930_m9",
+      "t": 167.85,
+      "card": "Giant",
+      "cheap": [
+       "Skeletons",
+       "Spear Goblins"
+      ],
+      "dealt": 0.0,
+      "taken": 0.0,
+      "net": 0.0,
+      "elixir_edge": -3.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 80,
+    "candidates": 1597,
+    "adoption_rate": 0.05,
+    "per_match": 0.178,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 80,
+       "mean": 8.45,
+       "se": 8.45
+      },
+      "without": {
+       "n": 1517,
+       "mean": 297.53,
+       "se": 13.22
+      },
+      "diff": {
+       "diff": -289.08,
+       "se": 15.69,
+       "z": -18.42
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 80,
+       "mean": 2.58,
+       "se": 2.57
+      },
+      "without": {
+       "n": 1517,
+       "mean": 219.39,
+       "se": 12.6
+      },
+      "diff": {
+       "diff": -216.81,
+       "se": 12.86,
+       "z": -16.86
+      }
+     },
+     "net": {
+      "with": {
+       "n": 80,
+       "mean": 5.88,
+       "se": 8.86
+      },
+      "without": {
+       "n": 1517,
+       "mean": 78.14,
+       "se": 18.07
+      },
+      "diff": {
+       "diff": -72.26,
+       "se": 20.13,
+       "z": -3.59
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 80,
+       "mean": -21.33,
+       "se": 1.61
+      },
+      "without": {
+       "n": 1517,
+       "mean": -2.7,
+       "se": 0.22
+      },
+      "diff": {
+       "diff": -18.63,
+       "se": 1.62,
+       "z": -11.46
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.421,
+     "n_with": 19,
+     "without": 0.538,
+     "n_without": 288
+    },
+    "examples": [
+     {
+      "match": "20261126-234919_m1",
+      "t": 21.98,
+      "card": null,
+      "cheap": [
+       "Goblins",
+       "Goblins"
+      ],
+      "dealt": 676.0,
+      "taken": 0.0,
+      "net": 676.0,
+      "elixir_edge": -3.0
+     },
+     {
+      "match": "20261125-213422_m1",
+      "t": 39.38,
+      "card": null,
+      "cheap": [
+       "Goblins",
+       "Goblins",
+       "Goblins",
+       "Goblins"
+      ],
+      "dealt": 0.0,
+      "taken": 0.0,
+      "net": 0.0,
+      "elixir_edge": 3.0
+     },
+     {
+      "match": "20261125-213422_m1",
+      "t": 45.23,
+      "card": null,
+      "cheap": [
+       "Goblins",
+       "Goblins",
+       "Skeletons",
+       "Goblins"
+      ],
+      "dealt": 0.0,
+      "taken": 0.0,
+      "net": 0.0,
+      "elixir_edge": -3.0
+     },
+     {
+      "match": "20261125-213922_m1",
+      "t": 106.62,
+      "card": null,
+      "cheap": [
+       "Skeletons",
+       "Skeletons",
+       "Skeletons"
+      ],
+      "dealt": 0.0,
+      "taken": 0.0,
+      "net": 0.0,
+      "elixir_edge": -11.0
+     },
+     {
+      "match": "20261125-213922_m1",
+      "t": 128.97,
+      "card": null,
+      "cheap": [
+       "Skeletons",
+       "Skeletons"
+      ],
+      "dealt": 0.0,
+      "taken": 0.0,
+      "net": 0.0,
+      "elixir_edge": -32.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "king_activation",
+   "detection_rule": "foe ground unit within ~4.5 rows of the own princess towers (both alive); answer placed in front of the king (|x - centre| <= 65 px, between tower row and king)",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a foe ground unit reaches a princess tower, both princess towers are alive and the king is idle: place the answer in front of the king (centre column, 2-3 tiles above it) so the attacker is pulled into king range.",
+   "bot": {
+    "instances": 3,
+    "candidates": 446,
+    "adoption_rate": 0.007,
+    "per_match": 0.007,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 3,
+       "mean": 286.67,
+       "se": 286.67
+      },
+      "without": {
+       "n": 443,
+       "mean": 142.43,
+       "se": 15.29
+      },
+      "diff": {
+       "diff": 144.24,
+       "se": 287.08,
+       "z": 0.5
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 3,
+       "mean": 347.67,
+       "se": 108.46
+      },
+      "without": {
+       "n": 443,
+       "mean": 748.64,
+       "se": 33.83
+      },
+      "diff": {
+       "diff": -400.97,
+       "se": 113.61,
+       "z": -3.53
+      }
+     },
+     "net": {
+      "with": {
+       "n": 3,
+       "mean": -61.0,
+       "se": 393.58
+      },
+      "without": {
+       "n": 443,
+       "mean": -606.21,
+       "se": 36.23
+      },
+      "diff": {
+       "diff": 545.21,
+       "se": 395.24,
+       "z": 1.38
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 3,
+       "mean": -5.5,
+       "se": 4.25
+      },
+      "without": {
+       "n": 443,
+       "mean": -2.74,
+       "se": 0.31
+      },
+      "diff": {
+       "diff": -2.76,
+       "se": 4.26,
+       "z": -0.65
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.0,
+     "n_with": 1,
+     "without": 0.427,
+     "n_without": 192
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m156",
+      "t": 33.33,
+      "card": "Bomber",
+      "x": 236,
+      "y": 578,
+      "dealt": 860.0,
+      "taken": 135.0,
+      "net": 725.0,
+      "elixir_edge": -1.5
+     },
+     {
+      "match": "20261204-213230_m156",
+      "t": 4.88,
+      "card": null,
+      "x": 264,
+      "y": 595,
+      "dealt": 0.0,
+      "taken": 417.0,
+      "net": -417.0,
+      "elixir_edge": -14.0
+     },
+     {
+      "match": "20261127-161934_m2",
+      "t": 6.16,
+      "card": "Skeletons",
+      "x": 247,
+      "y": 563,
+      "dealt": 0.0,
+      "taken": 491.0,
+      "net": -491.0,
+      "elixir_edge": -1.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 58,
+    "candidates": 1245,
+    "adoption_rate": 0.047,
+    "per_match": 0.129,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 58,
+       "mean": 196.84,
+       "se": 43.37
+      },
+      "without": {
+       "n": 1187,
+       "mean": 240.9,
+       "se": 13.19
+      },
+      "diff": {
+       "diff": -44.06,
+       "se": 45.33,
+       "z": -0.97
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 58,
+       "mean": 484.22,
+       "se": 65.04
+      },
+      "without": {
+       "n": 1187,
+       "mean": 549.87,
+       "se": 18.03
+      },
+      "diff": {
+       "diff": -65.65,
+       "se": 67.49,
+       "z": -0.97
+      }
+     },
+     "net": {
+      "with": {
+       "n": 58,
+       "mean": -287.38,
+       "se": 86.94
+      },
+      "without": {
+       "n": 1187,
+       "mean": -308.97,
+       "se": 21.63
+      },
+      "diff": {
+       "diff": 21.59,
+       "se": 89.59,
+       "z": 0.24
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 58,
+       "mean": -0.07,
+       "se": 0.63
+      },
+      "without": {
+       "n": 1187,
+       "mean": -1.43,
+       "se": 0.23
+      },
+      "diff": {
+       "diff": 1.36,
+       "se": 0.67,
+       "z": 2.03
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.6,
+     "n_with": 35,
+     "without": 0.472,
+     "n_without": 246
+    },
+    "examples": [
+     {
+      "match": "20261204-213230_m118",
+      "t": 52.48,
+      "card": null,
+      "x": 259,
+      "y": 572,
+      "dealt": 1318.0,
+      "taken": 0.0,
+      "net": 1318.0,
+      "elixir_edge": -4.0
+     },
+     {
+      "match": "20261204-162636_m4",
+      "t": 51.67,
+      "card": "Musketeer",
+      "x": 326,
+      "y": 558,
+      "dealt": 984.0,
+      "taken": 0.0,
+      "net": 984.0,
+      "elixir_edge": 1.0
+     },
+     {
+      "match": "20261206-211427_m7",
+      "t": 26.07,
+      "card": "Cannon",
+      "x": 262,
+      "y": 561,
+      "dealt": 895.0,
+      "taken": 0.0,
+      "net": 895.0,
+      "elixir_edge": -7.0
+     },
+     {
+      "match": "20261204-213230_m93",
+      "t": 76.75,
+      "card": "Spear Goblins",
+      "x": 312,
+      "y": 576,
+      "dealt": 1080.0,
+      "taken": 264.0,
+      "net": 816.0,
+      "elixir_edge": -0.5
+     },
+     {
+      "match": "20261204-213230_m210",
+      "t": 107.36,
+      "card": "Skeletons",
+      "x": 337,
+      "y": 582,
+      "dealt": 614.0,
+      "taken": 0.0,
+      "net": 614.0,
+      "elixir_edge": 5.0
+     }
+    ]
+   }
+  },
+  {
+   "tactic": "pocket_play",
+   "detection_rule": "after a foe princess tower fell, attack placed in that lane's pocket (y < river - 30 px) vs at the bridge",
+   "conditions": "candidates = the trigger situation; measured value = positives vs the other candidates",
+   "rule_proposal": "WHEN a foe princess tower has fallen in lane L: place attacking troops in that pocket (just inside their half, y < river - 30 px) instead of at the bridge, so they reach the king without the walk.",
+   "bot": {
+    "instances": 17,
+    "candidates": 601,
+    "adoption_rate": 0.028,
+    "per_match": 0.038,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 17,
+       "mean": 657.0,
+       "se": 191.51
+      },
+      "without": {
+       "n": 584,
+       "mean": 376.07,
+       "se": 40.19
+      },
+      "diff": {
+       "diff": 280.93,
+       "se": 195.68,
+       "z": 1.44
+      }
+     },
+     "taken": {
+      "with": {
+       "n": 17,
+       "mean": 340.94,
+       "se": 155.85
+      },
+      "without": {
+       "n": 584,
+       "mean": 179.29,
+       "se": 15.47
+      },
+      "diff": {
+       "diff": 161.65,
+       "se": 156.62,
+       "z": 1.03
+      }
+     },
+     "net": {
+      "with": {
+       "n": 17,
+       "mean": 316.06,
+       "se": 221.51
+      },
+      "without": {
+       "n": 584,
+       "mean": 196.77,
+       "se": 42.27
+      },
+      "diff": {
+       "diff": 119.29,
+       "se": 225.51,
+       "z": 0.53
+      }
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 17,
+       "mean": -4.48,
+       "se": 1.71
+      },
+      "without": {
+       "n": 584,
+       "mean": -6.94,
+       "se": 0.24
+      },
+      "diff": {
+       "diff": 2.46,
+       "se": 1.73,
+       "z": 1.42
+      }
+     }
+    },
+    "match_win_rate": {
+     "with": 0.833,
+     "n_with": 12,
+     "without": 0.889,
+     "n_without": 99
+    },
+    "examples": [
+     {
+      "match": "20261206-015107_m5",
+      "t": 169.06,
+      "card": "Hog Rider",
+      "lane": "right",
+      "y": 310,
+      "dealt": 2445.0,
+      "taken": 45.0,
+      "net": 2400.0,
+      "elixir_edge": -11.0
+     },
+     {
+      "match": "20261205-185706_m5",
+      "t": 269.08,
+      "card": "Battle Ram",
+      "lane": "left",
+      "y": 293,
+      "dealt": 1620.0,
+      "taken": 0.0,
+      "net": 1620.0,
+      "elixir_edge": -2.5
+     },
+     {
+      "match": "20261206-211427_m3",
+      "t": 128.64,
+      "card": "Battle Ram",
+      "lane": "right",
+      "y": 310,
+      "dealt": 1362.0,
+      "taken": 439.0,
+      "net": 923.0,
+      "elixir_edge": -5.16
+     },
+     {
+      "match": "20261205-185706_m7",
+      "t": 122.39,
+      "card": "Battle Ram",
+      "lane": "right",
+      "y": 293,
+      "dealt": 888.0,
+      "taken": 132.0,
+      "net": 756.0,
+      "elixir_edge": -11.5
+     },
+     {
+      "match": "20261206-153302_m5",
+      "t": 195.42,
+      "card": "Battle Ram",
+      "lane": "left",
+      "y": 312,
+      "dealt": 1215.0,
+      "taken": 529.0,
+      "net": 686.0,
+      "elixir_edge": -9.0
+     }
+    ]
+   },
+   "opponent": {
+    "instances": 0,
+    "candidates": 560,
+    "adoption_rate": 0.0,
+    "per_match": 0.0,
+    "outcome_15s": {
+     "dealt": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 560,
+       "mean": 211.01,
+       "se": 20.09
+      },
+      "diff": null
+     },
+     "taken": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 560,
+       "mean": 330.88,
+       "se": 32.8
+      },
+      "diff": null
+     },
+     "net": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 560,
+       "mean": -119.87,
+       "se": 39.68
+      },
+      "diff": null
+     },
+     "elixir_edge": {
+      "with": {
+       "n": 0
+      },
+      "without": {
+       "n": 560,
+       "mean": 2.73,
+       "se": 0.25
+      },
+      "diff": null
+     }
+    },
+    "match_win_rate": {
+     "with": null,
+     "n_with": 0,
+     "without": 0.609,
+     "n_without": 156
+    },
+    "examples": []
+   }
+  }
+ ],
+ "lessons": [
+  {
+   "tactic": "counter_push",
+   "score": 809.1,
+   "opp_net_diff_hp": 293.1,
+   "opp_elixir_edge_diff": 5.16,
+   "opp_instances": 921,
+   "opp_adoption": 0.249,
+   "our_instances": 969,
+   "our_adoption": 0.199,
+   "rare_for_us": false,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "building_pull",
+   "score": 473.4,
+   "opp_net_diff_hp": 377.4,
+   "opp_elixir_edge_diff": 0.96,
+   "opp_instances": 28,
+   "opp_adoption": 0.178,
+   "our_instances": 320,
+   "our_adoption": 0.246,
+   "rare_for_us": false,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "split_push",
+   "score": 420.4,
+   "opp_net_diff_hp": 303.43,
+   "opp_elixir_edge_diff": 1.17,
+   "opp_instances": 489,
+   "opp_adoption": 0.173,
+   "our_instances": 400,
+   "our_adoption": 0.158,
+   "rare_for_us": false,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "kite",
+   "score": 158.8,
+   "opp_net_diff_hp": 1.79,
+   "opp_elixir_edge_diff": 1.57,
+   "opp_instances": 104,
+   "opp_adoption": 0.039,
+   "our_instances": 332,
+   "our_adoption": 0.066,
+   "rare_for_us": false,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "king_activation",
+   "score": 157.6,
+   "opp_net_diff_hp": 21.59,
+   "opp_elixir_edge_diff": 1.36,
+   "opp_instances": 58,
+   "opp_adoption": 0.047,
+   "our_instances": 3,
+   "our_adoption": 0.007,
+   "rare_for_us": true,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "tower_tank_punish",
+   "score": 98.1,
+   "opp_net_diff_hp": 32.14,
+   "opp_elixir_edge_diff": 0.66,
+   "opp_instances": 476,
+   "opp_adoption": 0.222,
+   "our_instances": 337,
+   "our_adoption": 0.18,
+   "rare_for_us": false,
+   "profitable_for_opp": true
+  },
+  {
+   "tactic": "opposite_lane_punish",
+   "score": -475.6,
+   "opp_net_diff_hp": 61.41,
+   "opp_elixir_edge_diff": -5.37,
+   "opp_instances": 224,
+   "opp_adoption": 0.108,
+   "our_instances": 253,
+   "our_adoption": 0.14,
+   "rare_for_us": false,
+   "profitable_for_opp": false
+  },
+  {
+   "tactic": "cycle_to_key",
+   "score": -1935.3,
+   "opp_net_diff_hp": -72.26,
+   "opp_elixir_edge_diff": -18.63,
+   "opp_instances": 80,
+   "opp_adoption": 0.05,
+   "our_instances": 1,
+   "our_adoption": 0.001,
+   "rare_for_us": true,
+   "profitable_for_opp": false
+  }
+ ]
+}

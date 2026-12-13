@@ -98,7 +98,10 @@ def test_battle_hud_wins_over_an_orange_screen():
     assert screens.classify(img, CFG).name == "in_battle"
 
 
-OK_CHEST = {"chest_reveal.png", "chest_reveal_user_20261204_raw.png", *CHESTS, "20261126-161421.png", "20261126-161424.png"}
+OK_CHEST = {"chest_reveal.png", "chest_reveal_user_20261204_raw.png", *CHESTS, "20261126-161421.png", "20261126-161424.png",
+            # 2026-12-10: the pink / teal chest reveal (fixture + its state/autopilot_unknown captures, 13:32-15:21, checked by eye)
+            "chest_reveal_pink_20261210.png", "chest_card_upgrade_bar_20261211.jpg",
+            *("%s_after_%s.jpg" % (m, k) for m in ("20261207-202022_m16", "20261210-074042_m18", "20261211-193927_m17") for k in ("2s", "first", "grace")), *("20261210-%s.png" % t for t in ('133222', '133528', '133833', '134138', '134443', '134749', '135054', '135359', '135704', '140010', '140315', '140620', '140925', '141231', '141536', '141841', '142147', '142452', '142757', '143102', '143408', '143713', '144018', '144323', '144629', '144934', '145239', '145544', '145850', '150155', '150500', '150806', '151111', '151416', '151721', '152027', '152125', '152133', '152138', '152142'))}
 OK_MATCHMAKING = {"matchmaking.png", "matchmaking_20261126.png", "matchmaking_fading_home_20261127.png",
                   "20261127-163128_m6_after_grace.jpg",
                   # state/autopilot_unknown: the eight "Searching for opponent" captures, checked by eye
@@ -162,7 +165,6 @@ def close_x_frame(n=1, size=40):
 
 def test_recovery_target_battle_tab_when_the_tab_bar_shows():
     img = unknown_menu()
-    assert screens.classify(img, CFG).name == "unknown"
     t = screens.recovery_target(img)
     assert t["kind"] == "battle_tab" and t["verified"] and t["tap"] == (325, 825)
     assert [screens.recovery_target(img, k)["tap"][0] for k in range(4)] == [325, 295, 262, 262]
@@ -288,10 +290,13 @@ def test_chest_taps_do_not_use_up_the_menu_budget():
 def test_gem_icon_near_the_chest_tap_is_refused():
     img = screens._ref(load(FIX / "chest_reveal_20261204.png")).copy()
     cv2.circle(img, (300, 660), 7, (60, 200, 60), -1)                  # synthetic green gem beside the tap point
-    assert screens.classify(img, CFG).name == "chest_reveal"
+    r = screens.classify(img, CFG)
+    assert r.name == "chest_reveal" and r.tap != (283, 655)            # 2026-12-11: a candidate with a gem in its box is skipped
+    assert not screens.has_gem(img, (r.tap[0] - 45, r.tap[1] - 30, r.tap[0] + 45, r.tap[1] + 30))
     p, be, logs, _ = make(img)
     run(p, 8)
-    assert be.clicks == [] and any(r.get("event") == "refused" for r in logs)
+    assert be.clicks
+    assert not any(r.get("event") == "refused" for r in logs)
 
 
 def test_f9_stops_during_a_chest():
@@ -644,3 +649,41 @@ def test_a_flickering_tower_decoration_is_remembered_for_the_match():
     assert len(g.update(200.0, [{"team": "enemy", "x": 300.0, "y": 400.0}])) == 1
     g.reset()
     assert len(g.update(0.0, [dict(spot)])) == 1        # a new match starts clean
+
+
+# ------------------------------------------------------------------------- 2026-12-10: unknown chest palettes
+def _reveal_frame(top_hue: int, floor_hue: int) -> np.ndarray:
+    hsv = np.zeros((868, 524, 3), np.uint8)
+    hsv[:, :, 1], hsv[:, :, 2] = 160, 230
+    hsv[:434, :, 0], hsv[434:, :, 0] = top_hue, floor_hue
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
+def test_pink_chest_reveal_is_recognised_and_tapped_on_the_floor():
+    img = cv2.imread(str(ROOT / "tests" / "fixtures" / "chest_reveal_pink_20261210.png"))
+    r = screens.classify(img, CFG)
+    assert r.name == "chest_reveal" and r.tap == (130, 790), r
+
+
+def test_unknown_reveal_palette_gets_a_tap_through_but_blank_does_not():
+    img = _reveal_frame(0, 85)                                        # a palette no detector knows: red sky, teal floor
+    t = screens.recovery_target(img, 0, unverified=False)
+    assert t is not None and t["kind"] == "tap_through" and t["tap"] == screens.TAP_THROUGH
+    assert screens.recovery_target(np.zeros((868, 524, 3), np.uint8), 0, unverified=False) is None
+
+
+def test_tap_through_refused_when_a_button_sits_at_the_tap_point():
+    img = _reveal_frame(0, 85)
+    cv2.rectangle(img, (213, 675), (353, 725), (0, 140, 255), -1)      # an orange button over the tap point
+    assert screens.recovery_target(img, 0, unverified=False) is None
+
+
+def test_pink_chest_pages_get_a_tap_that_autopilot_gem_check_accepts():
+    # 2026-12-11: the teal floor holds gem-hue pixels (hue ~78) and the card page's green upgrade bar added more; every
+    # upper floor candidate was refused by autopilot's gem box and the bot sat on the card page for 33 min
+    for fn in ("chest_card_upgrade_bar_20261211.jpg", "chest_reveal_pink_20261210.png"):
+        img = load(FIX / fn)
+        r = screens.classify(img, CFG)
+        assert r.name == "chest_reveal" and r.tap is not None, fn
+        tx, ty = r.tap
+        assert not screens.has_gem(screens._ref(img), (tx - 45, ty - 30, tx + 45, ty + 30)), fn

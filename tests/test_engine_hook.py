@@ -60,3 +60,18 @@ def test_invalid_engine_value_means_advise(monkeypatch, tmp_path):
     monkeypatch.setattr(H, "CONFIG", cfg)
     monkeypatch.setitem(H._cfg, "t", -1e9)
     assert H.engine() == "advise"
+
+
+def test_policy_ab_alternates_the_defense_round_per_match():
+    import brain_options
+    assert H.ab_arm(2) == "new" and H.ab_arm(3) == "old" and H.ab_arm(None) == "old"
+    assert "policy_ab" in H.VALID
+    brain_options.DEFENSE_ROUND = True
+
+
+def test_hybrid_is_a_valid_engine_and_waits_when_the_rules_wait():
+    import types
+    assert "hybrid" in H.VALID
+    ex = types.SimpleNamespace(kb=json.loads((ROOT / "cards.json").read_text(encoding="utf-8")), memory={}, log=lambda d: None)
+    out = H._hybrid(ex, {"status": "ok", "in_match": False, "hand": [], "elixir": None})
+    assert out.get("action") != "play"

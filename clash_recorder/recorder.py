@@ -54,6 +54,16 @@ def _opp_snapshot(opp, tracker, t):
     return snap
 
 
+
+def _draft_prior():
+    """The opponent deck prior saved after the draft (draft_intel.load_fresh), or None on any problem."""
+    try:
+        from . import draft_intel
+        return draft_intel.load_fresh()
+    except Exception:
+        return None
+
+
 class PerceptionStats:
     """How well the recorder is seeing right now (published as latest.json["perception"]; the advisor and the dashboard read it).
 
@@ -781,6 +791,7 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                             offset = game_clock.offset
                         opp = OpponentModel(kb, clock_offset_s=offset)
                         opp.pool = set(draft_ctx.get("opp_pool") or []) or None
+                        opp.prior = _draft_prior()      # likely cards from the saved draft rows (None = old behaviour)
                         opp_tracker = OpponentTracker(kb)
                     smoothed = []
                     for i, o in enumerate(reading.slots):

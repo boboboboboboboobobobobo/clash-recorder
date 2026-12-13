@@ -127,6 +127,14 @@ UNIT_KIND = {
     "Goblin Gang": "swarm", "Barbarians": "swarm", "Minion Horde": "air_swarm", "Bats": "air_swarm", "Minions": "air_swarm",
     "Mega Minion": "air", "Baby Dragon": "air_splash", "Inferno Dragon": "air", "Electro Dragon": "air_splash", "Phoenix": "air",
     "Flying Machine": "air", "Skeleton Dragons": "air_splash",
+    # 2026-12-08 card coverage: cards that only had a role from attack_roles.json now have a hand-set kind too (same kind as their role, so the
+    # play is unchanged; it documents the intent). Sparky / Night Witch / Mother Witch / Battle Healer / Zappies follow a tank, never alone;
+    # Fisherman defends (pull) then counter-pushes; Goblin Demolisher is a defensive splash card.
+    "Sparky": "support", "Night Witch": "support", "Mother Witch": "support", "Battle Healer": "support", "Zappies": "support",
+    "Fisherman": "counter_push", "Goblin Demolisher": "defender",
+    # event / Triple-Draft-only cards that are in cards_all.json but not in card_facts.json (roles: attack_roles.json "event_cards")
+    "Santa Hog Rider": "wc_fast", "Super Ice Golem": "wc_heavy", "Raging Prince": "pressure", "Super Mini P.E.K.K.A": "tank_killer",
+    "Super Archers": "support", "Super Magic Archer": "support", "Super Witch": "support",
 }
 CHAMPIONS = {"Archer Queen", "Golden Knight", "Skeleton King", "Mighty Miner", "Monk", "Little Prince", "Goblinstein", "Boss Bandit", "Terry"}
 
@@ -161,7 +169,9 @@ def attack_roles() -> dict:
     """{key: entry} of data/cards_knowledge/attack_roles.json (attack_role, attack_how, attack_when, defend_*, bad_against, spawns, basis ...); {} if missing."""
     if "roles" not in _CACHE:
         doc = _read(DATA / "cards_knowledge" / "attack_roles.json") or {}
-        _CACHE["roles"] = {key_of(n): dict(c, _name=n) for n, c in (doc.get("cards") or {}).items() if isinstance(c, dict) and c.get("attack_role") in ROLE_VOCAB}
+        cards = dict(doc.get("event_cards") or {})       # 2026-12-08: event-only cards (not in card_facts.json); the main table wins on a clash
+        cards.update(doc.get("cards") or {})
+        _CACHE["roles"] = {key_of(n): dict(c, _name=n) for n, c in cards.items() if isinstance(c, dict) and c.get("attack_role") in ROLE_VOCAB}
     return _CACHE["roles"]
 
 
@@ -929,6 +939,13 @@ def score_defender(card: Profile, g: Group, deck: Optional["DeckModel"] = None) 
             return -math.inf, [f"cannot hit {main.name}"]
         if main is not None and main.flying and not card.hits_air:
             return -math.inf, ["cannot hit air"]
+    ix_s, ix_why = 0.0, []
+    if CL_IX_VETO or CL_IX_TIEBREAK:
+        ix_s, ix_why, ix_veto = counter_score(card.name, g.units, None, g)
+        if ix_veto and CL_IX_VETO:
+            return -math.inf, ix_why
+        if ix_veto:
+            ix_s, ix_why = 0.0, []
     score = 0.0
     names = [t for t in g.types] or []
     # listed counters (data)
@@ -1026,6 +1043,9 @@ def score_defender(card: Profile, g: Group, deck: Optional["DeckModel"] = None) 
         score -= 0.8                       # our only anti-air stays in hand
     if card.conf_rank() <= 1 and card.source == "knowledge" and not best_hard:
         score -= 0.3                       # a 'low' data card is a hint, not a fact
+    if CL_IX_TIEBREAK and ix_s:
+        score += CL_IX_WEIGHT * ix_s
+        why.extend(ix_why)
     if not why:
         why.append(f"{card.role} that can hit the group")
     return score, why
@@ -1267,6 +1287,10 @@ def defence_spell(avail: dict, units: list, lead_s: float, predict: Optional[Cal
                 ok, reason = True, f"stun resets {g.main.name} at the tower (data: {name} resets Inferno / Sparky / Hog charges)"
             if not ok and sk == "big" and g is not None and g.tank_prof is None and g.value >= sp.cost + 2.0 and pl["n"] >= 2 and _at_tower(units, my_tower_y):
                 ok = True
+            if ok and reason is None and CL_IX_SPELL:
+                sk_ = spell_kills(name, units, kb)
+                if sk_["decided"] and not sk_["killed"]:
+                    continue                   # the computed table: this cast kills none of the units (hp_conf-aware)
             if not ok:
                 continue
             reason = reason or (f"{pl['killed']} of {pl['n']} units destroyed, elixir value {pl['value']:.1f} for {sp.cost:g} "
@@ -1849,3 +1873,194 @@ def coverage() -> dict:
     ex = [n for n in names if n in explicit_names]
     ge = [n for n in names if n not in explicit_names]
     return {"explicit": ex, "generic": ge, "total": len(names)}
+
+
+# ---- interactions knowledge (data/cards_knowledge/interactions.json, 2026-12-08) -----------------------------------------------------------
+# Only the COMPUTED facts are used here (one-shots per spell from the 'one_shot_by' / 'survives' rows of each target; free volleys of a ranged
+# unit vs a walking melee unit from 'free_hits'), plus the splash one-hit check recomputed from data/card_facts.json. The 'general knowledge'
+# rows are ignored. Every number is level 11, equal levels. Switches (all off: the advisor's output is then byte-identical to before):
+#   CL_IX_VETO      score_defender: -inf for an answer whose every body dies to ONE hit of an enemy splash unit it would face
+#   CL_IX_TIEBREAK  score_defender: + CL_IX_WEIGHT x counter_score (free volleys, stats duel), a tie-breaker between close answers
+#   CL_IX_SPELL     defence_spell: skip a kill-based spell when the computed table says it kills none of the typed units it would hit
+CL_IX_VETO = False
+CL_IX_TIEBREAK = False
+CL_IX_SPELL = False
+CL_IX_WEIGHT = 0.5
+HP_CONF_MIN = 0.6               # an hp reading with hp_conf below this (or none) is a guess: the unit is assumed at full hit points
+IX_FILE = DATA / "cards_knowledge" / "interactions.json"
+
+
+def _ix() -> dict:
+    """{key: interactions entry} of interactions.json ({} when the file is missing)."""
+    if "ix" not in _CACHE:
+        doc = _read(IX_FILE) or {}
+        _CACHE["ix"] = {key_of(n): c for n, c in (doc.get("cards") or {}).items() if isinstance(c, dict)}
+    return _CACHE["ix"]
+
+
+def ix_entry(name: Optional[str]) -> Optional[dict]:
+    return _ix().get(key_of(name)) if name else None
+
+
+def unit_hp_frac(u: dict) -> float:
+    """The unit's hp fraction when the reading is trusted (hp_conf >= HP_CONF_MIN), else 1.0 (full)."""
+    hp, conf = u.get("hp"), u.get("hp_conf")
+    if isinstance(hp, (int, float)) and isinstance(conf, (int, float)) and conf >= HP_CONF_MIN and 0.0 < hp <= 1.0:
+        return float(hp)
+    return 1.0
+
+
+def spell_unit_kill(spell: str, target: Optional[str], hp_frac: float = 1.0) -> Optional[bool]:
+    """True / False when the computed table decides whether ONE body of `target` at `hp_frac` dies to one cast of `spell`; None when unknown."""
+    e = ix_entry(target)
+    if e is None:
+        return None
+    sk = key_of(spell)
+    for r in e.get("one_shot_by") or []:
+        if r.get("source") == "computed" and key_of(r.get("card")) == sk:
+            dmg, ehp = _num(r.get("spell_dmg")), _num(r.get("target_ehp_per_unit"))
+            return True if dmg is None or ehp is None else dmg >= ehp * hp_frac
+    for r in e.get("survives") or []:
+        if r.get("source") == "computed" and key_of(r.get("card")) == sk:
+            dmg, left = _num(r.get("spell_dmg")), _num(r.get("hp_left"))
+            if dmg is None or left is None:
+                return False
+            return dmg >= (dmg + left) * hp_frac
+    return None
+
+
+def spell_kills(spell: str, units: list, kb: Optional[dict] = None) -> dict:
+    """What one cast of `spell` kills among `units` (unit dicts with type / hp / hp_conf; every unit is assumed inside the radius, buildings and
+    units the spell cannot hit are left out). {'killed': [types], 'survive': [types], 'unknown': n (untyped or no computed row),
+    'value': elixir share of the killed bodies, 'decided': True when every unit was decided by the table}."""
+    sp = profile(spell, kb)
+    killed, survive, unknown, value = [], [], 0, 0.0
+    for u in _spell_targets(sp, units, kb) if sp.kind == "spell" else []:
+        t = u.get("type")
+        k = spell_unit_kill(sp.name, t, unit_hp_frac(u)) if t else None
+        if k is None:
+            unknown += 1
+        elif k:
+            killed.append(t)
+            ep = profile(t, kb)
+            value += ep.cost / max(1, ep.count)
+        else:
+            survive.append(t)
+    return {"killed": killed, "survive": survive, "unknown": unknown, "value": round(value, 2), "decided": unknown == 0 and bool(killed or survive)}
+
+
+def _fx_ehp(name: str) -> Optional[float]:
+    f = facts(name)
+    if not f or f.get("hp") is None:
+        return None
+    return float(f["hp"]) + float(f.get("shield") or 0.0)
+
+
+def splash_one_hit(attacker: str, defender: str) -> bool:
+    """card_facts: `attacker` deals splash damage, can hit `defender`, and one hit is at least one body's hit points (+ shield) of `defender`."""
+    a, d = facts(attacker), facts(defender)
+    if not a or not d or not (a.get("splash") or 0) or a.get("dmg") is None or d.get("type") not in ("troop", "champion"):
+        return False
+    tg = a.get("targets") or ""
+    if tg == "buildings" or (d.get("flying") and "air" not in tg) or (not d.get("flying") and tg == "air"):
+        return False
+    ehp = _fx_ehp(defender)
+    return ehp is not None and float(a["dmg"]) >= ehp
+
+
+def _duel_s(a: str, b: str) -> Optional[float]:
+    """Seconds all bodies of `a` need to kill all bodies of `b` (card_facts, single-target dps, no range / splash / movement)."""
+    fa, fb = facts(a), facts(b)
+    if not fa or not fb or not fa.get("dmg") or not fa.get("hit_s") or _fx_ehp(b) is None:
+        return None
+    dps = float(fa["dmg"]) / float(fa["hit_s"]) * int(fa.get("count") or 1)
+    return _fx_ehp(b) * int(fb.get("count") or 1) / max(dps, 1e-6)
+
+
+def counter_score(our_card: str, enemy_units: list, kb: Optional[dict] = None, g: Optional["Group"] = None) -> tuple[float, list, Optional[str]]:
+    """(score in about [-1.5, 1.5], reasons, veto or None) of `our_card` as the answer to `enemy_units`, from computed facts only.
+    Veto: it cannot hit the main enemy unit, or every body of it dies to one hit of an enemy splash unit. Score: free volleys of a ranged card
+    on a walking melee unit (interactions 'free_hits', up to +1), and the stats duel against the main unit (+0.5 won, -0.5 lost at twice the speed)."""
+    p = profile(our_card, kb)
+    types = [u.get("type") for u in enemy_units if u.get("type")]
+    if not types or p.kind == "spell":
+        return 0.0, [], None
+    g = g if g is not None else analyse_group(enemy_units, kb=kb)
+    main = g.main
+    why: list = []
+    if main is not None and p.kind != "building" and not p.can_hit(main) and not (g.ground_n and p.hits_ground):
+        return -math.inf, [f"{our_card} cannot hit {main.name}"], f"cannot hit {main.name}"
+    if p.kind in ("troop", "champion"):
+        for t in dict.fromkeys(types):
+            if splash_one_hit(t, p.name):
+                return -math.inf, [f"one {t} splash hit kills every {our_card} body (card_facts)"], f"dies to one {t} hit"
+    s = 0.0
+    e = ix_entry(our_card) or {}
+    best_free = 0.0
+    for r in e.get("free_hits") or []:
+        if r.get("source") == "computed" and r.get("card") in types:
+            best_free = max(best_free, min(1.0, float(r.get("pct_of_hp") or 0.0) / 100.0))
+    if best_free:
+        s += best_free
+        why.append(f"free volleys take {best_free:.0%} of the walking unit's hit points (computed)")
+    if main is not None and p.kind in ("troop", "champion"):
+        us, them = _duel_s(p.name, main.name), _duel_s(main.name, p.name)
+        if us is not None and them is not None:
+            if us < them:
+                s += 0.5
+                why.append(f"wins the stats duel vs {main.name} ({us:.1f} s vs {them:.1f} s)")
+            elif them * 2.0 <= us and not best_free:      # a ranged card with free volleys is not judged by a standing duel
+                s -= 0.5
+                why.append(f"loses the stats duel vs {main.name} ({us:.1f} s vs {them:.1f} s)")
+    return s, why, None
+
+
+# ---- Arrows defence gate (data/strategy/spell_value.json, 1,400 archived Arrows casts) ------------------------------------------------------
+# Measured: 40.5 % of casts land on an empty radius, 75 % make nothing vanish, net ~0.14 elixir removed (upper bound 0.60) for 3; the group in the
+# radius halves between the press (2.4 units) and the landing (1.2); untyped units vanish 10 % of the time. Gate (CL_IX_ARROWS, off): Arrows in
+# defence only with >= ARROWS_MIN_UNITS units inside the radius AT THE PREDICTED LANDING and >= ARROWS_MIN_VALUE elixir of them (untyped units
+# count ARROWS_UNTYPED_VALUE), or >= ARROWS_MIN_RANGED typed ranged units; never on an empty radius; at a tower only when it reads 1-75 % hp.
+CL_IX_ARROWS = False
+ARROWS_MIN_UNITS = 3
+ARROWS_MIN_VALUE = 5.0
+ARROWS_MIN_RANGED = 3
+ARROWS_UNTYPED_VALUE = 0.3
+ARROWS_TOWER_MAX = 0.75
+
+
+def arrows_ok(units: list, x: float, y: float, lead_s: Optional[float] = None, predict: Optional[Callable] = None,
+              tower_hp: Optional[float] = None, kb: Optional[dict] = None) -> tuple[bool, str]:
+    """(allowed, reason) for Arrows aimed at (x, y) reference px. `units`: enemy unit dicts; `predict(u, s)` gives a unit's position s seconds
+    ahead (advise.predict_ground); `lead_s` defaults to the Arrows flight to (x, y) (spell_travel_s). `tower_hp`: the fraction a targeted
+    tower reads (then the tower rule decides alone). Value: the computed kill table (spell_kills, hp_conf-aware) for typed units."""
+    if tower_hp is not None:
+        ok = 0.0 < tower_hp <= ARROWS_TOWER_MAX
+        return ok, f"tower reads {tower_hp:.0%} ({'finish' if ok else 'not low enough' if tower_hp > 0 else 'reads 0: unread'})"
+    sp = profile("Arrows", kb)
+    r = float(sp.radius or 4.0)
+    lead = spell_travel_s("Arrows", x, y) if lead_s is None else lead_s
+    cx, cy = _tp(x, y)
+    inside = []
+    for u in _spell_targets(sp, units, kb):
+        px, py = predict(u, lead) if predict is not None else (u["x"], u["y"])
+        if math.dist(_tp(px, py), (cx, cy)) <= r:
+            inside.append(u)
+    if not inside:
+        return False, "empty radius at the predicted landing"
+    value, ranged = 0.0, 0
+    for u in inside:
+        t = u.get("type")
+        if not t:
+            value += ARROWS_UNTYPED_VALUE
+            continue
+        ep = profile(t, kb)
+        if (ep.range or 0) >= RANGED_MIN_RANGE and ep.kind != "building":
+            ranged += 1
+        k = spell_unit_kill("Arrows", t, unit_hp_frac(u))
+        share = ep.cost / max(1, ep.count)
+        value += share if k else (share * CHIP_SHARE * 0.3 if k is False else share * 0.5)
+    if ranged >= ARROWS_MIN_RANGED:
+        return True, f"{ranged} ranged units in the radius at landing"
+    if len(inside) >= ARROWS_MIN_UNITS and value >= ARROWS_MIN_VALUE:
+        return True, f"{len(inside)} units worth {value:.1f} elixir in the radius at landing"
+    return False, f"{len(inside)} unit(s) worth {value:.1f} elixir at landing (needs {ARROWS_MIN_UNITS} and {ARROWS_MIN_VALUE:g})"

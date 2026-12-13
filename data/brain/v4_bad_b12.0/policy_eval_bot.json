@@ -1,0 +1,236 @@
+{
+ "rules_s0": {
+  "summary": 48.31,
+  "sub": {
+   "defence": 43.99,
+   "spell": 22.72,
+   "hold_hit": 27.36,
+   "cap": 66.06,
+   "dead": 73.32,
+   "outcome": 56.43
+  },
+  "detail": {
+   "defence_pushes": 557,
+   "spell_good": 106,
+   "spell_bad": 88,
+   "spell_missed": 633,
+   "hit_states": 943,
+   "hit_played": 258,
+   "cap_states": 165,
+   "cap_played": 109,
+   "outcome_compared": 3711,
+   "outcome_better_or_equal": 2094
+  },
+  "card_agree": 1.0,
+  "play_rate": 0.0841,
+  "errors": 0
+ },
+ "policy_s0": {
+  "summary": 53.52,
+  "sub": {
+   "defence": 42.28,
+   "spell": 37.55,
+   "hold_hit": 50.16,
+   "cap": 48.48,
+   "dead": 85.9,
+   "outcome": 56.72
+  },
+  "detail": {
+   "defence_pushes": 547,
+   "spell_good": 294,
+   "spell_bad": 414,
+   "spell_missed": 564,
+   "hit_states": 943,
+   "hit_played": 473,
+   "cap_states": 165,
+   "cap_played": 80,
+   "outcome_compared": 6603,
+   "outcome_better_or_equal": 3745
+  },
+  "card_agree": 0.7531,
+  "play_rate": 0.2381,
+  "errors": 0
+ },
+ "policy_imit_s0": {
+  "summary": 46.43,
+  "sub": {
+   "defence": 37.37,
+   "spell": 35.33,
+   "hold_hit": 37.01,
+   "cap": 38.79,
+   "dead": 79.4,
+   "outcome": 50.7
+  },
+  "detail": {
+   "defence_pushes": 557,
+   "spell_good": 224,
+   "spell_bad": 222,
+   "spell_missed": 598,
+   "hit_states": 943,
+   "hit_played": 349,
+   "cap_states": 165,
+   "cap_played": 64,
+   "outcome_compared": 5065,
+   "outcome_better_or_equal": 2568
+  },
+  "card_agree": 0.8223,
+  "play_rate": 0.1706,
+  "errors": 0
+ },
+ "rules_s1": {
+  "summary": 48.28,
+  "sub": {
+   "defence": 41.91,
+   "spell": 20.14,
+   "hold_hit": 28.84,
+   "cap": 71.25,
+   "dead": 70.58,
+   "outcome": 56.98
+  },
+  "detail": {
+   "defence_pushes": 526,
+   "spell_good": 89,
+   "spell_bad": 89,
+   "spell_missed": 617,
+   "hit_states": 905,
+   "hit_played": 261,
+   "cap_states": 327,
+   "cap_played": 233,
+   "outcome_compared": 3587,
+   "outcome_better_or_equal": 2044
+  },
+  "card_agree": 1.0,
+  "play_rate": 0.0835,
+  "errors": 0
+ },
+ "policy_s1": {
+  "summary": 55.23,
+  "sub": {
+   "defence": 41.43,
+   "spell": 25.34,
+   "hold_hit": 48.07,
+   "cap": 76.45,
+   "dead": 80.35,
+   "outcome": 59.76
+  },
+  "detail": {
+   "defence_pushes": 521,
+   "spell_good": 131,
+   "spell_bad": 182,
+   "spell_missed": 590,
+   "hit_states": 905,
+   "hit_played": 435,
+   "cap_states": 327,
+   "cap_played": 250,
+   "outcome_compared": 6501,
+   "outcome_better_or_equal": 3885
+  },
+  "card_agree": 0.7572,
+  "play_rate": 0.2305,
+  "errors": 0
+ },
+ "policy_imit_s1": {
+  "summary": 51.72,
+  "sub": {
+   "defence": 40.27,
+   "spell": 33.36,
+   "hold_hit": 37.24,
+   "cap": 67.58,
+   "dead": 78.3,
+   "outcome": 53.54
+  },
+  "detail": {
+   "defence_pushes": 532,
+   "spell_good": 201,
+   "spell_bad": 212,
+   "spell_missed": 591,
+   "hit_states": 905,
+   "hit_played": 337,
+   "cap_states": 327,
+   "cap_played": 221,
+   "outcome_compared": 4873,
+   "outcome_better_or_equal": 2609
+  },
+  "card_agree": 0.8267,
+  "play_rate": 0.1702,
+  "errors": 0
+ },
+ "rules_s2": {
+  "summary": 45.85,
+  "sub": {
+   "defence": 42.12,
+   "spell": 17.6,
+   "hold_hit": 27.77,
+   "cap": 60.23,
+   "dead": 71.52,
+   "outcome": 55.88
+  },
+  "detail": {
+   "defence_pushes": 566,
+   "spell_good": 83,
+   "spell_bad": 115,
+   "spell_missed": 662,
+   "hit_states": 940,
+   "hit_played": 261,
+   "cap_states": 176,
+   "cap_played": 106,
+   "outcome_compared": 3837,
+   "outcome_better_or_equal": 2144
+  },
+  "card_agree": 1.0,
+  "play_rate": 0.081,
+  "errors": 0
+ },
+ "policy_s2": {
+  "summary": 53.22,
+  "sub": {
+   "defence": 34.37,
+   "spell": 19.55,
+   "hold_hit": 45.53,
+   "cap": 75.57,
+   "dead": 79.8,
+   "outcome": 64.53
+  },
+  "detail": {
+   "defence_pushes": 563,
+   "spell_good": 108,
+   "spell_bad": 241,
+   "spell_missed": 648,
+   "hit_states": 940,
+   "hit_played": 428,
+   "cap_states": 176,
+   "cap_played": 133,
+   "outcome_compared": 6645,
+   "outcome_better_or_equal": 4288
+  },
+  "card_agree": 0.7719,
+  "play_rate": 0.2082,
+  "errors": 0
+ },
+ "policy_imit_s2": {
+  "summary": 49.77,
+  "sub": {
+   "defence": 34.96,
+   "spell": 41.87,
+   "hold_hit": 36.81,
+   "cap": 55.11,
+   "dead": 79.19,
+   "outcome": 50.67
+  },
+  "detail": {
+   "defence_pushes": 577,
+   "spell_good": 291,
+   "spell_bad": 201,
+   "spell_missed": 607,
+   "hit_states": 940,
+   "hit_played": 346,
+   "cap_states": 176,
+   "cap_played": 97,
+   "outcome_compared": 5413,
+   "outcome_better_or_equal": 2743
+  },
+  "card_agree": 0.8199,
+  "play_rate": 0.1749,
+  "errors": 0
+ }
+}
