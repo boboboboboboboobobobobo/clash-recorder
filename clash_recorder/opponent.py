@@ -111,6 +111,20 @@ TYPE_PENALTY_PX = 25.0
 # float near the cap), `hi` (the upper bound) does not. Values: tools replay sweep, see the report of that day (comment at UNSEEN_* below).
 UNSEEN_FROM = 6.0
 UNSEEN_DRAIN_PER_S = 0.2
+# 2026-12-13: UNSEEN SHARE (tools/opp_elixir_bench.py, the first benchmark with a ground truth: simulated matches where the opponent's real
+# elixir is known, perception as live - spells unseen, 8 % of squads never seen, 60 % of badges named). The 0.2 / s drain above 6 left the
+# estimate +3.4 too high on average (MAE 3.5, at 9+ for 7 % of the time against 0.1 % in truth); the model charged 58 % of what the opponent
+# really spent (17 % was spells, 9 % squads never seen, the rest merged or under-priced plays) - the same share the live archive shows
+# (charged / regenerated 0.57 over the last 60 live matches), and it grew with the regeneration rate (+2.2 in the first minute, +4.4 in
+# double elixir) because a drain per second does not follow the rate. The unseen spend is now a SHARE OF WHAT THEY REGENERATE that rises
+# with the level the estimate stands at: (share at or below `from`, share at or above `full`, from, full). With (0, 1, 3, 7) nothing is
+# taken below 3 and everything they regenerate is assumed spent unseen from 7 up, so after the first seen play `mid` settles below 7 until
+# plays are seen (`hi`, the upper bound, still never drains and says what they could hold). `lo` uses a stronger share: the truth was below
+# the old `lo` on 84 % of the samples. Measured numbers: see the report of that day; None restores the per-second drain above.
+# What this costs: the estimate is lower, so a named play is more often dearer than the estimate held (live archive, 60 matches: 8.6 % ->
+# 17.7 % of named plays; most of those come 0-3 s after another charge, i.e. from the tracker, not from the drain).
+UNSEEN_SHARE: Optional[tuple] = (0.0, 1.0, 3.0, 7.0)
+UNSEEN_SHARE_LO: Optional[tuple] = (0.35, 1.0, 0.0, 6.0)
 COLLECTOR_S, COLLECTOR_LIFE_S = 9.0, 70.0           # an Elixir Collector makes 1 elixir per ~9 s (after the first 9 s) for its life
 CYCLE_PLAYS, CYCLE_S = 3, 40.0
 DUP_S, DUP_PX = 5.0, 200.0
@@ -308,9 +322,17 @@ class OpponentModel:
             for attr in ("mid", "lo"):
                 e = min(self.cap, getattr(self, attr) + gained)
                 if self.deploys:                # until a first play is seen nothing says the detector works: plain regeneration
-                    e -= UNSEEN_DRAIN_PER_S * max(0.0, e - UNSEEN_FROM) * (b - a)
+                    e -= self._unseen(e, gained, b - a, attr)
                 setattr(self, attr, max(0.0, e))
         self.last_t = t
+
+    def _unseen(self, e: float, gained: float, dt: float, attr: str) -> float:
+        """Elixir the opponent spent unseen (spells, squads never detected) while `gained` was regenerated in `dt` seconds, for the
+        estimate standing at `e`: see the UNSEEN_* block."""
+        if UNSEEN_SHARE is None:
+            return UNSEEN_DRAIN_PER_S * max(0.0, e - UNSEEN_FROM) * dt
+        base, top, lo_, hi_ = (UNSEEN_SHARE_LO or UNSEEN_SHARE) if attr == "lo" else UNSEEN_SHARE
+        return gained * (base + (top - base) * min(1.0, max(0.0, (e - lo_) / max(1e-6, hi_ - lo_))))
 
     def _collector_gain(self, g0: float, g1: float) -> float:
         """Elixir an Elixir Collector they placed produced between game times g0 and g1 (1 per COLLECTOR_S, for COLLECTOR_LIFE_S)."""
@@ -786,10 +808,14 @@ class OpponentModel:
         }
 
     # ---- card cycle (2026-12-08) --------------------------------------------------------------------------------
-    def note_play(self, t: float, card: Optional[str]) -> None:
-        """A play the unit tracker cannot see (an inferred spell, e.g. from spells.py): it enters the card cycle only, never the elixir
-        estimate (the caller charges elixir itself if it wants to)."""
+    def note_play(self, t: float, card: Optional[str], cost: Optional[float] = None) -> None:
+        """A play the unit tracker cannot see (an inferred spell, e.g. from spells.py): it enters the card cycle. With `cost` (optional,
+        2026-12-13) that elixir is also taken from the estimate and its bounds, never below 0; without it the estimate is untouched,
+        as before."""
         self.extra_plays.append((float(t), card))
+        if cost is not None and cost > 0:
+            self.charged += min(float(cost), self.mid)
+            self.mid, self.lo, self.hi = (max(0.0, v - float(cost)) for v in (self.mid, self.lo, self.hi))
 
     def cycle(self) -> "CardCycle":
         """The opponent's card cycle rebuilt from the current deploys (deploys are re-typed, merged and removed after the fact, so the cycle

@@ -1,0 +1,207 @@
+"""Full-AI engine (2026-12-13): one learned value model decides WHEN, WHICH card and WHERE. No rules at run time.
+
+Every decision tick the candidates are WAIT plus the best spot of every card in hand (brain_policy.rank: imitation net + 9 s simulator
+lookahead; brain_policy.place: learned placement checked in the simulator). A small network Q(state, action) predicts the outcome of
+each candidate (tower damage difference over the next REWARD_S seconds + a share of the match result); the highest is done.
+Q is trained by tools/train_q.py from self-play (tools/selfplay.py engine 'ai'), generation after generation.
+
+psi(state, action): N_S state features, N_A action features (all zero but the flag for WAIT). Card features are generic (cost, kind,
+air, splash, win condition...), not one-hots of a deck, so the model carries over to other decks.
+"""
+from __future__ import annotations
+
+import random
+from pathlib import Path
+from typing import Optional
+
+import numpy as np
+
+import brain_feats as bf
+
+ROOT = Path(__file__).resolve().parent
+WEIGHTS = ROOT / "data" / "brain" / "q.npz"
+CENTRE_X, OWN_HALF_Y = 290.0, 380.0
+N_S, N_A = 30, 26
+N_PSI = N_S + N_A
+TOP_CARDS = 4
+_NET = {"mtime": None, "net": None, "path": None}
+_RNG = random.Random(7)
+
+
+def _xy(u) -> bool:
+    return isinstance(u.get("x"), (int, float)) and isinstance(u.get("y"), (int, float))
+
+
+def _val(u, kb) -> float:
+    return float(bf.unit_value(u.get("type"), kb) or 1.5)
+
+
+def _air(u) -> bool:
+    return (u.get("coarse") or {}).get("air_ground") == "air"
+
+
+def state_vec(state: dict, kb: Optional[dict]) -> np.ndarray:
+    s = np.zeros(N_S, np.float32)
+    el = float(state.get("elixir") or 0.0)
+    opp = (state.get("opponent") or {})
+    oe = opp.get("elixir_est")
+    oe = float(oe) if isinstance(oe, (int, float)) else 5.0
+    en = [u for u in state.get("enemy_units") or [] if _xy(u)]
+    fr = [u for u in state.get("friendly_units") or [] if _xy(u)]
+    t = float(state.get("t") or 0.0)
+    tw = state.get("towers") or {}
+    g = lambda k: float(tw[k]) if isinstance(tw.get(k), (int, float)) else 1.0  # noqa: E731
+    hand = [h for h in state.get("hand") or [] if h.get("card")]
+    costs = [float(h.get("cost") or bf.card_info(h["card"], kb)["cost"] or 0.0) for h in hand]
+    s[0], s[1], s[2] = el / 10.0, oe / 10.0, (el - oe) / 10.0
+    for i, left in ((0, True), (1, False)):
+        side = [u for u in en if (u["x"] < CENTRE_X) == left]
+        s[3 + i] = sum(_val(u, kb) for u in side if u["y"] >= OWN_HALF_Y - 20) / 10.0      # on our half
+        s[5 + i] = sum(_val(u, kb) for u in side if u["y"] < OWN_HALF_Y - 20) / 10.0       # still on theirs
+        s[7 + i] = sum(1 for u in side if _air(u)) / 5.0
+        mine = [u for u in fr if (u["x"] < CENTRE_X) == left]
+        s[9 + i] = sum(_val(u, kb) for u in mine if u["y"] >= OWN_HALF_Y) / 10.0
+        s[11 + i] = sum(_val(u, kb) for u in mine if u["y"] < OWN_HALF_Y) / 10.0
+    s[13] = sum(1 for u in en if _val(u, kb) <= 1.0) / 8.0
+    s[14], s[15], s[16] = g("your_left"), g("your_right"), g("your_king")
+    s[17], s[18], s[19] = g("enemy_left"), g("enemy_right"), g("enemy_king")
+    s[20] = min(1.0, t / 180.0)
+    s[21] = float(t >= 120.0)
+    s[22] = float(t >= 180.0)
+    s[23] = (min(costs) if costs else 10.0) / 10.0
+    s[24] = (max(costs) if costs else 0.0) / 10.0
+    s[25] = sum(1 for c in costs if c <= el) / 4.0
+    s[26] = float(any(bf.card_info(h["card"], kb)["kind"] == "spell" for h in hand))
+    s[27] = float(any(bf.card_info(h["card"], kb)["kind"] == "building" for h in hand))
+    lt = float(opp.get("last_deploy_t") or -30.0)
+    s[28] = min(1.0, max(0.0, (t - lt) / 15.0))
+    s[29] = float(el >= 9.5)
+    return s
+
+
+def action_vec(state: dict, row: Optional[dict], kb: Optional[dict]) -> np.ndarray:
+    """row: a brain_policy.rank row (play, score, sim, adv); None = WAIT."""
+    a = np.zeros(N_A, np.float32)
+    if row is None:
+        a[0] = 1.0
+        return a
+    p = row["play"]
+    info = bf.card_info(p.get("card"), kb)
+    x, y = float(p.get("x") or 0.0), float(p.get("y") or 0.0)
+    el = float(state.get("elixir") or 0.0)
+    cost = float(p.get("cost") or info["cost"] or 0.0)
+    en = [u for u in state.get("enemy_units") or [] if _xy(u)]
+    a[1] = cost / 10.0
+    a[2] = (el - cost) / 10.0
+    a[3], a[4], a[5] = float(info["kind"] == "troop"), float(info["kind"] == "spell"), float(info["kind"] == "building")
+    a[6], a[7], a[8] = float(info["hits_air"]), float(info["wincon"]), float((info["radius"] or 0.0) > 0.0)
+    a[9] = float(info["buildings_only"])
+    z = 0 if y >= 545.0 else 1 if y >= 440.0 else 2 if y >= OWN_HALF_Y else 3
+    a[10 + z] = 1.0
+    left = x < CENTRE_X
+    same = [u for u in en if (u["x"] < CENTRE_X) == left]
+    other = [u for u in en if (u["x"] < CENTRE_X) != left]
+    thr_same = sum(_val(u, kb) for u in same if u["y"] >= OWN_HALF_Y - 20)
+    thr_other = sum(_val(u, kb) for u in other if u["y"] >= OWN_HALF_Y - 20)
+    a[14], a[15] = thr_same / 10.0, thr_other / 10.0
+    near = [u for u in en if ((u["x"] - x) ** 2 + (u["y"] - y) ** 2) ** 0.5 <= 120.0]
+    a[16] = sum(_val(u, kb) for u in near) / 10.0
+    a[17] = len(near) / 5.0
+    a[18] = sum(1 for u in near if _air(u)) / 5.0
+    tw = state.get("towers") or {}
+    g = lambda k: float(tw[k]) if isinstance(tw.get(k), (int, float)) else 1.0  # noqa: E731
+    a[19] = g("enemy_left" if left else "enemy_right")
+    a[20] = g("your_left" if left else "your_right")
+    a[21] = float(np.clip(row.get("score") or 0.0, -5, 5)) / 5.0
+    a[22] = float(np.clip(row.get("sim") or 0.0, -5, 5)) / 5.0
+    a[23] = float(np.clip(row.get("adv") or 0.0, -5, 5)) / 5.0
+    fr = [u for u in state.get("friendly_units") or [] if _xy(u) and (u["x"] < CENTRE_X) == left]
+    a[24] = sum(_val(u, kb) for u in fr) / 10.0
+    a[25] = float(z == 3 and thr_other >= 3.0)          # attacking one side while a push is on the other
+    return a
+
+
+def candidates(state: dict, kb: Optional[dict], memory: Optional[dict]) -> list:
+    """[None (WAIT)] + the best-scored play of every affordable card, at most TOP_CARDS."""
+    import brain_policy as bp
+    el = float(state.get("elixir") or 0.0)
+    costs = [float(h.get("cost") or 99.0) for h in state.get("hand") or [] if h.get("card")]
+    if not costs or min(costs) > el + 1e-6:
+        return [None]                      # nothing affordable: only WAIT
+    rows = bp.rank(state, kb, memory=memory)
+    best: dict = {}
+    for r in rows:
+        p = r["play"]
+        if p is None or p.get("shadow") or p.get("slot") is None:
+            continue
+        if float(p.get("cost") or 0.0) > el + 1e-6:
+            continue
+        if p.get("card") not in best:
+            best[p["card"]] = r
+    return [None] + [dict(r) for r in list(best.values())[:TOP_CARDS]]
+
+
+def load(path: Path = WEIGHTS) -> Optional[dict]:
+    path = Path(path)
+    try:
+        m = path.stat().st_mtime
+    except OSError:
+        return None
+    if _NET["mtime"] != m or _NET["path"] != str(path):
+        d = np.load(path)
+        if d["W0"].shape[0] != N_PSI:
+            return None
+        _NET.update(mtime=m, path=str(path), net={k: d[k] for k in d.files})
+    return _NET["net"]
+
+
+def forward(net: dict, X: np.ndarray) -> np.ndarray:
+    h = (X - net["mu"]) / net["sd"]
+    i = 0
+    while ("W%d" % (i + 1)) in net:
+        h = np.maximum(0.0, h @ net["W%d" % i] + net["b%d" % i])
+        i += 1
+    return (h @ net["W%d" % i] + net["b%d" % i])[:, 0]
+
+
+def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path = WEIGHTS, eps: float = 0.0,
+           prior=None, wait_bias: Optional[float] = None) -> dict:
+    """{"play": placed play or None, "psi": features of the chosen action, "q": its value}.
+    prior(state, cands) -> index, used when there are no weights yet (generation 0 of training)."""
+    cands = candidates(state, kb, memory)
+    s = state_vec(state, kb)
+    X = np.stack([np.concatenate([s, action_vec(state, c, kb)]) for c in cands])
+    net = load(path)
+    if net is not None:
+        q = forward(net, X)
+        # patience: WAIT gets a bonus (the weights file carries the trained value; training matches draw their own)
+        wb = wait_bias if wait_bias is not None and wait_bias == wait_bias else float(net["wait_bias"]) if "wait_bias" in net else 0.0
+        q = q.copy()
+        q[0] += wb
+        i = int(np.argmax(q))
+    else:
+        q = np.zeros(len(cands), np.float32)
+        i = prior(state, cands) if prior is not None else 0
+    if eps > 0 and len(cands) > 1 and memory is not None:
+        # exploration (training only): a play the model would not make (rare per tick), another card, or holding back for 1-4 s
+        t = float(state.get("t") or 0.0)
+        if t < memory.get("_hold_until", -1.0):
+            i = 0
+        elif i == 0:
+            if _RNG.random() < eps * 0.15:
+                i = _RNG.randrange(1, len(cands))
+        elif _RNG.random() < eps:
+            if _RNG.random() < 0.5:
+                i = _RNG.randrange(1, len(cands))
+            else:
+                i = 0
+                memory["_hold_until"] = t + _RNG.uniform(1.0, 4.0)
+    c = cands[i]
+    if c is not None:
+        # WHERE: the learned placement net proposes tiles, the simulator checks them (only for the chosen card: it is the slow part)
+        import brain_policy as bp
+        try:
+            c = dict(c, play=bp.place(state, dict(c["play"]), kb, memory))
+        except Exception:  # noqa: BLE001
+            pass
+    return {"play": None if c is None else c["play"], "psi": X[i].tolist(), "q": float(q[i]), "n": len(cands)}

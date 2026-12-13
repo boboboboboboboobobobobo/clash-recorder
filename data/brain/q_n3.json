@@ -1,0 +1,1 @@
+{"logs": ["state/rl/n0.jsonl", "state/rl/n1.jsonl", "state/rl/n2.jsonl"], "decisions": 213171, "matches": 1530, "holdout_r2": 0.0525}

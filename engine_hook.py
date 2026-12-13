@@ -18,7 +18,7 @@ import advise
 ROOT = Path(__file__).resolve().parent
 CONFIG = ROOT / "config.json"
 SHADOW_LOG = ROOT / "state" / "planner_shadow.jsonl"
-VALID = ("advise", "planner", "shadow", "ab", "policy", "policy_ab", "hybrid")     # "policy": the learned AI (brain_policy) decides, 2026-12-09 live trial     # "ab": alternate planner / advise per match (live comparison)
+VALID = ("advise", "planner", "shadow", "ab", "policy", "policy_ab", "hybrid", "ai")     # "policy": the learned AI (brain_policy) decides, 2026-12-09 live trial     # "ab": alternate planner / advise per match (live comparison)
 AB_FILE = ROOT / "state" / "ab_engine.json"
 AB_SAME_MATCH_S = 420.0
 PLANNER_EVERY_S = 0.25
@@ -112,7 +112,7 @@ def _policy(ex, state: dict, ab: bool = False) -> dict:
             brain_policy.RESERVE_GUARD = True
         if not ab and "brain_options" in __import__("sys").modules:
             __import__("sys").modules["brain_options"].DEFENSE_ROUND = True
-        if getattr(ex, "_policy_match", None) != state.get("match"):
+        if getattr(ex, "_policy_match", None) != state.get("match") or not hasattr(ex, "_policy_mem"):
             ex._policy_match, ex._policy_mem = state.get("match"), {}
             if arm is not None:
                 try:
@@ -154,7 +154,7 @@ def _hybrid(ex, state: dict) -> dict:
     try:
         import brain_policy
         brain_policy.RESERVE_GUARD = False
-        if getattr(ex, "_policy_match", None) != state.get("match"):
+        if getattr(ex, "_policy_match", None) != state.get("match") or not hasattr(ex, "_policy_mem"):
             ex._policy_match, ex._policy_mem = state.get("match"), {}
         big = brain_policy.big_card_decision(state, ex.kb, a, ex._policy_mem)
         if big is not None and big.get("action") == "wait":
@@ -201,9 +201,46 @@ def _hybrid(ex, state: dict) -> dict:
         return a
 
 
+def _ai(ex, state: dict) -> dict:
+    """"ai" (2026-12-13): the full AI. brain_q's value network decides WHEN (wait or play), WHICH card and, through the learned
+    placement, WHERE; no rules. Trained by self-play outcomes (tools/train_q.py). An error here waits (and is logged); advise is
+    imported only for the screen geometry helpers."""
+    import advise
+    try:
+        import brain_q
+        if getattr(ex, "_policy_match", None) != state.get("match") or not hasattr(ex, "_policy_mem"):
+            ex._policy_match, ex._policy_mem = state.get("match"), {}
+        d = brain_q.decide(state, ex.kb, ex._policy_mem)
+        p = d["play"]
+        if p is None or p.get("slot") is None:
+            return {"action": "wait", "why": "ai: wait (q %.2f, %d options)" % (d["q"], d["n"]), "rule": "ai"}
+        win = state.get("window") or {"left": 0, "top": 0, "width": advise.REF_W, "height": advise.REF_H}
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "lane": "left" if tx < advise.CENTER_X else "right",
+               "from_frame": advise.to_frame(advise.SLOT_CENTERS_X[p["slot"]], advise.SLOT_Y, win, 1.0),
+               "to_frame": advise.to_frame(tx, ty, win, 1.0), "to_ref": [round(tx), round(ty)], "rule": "ai",
+               "why": "ai: %s at %s (q %.2f)" % (p.get("card"), p.get("spot"), d["q"])}
+        out["plan"] = [dict(out)]
+        try:
+            with POLICY_LOG.open("a", encoding="utf-8") as f:
+                f.write(json.dumps({"wall": time.time(), "t": state.get("t"), "match": state.get("match"), "elixir": state.get("elixir"),
+                                    "out": _brief(out)}, default=str) + "\n")
+        except OSError:
+            pass
+        return out
+    except Exception as exc:            # noqa: BLE001
+        try:
+            ex.log({"event": "ai_error", "error": repr(exc)})
+        except Exception:               # noqa: BLE001
+            pass
+        return {"action": "wait", "why": "ai error: %r" % (exc,), "rule": "ai"}
+
+
 def decide(ex, state: dict) -> dict:
     """What play.py's Executor calls instead of advise.advise(state, kb, 1.0, memory)."""
     eng = engine()
+    if eng == "ai":
+        return _ai(ex, state)
     if eng == "hybrid":
         return _hybrid(ex, state)
     if eng == "policy":

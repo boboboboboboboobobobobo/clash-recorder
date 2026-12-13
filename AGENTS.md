@@ -15,7 +15,14 @@ These instructions apply to every AI or person working in this repo. State as of
    gem button.**
 8. Work on a git branch, not on `main`. Push only when the owner asks.
 
-## How the live bot decides (`config.json` → `"engine": "hybrid"`)
+## How the live bot decides since 2026-12-13 (`config.json` → `"engine": "ai"`)
+`engine_hook._ai` → `brain_q.decide`: one trained value network scores WAIT against the best spot of every affordable card and does the
+best one. No rules at run time. Candidates come from `brain_policy.rank` (imitation net + simulator lookahead); the chosen card is placed
+by `brain_policy.place`. Weights: `data/brain/q.npz` (generation n5, patience `wait_bias` 0.5). Train with `tools/train_q.py` on logs from
+`tools/selfplay.py --engines aix@<weights>`; judge with `--engines live,liveai --arch every` (17 decks: 5 base + 12 meta) on fresh seeds.
+Measured on 510 fresh matches: full AI 81%, hybrid 73%. To go back: set `"engine": "hybrid"`.
+
+## The previous engine (`"engine": "hybrid"`), kept as fallback
 `play.py` (the executor) → `engine_hook.decide` → `engine_hook._hybrid`:
 1. `advise.advise` (the hand-written rules) decides **WHEN** to play, or to wait.
 2. `brain_policy.big_card_decision`: when a 6+ elixir troop (P.E.K.K.A) is in hand and nothing is attacking, save elixir for it, then

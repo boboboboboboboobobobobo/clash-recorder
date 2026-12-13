@@ -61,6 +61,24 @@ ARCHETYPES = {
     "hogcycle": ["Hog Rider", "Ice Spirit", "Skeletons", "Cannon", "Musketeer", "Knight", "Arrows", "Fireball"],
     "bait": ["Goblin Barrel", "Princess", "Goblin Gang", "Knight", "Inferno Tower", "Rocket", "Arrows", "Ice Spirit"],
 }
+# 2026-12-13 meta decks as opponents (deck lists from general game knowledge; the scripted Bot plays them with its generic logic)
+META = {
+    "hog26": ["Hog Rider", "Musketeer", "Ice Golem", "Ice Spirit", "Skeletons", "Cannon", "Fireball", "The Log"],
+    "logbait": ["Goblin Barrel", "Princess", "Goblin Gang", "Knight", "Inferno Tower", "Rocket", "The Log", "Ice Spirit"],
+    "lavaloon": ["Lava Hound", "Balloon", "Mega Minion", "Minions", "Skeleton Dragons", "Tombstone", "Fireball", "Zap"],
+    "golem": ["Golem", "Night Witch", "Baby Dragon", "Mega Minion", "Lumberjack", "Tornado", "Lightning", "Barbarian Barrel"],
+    "pekkabs": ["P.E.K.K.A", "Battle Ram", "Bandit", "Royal Ghost", "Electro Wizard", "Magic Archer", "Poison", "Zap"],
+    "minerwb": ["Miner", "Wall Breakers", "Valkyrie", "Musketeer", "Bats", "Bomb Tower", "Poison", "The Log"],
+    "xbow": ["X-Bow", "Tesla", "Archers", "Knight", "Skeletons", "Ice Spirit", "Fireball", "The Log"],
+    "royalgiant": ["Royal Giant", "Fisherman", "Hunter", "Royal Ghost", "Electro Spirit", "Skeletons", "Fireball", "The Log"],
+    "mkbait": ["Mega Knight", "Miner", "Bats", "Inferno Dragon", "Skeleton Barrel", "Goblin Gang", "Spear Goblins", "Zap"],
+    "midladder": ["Elite Barbarians", "Mega Knight", "Wizard", "Witch", "Skeleton Army", "Hog Rider", "Fireball", "Zap"],
+    "giantprince": ["Giant", "Prince", "Dark Prince", "Mini P.E.K.K.A", "Electro Wizard", "Mega Minion", "Zap", "Fireball"],
+    "balloon": ["Balloon", "Lumberjack", "Bowler", "Inferno Dragon", "Ice Golem", "Tornado", "Freeze", "Barbarian Barrel"],
+}
+META_THRESH = {"lavaloon": (7, 10), "golem": (8, 10), "hog26": (4, 7), "xbow": (5, 8), "giantprince": (7, 10), "balloon": (6, 9)}
+ARCHETYPES.update(META)
+BASE5 = ["bot", "swarm", "beatdown", "hogcycle", "bait"]
 ENEMY_LEVEL = 4
 DT = 0.1
 DECISION_S = 0.5
@@ -90,7 +108,7 @@ class Hand:
 class Bot:
     def __init__(self, arch: str, rng: random.Random, level: int, punish: bool = False):
         self.arch, self.rng, self.level = arch, rng, level
-        self.skill = {"bot": 0.55, "swarm": 0.6, "beatdown": 0.65, "hogcycle": 0.7, "bait": 0.65}[arch]
+        self.skill = {"bot": 0.55, "swarm": 0.6, "beatdown": 0.65, "hogcycle": 0.7, "bait": 0.65}.get(arch, 0.7)
         self.threshold = self._new_threshold()
         self.lane = rng.choice(("left", "right"))
         self.push_t = None
@@ -105,7 +123,8 @@ class Bot:
                                                          # 'offence' plays in 20261127-172425 dealt 100 hp per elixir within 14 s)
 
     def _new_threshold(self) -> float:
-        lo, hi = {"bot": (4, 8), "swarm": (4, 8), "beatdown": (7, 10), "hogcycle": (4, 7), "bait": (5, 8)}[self.arch]
+        lo, hi = {"bot": (4, 8), "swarm": (4, 8), "beatdown": (7, 10), "hogcycle": (4, 7), "bait": (5, 8)}.get(
+            self.arch, META_THRESH.get(self.arch, (5, 8)))
         return self.rng.uniform(lo, hi)
 
     def decide(self, a: Arena, hand: Hand):
@@ -248,6 +267,47 @@ def engine_call(name: str, state: dict, memory: dict) -> dict:
     if name.startswith("planner_"):
         import importlib
         return importlib.import_module(name).plan(state, kb(), 1.0, memory)
+    if name == "liveai":
+        # engine_hook._ai itself (brain_q.WEIGHTS = data/brain/q.npz with its stored wait_bias): what "engine": "ai" runs live
+        import types
+        import engine_hook
+        ex = memory.setdefault("_ex", types.SimpleNamespace(kb=kb(), memory=memory, log=lambda d: None))
+        return engine_hook._ai(ex, state)
+    if name.startswith("ai"):
+        # full AI (brain_q): ai@weights = greedy; aix@weights = explore (AI_EPS) and log every decision for tools/train_q.py;
+        # aix0 = generation 0: no weights, behaves like the hybrid (which candidate) while exploring
+        import brain_q
+        head, _, wp = name.partition("@")
+        mem = memory.setdefault("_policy_mem", {})
+        prior = None
+        if head == "aix0":
+            def prior(st, cands):
+                import types
+                import engine_hook
+                ex = memory.setdefault("_ex", types.SimpleNamespace(kb=kb(), memory=memory, log=lambda d: None))
+                o = engine_hook._hybrid(ex, st)
+                if o.get("action") != "play":
+                    return 0
+                for i, c in enumerate(cands):
+                    if c is not None and c["play"].get("card") == o.get("card"):
+                        return i
+                return 1 if len(cands) > 1 else 0
+        if "_wb" not in memory:
+            lo, hi = AI_BIAS
+            memory["_wb"] = random.Random(hash(str(state.get("t")) + str(os.getpid()) + str(time.time()))).uniform(lo, hi) \
+                if head.startswith("aix") else AI_BIAS_FIXED
+        d = brain_q.decide(state, kb(), mem, path=Path(wp) if wp else Path("none"), eps=AI_EPS if head.startswith("aix") else 0.0,
+                           prior=prior, wait_bias=memory["_wb"])
+        p = d["play"]
+        if p is None or p.get("slot") is None:
+            return {"action": "wait", "why": "ai", "_psi": d["psi"] if head.startswith("aix") else None}
+        if head.startswith("aix"):
+            memory["_pending"] = d["psi"]
+        tx, ty = float(p["x"]), float(p["y"])
+        out = {"action": "play", "slot": p["slot"], "card": p.get("card"), "cost": p.get("cost"), "to_ref": [round(tx), round(ty)],
+               "lane": "left" if tx < 290.0 else "right", "why": "ai"}
+        out["plan"] = [dict(out)]
+        return out
     if name.startswith("live"):
         # live_<flag>=<value>[,...]: the live engine with brain_policy module flags changed, e.g. live_LEARNED_PLACE=0
         import brain_policy
@@ -386,6 +446,7 @@ def play_match(args) -> dict:
     memory: dict = {}
     decisions: list = []
     dmg_track: list = []
+    last_wait = -9.0
     next_dec, next_bot, last_batch = 0.3, 0.55, -9.0
     ms = []
     plays = 0
@@ -395,7 +456,7 @@ def play_match(args) -> dict:
     while not a.over:
         a.step(DT)
         if not dmg_track or a.t - dmg_track[-1][0] >= 1.0:
-            dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1]))
+            dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1], _potential(a)))
         if honest:
             hist.append(a.clone())
             if len(hist) > 8:
@@ -439,6 +500,9 @@ def play_match(args) -> dict:
                 out = {"action": "wait", "why": repr(exc)}
             ms.append((time.perf_counter() - t0) * 1000)
             if out.get("action") != "play":
+                if out.get("_psi") is not None and a.t - last_wait >= WAIT_LOG_S:
+                    last_wait = a.t
+                    decisions.append({"t": a.t, "phi": out["_psi"], "d0": (a.tower_dmg[0], a.tower_dmg[1]), "p0": _potential(a)})
                 continue
             done = 0
             for p in (out.get("plan") or [out])[:2]:
@@ -456,7 +520,7 @@ def play_match(args) -> dict:
                     x, y = x + exec_rng.gauss(0, 0.35), y + exec_rng.gauss(0, 0.35)
                 if a.deploy_card(0, card, x, y, delay=EXEC_LATENCY_S):
                     if memory.get("_pending") is not None:
-                        decisions.append({"t": a.t, "phi": memory.pop("_pending"), "d0": (a.tower_dmg[0], a.tower_dmg[1])})
+                        decisions.append({"t": a.t, "phi": memory.pop("_pending"), "d0": (a.tower_dmg[0], a.tower_dmg[1]), "p0": _potential(a)})
                     ours.play(slot)
                     done += 1
                     plays += 1
@@ -464,7 +528,7 @@ def play_match(args) -> dict:
             if done:
                 last_batch = a.t
     hp = a.tower_hps()
-    dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1]))
+    dmg_track.append((a.t, a.tower_dmg[0], a.tower_dmg[1], _potential(a)))
 
     def ratio(team):
         mx = sum((a.towers[team][k].max_hp if a.towers[team].get(k) is not None else 1.0) for k in ("left", "right", "king"))
@@ -481,12 +545,31 @@ def play_match(args) -> dict:
             "mean_elixir": round(statistics.fmean(elx), 2) if elx else None,
             "broke": round(sum(e <= 3.0 for e in elx) / len(elx), 3) if elx else None, "ms_p50": round(statistics.median(ms), 2) if ms else None,
             "ms_p99": round(sorted(ms)[int(0.99 * (len(ms) - 1))], 2) if ms else None, "ms": [round(x, 2) for x in ms[::7]], "cards": spent_cards,
-            "events": a.events, "decisions": _rewards(decisions, dmg_track, res)}
+            "events": a.events, "decisions": _rewards(decisions, dmg_track, res), "wait_bias": memory.get("_wb")}
 
 
 REWARD_S, RESULT_W = 20.0, 0.5
+POT_W, RESULT_W2 = 0.1, 0.2          # r2: 1 elixir of material = 100 tower hp
 BIG_CARD, BIG_COST, SAVE_SLACK = "P.E.K.K.A", 7.0, 10.0
 EPS, EXPLORE_K = 0.3, 4
+AI_EPS = float(os.environ.get("AI_EPS", "0.2"))
+WAIT_LOG_S = 1.5
+AI_BIAS = tuple(float(x) for x in os.environ.get("AI_BIAS", "0,0").split(","))      # training: per-match patience, uniform in the range
+AI_BIAS_FIXED = float(os.environ.get("AI_BIAS_FIXED", "nan"))
+
+
+def _potential(a) -> float:
+    """Elixir-equivalent material lead: (our bar + our troops' value x hp left) - (theirs). Used as potential-based reward shaping, so
+    spending elixir is not free in the reward: a play has to give back its cost in board value, kills or tower damage."""
+    def side(team):
+        v = 0.0
+        for e in a.units(team):
+            if not e.hps:
+                continue
+            mx = getattr(e, "max_hp", None) or max(e.hps)
+            v += float(e.value) * sum(min(1.0, h / mx) for h in e.hps if h > 0)
+        return a.elixir[team] + v
+    return side(0) - side(1)
 
 
 def _rewards(decisions: list, track: list, res: int) -> list:
@@ -495,9 +578,11 @@ def _rewards(decisions: list, track: list, res: int) -> list:
     for d in decisions:
         t1 = d["t"] + REWARD_S
         later = [q for q in track if q[0] >= t1] or [track[-1]]
-        _, o1, e1 = later[0]
+        _, o1, e1, p1 = later[0]
         o0, e0 = d["d0"]
-        out.append({"phi": d["phi"], "r": round(((e1 - e0) - (o1 - o0)) / 1000.0 + RESULT_W * res, 4)})
+        tw = ((e1 - e0) - (o1 - o0)) / 1000.0
+        out.append({"phi": d["phi"], "r": round(tw + RESULT_W * res, 4),
+                    "r2": round(tw + POT_W * (p1 - d.get("p0", p1)) + RESULT_W2 * res, 4)})
     return out
 
 
@@ -513,12 +598,17 @@ def main() -> int:
     ap.add_argument("--deck", default="live", choices=sorted(DECKS))
     ap.add_argument("--seed0", type=int, default=0)
     a = ap.parse_args()
-    archs = list(ARCHETYPES) if a.arch == "all" else a.arch.split(",")
+    archs = BASE5 if a.arch == "all" else list(META) if a.arch == "meta" else BASE5 + list(META) if a.arch == "every" else a.arch.split(",")
     jobs = [(e, ar, s, a.honest, a.deck) for ar in archs for s in range(a.seed0, a.seed0 + a.seeds) for e in a.engines.split(",")]
     t0 = time.time()
     if a.procs > 1:
-        with Pool(a.procs) as pool:
-            res = pool.map(play_match, jobs, chunksize=2)
+        # results are appended to <out>.part as matches finish, so a killed run keeps what it played
+        res = []
+        with Pool(a.procs) as pool, open(str(a.out) + ".part", "w", encoding="utf-8") as pf:
+            for r in pool.imap_unordered(play_match, jobs, chunksize=1):
+                res.append(r)
+                pf.write(json.dumps(r) + "\n")
+                pf.flush()
     else:
         res = [play_match(j) for j in jobs]
     with a.out.open("w", encoding="utf-8") as f:

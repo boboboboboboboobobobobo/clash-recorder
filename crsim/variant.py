@@ -65,6 +65,7 @@ class HonestPerceiver(Perceiver):
         self.est = 5.0
         self.est_t = 0.0
         self.charged: set = set()
+        self._live_opp = None
 
     def note_enemy_play(self, card: str, t: float, is_spell: bool = False) -> None:
         if is_spell:
@@ -116,7 +117,25 @@ class HonestPerceiver(Perceiver):
             st = super().state(a, hand, next_card, opp_cycle)
         finally:
             a.elixir[1] = real
+        if LIVE_OPP:
+            # 2026-12-13: the opponent elixir numbers come from the LIVE estimator (clash_recorder.opponent.OpponentModel) fed with the
+            # perceived units, so engines are trained and judged on the same estimate they get in real games
+            if self._live_opp is None:
+                import json
+                from pathlib import Path
+                from clash_recorder.opponent import OpponentModel
+                kb = json.loads((Path(__file__).resolve().parent.parent / "cards.json").read_text(encoding="utf-8"))
+                self._live_opp = OpponentModel(kb)
+            try:
+                self._live_opp.update(float(a.t), st.get("enemy_units") or [])
+                sn = self._live_opp.snapshot()
+                st.setdefault("opponent", {}).update({k: sn[k] for k in ("elixir_est", "elixir_low", "elixir_high")})
+            except Exception:  # noqa: BLE001
+                pass
         return st
 
+
+import os as _os  # noqa: E402
+LIVE_OPP = _os.environ.get("SIM_LIVE_OPP", "1") != "0"
 
 __all__ = ["Variant", "HonestPerceiver"]

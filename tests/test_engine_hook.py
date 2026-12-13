@@ -75,3 +75,13 @@ def test_hybrid_is_a_valid_engine_and_waits_when_the_rules_wait():
     ex = types.SimpleNamespace(kb=json.loads((ROOT / "cards.json").read_text(encoding="utf-8")), memory={}, log=lambda d: None)
     out = H._hybrid(ex, {"status": "ok", "in_match": False, "hand": [], "elixir": None})
     assert out.get("action") != "play"
+
+
+def test_ai_is_a_valid_engine_and_waits_with_an_empty_bar():
+    import types
+    import engine_hook as eh
+    assert "ai" in eh.VALID
+    ex = types.SimpleNamespace(kb={}, memory={}, log=lambda d: None)
+    st = {"t": 10.0, "elixir": 0.0, "match": 1, "hand": [{"slot": 0, "card": "Knight", "cost": 3.0}], "enemy_units": [], "towers": {}}
+    out = eh._ai(ex, st)
+    assert out["action"] == "wait" and out["rule"] == "ai"
