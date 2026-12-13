@@ -48,6 +48,15 @@ def make(backend=None, dry=False, root=1):
 THREAT = [(415, 420, "Giant")]
 
 
+@pytest.fixture(autouse=True)
+def _rules_engine(monkeypatch):
+    """These tests check play.py's executor with the rules engine, whatever config.json selects for live play."""
+    import time as _time
+    import engine_hook
+    monkeypatch.setitem(engine_hook._cfg, "engine", "advise")
+    monkeypatch.setitem(engine_hook._cfg, "t", _time.time() + 1e9)
+
+
 def test_acts_on_a_fresh_state_and_logs_latency():
     be = FakeBackend()
     ex, log = make(be)

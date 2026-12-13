@@ -22,7 +22,10 @@ ROOT = Path(__file__).resolve().parent
 WEIGHTS = ROOT / "data" / "brain" / "q.npz"
 CENTRE_X, OWN_HALF_Y = 290.0, 380.0
 N_S, N_A = 30, 26
-N_PSI = N_S + N_A
+N_S2, N_A2 = 12, 6                 # 2026-12-13 v2: what the opponent has shown, air threats, our anti-air (appended: old weights still load)
+N_V1 = N_S + N_A
+N_PSI = N_V1 + N_S2 + N_A2
+STATE_COLS = list(range(N_S)) + list(range(N_V1, N_V1 + N_S2))
 TOP_CARDS = 4
 _NET = {"mtime": None, "net": None, "path": None}
 _RNG = random.Random(7)
@@ -77,6 +80,76 @@ def state_vec(state: dict, kb: Optional[dict]) -> np.ndarray:
     s[28] = min(1.0, max(0.0, (t - lt) / 15.0))
     s[29] = float(el >= 9.5)
     return s
+
+
+def _prof(card):
+    p = bf._profile(card)
+    return {"flying": bool(getattr(p, "flying", False)), "count": float(getattr(p, "count", 1) or 1),
+            "cost": float(getattr(p, "cost", 0) or 0), "bo": bool(getattr(p, "buildings_only", False)),
+            "hits_air": bool(getattr(p, "hits_air", False)), "splash": bool(getattr(p, "splash", False))}
+
+
+def note_seen(state: dict, memory: Optional[dict]) -> dict:
+    """Enemy unit types seen so far this match (kept in the engine's per-match memory)."""
+    if memory is None:
+        return {}
+    seen = memory.setdefault("_q_seen", {})
+    for u in state.get("enemy_units") or []:
+        t = u.get("type")
+        if t and t not in seen:
+            seen[t] = _prof(t)
+    return seen
+
+
+def state_vec2(state: dict, kb: Optional[dict], memory: Optional[dict]) -> np.ndarray:
+    s = np.zeros(N_S2, np.float32)
+    en = [u for u in state.get("enemy_units") or [] if _xy(u)]
+    fr = [u for u in state.get("friendly_units") or [] if _xy(u)]
+    el = float(state.get("elixir") or 0.0)
+    for i, left in ((0, True), (1, False)):
+        side = [u for u in en if (u["x"] < CENTRE_X) == left]
+        s[i] = sum(_val(u, kb) for u in side if _air(u) and u["y"] >= OWN_HALF_Y - 20) / 10.0
+        s[2 + i] = sum(_val(u, kb) for u in side if u.get("type") and _prof(u["type"])["bo"]) / 10.0
+    seen = list(note_seen(state, memory).values())
+    s[4] = min(1.0, sum(1 for p in seen if p["flying"]) / 3.0)
+    s[5] = float(any(p["flying"] and p["bo"] for p in seen))
+    s[6] = min(1.0, sum(1 for p in seen if p["count"] >= 3) / 3.0)
+    s[7] = min(1.0, sum(1 for p in seen if p["cost"] >= 6) / 2.0)
+    s[8] = float(any(p["bo"] and not p["flying"] for p in seen))
+    hand = [h for h in state.get("hand") or [] if h.get("card")]
+    aa = [h for h in hand if bf.card_info(h["card"], kb)["hits_air"]]
+    s[9] = len(aa) / 4.0
+    s[10] = float(any(float(h.get("cost") or 99.0) <= el for h in aa))
+    s[11] = sum(_val(u, kb) for u in fr if u.get("type") and _prof(u["type"])["hits_air"] and u["y"] >= OWN_HALF_Y) / 10.0
+    return s
+
+
+def action_vec2(state: dict, row: Optional[dict], kb: Optional[dict]) -> np.ndarray:
+    a = np.zeros(N_A2, np.float32)
+    if row is None:
+        return a
+    p = row["play"]
+    card = p.get("card")
+    info, pr = bf.card_info(card, kb), _prof(card)
+    x, y = float(p.get("x") or 0.0), float(p.get("y") or 0.0)
+    left = x < CENTRE_X
+    en = [u for u in state.get("enemy_units") or [] if _xy(u)]
+    hand = [h for h in state.get("hand") or [] if h.get("card")]
+    aa = [h for h in hand if bf.card_info(h["card"], kb)["hits_air"]]
+    a[0] = float(info["hits_air"] and len(aa) == 1)                         # spends our last anti-air card
+    air_same = sum(_val(u, kb) for u in en if _air(u) and (u["x"] < CENTRE_X) == left and u["y"] >= OWN_HALF_Y - 20)
+    a[1] = air_same / 10.0
+    a[2] = 0.0 if info["hits_air"] else air_same / 10.0                     # an air threat this card cannot touch
+    a[3] = min(1.0, pr["count"] / 15.0)
+    near = [u for u in en if ((u["x"] - x) ** 2 + (u["y"] - y) ** 2) ** 0.5 <= 120.0]
+    a[4] = (sum(1 for u in near if _val(u, kb) <= 1.5) / 5.0) if (pr["splash"] or (info["radius"] or 0.0) > 0.0) else 0.0
+    a[5] = float(pr["flying"])
+    return a
+
+
+def psi(state: dict, cands: list, kb: Optional[dict], memory: Optional[dict]) -> np.ndarray:
+    s, s2 = state_vec(state, kb), state_vec2(state, kb, memory)
+    return np.stack([np.concatenate([s, action_vec(state, c, kb), s2, action_vec2(state, c, kb)]) for c in cands])
 
 
 def action_vec(state: dict, row: Optional[dict], kb: Optional[dict]) -> np.ndarray:
@@ -149,19 +222,22 @@ def load(path: Path = WEIGHTS) -> Optional[dict]:
         return None
     if _NET["mtime"] != m or _NET["path"] != str(path):
         d = np.load(path)
-        if d["W0"].shape[0] != N_PSI:
+        if d["W0"].shape[0] not in (N_V1, N_PSI):
             return None
         _NET.update(mtime=m, path=str(path), net={k: d[k] for k in d.files})
     return _NET["net"]
 
 
 def forward(net: dict, X: np.ndarray) -> np.ndarray:
-    h = (X - net["mu"]) / net["sd"]
+    h = (X[:, :net["W0"].shape[0]] - net["mu"]) / net["sd"]          # v1 weights read the first N_V1 columns
     i = 0
     while ("W%d" % (i + 1)) in net:
         h = np.maximum(0.0, h @ net["W%d" % i] + net["b%d" % i])
         i += 1
-    return (h @ net["W%d" % i] + net["b%d" % i])[:, 0]
+    out = (h @ net["W%d" % i] + net["b%d" % i])[:, 0]
+    if "B_W0" in net:                             # correction net on top of a base model (tools/train_q.py --base)
+        out = out + forward({k[2:]: v for k, v in net.items() if k.startswith("B_")}, X)
+    return out
 
 
 def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path = WEIGHTS, eps: float = 0.0,
@@ -169,8 +245,7 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
     """{"play": placed play or None, "psi": features of the chosen action, "q": its value}.
     prior(state, cands) -> index, used when there are no weights yet (generation 0 of training)."""
     cands = candidates(state, kb, memory)
-    s = state_vec(state, kb)
-    X = np.stack([np.concatenate([s, action_vec(state, c, kb)]) for c in cands])
+    X = psi(state, cands, kb, memory)
     net = load(path)
     if net is not None:
         q = forward(net, X)

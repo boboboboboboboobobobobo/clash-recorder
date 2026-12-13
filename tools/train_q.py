@@ -29,6 +29,8 @@ def main(argv=None) -> int:
     ap.add_argument("--baseline", action="store_true")
     ap.add_argument("--target", default="r2")
     ap.add_argument("--wait-bias", type=float, default=0.0)
+    ap.add_argument("--v1", action="store_true", help="train on the first N_V1 features only (old layout; reads both log layouts)")
+    ap.add_argument("--base", default=None, help="weights of a trained model: this net learns only the correction on top of it")
     ap.add_argument("--recent", type=float, default=1.0, help="weight of the last log relative to the others")
     a = ap.parse_args(argv)
     X, Y, G, Wt = [], [], [], []
@@ -38,7 +40,9 @@ def main(argv=None) -> int:
             d = json.loads(line)
             m += 1
             for q in d.get("decisions") or []:
-                if len(q["phi"]) != BQ.N_PSI:
+                if a.v1 and len(q["phi"]) >= BQ.N_V1:
+                    q["phi"] = q["phi"][:BQ.N_V1]
+                elif len(q["phi"]) != BQ.N_PSI:
                     continue
                 X.append(q["phi"]); Y.append(q.get(a.target, q["r"])); G.append(m); Wt.append(a.recent if li == len(a.logs) - 1 else 1.0)
     X, Y, G, Wt = np.array(X, np.float32), np.array(Y, np.float32), np.array(G), np.array(Wt, np.float32)
@@ -47,11 +51,19 @@ def main(argv=None) -> int:
     if a.baseline:
         # advantage target: reward minus the value of the situation itself (ridge on the state features and their squares), so the
         # network's capacity goes to what the ACTION changes; the argmax over actions is unaffected by a state-only baseline
-        S = np.concatenate([X[:, :BQ.N_S], X[:, :BQ.N_S] ** 2, np.ones((len(X), 1), np.float32)], axis=1).astype(np.float64)
+        Xs = X[:, :BQ.N_S] if a.v1 else X[:, BQ.STATE_COLS]
+        S = np.concatenate([Xs, Xs ** 2, np.ones((len(X), 1), np.float32)], axis=1).astype(np.float64)
         wv = np.linalg.solve(S[~te].T @ S[~te] + 1.0 * np.eye(S.shape[1]), S[~te].T @ Y[~te])
         v = (S @ wv).astype(np.float32)
         print("state baseline R2 (holdout) %.4f" % (1 - ((Y[te] - v[te]) ** 2).sum() / ((Y[te] - Y[~te].mean()) ** 2).sum()))
         Y = Y - v
+    base = None
+    if a.base:
+        d = np.load(a.base)
+        base = {k: d[k] for k in d.files if not k.startswith("B_")}
+        qb = BQ.forward(base, X)
+        print("base R2 (holdout) %.4f" % (1 - ((Y[te] - qb[te]) ** 2).sum() / ((Y[te] - Y[~te].mean()) ** 2).sum()))
+        Y = Y - qb
     mu, sd = X[~te].mean(0), X[~te].std(0) + 1e-3
     rng = np.random.default_rng(0)
     sizes = [X.shape[1]] + [int(h) for h in a.hidden.split(",")] + [1]
@@ -77,6 +89,8 @@ def main(argv=None) -> int:
     def r2(idx):
         p = fwd(Xn[idx])[-1][:, 0]
         return 1 - ((Y[idx] - p) ** 2).sum() / ((Y[idx] - ybar) ** 2).sum()
+    best, bestP = -9.0, None
+    tei = np.where(te)[0]
     for ep in range(a.epochs):
         rng.shuffle(tr)
         lr = a.lr * (0.5 ** (ep // 10))
@@ -95,9 +109,15 @@ def main(argv=None) -> int:
                     M[k] = 0.9 * M[k] + 0.1 * gr
                     V[k] = 0.999 * V[k] + 0.001 * gr * gr
                     P[k] -= lr * (M[k] / (1 - 0.9 ** step)) / (np.sqrt(V[k] / (1 - 0.999 ** step)) + 1e-8)
+        h = r2(tei)
+        if h > best:
+            best, bestP = h, {k: v.copy() for k, v in P.items()}
         if ep % 5 == 4 or ep == a.epochs - 1:
             print("epoch %d  train R2 %.4f  holdout R2 %.4f" % (ep + 1, r2(tr[:50000]), r2(np.where(te)[0])))
-    np.savez(a.out, mu=mu, sd=sd, wait_bias=np.float32(a.wait_bias), **P)
+    P = bestP                                   # the epoch that validated best on the held-out matches
+    print("kept holdout R2 %.4f" % best)
+    extra = {"B_" + k: v for k, v in (base or {}).items() if k != "wait_bias"}
+    np.savez(a.out, **extra, mu=mu, sd=sd, wait_bias=np.float32(a.wait_bias), **P)
     Path(a.out).with_suffix(".json").write_text(json.dumps({"logs": a.logs, "decisions": int(len(Y)), "matches": m,
                                                               "holdout_r2": round(float(r2(np.where(te)[0])), 4)}), encoding="utf-8")
     print("wrote", a.out)
