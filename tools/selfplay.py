@@ -422,7 +422,7 @@ def engine_call(name: str, state: dict, memory: dict) -> dict:
     return advise.advise(state, kb(), 1.0, memory)
 
 
-def play_match(args) -> dict:
+def play_match(args, observe=None, observe_reply=None) -> dict:
     engine, arch, seed = args[:3]
     honest = len(args) > 3 and bool(args[3])
     deck = DECKS[args[4]] if len(args) > 4 else OUR_DECK
@@ -493,6 +493,10 @@ def play_match(args) -> dict:
                 st["t"] = round(a.t, 2)
             else:
                 st = per.state(a, ours.hand, ours.queue[0])
+            if observe is not None:
+                observe(a, st, memory)
+            if observe_reply is not None:
+                observe_reply(a, st, memory, bot, theirs, next_bot)
             t0 = time.perf_counter()
             try:
                 out = engine_call(engine, st, memory)

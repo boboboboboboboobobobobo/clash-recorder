@@ -194,8 +194,15 @@ def action_vec(state: dict, row: Optional[dict], kb: Optional[dict]) -> np.ndarr
     return a
 
 
-def candidates(state: dict, kb: Optional[dict], memory: Optional[dict]) -> list:
-    """[None (WAIT)] + the best-scored play of every affordable card, at most TOP_CARDS."""
+def spot_class(play: dict) -> tuple:
+    """(left lane, depth zone) of a play: zone 0 = by the king tower ... 3 = on the enemy half (the zones of action_vec)."""
+    x, y = float(play.get("x") or 0.0), float(play.get("y") or 0.0)
+    return x < CENTRE_X, 0 if y >= 545.0 else 1 if y >= 440.0 else 2 if y >= OWN_HALF_Y else 3
+
+
+def candidates(state: dict, kb: Optional[dict], memory: Optional[dict], spots: int = 1) -> list:
+    """[None (WAIT)] + the best-scored play of every affordable card, at most TOP_CARDS. With spots > 1 the list continues with,
+    per card, its best-scored plays in other spot classes (lane, depth zone), up to `spots` plays a card; those rows carry alt=True."""
     import brain_policy as bp
     el = float(state.get("elixir") or 0.0)
     costs = [float(h.get("cost") or 99.0) for h in state.get("hand") or [] if h.get("card")]
@@ -209,9 +216,11 @@ def candidates(state: dict, kb: Optional[dict], memory: Optional[dict]) -> list:
             continue
         if float(p.get("cost") or 0.0) > el + 1e-6:
             continue
-        if p.get("card") not in best:
-            best[p["card"]] = r
-    return [None] + [dict(r) for r in list(best.values())[:TOP_CARDS]]
+        got = best.setdefault(p.get("card"), [])
+        if len(got) < spots and all(spot_class(p) != spot_class(g["play"]) for g in got):
+            got.append(r)
+    cards = list(best.values())[:TOP_CARDS]
+    return [None] + [dict(g[0]) for g in cards] + [dict(r, alt=True) for g in cards for r in g[1:]]
 
 
 def load(path: Path = WEIGHTS) -> Optional[dict]:
@@ -244,15 +253,18 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
            prior=None, wait_bias: Optional[float] = None) -> dict:
     """{"play": placed play or None, "psi": features of the chosen action, "q": its value}.
     prior(state, cands) -> index, used when there are no weights yet (generation 0 of training)."""
-    cands = candidates(state, kb, memory)
-    X = psi(state, cands, kb, memory)
     net = load(path)
+    # a weights file may ask for several spots per card (lane and depth are then chosen here, not by the ranker alone)
+    cands = candidates(state, kb, memory, int(net["spots"]) if net is not None and "spots" in net else 1)
+    X = psi(state, cands, kb, memory)
     if net is not None:
         q = forward(net, X)
         # patience: WAIT gets a bonus (the weights file carries the trained value; training matches draw their own)
         wb = wait_bias if wait_bias is not None and wait_bias == wait_bias else float(net["wait_bias"]) if "wait_bias" in net else 0.0
         q = q.copy()
         q[0] += wb
+        if "alt_cost" in net:                     # an alternative spot must beat the ranker's own choice by this much
+            q[[bool(c and c.get("alt")) for c in cands]] -= float(net["alt_cost"])
         i = int(np.argmax(q))
     else:
         q = np.zeros(len(cands), np.float32)
@@ -272,8 +284,9 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
                 i = 0
                 memory["_hold_until"] = t + _RNG.uniform(1.0, 4.0)
     c = cands[i]
-    if c is not None:
-        # WHERE: the learned placement net proposes tiles, the simulator checks them (only for the chosen card: it is the slow part)
+    if c is not None and not c.get("alt"):
+        # WHERE: the learned placement net proposes tiles, the simulator checks them (only for the chosen card: it is the slow part).
+        # An alternative spot stays where it is: placement could move it back to the lane it was chosen against.
         import brain_policy as bp
         try:
             c = dict(c, play=bp.place(state, dict(c["play"]), kb, memory))
