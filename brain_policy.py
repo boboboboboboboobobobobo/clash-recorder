@@ -721,9 +721,23 @@ def spot_scores(net: dict, X: np.ndarray, pre: str = "S_") -> np.ndarray:
     return out / int(net[pre + "n_nets"])
 
 
+def real_speed_margins(state: dict, play: dict, pts: list, kb: Optional[dict]) -> np.ndarray:
+    """Two inputs per spot: its short-simulation margin with troops at their measured speed (crsim/arena.py REAL_PACE), and the gap to the best."""
+    from crsim import arena as A
+    keep, A.PACE = A.PACE, A.REAL_PACE
+    try:
+        m = _sim_label().option_margins(state, [None] + [dict(play, x=x, y=y) for x, y in pts], kb or {}, memory={})[1:]
+    finally:
+        A.PACE = keep
+    r = np.array([-5.0 if v is None else v for v in m], np.float32)
+    return np.stack([r / 5.0, r - r.max()], axis=1)
+
+
 def place_learned(state: dict, play: dict, kb: Optional[dict], memory: Optional[dict], net: dict) -> dict:
     """The play moved to the spot the spot net scores highest; a play without candidates (a spell) goes through place()."""
     pts, X = spot_candidates(state, play, kb, memory)
+    if len(pts) >= 2 and "S_real" in net and int(net["S_real"]):
+        X = np.concatenate([X, real_speed_margins(state, play, pts, kb)], axis=1)
     if len(pts) < 2 or X.shape[1] != int(net["S_n_feats"]):
         return place(state, play, kb, memory)
     k = int(np.argmax(spot_scores(net, X)))

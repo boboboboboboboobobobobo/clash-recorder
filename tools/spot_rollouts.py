@@ -60,6 +60,12 @@ def collect(job):
         pts, x = policy.spot_candidates(st, row["play"], sp.kb(), mem)
         if len(pts) < 3:
             return
+        from crsim import arena as A          # the same short simulation at the measured troop speed, as a candidate input
+        keep, A.PACE = A.PACE, A.REAL_PACE
+        try:
+            m2 = policy._sim_label().option_margins(st, [None] + [dict(row["play"], x=px, y=py) for px, py in pts], sp.kb(), memory={})[1:]
+        finally:
+            A.PACE = keep
         ox, oy = (float(v) for v in out["to_ref"])
         own = int(np.argmin([(px - ox) ** 2 + (py - oy) ** 2 for px, py in pts]))
         take = [own] + rng.sample([i for i in range(len(pts)) if i != own], min(n_spots - 1, len(pts) - 1))
@@ -70,7 +76,7 @@ def collect(job):
             # the teacher's spot is played exactly where the teacher puts it (it can lie up to SPOT_SEP from the listed one)
             px, py = (ox, oy) if i == own else pts[i]
             if f.force_play(dict(row["play"], x=px, y=py), jitter):
-                got.append((x[i], (px, py), float(i == own), f.rollout(HORIZONS)))
+                got.append((x[i], (px, py), float(i == own), f.rollout(HORIZONS), -5.0 if m2[i] is None else m2[i]))
         if len(got) < 3 or not got[0][2]:
             return
         rows.extend((len(boards), *g) for g in got)
@@ -83,7 +89,7 @@ def collect(job):
         return 0
     tmp = path.with_suffix(".tmp.npz")
     np.savez_compressed(tmp, board=np.array([r[0] for r in rows]), x=np.stack([r[1] for r in rows]), xy=np.array([r[2] for r in rows]),
-                        own=np.array([r[3] for r in rows], np.float32), y=np.stack([r[4] for r in rows]),
+                        own=np.array([r[3] for r in rows], np.float32), y=np.stack([r[4] for r in rows]), sim_real=np.array([r[5] for r in rows], np.float32),
                         card=np.array([b[0] for b in boards], dtype="U24"), t=np.array([b[1] for b in boards]), up=up,
                         horizons=np.array(HORIZONS, np.float32), vs=np.stack(vs), result=s["result"])
     os.replace(tmp, path)

@@ -22,11 +22,12 @@ if __name__ == "__main__":
     p.add_argument("--seed0", type=int, required=True)
     p.add_argument("--dir", type=Path, required=True)
     p.add_argument("--procs", type=int, default=10)
-    p.add_argument("--deck", default="today", help="our deck (tools/selfplay.py DECKS); --live must hold matches with the same deck")
+    p.add_argument("--deck", default="today", help="our deck: a name in tools/selfplay.py DECKS, or 8 cards in the order the --live file has them")
     a = p.parse_args()
-    live = {(r["vs"], r["seed"]): r for r in map(json.loads, open(a.live, encoding="utf-8")) if r["weights"] == "data/brain/q.npz"}
+    deck = sp.DECKS.get(a.deck) or a.deck.split(",")
+    live = {(r["vs"], r["seed"]): r for r in map(json.loads, open(a.live, encoding="utf-8")) if r["weights"] == "data/brain/q.npz" and r["ours"] == deck}
     for arm in a.arms:
-        jobs = [(sp.DECKS[a.deck], sp.ARCHETYPES[vs], vs, s, False, arm) for s in range(a.seed0, a.seed0 + a.seeds) for vs in list(sp.ARCHETYPES)]
+        jobs = [(deck, sp.ARCHETYPES[vs], vs, s, False, arm) for s in range(a.seed0, a.seed0 + a.seeds) for vs in list(sp.ARCHETYPES)]
         res = run(jobs, a.dir / (arm.partition("@")[0] + ".jsonl" if "@" in arm else Path(arm).stem + ".jsonl"), a.procs)
         base = [live[(r["vs"], r["seed"])] for r in res]
         won = [(x["result"] > 0, y["result"] > 0) for x, y in zip(res, base)]

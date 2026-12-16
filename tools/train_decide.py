@@ -89,7 +89,7 @@ def main() -> None:
     for k in range(5):
         tr = fold != k
         s[~tr] = ts.score([ts.train(d["x"][tr], t[tr], d["b"][tr], h, ep, wd, i) for i in range(3)], d["x"][~tr])
-    for al in (.25, .5, 1.0, 2.0):
+    for al in (.5, 1.0, 2.0, 3.0, 5.0):
         c = d["s"] + al * s
         moved = np.mean([not d["own"][r[np.argmax(c[r])]] for r in ts._groups(d["b"])[1]])
         waits = np.mean([np.argmax(c[r]) == 0 for r in ts._groups(d["b"])[1]])
