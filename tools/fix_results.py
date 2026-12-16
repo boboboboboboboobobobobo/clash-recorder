@@ -45,7 +45,7 @@ KING_RISK = 0.06
 KING_OK = 0.30
 REGULATION_S = 175.0
 RANK = {"none": 0, "low": 1, "medium": 2, "high": 3}
-TRUSTED_SOURCES = {"match_end.result_hint", "crown_banner_3", "crown_banner_end", "crown_banner_enemy_3"}
+TRUSTED_SOURCES = {"match_end.result_hint", "crown_banner_3", "crown_banner_end", "crown_banner_enemy_3", "confetti"}
 FRAMES = ("last_hud", "after_first", "after_2s", "after_grace")
 
 
@@ -166,6 +166,19 @@ def run(matches_dir: Path, cfg: Optional[dict]) -> list[dict]:
         rows.append({"name": summary.get("name", mdir.name), "duration_s": summary.get("duration_s"),
                      "proposal": p["result"], "confidence": p["confidence"], "rule": p["rule"],
                      "evidence": p["evidence"], "notes": p["notes"]})
+    # win / loss matches that were only inferred from the tower bars and whose end screen shows the other side's confetti
+    for pile in ("win", "loss") if cfg else ():
+        for mdir in sorted((matches_dir / pile).glob("*/")):
+            try:
+                s = json.loads((mdir / "summary.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if str(s.get("result_source")) not in ("tower_hp_inferred", "fix_results:tower", "fix_results:king", "fix_results:clock"):
+                continue
+            c = load_match(mdir, cfg)[3].get("confetti")
+            if c and c != pile:
+                rows.append({"name": s.get("name", mdir.name), "duration_s": s.get("duration_s"), "pile": pile, "proposal": c,
+                             "confidence": "high", "rule": "confetti", "evidence": [f"confetti: {c}, filed as {pile}"], "notes": []})
     return rows
 
 
@@ -209,7 +222,7 @@ def apply(rows: list[dict], matches_dir: Path, state_dir: Path, min_conf: str) -
     for r in rows:
         if r["proposal"] not in ("win", "loss") or RANK[r["confidence"]] < RANK[min_conf]:
             continue
-        src = matches_dir / "unknown" / r["name"]
+        src = matches_dir / r.get("pile", "unknown") / r["name"]
         if not (src / "summary.json").exists():
             continue
         bdir.mkdir(parents=True, exist_ok=True)

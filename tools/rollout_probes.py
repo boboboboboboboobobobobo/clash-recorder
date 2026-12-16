@@ -70,8 +70,8 @@ class Match:
         from crsim.variant import HonestPerceiver, Variant
         self.engine, self.arch, self.seed = engine, arch, seed
         rng = random.Random(f"{arch}-{seed}")
-        self.lvl = sp.ENEMY_LEVEL + rng.choice((-1, 0, 0, 1))
-        a = sp.Arena(levels=[sp.C.our_levels(), {}], record=True)
+        self.lvl = sp.ENEMY_LEVEL + rng.choice((-1, -1, 0, 0))
+        a = sp.Arena(levels=[dict(sp.TRUE_LEVELS), {}], record=True, **sp.TOWER_HP)
         a.default_level = [4, self.lvl]
         a.variant = Variant(seed)
         self.a = a

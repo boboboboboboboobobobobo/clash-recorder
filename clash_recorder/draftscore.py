@@ -55,6 +55,8 @@ PARTNER_PENALTY = -1.5
 LEARNED_CAP = 1.5                                      # cap on the summed bot-record adjustment of a deck
 THREAT_ANSWER = {"air_threat": "air", "tank_threat": "tank_killer", "swarm": "swarm_answer", "building_target": "def_building"}
 NOT_DEFENSIVE_BUILDING = ("eco_building", "siege_building", "win_condition_anywhere")
+SIM_PATH = ROOT / "data" / "draft_sim.json"           # tools/deck_sim.py fit: what a card is worth to THIS bot in simulated draft matches
+SIM_ON = True                                         # off = the hand-written tier and advisor points (tools/deck_sim.py drafts compares both)
 WC_ROLES = ("win_condition_fast", "win_condition_heavy", "win_condition_anywhere", "siege_building")
 _C: dict = {}
 
@@ -187,6 +189,15 @@ def learned() -> dict:
     return _C["learned"]
 
 
+def simulated() -> dict:
+    """{"own": {norm card: points}, "opp": {norm card: points}} from data/draft_sim.json, or {} when missing / switched off."""
+    if "sim" not in _C:
+        doc = _json(SIM_PATH) if SIM_ON and SIM_PATH.exists() else {}
+        k = float(doc.get("points_per_win") or 0.0)
+        _C["sim"] = {side: {_n(c): k * float(v) for c, v in doc[side].items()} for side in ("own", "opp")} if doc.get("own") else {}
+    return _C["sim"]
+
+
 def pool() -> list:
     """The Triple Draft card pool: data/draft.json cards that are not excluded (champions, Mirror/Clone/...)."""
     if "pool" not in _C:
@@ -268,6 +279,11 @@ def checklist(deck, total: int = TOTAL) -> dict:
     # how the logged matches went with / without each card (draftlearn; 0 for cards the bot has not played enough)
     rec = max(-LEARNED_CAP, min(LEARNED_CAP, sum(c["own_adj"] for c in cs)))
     items.append(("bot_record", rec >= 0, round(rec, 3), "logged win rate with these cards"))
+    sim = simulated().get("own")
+    if sim:         # measured with the engine that plays the deck: replaces the human tier list and the old advisor's rule coverage
+        s = sum(sim.get(c["norm"], 0.0) for c in cs)
+        items.append(("simulated", s >= 0, round(s, 3), "simulated win rate of this bot with these cards"))
+        return {"score": round(sum(x[2] for x in items), 3), "items": items, "avg_elixir": round(avg, 2), "counts": cnt}
     tier = sum(c["tier"] - 5.0 for c in cs) * 0.35
     items.append(("tier", tier >= 0, round(tier, 3), "card strength (tier)"))
     cov = sum(COVER_POINTS.get(c["cover"], -2.0) for c in cs)
@@ -460,9 +476,9 @@ def choose_pick(offered, picked=(), opponent_offered=None, split=None, opponent_
         ev = expected_final(deck, offers_list, total)
         dn, dnotes = deny_penalty(c, offered, picked, split, mode, total)
         op, onotes = opponent_term(c, opp_rows, picked)
-        notes = [f"{x[0]}: {x[3]}" for x in now["items"] if not x[1] and x[0] not in ("tier", "synergy")]
+        notes = [f"{x[0]}: {x[3]}" for x in now["items"] if not x[1] and x[0] not in ("tier", "synergy", "simulated")]
         cov = card(c)["cover"]
-        if cov in ("data", "generic"):
+        if cov in ("data", "generic") and not simulated():
             notes.append(f"advisor has no play rule for {c} ({cov})")
         ranking.append({"card": c, "total": round(ev + dn + op, 3),
                         "breakdown": {"lookahead": round(ev, 3), "deck_now": now["score"], "deny": dn, "opponent": op},

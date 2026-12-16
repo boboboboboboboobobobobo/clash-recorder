@@ -19,7 +19,10 @@ pytestmark = pytest.mark.skipif(not MENU.exists(), reason="state/menu.png missin
 
 @pytest.fixture(scope="module")
 def img():
-    return cv2.imread(str(MENU))
+    im = cv2.imread(str(MENU))
+    if len(C.find_cells(im)) != 11:
+        pytest.skip("state/menu.png is no longer the 2026-11-25 Collection screenshot these labels belong to")
+    return im
 
 
 @pytest.fixture(scope="module")
@@ -103,7 +106,7 @@ def test_level_inferred_from_count_when_digit_template_missing(img, monkeypatch)
     assert got[(1, 1)]["level"] is None                                             # cage: bar hidden, no data
 
 
-def test_deck_screen_art_identification_independent():
+def test_deck_screen_art_identification_independent(img):
     """Battle Deck screenshot (state/menu_after.png) tiles through the art matcher with hand-slot exemplars."""
     if not DECK.exists():
         pytest.skip("deck screenshot missing")
@@ -134,6 +137,7 @@ def test_schema_roundtrip_preserves_account_file(tmp_path):
     src = ROOT / "data" / "account_levels.json"
     doc = json.loads(src.read_text(encoding="utf-8"))
     col = C.load_account(src)
+    knight = doc["levels"]["Knight"]
     assert col.levels() == doc["levels"]
     col.set_card("Knight", have=17, need=20)
     col.set_card("Skeletons", level=2)
@@ -143,7 +147,7 @@ def test_schema_roundtrip_preserves_account_file(tmp_path):
     back = json.loads(out.read_text(encoding="utf-8"))
     assert back["enemy_level_default"] == doc["enemy_level_default"] and back["source"] == doc["source"]
     assert back["levels"]["Skeletons"] == 2 and back["collection"]["Knight"]["need"] == 20
-    assert back["levels"]["Knight"] == 4
+    assert back["levels"]["Knight"] == knight
     assert C.load_account(out).gold == 4171
 
 
@@ -152,6 +156,55 @@ def test_merge_readings_only_identified(reading):
     n = col.merge_readings(list(reading.values()))
     assert n == 10 and "Archers" not in col.cards
     assert col.levels()["Goblin Cage"] == 3 and col.cards["Giant"].need == 2
+
+
+def _page(n):
+    f = ROOT / "tests" / "fixtures" / ("collection_page_20261215_%s.png" % n)
+    if not f.exists():
+        pytest.skip("local screenshot missing")
+    return cv2.imread(str(f))
+
+
+def test_read_page_names_levels_and_stock():
+    """Page 4 of the 2026-12-15 scan, labels read by eye; every count with touching zeros was once misread."""
+    got = [(t["name"], t["level"], t["have"], t["need"]) for t in C.read_page(_page("03"))]
+    assert got == [("Tombstone", 5, 31, 10), ("Rocket", 5, 79, 10), ("Zap", 5, 1239, 50), ("Arrows", 6, 0, 100),
+                   ("Skeleton Army", 6, 3, 2), ("Witch", 6, 3, 2), ("Goblins", 7, 14, 200), ("Bomber", 7, 14, 200),
+                   ("Bomb Tower", 7, 8, 50), ("Knight", 7, 39, 200), ("Wizard", 7, 16, 50), ("Bats", 7, 114, 200)]
+
+
+def test_scan_ends_at_the_not_found_cards(monkeypatch):
+    """The page of grey 'Not found' cards stopped every scan with 'the screen is other'; it is the normal end."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    import scan_collection as sc
+    pages = [_page("03"), _page("06"), _page("07")]
+
+    class Game:
+        i = 0
+
+        def scroll(self, dy):
+            self.i += dy == -sc.d.SCROLL_STEP
+
+        def sleep(self, s):
+            pass
+
+    class Session:
+        game = Game()
+
+        def look(self, tag):
+            name = "collection_page" if self.game.i < 2 else "other"
+            return pages[self.game.i], type("P", (), {"name": name, "why": ""})()
+
+        def tap(self, *a, **k):
+            pass
+
+        def fail(self, why, img=None):
+            raise AssertionError(why)
+
+    monkeypatch.setattr(sc, "header_score", lambda img: 1.0)
+    monkeypatch.setattr(sc.d, "go_cards", lambda s, want: pages[0])
+    assert len(sc.scan_live(Session())) == 2
 
 
 def test_upgrade_table_matches_observed_needs():

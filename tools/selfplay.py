@@ -79,7 +79,12 @@ META = {
 META_THRESH = {"lavaloon": (7, 10), "golem": (8, 10), "hog26": (4, 7), "xbow": (5, 8), "giantprince": (7, 10), "balloon": (6, 9)}
 ARCHETYPES.update(META)
 BASE5 = ["bot", "swarm", "beatdown", "hogcycle", "bait"]
-ENEMY_LEVEL = 4
+# Levels the matches are PLAYED at (ours and the opponents'). SP_TRUE_LEVELS=<file> separates them from what the engine under test believes
+# (data/account_levels.json), to measure what a wrong belief costs.
+_TRUE = json.loads(Path(os.environ.get("SP_TRUE_LEVELS") or ROOT / "data" / "account_levels.json").read_text(encoding="utf-8"))
+TRUE_LEVELS = dict(_TRUE.get("levels") or {})
+ENEMY_LEVEL = int(_TRUE.get("enemy_level_default") or 4)
+TOWER_HP = {"princess_hp": (float(_TRUE.get("princess_hp") or 1890),) * 2, "king_hp": (float(_TRUE.get("king_hp") or 3000),) * 2}
 DT = 0.1
 DECISION_S = 0.5
 COOLDOWN_S = 1.0
@@ -427,8 +432,8 @@ def play_match(args, observe=None, observe_reply=None) -> dict:
     honest = len(args) > 3 and bool(args[3])
     deck = DECKS[args[4]] if len(args) > 4 else OUR_DECK
     rng = random.Random(f"{arch}-{seed}")
-    lvl = ENEMY_LEVEL + rng.choice((-1, 0, 0, 1))
-    a = Arena(levels=[C.our_levels(), {}], record=True)
+    lvl = ENEMY_LEVEL + rng.choice((-1, -1, 0, 0))        # 2026-12-15: real badges are mostly the default level and one below
+    a = Arena(levels=[dict(TRUE_LEVELS), {}], record=True, **TOWER_HP)
     a.default_level = [4, lvl]
     ours, theirs = Hand(deck, random.Random(f"us-{seed}")), Hand(ARCHETYPES[arch], random.Random(f"them-{arch}-{seed}"))
     if honest:

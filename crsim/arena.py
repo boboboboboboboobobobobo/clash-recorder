@@ -43,8 +43,8 @@ BRIDGE_HALF = 1.0
 TOWER_POS = {0: {"left": (3.0, 25.0), "right": (14.0, 25.0), "king": (8.5, 28.5)},
              1: {"left": (3.0, 6.0), "right": (14.0, 6.0), "king": (8.5, 2.5)}}
 TOWER_HALF = {"left": 1.5, "right": 1.5, "king": 2.0}
-DEFAULT_PRINCESS_HP = 1890.0      # most common logged princess max (towers_abs, low-level opponents)
-DEFAULT_KING_HP = 3000.0          # ASSUMPTION for a ~level 5 king (logged kings range 2400-4824)
+DEFAULT_PRINCESS_HP = 2352.0      # towers_abs of the 112 matches of 2026-12-11/12, both sides (1890 in November)
+DEFAULT_KING_HP = 3768.0          # same matches
 KAMIKAZE = {"Ice Spirit", "Fire Spirit", "Electro Spirit", "Heal Spirit", "Wall Breakers"}
 INFERNO_RAMP = ((2.0, 1.0), (4.0, 3.75), (1e9, 20.0))   # raw InfernoTower variable damage 20 / 75 / 400 every 2 s
 # 2026-12-03: crown towers do not hit the instant a target walks into range. TOWER_ACQUIRE_S passes between a NEW target and the shot being

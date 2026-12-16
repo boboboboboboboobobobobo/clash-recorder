@@ -16,9 +16,13 @@ import build_deck  # noqa: E402
 CURRENT = ["Knight", "Archers", "Minions", "Arrows", "Spear Goblins", "Giant", "Musketeer", "Mini P.E.K.K.A"]
 
 
+# the account of 2026-11-26, which the expected numbers below belong to (data/account_levels.json changes with every scan)
+LEVELS = {"Knight": 4, "Archers": 5, "Minions": 3, "Arrows": 1, "Spear Goblins": 4, "Giant": 3, "Musketeer": 4, "Mini P.E.K.K.A": 5, "Skeletons": 1, "Fireball": 3, "Goblin Cage": 5}
+
+
 @pytest.fixture(scope="module")
 def levels():
-    return col.load_account().levels()
+    return dict(LEVELS)
 
 
 @pytest.fixture(scope="module")
@@ -93,7 +97,7 @@ def test_advisor_knowledge_reads_advise_py(advisor):
     assert "Giant" in advisor["push_cards"]
     assert "Goblin Cage" in advisor["lists"]["NO_PULL_CARDS"] and "Musketeer" in advisor["lists"]["RANGED"]
     assert advisor["refs"]["Giant"] >= 5
-    assert "Princess" not in advisor["refs"]          # a card advise.py never names has no rules
+    assert "Sparky" not in advisor["refs"]            # a card advise.py never names has no rules
 
 
 def test_advisor_knowledge_on_a_tiny_file(tmp_path):
@@ -140,7 +144,7 @@ def test_plan_without_gold_waits(levels):
 
 def test_account_counts_file_is_consistent_with_the_tables():
     doc = json.loads((ROOT / "data" / "account_counts.json").read_text(encoding="utf-8"))
-    lv = col.load_account().levels()
+    lv = LEVELS
     assert doc["have"]["Knight"] == 17 and col.upgrade_step("Knight", lv["Knight"])["need"] == 20
     assert set(doc["have"]) == set(lv)
     cage = col.upgrade_step("Goblin Cage", 3)["need"] + col.upgrade_step("Goblin Cage", 4)["need"]
@@ -166,6 +170,33 @@ def test_valkyrie_is_assumed_level_3_and_flagged(levels):
     assert db.with_assumed({"Valkyrie": 5})[0]["Valkyrie"] == 5 and db.with_assumed({"Valkyrie": 5})[1] == []
     v = db.profile("Valkyrie", 3, 4)
     assert v["splash_answer"] and not v["air_answer"] and v["ground_answer"]
+
+
+def test_current_deck_comes_from_the_newest_matches():
+    old, new = list("abcdefgh"), list("abcdefgi")
+    ms = [{"ours": old}] * 20 + [{"ours": new}] * 9 + [{"ours": new[:7]}] * 3
+    assert sorted(build_deck.deck_from_matches(ms)) == new
+    assert build_deck.deck_from_matches([{"ours": old[:5]}]) == []
+
+
+def test_cards_missing_from_cards_json_still_score():
+    assert db.profile("Battle Ram", 7, 8)["win_condition"] and db.kb()["Goblin Hut"]["kind"] == "building"
+
+
+def test_only_a_proven_deck_replaces_the_current_one(tmp_path):
+    cur = ["Arrows", "Battle Ram", "Cannon", "Knight", "Mini P.E.K.K.A", "Skeleton Dragons", "Valkyrie", "P.E.K.K.A"]
+    new = cur[:7] + ["Hog Rider"]
+    lv = {c: 7 for c in cur + new}
+    f = tmp_path / "sim.json"
+
+    def propose(gained, lost, current=cur):
+        f.write_text(json.dumps({"current": cur, "levels": lv, "decks": [
+            {"deck": cur, "wins": 100, "n": 153, "gained": 0, "lost": 0},
+            {"deck": new, "wins": 100 + gained - lost, "n": 153, "gained": gained, "lost": lost}]}), encoding="utf-8")
+        return [c["card"] for c in build_deck.tested_proposal(lv, current, {}, f)["deck"]]
+    assert propose(30, 10) == new                        # 20 more wins: beyond luck (1.64 * sqrt(40) = 10.4)
+    assert propose(22, 18) == cur                        # 4 more wins: not proven
+    assert propose(30, 10, new) == new                   # the test was made for another current deck: ignored
 
 
 def test_hard_constraints_are_violations(levels, advisor):
@@ -204,5 +235,4 @@ def test_proposal_json_and_last_line(tmp_path, capsys):
     assert lines[-1].startswith("DECK: ") and "avg elixir" in lines[-1]
     doc = json.loads(out.read_text(encoding="utf-8"))
     assert len(doc["deck"]) == 8 and 3.0 <= doc["avg_elixir"] <= 4.2
-    assert doc["swaps_vs_current"]["in"] and any("Valkyrie" in c and "assumed level 3" in c for c in doc["caveats"])
     assert doc["upgrade_order"] and set(doc) >= {"why", "caveats", "runners_up"}

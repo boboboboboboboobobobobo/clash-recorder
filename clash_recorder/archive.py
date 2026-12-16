@@ -191,6 +191,8 @@ def decide_result(end: dict, timeline: list[dict], banner_crowns: Optional[int] 
             banner_calls.append(("win", "crown_banner_end", {"you_min": y, "you_max": y, "opponent_min": e, "opponent_max": e}))
         elif e > y:
             banner_calls.append(("loss", "crown_banner_end", {"you_min": y, "you_max": y, "opponent_min": e, "opponent_max": e}))
+    if ev.get("confetti"):
+        banner_calls.append((ev["confetti"], "confetti", {}))
     out: dict[str, Any] = {"result": "unknown", "source": None, "confidence": None,
                            "crowns": {"you_banner": banner, "opponent_banner": ev.get("enemy_popup"),
                                       "you_min": you_lo, "you_max": t["you_hi"],
@@ -249,10 +251,31 @@ def _pick_frames(ends_dir: Path, run: str, match: int) -> list[tuple[str, Path]]
     return [(s, p) for s, p in found if p.exists()][:MAX_FRAMES]
 
 
+def confetti(bgr) -> Optional[str]:
+    """"win" / "loss" from the confetti on the VS screen after a match (blue = we won, red = we lost), None on any other picture or when no
+    confetti is in the air. 2026-12-15: agreed with all 41 archived matches whose result the game itself showed and with 126 of the 130
+    inferred from the tower bars; on the other 4 the picture proves the bars wrong. The bars cannot see a destroyed king tower, so every
+    0-3 loss used to end up "unknown"."""
+    import cv2
+    hsv = cv2.cvtColor(cv2.resize(bgr, (524, 868), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2HSV)
+
+    def share(box, lo, hi):
+        x0, y0, x1, y1 = box
+        return float(cv2.inRange(hsv[y0:y1, x0:x1], lo, hi).mean()) / 255.0
+    # the red and the blue name ribbon prove the VS screen
+    if share((130, 368, 440, 428), (160, 150, 90), (179, 255, 255)) < 0.6 or share((130, 595, 440, 660), (98, 130, 110), (118, 255, 255)) < 0.6:
+        return None
+    sky = (120, 170, 460, 325)
+    blue, red = share(sky, (92, 120, 150), (130, 255, 255)), share(sky, (160, 150, 150), (179, 255, 255))
+    if abs(blue - red) < 0.003:
+        return None
+    return "win" if blue > red else "loss"
+
+
 def _read_frames(frames: list[tuple[str, Path]], cfg: Optional[dict]) -> dict:
     """Crown readings over the saved end frames: you_popup / enemy_popup (max pop-up crowns), enemy_score_3 (any
     frame's enemy score badge reads 3), end ((you, enemy) from the settled VS screen, last one seen) or None."""
-    out: dict[str, Any] = {"you_popup": None, "enemy_popup": None, "enemy_score_3": False, "end": None}
+    out: dict[str, Any] = {"you_popup": None, "enemy_popup": None, "enemy_score_3": False, "end": None, "confetti": None}
     if not cfg or "result" not in cfg:
         return out
     try:
@@ -266,6 +289,7 @@ def _read_frames(frames: list[tuple[str, Path]], cfg: Optional[dict]) -> dict:
         img = cv2.imread(str(p))
         if img is None:
             continue
+        out["confetti"] = out["confetti"] or confetti(img)
         r = read_banner(img, cfg)
         if r["kind"] == "end":
             out["end"] = (r["you"], r["enemy"])

@@ -28,12 +28,16 @@ def _mlp(x, mu, sd, W0, b0, W1, b1, W2, b2):
     return np.maximum(h @ W1 + b1, 0) @ W2 + b2
 
 
-def fit_all() -> dict:
+def _files(folders) -> list:
+    return sorted((f for d in folders for f in Path(d).glob("[0-9]*_*.npz") if not f.name.endswith(".tmp.npz")), key=lambda f: f.name)
+
+
+def fit_all(tower=("state/rl/tower/labels",), offense=("state/rl/offense/labels",)) -> dict:
     import train_tower_q as tq
     import train_offense_q as to
     import selfplay as sp
     out = {}
-    files = sorted(f for f in Path("state/rl/tower/labels").glob("[0-9]*_*.npz") if not f.name.endswith(".tmp.npz"))
+    files = _files(tower)
     seeds = sorted({int(f.stem.split("_")[0]) for f in files})
     cut = seeds[int(.8 * len(seeds))]
     splits = []
@@ -45,7 +49,7 @@ def fit_all() -> dict:
         for k, v in zip(("W0", "W1", "W2", "b0", "b1", "b2"), params):
             out["tower%d_%s" % (i, k)] = v
         out["tower%d_mu" % i], out["tower%d_sd" % i] = mu, sd
-    files = sorted(f for f in Path("state/rl/offense/labels").glob("*.npz") if not f.name.endswith(".tmp.npz"))
+    files = _files(offense)
     seeds = sorted({int(f.stem.split("_")[0]) for f in files})
     held = set(seeds[4::5])
     splits = []
@@ -81,7 +85,13 @@ def outputs(c: dict, x: np.ndarray) -> np.ndarray:
 
 
 if __name__ == "__main__":
-    comps = fit_all()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(OUT, **comps)
-    print("wrote", OUT, "blocks:", NAMES)
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tower", default="state/rl/tower/labels", help="comma list of tools/tower_probes.py label folders")
+    ap.add_argument("--offense", default="state/rl/offense/labels", help="comma list of tools/offense_probes.py label folders")
+    ap.add_argument("--out", type=Path, default=OUT)
+    a = ap.parse_args()
+    comps = fit_all(a.tower.split(","), a.offense.split(","))
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(a.out, **comps)
+    print("wrote", a.out, "blocks:", NAMES)

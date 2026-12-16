@@ -1,104 +1,294 @@
 {
- "source": "tools/scan_collection.py, 2026-12-06 01:46",
- "enemy_level_default": 4,
- "enemy_level_note": "ASSUMPTION: the enemy level is not read by the recorder yet (the badge shows the digit but nothing parses it); 4 is a guess for a low-trophy account",
+ "source": "tools/scan_collection.py --images, scan of 2026-12-15 21:07",
+ "enemy_level_default": 8,
+ "enemy_level_note": "read by eye from 57 enemy unit badges in the last frames of the 2026-12-11/12 matches: mostly 8 and 7, a few 5, 6, 9",
  "levels": {
-  "Knight": 4,
-  "Archers": 5,
+  "Knight": 7,
+  "Archers": 8,
   "Minions": 3,
-  "Arrows": 1,
+  "Arrows": 6,
   "Spear Goblins": 4,
-  "Giant": 3,
+  "Giant": 7,
   "Musketeer": 4,
   "Mini P.E.K.K.A": 5,
-  "Skeletons": 1,
-  "Fireball": 3,
-  "Goblin Cage": 5
+  "Skeletons": 9,
+  "Fireball": 5,
+  "Goblin Cage": 5,
+  "Wizard": 7,
+  "Barbarians": 8,
+  "Fire Spirit": 1,
+  "Mortar": 1,
+  "Inferno Tower": 3,
+  "Valkyrie": 5,
+  "Mega Minion": 5,
+  "Tombstone": 5,
+  "Rocket": 5,
+  "Zap": 5,
+  "Skeleton Army": 6,
+  "Witch": 6,
+  "Goblins": 7,
+  "Bomber": 7,
+  "Bomb Tower": 7,
+  "Bats": 7,
+  "Battle Ram": 7,
+  "Electro Spirit": 7,
+  "Skeleton Dragons": 7,
+  "Goblin Hut": 7,
+  "Flying Machine": 7,
+  "Hog Rider": 8,
+  "Cannon": 8,
+  "P.E.K.K.A": 8
  },
  "collection": {
   "Archers": {
-   "level": 5,
-   "have": null,
-   "need": null,
+   "level": 8,
+   "have": 35,
+   "need": 200,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
   },
   "Arrows": {
-   "level": 1,
-   "have": null,
-   "need": null,
+   "level": 6,
+   "have": 0,
+   "need": 100,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "Barbarians": {
+   "level": 8,
+   "have": 2,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Bats": {
+   "level": 7,
+   "have": 114,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Battle Ram": {
+   "level": 7,
+   "have": 29,
+   "need": 50,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Bomb Tower": {
+   "level": 7,
+   "have": 8,
+   "need": 50,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Bomber": {
+   "level": 7,
+   "have": 14,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Cannon": {
+   "level": 8,
+   "have": 14,
+   "need": 400,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Electro Spirit": {
+   "level": 7,
+   "have": 119,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Fire Spirit": {
+   "level": 1,
+   "have": 100,
+   "need": 2,
+   "unlocked": true,
+   "source": "scan"
   },
   "Fireball": {
-   "level": 3,
-   "have": null,
-   "need": null,
+   "level": 5,
+   "have": 9,
+   "need": 10,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "Flying Machine": {
+   "level": 7,
+   "have": 113,
+   "need": 50,
+   "unlocked": true,
+   "source": "scan"
   },
   "Giant": {
-   "level": 3,
-   "have": null,
-   "need": null,
+   "level": 7,
+   "have": 35,
+   "need": 50,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
   },
   "Goblin Cage": {
    "level": 5,
-   "have": null,
-   "need": null,
+   "have": 5,
+   "need": 10,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "Goblin Hut": {
+   "level": 7,
+   "have": 34,
+   "need": 50,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Goblins": {
+   "level": 7,
+   "have": 14,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Hog Rider": {
+   "level": 8,
+   "have": 0,
+   "need": 100,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Inferno Tower": {
+   "level": 3,
+   "have": 1,
+   "need": 2,
+   "unlocked": true,
+   "source": "scan"
   },
   "Knight": {
-   "level": 4,
-   "have": null,
-   "need": null,
+   "level": 7,
+   "have": 39,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Mega Minion": {
+   "level": 5,
+   "have": 24,
+   "need": 10,
    "unlocked": true,
    "source": "scan"
   },
   "Mini P.E.K.K.A": {
    "level": 5,
-   "have": null,
-   "need": null,
+   "have": 8,
+   "need": 10,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
   },
   "Minions": {
    "level": 3,
-   "have": null,
-   "need": null,
+   "have": 106,
+   "need": 10,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "Mortar": {
+   "level": 1,
+   "have": 100,
+   "need": 2,
+   "unlocked": true,
+   "source": "scan"
   },
   "Musketeer": {
    "level": 4,
-   "have": null,
-   "need": null,
+   "have": 2,
+   "need": 4,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "P.E.K.K.A": {
+   "level": 8,
+   "have": 1,
+   "need": 10,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Rocket": {
+   "level": 5,
+   "have": 79,
+   "need": 10,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Skeleton Army": {
+   "level": 6,
+   "have": 3,
+   "need": 2,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Skeleton Dragons": {
+   "level": 7,
+   "have": 127,
+   "need": 200,
+   "unlocked": true,
+   "source": "scan"
   },
   "Skeletons": {
-   "level": 1,
-   "have": null,
-   "need": null,
+   "level": 9,
+   "have": 50,
+   "need": 800,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
   },
   "Spear Goblins": {
    "level": 4,
-   "have": null,
-   "need": null,
+   "have": 31,
+   "need": 20,
    "unlocked": true,
-   "source": "account_levels"
+   "source": "scan"
+  },
+  "Tombstone": {
+   "level": 5,
+   "have": 31,
+   "need": 10,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Valkyrie": {
+   "level": 5,
+   "have": 7,
+   "need": 10,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Witch": {
+   "level": 6,
+   "have": 3,
+   "need": 2,
+   "unlocked": true,
+   "source": "scan"
   },
   "Wizard": {
-   "level": null,
-   "have": null,
-   "need": null,
+   "level": 7,
+   "have": 16,
+   "need": 50,
+   "unlocked": true,
+   "source": "scan"
+  },
+  "Zap": {
+   "level": 5,
+   "have": 1239,
+   "need": 50,
    "unlocked": true,
    "source": "scan"
   }
- }
+ },
+ "princess_hp": 2352,
+ "king_hp": 3768,
+ "tower_note": "towers_abs of the 112 matches of 2026-12-11/12: 2352 / 3768 on both sides in nearly all",
+ "gold": 73414,
+ "gold_note": "header of the scan of 2026-12-15 21:07, read by eye"
 }

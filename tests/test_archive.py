@@ -211,3 +211,30 @@ def test_archived_events_carry_late_names(tmp_path):
     assert s["opponent_deploys_naming"] == {"named_late": 1, "unnamed": 0}
     raw = [json.loads(x) for x in (st / "events.jsonl").read_text().splitlines() if '"enemy_deploy"' in x]
     assert raw[0].get("card") is None                                       # state/events.jsonl itself is not rewritten
+
+
+def _vs_screen(confetti_bgr):
+    import cv2
+    import numpy as np
+    img = np.full((868, 524, 3), 30, np.uint8)
+    img[368:428, 60:470] = cv2.cvtColor(np.uint8([[[168, 230, 150]]]), cv2.COLOR_HSV2BGR)[0, 0]      # red name ribbon
+    img[595:660, 60:470] = cv2.cvtColor(np.uint8([[[107, 210, 200]]]), cv2.COLOR_HSV2BGR)[0, 0]      # blue name ribbon
+    if confetti_bgr is not None:
+        for k in range(20):
+            cv2.circle(img, (140 + 15 * k, 190 + 6 * k), 4, confetti_bgr, -1)
+    return img
+
+
+def test_confetti_colour_is_the_result():
+    from clash_recorder.archive import confetti
+    import numpy as np
+    assert confetti(_vs_screen((230, 150, 40))) == "win" and confetti(_vs_screen((70, 20, 230))) == "loss"
+    assert confetti(_vs_screen(None)) is None                               # VS screen without confetti
+    assert confetti(np.full((868, 524, 3), (70, 20, 230), np.uint8)) is None    # red, but not the VS screen
+
+
+def test_three_crown_loss_is_a_loss():
+    """2026-12-15: the bars cannot see the destroyed king tower, so 0-3 losses were filed as unknown and the win rate looked too good."""
+    r = decide_result({}, tl([FULL] * 5), None, 90, {"enemy_popup": 3, "confetti": "loss"})
+    assert r["result"] == "loss" and r["source"] == "confetti"
+    assert decide_result({}, tl([FULL] * 5), 3, 90, {"confetti": "loss"})["result"] == "unknown"        # conflicting screens

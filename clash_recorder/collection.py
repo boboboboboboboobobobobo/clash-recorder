@@ -464,6 +464,126 @@ def read_screen(img, art: Optional[ArtLibrary] = None) -> list:
     return out
 
 
+# ------------------------------------------------------------------------------------- collection page, 2026-12 layout
+
+# The page now has a "Boosted" and a "Found" section with their own row phase and wider columns (tonight's scan, 2026-12-15): tiles are
+# located one by one from their elixir badge instead of from one grid, and named with the official art in data/card_art.
+PAGE_COLS = (9, 135, 260, 386)         # badge x of the four columns, reference px
+CARD_ART_DIR = ROOT / "data" / "card_art"
+PAGE_ART_MIN, PAGE_ART_MARGIN = 0.50, 0.02
+_PAGE_ART: dict = {}
+
+
+def _page_art() -> dict:
+    """{card name: [tile-sized art patches at three scales]} for every card the project knows and has art for."""
+    if not _PAGE_ART:
+        known = {c["key"]: c["name"] for c in json.loads((ROOT / "data" / "cards_all.json").read_text(encoding="utf-8"))["cards"]}
+        for f in sorted(CARD_ART_DIR.glob("*.png")):
+            name = known.get(f.stem)
+            a = cv2.imread(str(f), cv2.IMREAD_UNCHANGED)
+            if name is None or a is None or a.ndim != 3:
+                continue
+            if a.shape[2] == 4:
+                a = (a[:, :, :3] * (a[:, :, 3:] / 255.0)).astype(np.uint8)
+            out = []
+            for w in (100, 106, 112):
+                h = int(a.shape[0] * w / a.shape[1])
+                r = cv2.resize(a, (w, h), interpolation=cv2.INTER_AREA)
+                out.append(r[int(.22 * h):int(.66 * h), int(.22 * w):int(.80 * w)])
+            _PAGE_ART[name] = out
+    return _PAGE_ART
+
+
+def name_tile(tile) -> tuple:
+    """(card or None, score, runner-up score) of one collection tile (118 x 114 reference px from its badge)."""
+    rank = sorted(((max(float(cv2.matchTemplate(tile, t, cv2.TM_CCOEFF_NORMED).max()) for t in ts), n) for n, ts in _page_art().items()),
+                  reverse=True)
+    (v, n), (v2, _) = rank[0], rank[1]
+    return (n if v >= PAGE_ART_MIN and v - v2 >= PAGE_ART_MARGIN else None), v, v2
+
+
+def _text_glyphs(img, x0, y0, x1, y1, frac) -> tuple:
+    """(mask, glyph boxes left to right) of bright text in a box, enlarged 4x so neighbouring digits separate."""
+    cr = cv2.resize(img[y0:y1, x0:x1], None, fx=4, fy=4, interpolation=cv2.INTER_CUBIC)
+    g = cr.min(axis=2) if frac is None else cv2.cvtColor(cr, cv2.COLOR_BGR2GRAY)
+    thr = 170.0 if frac is None else frac * float(np.percentile(g, 98.5))
+    mask = (g > thr).astype(np.uint8) * 255
+    out = []
+    for x, y, w, h, a in _components(mask, 60):
+        if not 26 <= h <= 52:
+            continue
+        # touching digits ("00", "29"): cut at the thinnest columns near the expected digit borders
+        n = 1 if w <= 48 else int(round(w / 36.0))
+        ink = (mask[y:y + h, x:x + w] > 0).sum(axis=0)
+        cuts = [0] + [int(k * w / n) - 6 + int(np.argmin(ink[int(k * w / n) - 6:int(k * w / n) + 7])) for k in range(1, n)] + [w]
+        out += [(x + c0, y, c1 - c0, h, a) for c0, c1 in zip(cuts, cuts[1:])]
+    return mask, out
+
+
+def _read_glyphs(mask, comps) -> str:
+    text = ""
+    for box in comps:
+        v, best = _glyph_vec(mask, box), {}
+        for lab, t, _ in _lib("page").items:
+            # the aspect ratio tells 1 from 7 and / after both were stretched to one glyph size
+            k = float(cv2.matchTemplate(v, t, cv2.TM_CCOEFF_NORMED)[0, 0])
+            best[lab] = max(best.get(lab, -1.0), k)
+        if not best:
+            return ""
+        lab = max(best, key=best.get)
+        if best[lab] < GLYPH_MIN:
+            return ""
+        text += "/" if lab == "slash" else lab
+    return text
+
+
+def page_level(img, x, y) -> Optional[int]:
+    """The number of the "Level N" band; its word is skipped by the gap in front of the number."""
+    mask, comps = _text_glyphs(img, x + 22, y + 106, x + 102, y + 126, 0.84)
+    if len(comps) < 2:
+        return None
+    digits = [comps[-1]]
+    if len(comps) >= 2 and digits[0][0] - (comps[-2][0] + comps[-2][2]) < 12 and comps[-2][0] > 200:
+        digits.insert(0, comps[-2])
+    t = _read_glyphs(mask, digits)
+    return int(t) if t.isdigit() else None
+
+
+def page_counts(img, x, y) -> Optional[tuple]:
+    mask, comps = _text_glyphs(img, x + 34, y + 139, x + 114, y + 160, None)
+    m = re.fullmatch(r"(\d+)/(\d+)", _read_glyphs(mask, comps)) if 3 <= len(comps) <= 10 else None
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def page_tiles(img) -> list:
+    """Badge origins (column, x, y) of the owned tiles wholly visible on a collection page (reference size image)."""
+    m = cv2.inRange(cv2.cvtColor(img, cv2.COLOR_BGR2HSV), (135, 120, 120), (165, 255, 255))
+    n, _, st, _ = cv2.connectedComponentsWithStats(m)
+    hits = [(int(x), int(y)) for x, y, w, h, a in st[1:] if 300 <= a <= 700 and 26 <= w <= 34 and 28 <= h <= 36
+            and min(abs(x - c) for c in PAGE_COLS) <= 5]
+    rows: list = []
+    for _, y in sorted(hits, key=lambda t: t[1]):
+        if not rows or y - rows[-1] > 20:
+            rows.append(y)
+    # a badge can melt into pink art behind it (Electro Spirit): every column of a found row is a tile if its band carries level text
+    return [(c, x, y) for y in rows if 75 <= y <= 640 for c, x in enumerate(PAGE_COLS)]
+
+
+def read_page(img) -> list:
+    """Every owned tile of one collection page: [{name, name_score, level, have, need, unlocked, row, col}]."""
+    img = cv2.resize(img, (REF_W, REF_H), interpolation=cv2.INTER_AREA) if img.shape[:2] != (REF_H, REF_W) else img
+    out = []
+    for c, x, y in page_tiles(img):
+        level, counts = page_level(img, x, y), page_counts(img, x, y)
+        if level is None and counts is None:
+            continue                       # empty slot at the end of a section
+        name, v, v2 = name_tile(img[max(0, y - 2):y + 112, x:x + 118])
+        have, need = counts or (None, None)
+        out.append({"row": y, "col": c, "name": name, "name_score": round(v, 3), "level": level, "have": have, "need": need,
+                    "unlocked": True})
+    return out
+
+
 # ------------------------------------------------------------------------------------- template building
 
 # Labeled cells of state/menu.png (Collection screen, scrolled to the Found section; the Goblin Cage popup

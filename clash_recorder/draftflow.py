@@ -223,15 +223,22 @@ def find_offers(img: np.ndarray, cfg: dict) -> Optional[list]:
 # GAME has registered: it re-syncs a runner restarted mid-draft (11:00:25 run counted pick 7 as 'pick 1' and wrote a 2-card deck) and shows
 # whether a tap registered (pick 6 at 11:00:02-11:00:13: three taps, offer unchanged, the old runner gave up after 2 retries).
 REAL_STRIP_BOXES = [(int(15 + 61.9 * i), 786, int(15 + 61.9 * i) + 58, 850) for i in range(PICKS)]
+STRIP_REACH = 14        # ref px the strip may sit lower: the 650x1200 window (2026-11-27) shows it 12 px below the 626x1203 one
 
 
 def strip_boxes(img: np.ndarray) -> Optional[list]:
     """Boxes of the 8 deck-strip slots on the verified real pick screen (follows the title shift), else None."""
+    from . import cardart
     ref = _ref(img)
     real = _find_real_pick_screen(ref)
     if real is None:
         return None
     dx, dy = real[0][0] - REAL_OFFER_BOXES[0][0], real[0][1] - REAL_OFFER_BOXES[0][1]
+    # the first slot's elixir drop ends 7 px above the box bottom on the measured window: follow it down when it sits lower
+    x0, y0, x1, y1 = REAL_STRIP_BOXES[0]
+    drop = cardart.find_drop(ref[y0 + dy:min(REF_H, y1 + dy + STRIP_REACH), x0 + dx:x1 + dx])
+    if drop is not None:
+        dy += min(STRIP_REACH, max(0, drop[1] + drop[3] - (y1 - y0 - 7)))
     return [(x0 + dx, y0 + dy, min(REF_W, x1 + dx), min(REF_H, y1 + dy)) for (x0, y0, x1, y1) in REAL_STRIP_BOXES]
 
 
@@ -648,7 +655,7 @@ class DraftRunner:
         if strip is not None:
             self.last_strip = strip
             settled = now - self.last_tap_t >= self.after_pick_s
-            mismatch = any(s and (not p or str(p).startswith("unknown_")) for s, p in zip(strip, self.picked))
+            mismatch = any(s and _norm(s) != _norm(p or "") for s, p in zip(strip, self.picked))
             if len(strip) > len(self.picked) or mismatch or (len(strip) < len(self.picked) and settled):
                 self._resync(strip, now)
         if self.complete and not (same_as_tap and now - self.last_tap_t >= self.after_pick_s):
@@ -676,14 +683,14 @@ class DraftRunner:
         return self._pick(now, img, rect, boxes, sig)
 
     def _resync(self, strip: list, now: float) -> None:
-        """Make self.picked match the deck strip's COUNT. Names: what we tapped (named from the big offer art) where known, else the strip's
-        name, else unknown_<n>."""
+        """Make self.picked match the deck strip's COUNT. Names: the strip's (the card the game really gave
+        us: on 2026-11-27 a Witch was logged as the 'Fireball' read while the offer was still sliding in), else what we tapped, else unknown_<n>."""
         before = list(self.picked)
         k = len(strip)
         new = []
         for i in range(k):
             ours = before[i] if i < len(before) and before[i] and not str(before[i]).startswith("unknown_") else None
-            new.append(ours or strip[i] or (before[i] if i < len(before) and before[i] else f"unknown_{i + 1}"))
+            new.append(strip[i] or ours or (before[i] if i < len(before) and before[i] else f"unknown_{i + 1}"))
         self.picked = new
         for lst, pad in ((self.offers_log, []), (self.passed, []), (self.opp_rows_by_pick, None)):
             del lst[k:]

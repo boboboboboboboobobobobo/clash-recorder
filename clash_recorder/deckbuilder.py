@@ -73,6 +73,14 @@ def kb() -> dict:
     if "kb" not in _KB:
         with open(CARDS_JSON, encoding="utf-8") as f:
             _KB["kb"] = json.load(f)["cards"]
+        # cards.json is also the live engine's card table, so cards it lacks (Battle Ram, Goblin Hut, ...) are added here only, from the
+        # draft knowledge (data/draft.json, data/card_facts.json)
+        from . import draft, draftscore
+        for n in draft.load()["cards"]:
+            c = draftscore.card(n)
+            if n not in _KB["kb"] and not c["excluded"]:
+                roles = sorted(c["roles"]) + (["spell_small"] if c["small"] else [])
+                _KB["kb"][n] = {"cost": c["cost"], "kind": c["type"], "roles": roles, "note": "from draft.json"}
     return _KB["kb"]
 
 

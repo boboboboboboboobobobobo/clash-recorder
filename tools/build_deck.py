@@ -6,7 +6,7 @@
     python tools/build_deck.py --levels my_levels.json --counts my_counts.json --trophies 1500 --json
 
 --counts is optional/partial: {"have": {card: stock}, "gold": n, "trophies": n}.  The current deck defaults to the
-table in notes/account_state.md.  Run with the project root as working directory or anywhere.
+one played in the newest archived matches.  Run with the project root as working directory or anywhere.
 """
 from __future__ import annotations
 
@@ -32,6 +32,29 @@ def deck_from_account_state(path=STATE_MD) -> list:
     sec = text.split("## Battle deck", 1)[1].split("\n## ", 1)[0]
     return [m.group(1).strip() for m in re.finditer(r"^\|\s*([A-Za-z.' -]+?)\s*\|\s*\d+\s*\|\s*\d+\s*\|", sec, re.M)
             if m.group(1).strip() not in ("Card",)]
+
+
+def deck_from_matches(matches: list, last: int = 12) -> list:
+    """The deck of the newest archived matches: the 8 cards played most in the last `last` of them, [] when they do not show 8 cards.
+    `matches` = brain_deck.load_matches() (oldest first, "ours" = the cards played)."""
+    n: dict = {}
+    for m in matches[-last:]:
+        for c in m["ours"]:
+            n[c] = n.get(c, 0) + 1
+    top = sorted(n, key=lambda c: -n[c])[:8]
+    return top if len(top) == 8 else []
+
+
+def current_deck() -> list:
+    import brain_deck as bd
+    return deck_from_matches(bd.load_matches()) or list(bd.CURRENT_DECK)
+
+
+def scanned_only(account):
+    """The account without cards no scan has seen: once a scan exists, entries typed in by hand before it are out of date."""
+    if any(c.source == "scan" for c in account.cards.values()):
+        account.cards = {n: c for n, c in account.cards.items() if c.source == "scan"}
+    return account
 
 
 PROPOSAL = ROOT / "notes" / "deck_proposal.json"
@@ -140,6 +163,45 @@ def ai_proposal(levels: dict, current: list, fallback: dict) -> dict:
             "caveats": ["trained on few matches (see brain_deck report); retrain after each session with tools/train_brain_deck.py"]}
 
 
+DECK_SIM = ROOT / "data" / "deck_sim.json"
+
+
+def tested_proposal(levels: dict, current: list, fallback: dict, path=DECK_SIM) -> dict:
+    """The deck to play: the current one unless a deck of owned cards beat it in simulated matches at the account's levels
+    (tools/deck_sim.py own) by more than luck explains (gained - lost >= 1.64 * sqrt(gained + lost)). Same JSON shape as proposal()."""
+    import brain_deck as bd
+    caveats, rows, best, why = [], [], None, []
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        doc = None
+    if doc is None or sorted(doc["current"]) != sorted(current):
+        caveats.append("no simulated deck test for the current deck: run python tools/deck_sim.py own (about an hour of CPU)")
+    else:
+        changed = [c for c, lv in doc["levels"].items() if levels.get(c) != lv]
+        if changed:
+            caveats.append("levels changed since the deck test: " + ", ".join(changed))
+        rows = sorted((r for r in doc["decks"] if all(c in levels for c in r["deck"])), key=lambda r: -r["wins"])
+        beat = [r for r in rows if r["gained"] - r["lost"] >= max(1.0, 1.64 * (r["gained"] + r["lost"]) ** .5)]
+        best = beat[0] if beat else None
+        cur = next((r for r in rows if sorted(r["deck"]) == sorted(current)), None)
+        if cur:
+            why.append("current deck won %d of %d simulated matches" % (cur["wins"], cur["n"]))
+        if best:
+            why.insert(0, "won %d of %d simulated matches, %d more than the current deck on the same seeds" % (
+                best["wins"], best["n"], best["gained"] - best["lost"]))
+        else:
+            why.append("no tested deck beat it by more than luck explains")
+        caveats.append("simulated against scripted opponents; not tested in real matches")
+    names = list(best["deck"]) if best else list(current)
+    return {"deck": [{"card": n, "level": levels.get(n), "cost": bd.cost(n)} for n in names],
+            "avg_elixir": round(sum(bd.cost(n) for n in names) / 8.0, 2), "score": round(best["wins"] / best["n"], 3) if best else None,
+            "source": "deck_sim", "why": why or ["keeping the deck you play now"],
+            "runners_up": [{"deck": r["deck"], "score": round(r["wins"] / r["n"], 3)} for r in rows if r["deck"] != names][:3],
+            "swaps_vs_current": {"out": [n for n in current if n not in names], "in": [n for n in names if n not in current]},
+            "next_upgrade": fallback.get("next_upgrade"), "upgrade_order": fallback.get("upgrade_order", []), "caveats": caveats}
+
+
 def summary_line(prop: dict) -> str:
     if not prop.get("deck"):
         return "DECK: no proposal (not enough owned cards)"
@@ -189,7 +251,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--levels", type=Path, default=col.ACCOUNT_PATH)
     ap.add_argument("--counts", type=Path, default=COUNTS)
-    ap.add_argument("--current", help="comma separated card names (default: notes/account_state.md table)")
+    ap.add_argument("--current", help="comma separated card names (default: the deck of the newest archived matches)")
     ap.add_argument("--gold", type=int)
     ap.add_argument("--trophies", type=int)
     ap.add_argument("--ref-level", type=int, help="assumed enemy card level (default: enemy_level_default)")
@@ -198,26 +260,33 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-write", action="store_true", help="do not write notes/deck_proposal.json")
     ap.add_argument("--out", type=Path, default=PROPOSAL)
-    ap.add_argument("--rules", action="store_true", help="old hand-written deck score instead of the learned deck brain")
+    ap.add_argument("--rules", action="store_true", help="old hand-written deck score instead of the simulated deck test")
+    ap.add_argument("--brain", action="store_true", help="old learned deck brain (no evidence on cards the bot never played)")
     a = ap.parse_args(argv)
-    account = col.load_account(a.levels)
+    account = scanned_only(col.load_account(a.levels))
     levels = account.levels()
     doc = json.loads(Path(a.levels).read_text(encoding="utf-8"))
     ref = a.ref_level or int(doc.get("enemy_level_default", 4))
     counts = json.loads(a.counts.read_text(encoding="utf-8")) if a.counts and a.counts.exists() else {}
     have = {n: c.have for n, c in account.cards.items() if c.have is not None}
-    have.update(counts.get("have", {}))
-    gold = a.gold if a.gold is not None else counts.get("gold", account.gold)
+    have = {**counts.get("have", {}), **have}        # the scan's stock wins over the hand-typed file
+    gold = a.gold if a.gold is not None else (account.gold if account.gold is not None else counts.get("gold"))
     trophies = a.trophies if a.trophies is not None else counts.get("trophies")
-    current = [s.strip() for s in a.current.split(",")] if a.current else deck_from_account_state()
+    current = [s.strip() for s in a.current.split(",")] if a.current else current_deck()
     missing = [n for n in current if n not in db.with_assumed(levels)[0]]
     if missing:
         print("current deck has cards without a level: %s" % missing, file=sys.stderr)
         return 2
     res = build(levels, have, gold, trophies, current, a.top, a.assume_cards_ok, ref)
     prop = proposal(res)
-    if not a.rules:
+    if a.brain:
         prop = ai_proposal(levels, current, prop)
+    elif not a.rules:
+        prop = tested_proposal(levels, current, prop)
+        order = db.rank_upgrades([c["card"] for c in prop["deck"]], levels, have, gold, ref)
+        prop["upgrade_order"] = [{k: o[k] for k in ("rank", "card", "from", "to", "gold", "need", "have", "status")} for o in order]
+        nxt = next((o for o in order if o["status"] == "ready"), None)
+        prop["next_upgrade"] = nxt and {k: nxt[k] for k in ("card", "from", "to", "gold", "need")}
     if not a.no_write:
         a.out.write_text(json.dumps(prop, indent=1, ensure_ascii=False), encoding="utf-8")
     if a.json:

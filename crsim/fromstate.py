@@ -210,7 +210,7 @@ def build_arena(state: dict, levels: Optional[dict] = None, enemy_level: Optiona
     a = Arena(t=float(state.get("t") or 0.0), princess_hp=tuple(pmax), king_hp=tuple(kmax), tower_hp=th,
               elixir=(float(state.get("elixir") or 0.0), float(eel) if isinstance(eel, (int, float)) else 5.0),
               levels=[our_lv, {}])
-    a.default_level = [4, elv]
+    a.default_level = [elv, elv]        # a card of ours without a known level (Triple Draft, not scanned): parity, not level 4
     deck = opponent_deck(opp)
     cnt = info if info is not None else {}
     still = _still_tracks(state, memory)

@@ -33,7 +33,7 @@ MAX_PAGES = 30
 def read_page(img) -> list:
     """One screenshot -> [{name, level, have, need, unlocked}] for the tiles inside the grid band (names may be None)."""
     try:
-        return col.read_screen(d.to_ref(img))
+        return col.read_page(d.to_ref(img))
     except Exception as exc:        # noqa: BLE001  one unreadable page must not end the scan
         print("  page not read:", repr(exc))
         return []
@@ -63,6 +63,8 @@ def scan_live(s: "d.Session") -> list:
     shots, prev = [], None
     for i in range(MAX_PAGES):
         img, page = s.look("scan_%02d" % i)
+        if i > 0 and not d.find_badges(img):
+            break                          # only the grey "Not found" cards are left: the owned ones are all read
         # once scrolled, the tab header is off screen and a full grid of tiles reads as the deck page (scan-20261206-012627)
         if (i == 0 and header_score(img) < d.HDR_MIN) or (page.name != "collection_page" and not (i > 0 and page.name == "deck_page")):
             s.fail("scanning the collection but the screen is %s (%s)" % (page.name, page.why), img)
@@ -70,8 +72,6 @@ def scan_live(s: "d.Session") -> list:
         if prev is not None and prev.shape == grid.shape and float(cv2.absdiff(prev, grid).mean()) < 2.0:
             break                          # the picture did not move: bottom reached
         prev = grid
-        if i > 0 and not [b for b in d.find_badges(img) if b[1] >= 150]:
-            break                          # no owned card on the page any more: the grey "Not found" section
         shots.append(img)
         s.game.scroll(-d.SCROLL_STEP)
         s.game.sleep(0.6)

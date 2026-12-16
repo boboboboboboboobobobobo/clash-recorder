@@ -195,3 +195,29 @@ def test_unregistered_tap_is_retried_not_abandoned(tmp_path, monkeypatch):
     assert len(r.picked) in (5, 6) and r.picked[:5] == ["Zap", "Archers", "Prince", "Wall Breakers", "Rocket"]
     assert len({c[1] for c in env.clicks}) == 2          # retries alternate between the centre and the upper art
     assert not [x for x in logs if "same offer" in str(x.get("why", ""))]
+
+
+def test_strip_is_found_in_the_taller_window():
+    """The 650x1200 window shows the deck strip 12 px lower than the 626x1203 one; it read as empty and picks would have been dropped."""
+    import cv2
+    f = Path(__file__).resolve().parent / "fixtures" / "draft_pick6_650x1200.png"
+    if not f.exists():
+        pytest.skip("local screenshot missing")
+    assert df.read_strip(cv2.imread(str(f)), df.CardMatcher()) == ["Night Witch", "Guards", "Witch", "Fireball", "Goblin Cage"]
+
+
+def test_simulated_strengths_replace_tier_and_advisor_points(tmp_path, monkeypatch):
+    import json
+    f = tmp_path / "sim.json"
+    f.write_text(json.dumps({"points_per_win": 10.0, "own": {"Knight": 0.1, "Giant": -0.1}, "opp": {}}), encoding="utf-8")
+    monkeypatch.setattr(ds, "SIM_PATH", f)
+    ds._C.clear()
+    try:
+        items = {x[0]: x[2] for x in ds.checklist(["Knight", "Giant", "Arrows"])["items"]}
+        assert items["simulated"] == 0.0 and "tier" not in items and "advisor_rules" not in items
+        assert {x[0]: x[2] for x in ds.checklist(["Knight"])["items"]}["simulated"] == 1.0
+        monkeypatch.setattr(ds, "SIM_ON", False)
+        ds._C.clear()
+        assert "tier" in {x[0] for x in ds.checklist(["Knight"])["items"]}
+    finally:
+        ds._C.clear()
