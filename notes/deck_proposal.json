@@ -1,24 +1,9 @@
 {
  "deck": [
   {
-   "card": "Arrows",
-   "level": 6,
-   "cost": 3.0
-  },
-  {
    "card": "Cannon",
    "level": 8,
    "cost": 3.0
-  },
-  {
-   "card": "Knight",
-   "level": 7,
-   "cost": 3.0
-  },
-  {
-   "card": "Mini P.E.K.K.A",
-   "level": 5,
-   "cost": 4.0
   },
   {
    "card": "Skeleton Dragons",
@@ -26,9 +11,14 @@
    "cost": 4.0
   },
   {
-   "card": "Valkyrie",
-   "level": 5,
-   "cost": 4.0
+   "card": "P.E.K.K.A",
+   "level": 8,
+   "cost": 7.0
+  },
+  {
+   "card": "Arrows",
+   "level": 6,
+   "cost": 3.0
   },
   {
    "card": "Battle Ram",
@@ -36,46 +26,88 @@
    "cost": 4.0
   },
   {
-   "card": "P.E.K.K.A",
+   "card": "Archers",
    "level": 8,
-   "cost": 7.0
+   "cost": 3.0
+  },
+  {
+   "card": "Barbarians",
+   "level": 8,
+   "cost": 5.0
+  },
+  {
+   "card": "Skeleton Army",
+   "level": 6,
+   "cost": 3.0
   }
  ],
  "avg_elixir": 4.0,
- "score": null,
+ "score": 0.861,
  "source": "deck_sim",
  "why": [
-  "keeping the deck you play now"
+  "won 439 of 510 simulated matches, 152 more than the current deck on the same seeds",
+  "current deck won 287 of 510 simulated matches"
  ],
- "runners_up": [],
+ "runners_up": [
+  {
+   "deck": [
+    "Cannon",
+    "Skeleton Dragons",
+    "Valkyrie",
+    "P.E.K.K.A",
+    "Arrows",
+    "Archers",
+    "Giant",
+    "Skeleton Army"
+   ],
+   "score": 0.806
+  },
+  {
+   "deck": [
+    "Cannon",
+    "Knight",
+    "Mini P.E.K.K.A",
+    "Skeleton Dragons",
+    "Valkyrie",
+    "P.E.K.K.A",
+    "Arrows",
+    "Battle Ram"
+   ],
+   "score": 0.563
+  }
+ ],
  "swaps_vs_current": {
-  "out": [],
-  "in": []
+  "out": [
+   "Knight",
+   "Mini P.E.K.K.A",
+   "Valkyrie"
+  ],
+  "in": [
+   "Archers",
+   "Barbarians",
+   "Skeleton Army"
+  ]
  },
- "next_upgrade": null,
+ "next_upgrade": {
+  "card": "Skeleton Army",
+  "from": 6,
+  "to": 7,
+  "gold": 400,
+  "need": 2
+ },
  "upgrade_order": [
   {
    "rank": 1,
-   "card": "Valkyrie",
-   "from": 5,
-   "to": 6,
+   "card": "Skeleton Army",
+   "from": 6,
+   "to": 7,
    "gold": 400,
-   "need": 10,
-   "have": 7,
-   "status": "need_cards"
+   "need": 2,
+   "have": 3,
+   "status": "ready"
   },
   {
    "rank": 2,
-   "card": "Mini P.E.K.K.A",
-   "from": 5,
-   "to": 6,
-   "gold": 400,
-   "need": 10,
-   "have": 8,
-   "status": "need_cards"
-  },
-  {
-   "rank": 3,
    "card": "Battle Ram",
    "from": 7,
    "to": 8,
@@ -85,7 +117,7 @@
    "status": "need_cards"
   },
   {
-   "rank": 4,
+   "rank": 3,
    "card": "Arrows",
    "from": 6,
    "to": 7,
@@ -95,17 +127,7 @@
    "status": "need_cards"
   },
   {
-   "rank": 5,
-   "card": "Knight",
-   "from": 7,
-   "to": 8,
-   "gold": 2000,
-   "need": 200,
-   "have": 39,
-   "status": "need_cards"
-  },
-  {
-   "rank": 6,
+   "rank": 4,
    "card": "Skeleton Dragons",
    "from": 7,
    "to": 8,
@@ -115,13 +137,33 @@
    "status": "need_cards"
   },
   {
-   "rank": 7,
+   "rank": 5,
+   "card": "Archers",
+   "from": 8,
+   "to": 9,
+   "gold": 4000,
+   "need": 400,
+   "have": 35,
+   "status": "need_cards"
+  },
+  {
+   "rank": 6,
    "card": "P.E.K.K.A",
    "from": 8,
    "to": 9,
    "gold": 4000,
    "need": 10,
    "have": 1,
+   "status": "need_cards"
+  },
+  {
+   "rank": 7,
+   "card": "Barbarians",
+   "from": 8,
+   "to": 9,
+   "gold": 4000,
+   "need": 400,
+   "have": 2,
    "status": "need_cards"
   },
   {
@@ -136,6 +178,6 @@
   }
  ],
  "caveats": [
-  "no simulated deck test for the current deck: run python tools/deck_sim.py own (about an hour of CPU)"
+  "simulated against scripted opponents; not tested in real matches"
  ]
 }

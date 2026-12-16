@@ -51,7 +51,9 @@ LIVE_DECK = ["Giant", "Cannon", "Arrows", "Bomber", "Mini P.E.K.K.A", "Knight", 
 CURRENT_DECK = ["Knight", "Bomber", "Valkyrie", "Arrows", "Cannon", "Mini P.E.K.K.A", "Battle Ram", "Musketeer"]
 # 2026-12-12 deck of the live games (read from the policy cache of 20261212-120419 / 130248)
 TODAY_DECK = ["P.E.K.K.A", "Mini P.E.K.K.A", "Knight", "Valkyrie", "Battle Ram", "Cannon", "Arrows", "Skeleton Dragons"]
-DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK}
+# finalist of the deck search of 2026-12-16 (tools/deck_sim.py own); not the deck of the live games
+SEARCH_DECK = ["Archers", "Arrows", "Barbarians", "Battle Ram", "Cannon", "P.E.K.K.A", "Skeleton Army", "Skeleton Dragons"]
+DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK, "search": SEARCH_DECK}
 HONEST_DECISION_S = 0.25
 HONEST_DELAY_S = 0.4
 ARCHETYPES = {
@@ -85,6 +87,9 @@ _TRUE = json.loads(Path(os.environ.get("SP_TRUE_LEVELS") or ROOT / "data" / "acc
 TRUE_LEVELS = dict(_TRUE.get("levels") or {})
 ENEMY_LEVEL = int(_TRUE.get("enemy_level_default") or 4)
 TOWER_HP = {"princess_hp": (float(_TRUE.get("princess_hp") or 1890),) * 2, "king_hp": (float(_TRUE.get("king_hp") or 3000),) * 2}
+# The scripted opponent also spends (SP_SPELL_SWARMS=0 turns it off) a spell on troops it kills outright for about its cost. Without it a swarm on our half is never
+# answered by a small spell, which people always do: swarm cards came out far too strong in the deck search of 2026-12-16.
+SPELL_SWARMS = os.environ.get("SP_SPELL_SWARMS", "1") == "1"
 DT = 0.1
 DECISION_S = 0.5
 COOLDOWN_S = 1.0
@@ -157,6 +162,12 @@ class Bot:
                 v = sum(f.value * len(f.hps) for f in a.units(0) if math.hypot(f.x - e.x, f.y - e.y) <= s.spell.radius)
                 if v >= s.cost + 1.5:
                     return c, e.x, e.y
+                if SPELL_SWARMS and (not e.flying or s.spell.dmg > 0) and self.rng.random() < self.skill:
+                    # what the spell kills outright is worth about what it costs (Zap / Arrows / The Log on a Skeleton Army, Goblins, Bats)
+                    k = sum(f.value * sum(h <= s.spell.dmg for h in f.hps) for f in a.units(0)
+                            if math.hypot(f.x - e.x, f.y - e.y) <= s.spell.radius)
+                    if k >= s.cost - 0.5:
+                        return c, e.x, e.y
             for k in ("left", "right"):
                 hp = a.tower_hp(0, k)
                 if 0 < hp <= s.spell.dmg * s.spell.tower_frac:

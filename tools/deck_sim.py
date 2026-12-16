@@ -155,7 +155,7 @@ def plausible(rng: random.Random, pool: list) -> list:
             return d
 
 
-def fit(path: Path, out: Path = OUT) -> dict:
+def fit(path: Path, out: Path = OUT, real_levels: bool = False) -> dict:
     rows = [json.loads(x) for x in open(path, encoding="utf-8")]
     cards = sorted({c for r in rows for c in r["ours"] + r["theirs"]})
     ix, n = {c: i for i, c in enumerate(cards)}, len(cards)
@@ -180,7 +180,7 @@ def fit(path: Path, out: Path = OUT) -> dict:
           % (len(rows), n, np.corrcoef(pred, y)[0, 1], 100 * win[top].mean(), 100 * win[low].mean()))
     w, _, _ = solve(np.ones(len(rows), bool))
     doc = {"_note": "tools/deck_sim.py fit: effect of one card on the simulated outcome (0..1) when our bot holds it / when the opponent does",
-           "matches": len(rows), "points_per_win": POINTS_PER_WIN,
+           "matches": len(rows), "real_levels": real_levels, "points_per_win": POINTS_PER_WIN,
            "own": {c: round(float(w[ix[c]]), 4) for c in cards}, "opp": {c: round(float(-w[n + ix[c]]), 4) for c in cards}}
     rank = sorted(cards, key=lambda c: -doc["own"][c])
     print("best for the bot:", [(c, doc["own"][c]) for c in rank[:14]])
@@ -213,24 +213,25 @@ def deck_key(deck) -> str:
 
 
 def candidates(owned: list, current: list, levels: dict, n: int, table: Path = OUT) -> list:
-    """The current deck, its best one- and two-card swaps by simulated card strength (data/draft_sim.json), and the two old choosers' picks."""
+    """The current deck, its best one- to three-card swaps by simulated card strength (data/draft_sim.json), and the two old choosers' picks."""
     import itertools
     import brain_deck as bd
     from clash_recorder import deckbuilder as db
-    own = json.loads(table.read_text(encoding="utf-8"))["own"]
+    doc = json.loads(table.read_text(encoding="utf-8"))
+    own, real = doc["own"], bool(doc.get("real_levels"))       # strengths measured at the account's own levels need no level term
     med = float(np.median(list(levels.values())))
     # + 0.02 per level: ASSUMPTION used only to choose what gets simulated; the matches decide
-    val = {c: own.get(c, 0.0) + .02 * (levels[c] - med) for c in owned}
+    val = {c: own.get(c, 0.0) + (0.0 if real else .02 * (levels[c] - med)) for c in owned}
     lo, hi = 2.8, 4.4
     sw = []
-    for k in (1, 2):
+    for k in (1, 2, 3):
         for out in itertools.combinations(current, k):
             for new in itertools.combinations([c for c in owned if c not in current], k):
                 d = [c for c in current if c not in out] + list(new)
                 if bd.legal(d, lo, hi):
                     sw.append((sum(val[c] for c in d), k, d))
     sw.sort(key=lambda r: -r[0])
-    one, two = [d for _, k, d in sw if k == 1], [d for _, k, d in sw if k == 2]
+    one, two = [d for _, k, d in sw if k == 1], [d for _, k, d in sw if k >= 2]
     old = [r["deck"] for r in bd.DeckBrain().search(owned, levels, top=2)]
     old += [[p["name"] for p in r["cards"]] for r in db.best_decks({c: levels[c] for c in owned if c in db.kb()}, sp.ENEMY_LEVEL, None, top=2)]
     out, seen = [], set()
@@ -250,7 +251,7 @@ def own_decks(procs: int, seed0: int, n: int, out: Path, table: Path, work: Path
     current = build_deck.current_deck()
     decks = candidates(sorted(c for c in levels if sp.C.known(c)), current, levels, n, table)
     res, wins = [], {}
-    for rnd, (seeds, keep) in enumerate(((1, 8), (3, 3), (9, 0))):
+    for rnd, (seeds, keep) in enumerate(((1, 8), (4, 2), (30, 0))):
         js = [(d, sp.ARCHETYPES[vs], vs, seed0 + 1000 * rnd + s, False, LIVE) for s in range(seeds) for vs in list(sp.ARCHETYPES) for d in decks]
         res = run(js, work / ("own_round%d.jsonl" % (rnd + 1)), procs)
         wins = {deck_key(d): [0, 0, 0.0] for d in decks}
@@ -279,7 +280,7 @@ def own_decks(procs: int, seed0: int, n: int, out: Path, table: Path, work: Path
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("mode", choices=("draft", "fit", "drafts", "decks", "own", "models"))
+    ap.add_argument("mode", choices=("draft", "fit", "drafts", "decks", "mutants", "own", "models"))
     ap.add_argument("file", nargs="?", type=Path)
     ap.add_argument("--n", type=int, default=0)
     ap.add_argument("--table", type=Path, default=OUT, help="card strengths file (fit writes it, drafts / own read it)")
@@ -290,7 +291,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     work, table = ROOT / "state" / "rl" / "draft", a.table
     if a.mode == "fit":
-        fit(a.file, table)
+        fit(a.file, table, real_levels="mutants" in a.file.name)
     elif a.mode == "own":
         own_decks(a.procs, a.seed0 or 120000, a.n or 24, a.out or ROOT / "data" / "deck_sim.json", table, work)
     elif a.mode == "draft":
@@ -298,6 +299,22 @@ if __name__ == "__main__":
         for s in range(a.seed0, a.seed0 + (a.n or 1500)):
             rng = random.Random(f"decks-{s}")
             js.append((plausible(rng, pool), plausible(rng, pool), "draft", s, True, LIVE))
+        run(js, a.out, a.procs)
+    elif a.mode == "mutants":            # the current deck with 1-5 owned cards changed at random, at the real levels: fit -> --table of `own`
+        import brain_deck as bd
+        import build_deck
+        from clash_recorder import collection as col
+        owned = [c for c in build_deck.scanned_only(col.load_account()).levels() if sp.C.known(c)]
+        cur, js, arch = build_deck.current_deck(), [], list(sp.ARCHETYPES)
+        for s in range(a.seed0, a.seed0 + (a.n or 1500)):
+            rng = random.Random(f"mutant-{s}")
+            while True:
+                k = rng.randint(1, 5)
+                d = rng.sample(cur, 8 - k) + rng.sample([c for c in owned if c not in cur], k)
+                if bd.legal(d, 2.6, 4.4):
+                    break
+            vs = arch[s % len(arch)]
+            js.append((d, sp.ARCHETYPES[vs], vs, s, False, LIVE))
         run(js, a.out, a.procs)
     elif a.mode == "drafts":
         pool, js = playable(), []

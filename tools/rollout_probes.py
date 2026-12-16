@@ -68,7 +68,7 @@ def fork_arena(a):
 class Match:
     """One honest self-play match of `engine` (our side) against the scripted deck `arch`."""
 
-    def __init__(self, engine: str, arch: str, seed: int, deck: str = "today"):
+    def __init__(self, engine: str, arch: str, seed: int, deck: str = ""):
         from crsim.variant import HonestPerceiver, Variant
         self.engine, self.arch, self.seed = engine, arch, seed
         rng = random.Random(f"{arch}-{seed}")
@@ -77,7 +77,8 @@ class Match:
         a.default_level = [4, self.lvl]
         a.variant = Variant(seed)
         self.a = a
-        self.ours = sp.Hand(sp.DECKS[deck], random.Random(f"us-{seed}"))
+        names = os.environ.get("PROBE_DECKS", "today").split(",")        # several names: one after the other by seed
+        self.ours = sp.Hand(sp.DECKS[deck or names[seed % len(names)]], random.Random(f"us-{seed}"))
         self.theirs = sp.Hand(sp.ARCHETYPES[arch], random.Random(f"them-{arch}-{seed}"))
         self.per = HonestPerceiver(typing_rate=0.6, swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0)
         self.hist: list = []

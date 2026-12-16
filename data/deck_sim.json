@@ -1,0 +1,77 @@
+{
+ "_note": "tools/deck_sim.py own: last round, all decks on the same fresh seeds; gained / lost = matches won / lost that the current deck lost / won",
+ "current": [
+  "Cannon",
+  "Knight",
+  "Mini P.E.K.K.A",
+  "Skeleton Dragons",
+  "Valkyrie",
+  "P.E.K.K.A",
+  "Arrows",
+  "Battle Ram"
+ ],
+ "levels": {
+  "Cannon": 8,
+  "Knight": 7,
+  "Mini P.E.K.K.A": 5,
+  "Skeleton Dragons": 7,
+  "Valkyrie": 5,
+  "P.E.K.K.A": 8,
+  "Arrows": 6,
+  "Battle Ram": 7,
+  "Archers": 8,
+  "Barbarians": 8,
+  "Skeleton Army": 6,
+  "Giant": 7
+ },
+ "decks": [
+  {
+   "deck": [
+    "Cannon",
+    "Knight",
+    "Mini P.E.K.K.A",
+    "Skeleton Dragons",
+    "Valkyrie",
+    "P.E.K.K.A",
+    "Arrows",
+    "Battle Ram"
+   ],
+   "wins": 287,
+   "n": 510,
+   "gained": 0,
+   "lost": 0
+  },
+  {
+   "deck": [
+    "Cannon",
+    "Skeleton Dragons",
+    "P.E.K.K.A",
+    "Arrows",
+    "Battle Ram",
+    "Archers",
+    "Barbarians",
+    "Skeleton Army"
+   ],
+   "wins": 439,
+   "n": 510,
+   "gained": 171,
+   "lost": 19
+  },
+  {
+   "deck": [
+    "Cannon",
+    "Skeleton Dragons",
+    "Valkyrie",
+    "P.E.K.K.A",
+    "Arrows",
+    "Archers",
+    "Giant",
+    "Skeleton Army"
+   ],
+   "wins": 411,
+   "n": 510,
+   "gained": 151,
+   "lost": 27
+  }
+ ]
+}
