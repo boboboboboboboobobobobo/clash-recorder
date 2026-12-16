@@ -69,6 +69,7 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 8px 3
  <div>
   <div class="card">
    <div class="go"><button class="btn pri" id="farmbtn" onclick="farm()">Start farm</button><button class="btn" onclick="post('farm_off')">Stop all</button></div>
+   <div class="row"><span>Recorder only <small>live data, plays and taps nothing</small></span><label class="sw"><input type="checkbox" id="rec" onchange="post((this.checked?'start':'stop')+'_recorder')"><i></i></label></div>
    <div class="row"><span>Overlay <small>boxes and placement line</small></span><label class="sw"><input type="checkbox" id="ovl" onchange="post((this.checked?'start':'stop')+'_overlay')"><i></i></label></div>
    <div class="row"><span>Opponent</span><div class="seg" id="mode"><button>training</button><button>friendly</button><button>bots</button></div></div>
    <div class="row"><span>Advisor only <small>shows the line, never plays</small></span><label class="sw"><input type="checkbox" id="exdry" onchange="opt()"><i></i></label></div>
@@ -109,12 +110,12 @@ table{border-collapse:collapse;width:100%;font-size:12px}td,th{padding:3px 8px 3
   <pre id="j-upgrade"></pre></div>
  <div class="card"><h3>Deck</h3>
   <div class="go"><button class="btn pri" onclick="job('scan_deck',1)">Scan my cards</button><button class="btn" onclick="post('deck')">Build proposal</button><button class="btn" onclick="job('apply_deck',0)">Preview</button><button class="btn pri" onclick="job('apply_deck',1)">Apply</button></div>
-  <div class="note">Scan opens Cards &gt; Collection, scrolls through it, reads every level and builds a deck. Apply then swaps the cards in (card &gt; Use &gt; slot &gt; OK). Not during a match. Never taps Upgrade or anything paid.</div>
+  <div class="note">Scan opens Cards &gt; Collection, scrolls through it, reads every level and builds a deck. Apply then swaps the cards in (card &gt; Use &gt; slot &gt; OK). With the farm on it waits for the match to end. Never taps Upgrade or anything paid.</div>
   <pre id="j-scan_deck"></pre>
   <pre id="j-apply_deck"></pre><pre id="deck"></pre></div>
  <div class="card"><h3>Saved matches</h3>
   <button class="btn wide" onclick="post('sort')">Re-sort saved matches</button>
-  <div class="note">These tools click in the game. The bot and menu taps are paused while one runs; start the farm again after.</div></div>
+  <div class="note">These tools click in the game. The bot and menu taps are paused while one runs, and a running farm goes on after it.</div></div>
 </section>
 
 <section class="tab" id="t-stats">
@@ -152,7 +153,7 @@ async function refresh(){
  S=s;const st=s.state,l=s.learning,names={recorder:'Recorder',executor:'Bot',autopilot:'Menu',overlay:'Overlay'};
  $('chips').innerHTML=Object.entries(s.procs).map(([n,v])=>`<span><i class="dot ${v?'on':''}"></i>${names[n]||esc(n)}</span>`).join('');
  const fb=$('farmbtn');fb.textContent=s.farm?'Stop farm':'Start farm';fb.className='btn '+(s.farm?'stop':'pri');
- $('ovl').checked=s.procs.overlay;
+ $('ovl').checked=s.procs.overlay;$('rec').checked=s.procs.recorder;$('rec').disabled=s.farm;
  if(first){setMode(s.opts.mode);$('apdry').checked=s.opts.autopilot_dry;$('unver').checked=s.opts.allow_unverified;
   $('exdry').checked=s.opts.executor_dry;$('upg').textContent=s.opts.upgrade_every||0;first=false}
  const stale=st.age_s==null||st.age_s>3;
@@ -173,7 +174,7 @@ async function refresh(){
  const t=(!stale&&st.towers)||{};
  $('l-tw').innerHTML=TW.map(([k,c])=>{const v=t[k];return `<div class="${c}">${v==null?'?':(v<=0?'down':Math.round(v*100)+'%')}</div>`}).join('');
  $('frame').src='/frame.jpg?'+Date.now();
- for(const [n,v] of Object.entries(s.jobs)){const e=$('j-'+n);if(e)e.textContent=(v.running?'running…\n':'')+v.tail.join('\n')}
+ for(const [n,v] of Object.entries(s.jobs)){const e=$('j-'+n);if(e)e.textContent=(s.queued===n?'queued: runs after this match\n':v.running?'running…\n':'')+v.tail.join('\n')}
  $('deck').textContent=s.deck?JSON.stringify(s.deck,null,1):'';
  const q=l.piles;$('pills').innerHTML=['win','loss','draw','unknown'].map(k=>`<span>${k} ${q[k]}</span>`).join('');
  $('wr').textContent=l.win_rate==null?'No decided matches yet.':`Win rate ${(l.win_rate*100).toFixed(0)}% of ${l.decided} decided matches`;

@@ -54,6 +54,7 @@ class Supervisor:
         self.farm = False
         self.lock = threading.Lock()
         self.paused_for_job: list[str] = []
+        self.queued: tuple | None = None        # (job, go) waiting for the running match to end
 
     def _cmd(self, name: str) -> list[str]:
         py = sys.executable
@@ -130,8 +131,36 @@ class Supervisor:
         script, extra = self.JOBS[name]
         if not (ROOT / script).exists():
             return f"{script} is not finished yet"
-        if self.running(f"job_{name}"):
-            return f"{name} already running"
+        busy = self.job_running()
+        if busy:
+            return f"{busy} already running"
+        if self.farm and name != "draft":
+            # the watchdog starts it on the home page: pausing here would stop the bot in the middle of a match
+            (STATE / "home_ready").unlink(missing_ok=True)
+            self.queued = (name, go)
+            (STATE / "hold_home").touch()
+            return f"{name} is queued: it runs when the current match is over, then the farm goes on by itself"
+        return self._run_job(name, go)
+
+    def job_running(self) -> str | None:
+        return next((n for n in self.JOBS if self.running(f"job_{n}")), None)
+
+    def _pump_queue(self) -> None:
+        """Keep the menu taps on the home page for a queued tool, and start the tool once they are there."""
+        if self.queued is None:
+            return
+        (STATE / "hold_home").touch()
+        try:
+            ready = time.time() - (STATE / "home_ready").stat().st_mtime < 15
+        except OSError:
+            ready = False
+        if ready and not self._in_match() and self.job_running() is None:
+            (name, go), self.queued = self.queued, None
+            self._run_job(name, go)
+            (STATE / "hold_home").unlink(missing_ok=True)
+
+    def _run_job(self, name: str, go: bool) -> str:
+        script, extra = self.JOBS[name]
         paused = [n for n in ("autopilot", "executor") if self.running(n)]
         for n in paused:
             self.stop(n)
@@ -145,7 +174,7 @@ class Supervisor:
         finally:
             out.close()
         self.paused_for_job = paused
-        return f"{name} {'RUNNING (live clicks)' if go else 'dry run'}; paused " + (", ".join(paused) or "nothing") + ". Restart the farm after."
+        return f"{name} {'RUNNING (live clicks)' if go else 'dry run'}; paused " + (", ".join(paused) or "nothing") + "." + (" The farm goes on after it." if self.farm else "")
 
     def farm_on(self) -> str:
         self.farm = True
@@ -154,6 +183,8 @@ class Supervisor:
 
     def farm_off(self) -> str:
         self.farm = False
+        self.queued = None
+        (STATE / "hold_home").unlink(missing_ok=True)
         return "; ".join(self.stop(n) for n in ("autopilot", "executor", "recorder"))
 
     # Code each process imports. When an improvement agent changes one of these overnight, the process is restarted
@@ -200,7 +231,11 @@ class Supervisor:
             time.sleep(5)
             if not self.farm:
                 continue
+            self._pump_queue()
+            busy = self.job_running()
             for n in ("recorder", "executor", "autopilot"):
+                if busy and n != "recorder":
+                    continue            # paused for a game tool: restarted on the first pass after it ends
                 if not self.running(n) and time.time() - last.get(n, 0) > 10:
                     last[n] = time.time()
                     self.start(n)
@@ -330,7 +365,7 @@ def status() -> dict:
         "procs": {n: SUP.running(n) for n in ("recorder", "executor", "autopilot", "overlay")},
         "plan": read_json(STATE / "plan.json"), "now": time.time(), "engine": (read_json(ROOT / "config.json", {}) or {}).get("engine"),
         "jobs": {n: {"running": SUP.running(f"job_{n}"), "tail": tail(STATE / f"job_{n}.log", 4, 200)} for n in SUP.JOBS},
-        "farm": SUP.farm, "opts": SUP.opts,
+        "farm": SUP.farm, "queued": SUP.queued[0] if SUP.queued else None, "opts": SUP.opts,
         "state": {"status": lt.get("status"), "in_match": lt.get("in_match"), "t": lt.get("t"), "elixir": lt.get("elixir"),
                   "age_s": None if age is None else round(age, 1), "loop_ms": lt.get("loop_ms"),
                   "hand": [h.get("card") or h.get("state") for h in lt.get("hand") or []],

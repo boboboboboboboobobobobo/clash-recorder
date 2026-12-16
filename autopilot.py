@@ -61,6 +61,16 @@ def game_locked(root: Path, stale_s: float = 600.0) -> bool:
         return _t.time() - (root / "state" / "game_lock").stat().st_mtime < stale_s
     except OSError:
         return False
+
+
+def home_held(root: Path, stale_s: float = 30.0) -> bool:
+    """True while the panel keeps state/hold_home fresh: a game tool waits for the home page, so no new match is started."""
+    try:
+        return time.time() - (root / "state" / "hold_home").stat().st_mtime < stale_s
+    except OSError:
+        return False
+
+
 sys.path.insert(0, str(ROOT))
 from clash_recorder import modes, screens  # noqa: E402
 from clash_recorder.inputs import VK_F9, inside  # noqa: E402
@@ -435,6 +445,10 @@ class Autopilot:
             return {"result": "skip", "screen": name, "why": f"waiting for {self.confirm_ticks} consistent frames"}
         if now - self.last_tap.get(name, -1e9) < ACT_SCREENS[name]:
             return {"result": "skip", "screen": name, "why": "cooldown"}
+        held = home_held(ROOT)
+        if held and name == "home":
+            (ROOT / "state" / "home_ready").touch()         # dashboard.py starts the waiting tool on this
+            return {"result": "skip", "screen": name, "why": "a game tool waits for the home page"}
         if name == "home" and self.upgrade_every > 0 and self.upgrader is not None and not self.upgrade_blocked \
                 and self.since_upgrade >= self.upgrade_every:
             return self._upgrade(now)
@@ -446,11 +460,11 @@ class Autopilot:
             if self.farm and not self.pa_failed and self.pa_taps >= PLAY_AGAIN_TRIES and                     self.pa_first is not None and now - self.pa_first >= PLAY_AGAIN_PATIENCE_S:
                 self.pa_failed = True
                 self.log({"event": "play_again_failed", "taps": self.pa_taps, "after_s": round(now - self.pa_first, 1)})
-            if self.farm and not self.pa_failed and self.pa_taps >= PLAY_AGAIN_TRIES:
+            if self.farm and not held and not self.pa_failed and self.pa_taps >= PLAY_AGAIN_TRIES:
                 return {"result": "skip", "screen": name, "why": "waiting to see if the Play Again rematch starts"}
-            if not self.farm or self.pa_failed:
+            if not self.farm or self.pa_failed or held:
                 key, tap = "result_ok", res.details.get("ok_tap")
-                why = "OK next to Play Again" + (" (Play Again did nothing)" if self.pa_failed else " (no --farm)")
+                why = "OK next to Play Again" + (" (Play Again did nothing)" if self.pa_failed else " (a game tool waits)" if held else " (no --farm)")
         return self._tap(now, name, key, tap, why, res.confidence, img, rect, root)
 
     def _tap(self, now: float, name: str, key: str, tap: Optional[tuple], why: str, conf: float, img: Any, rect: tuple,

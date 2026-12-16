@@ -427,7 +427,40 @@ def test_gem_refusal_and_single_click_site_are_intact():
     assert be.clicks == [] and any(r.get("event") == "refused" for r in logs)
 
 
+def test_held_home_starts_no_match(tmp_path, monkeypatch):
+    (tmp_path / "state").mkdir()
+    monkeypatch.setattr(ap, "ROOT", tmp_path)
+    (tmp_path / "state" / "hold_home").touch()
+    img = cv2.imread(str(ROOT / "data" / "screens" / "home_menu_full.png"))
+    p, be, _, _ = pilot(img, farm=True)
+    for k in range(6):
+        p.tick(100.0 + 0.6 * k)
+    assert be.clicks == [] and (tmp_path / "state" / "home_ready").exists()
+    (tmp_path / "state" / "hold_home").unlink()
+    p.tick(110.0)
+    assert len(be.clicks) == 1
+
+
 # ---------------------------------------------------------------- dashboard.py
+
+def test_a_tool_waits_for_the_match_when_the_farm_runs(tmp_path, monkeypatch):
+    monkeypatch.setattr(dashboard, "STATE", tmp_path)
+    sup, ran = dashboard.Supervisor(), []
+    monkeypatch.setattr(sup, "_run_job", lambda n, go: ran.append((n, go)) or "ran")
+    sup.farm = True
+    assert "queued" in sup.job("scan_deck", True) and (tmp_path / "hold_home").exists()
+    sup._pump_queue()
+    assert ran == []                                                 # not on the home page yet
+    (tmp_path / "home_ready").touch()
+    (tmp_path / "latest.json").write_text(json.dumps({"in_match": True, "wall": time.time()}), encoding="utf-8")
+    sup._pump_queue()
+    assert ran == []
+    (tmp_path / "latest.json").write_text(json.dumps({"in_match": False, "wall": time.time()}), encoding="utf-8")
+    sup._pump_queue()
+    assert ran == [("scan_deck", True)] and sup.queued is None and not (tmp_path / "hold_home").exists()
+    sup.farm = False
+    assert sup.job("scan_deck", True) == "ran"                       # no farm: at once
+
 
 @pytest.fixture
 def clean_caches(monkeypatch):
