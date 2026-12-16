@@ -265,3 +265,23 @@ def test_result_page_taps_never_happen_on_other_screens_in_farm_mode():
         p, be, *_ = make(f, farm=True)
         run(p, 5)
         assert be.clicks == [], f
+
+
+def test_connection_lost_dialog_over_home_taps_retry_login_with_growing_gaps():
+    """2026-12-16: the dialog over the home page was read as home, and Battle was tapped behind it for 4.5 hours."""
+    p, be, _, _ = make("home_menu_full.png")
+    img = cv2.imread(str(SCR / "home_menu_full.png"))
+    img = cv2.resize(img, (524, 868), interpolation=cv2.INTER_AREA)
+    dialog = cv2.imread(str(SCR / "connection_lost_dialog.png"))
+    img[355:355 + dialog.shape[0], 82:82 + dialog.shape[1]] = dialog
+    p.grab = lambda: (img, RECT)
+    t, taps = 100.0, []
+    while t < 100 + 1500:
+        n = len(be.clicks)
+        p.tick(t)
+        if len(be.clicks) > n:
+            taps.append(t - 100)
+        t += 1.0
+    assert not p.stopped and [round(b - a) for a, b in zip(taps, taps[1:])] == [60, 180, 600, 600][:len(taps) - 1] and 30 <= taps[0] <= 33
+    x, y = be.clicks[0]
+    assert 100 + 105 <= x <= 100 + 185 and 50 + 485 <= y <= 50 + 505         # the RETRY LOGIN text, not Battle (y 687)

@@ -6,6 +6,7 @@
 524x868 reference size, the same space as config.json and menu.py). Pure and read-only: no input, no capture.
 
 Screens and how each is recognised (all colour/geometry tests on the reference image; provenance below):
+  connection_lost  the dark 'Connection lost' dialog over any page; tap = its RETRY LOGIN link.
   reward_screen   purple full-screen reward page ("Gold x1200"): >=60 % of the arena area purple.
   in_battle       the magenta elixir icon in config "battle_hud_icon" (same test the recorder uses).
   chest_reveal    the chest / mystery-box opening page: a full-screen saturated orange-yellow gradient with a
@@ -65,7 +66,7 @@ ARENA = (60, 100, 520, 700)          # x0, y0, x1, y1: the part of the reference
 TAB_BATTLE = (325, 825)              # menu.py TABS["battle"], TAB_Y
 GEM_HSV = ((45, 150, 120), (80, 255, 255))   # the green gem icon on price buttons: a tap target must not contain it
 
-NAMES = ("in_battle", "home", "result_play_again", "result_ok", "reward_screen", "chest_reveal", "banner_overlay",
+NAMES = ("connection_lost", "in_battle", "home", "result_play_again", "result_ok", "reward_screen", "chest_reveal", "banner_overlay",
          "battle_transition", "menu_other", "matchmaking", "unknown")
 
 # ---- chest / mystery-box reveal page (measured 2026-12-04, see the module docstring)
@@ -85,6 +86,11 @@ GEM_BOX = (45, 30)
 NAV_SLATE = ((98, 50, 60), (116, 140, 215))       # the bottom tab bar's slate blue (the battle HUD is far more saturated)
 NAV_BOX = (70, 798, 510, 858)
 NAV_MIN = 0.4                                     # menu frames measure 0.49-0.85, everything else <= 0.23
+# "Connection lost / Please try logging in again! / RETRY LOGIN": a dark Android dialog over whatever page was showing. 2026-12-16: home with
+# this dialog was read as "home" and the Battle button behind it was tapped from 02:00 to 06:28. Measured on two window layouts of that
+# night: box 347-349 x 164-165, its only text below 70 % of the height is the link, x 25-97 and y 134-142 inside the box.
+DIALOG_BOX = ((320, 375), (145, 185), (300, 420))     # width, height, top
+DIALOG_LINK = ((18, 34), (85, 108))                   # first and last column of the link text
 BATTLE_TAB_XS = (325, 295, 262)                   # Battle tab x by attempt (sidebar layout, selected tab, no sidebar)
 
 
@@ -160,6 +166,22 @@ def _button_blobs(hsv: np.ndarray, bgr: np.ndarray, lo: tuple, hi: tuple) -> lis
 
 ORANGE_BTN = ((10, 150, 190), (30, 255, 255))
 BLUE_BTN = ((100, 150, 190), (112, 255, 255))
+
+
+def _connection_dialog(bgr: np.ndarray) -> Optional[tuple]:
+    """(box, centre of its RETRY LOGIN link) of the dark connection dialog, or None. Another number or place of links is not this dialog."""
+    hi, lo = bgr.max(2), bgr.min(2)
+    for x, y, w, h, area in _blobs((hi < 48) & (lo > 14) & (hi - lo < 16), 30000):
+        if not all(a <= v <= b for v, (a, b) in zip((w, h, y), DIALOG_BOX)) or area < 0.65 * w * h:
+            continue
+        top = int(h * .7)
+        ys, xs = np.nonzero(hi[y + top:y + h - 12, x + 12:x + w - 12] > 110)
+        if len(xs) < 60:
+            continue
+        x0, x1 = int(xs.min()) + 12, int(xs.max()) + 12
+        if DIALOG_LINK[0][0] <= x0 <= DIALOG_LINK[0][1] and DIALOG_LINK[1][0] <= x1 <= DIALOG_LINK[1][1] and ys.max() - ys.min() <= 14:
+            return (x, y, w, h), (x + (x0 + x1) / 2, y + top + float(ys.mean()))
+    return None
 
 
 def _result_buttons(hsv: np.ndarray, bgr: np.ndarray) -> dict:
@@ -294,6 +316,11 @@ def classify(img: np.ndarray, cfg: dict[str, Any]) -> ScreenResult:
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
     ax0, ay0, ax1, ay1 = ARENA
     d: dict[str, Any] = {}
+
+    dialog = _connection_dialog(bgr)
+    if dialog:                                  # it covers the page: nothing behind it can be tapped
+        d["dialog"] = dialog[0]
+        return ScreenResult("connection_lost", 1.0, dialog[1], "'Connection lost' dialog, RETRY LOGIN link", True, d)
 
     purple = _frac(_mask(hsv, (130, 80, 60), (165, 255, 255)), (ax0, 40, ax1, 820))
     d["purple"] = round(purple, 3)

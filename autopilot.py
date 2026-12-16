@@ -8,6 +8,7 @@
 
 What it taps (reference px 524x868 mapped through the window rectangle, like menu.py), and nothing else:
   home           the orange Battle button                              (verified on saved frames)
+  connection_lost  RETRY LOGIN on the "Connection lost" dialog, after 30 s, then 1, 3 and every 10 min   (seen on real frames; the tap NOT tried live)
   menu_other     the Battle tab in the bottom bar (back to home)       (verified on saved frames)
   result_play_again  the orange Play Again button (with --farm, the default of the dashboard); without --farm the
                  blue OK next to it. If Play Again did nothing after 3 taps / 20 s (a friendly rematch needs the
@@ -77,7 +78,7 @@ from clash_recorder.inputs import VK_F9, inside  # noqa: E402
 from menu import ref_to_screen  # noqa: E402
 
 ACT_SCREENS = {"home": 8.0, "menu_other": 4.0, "result_play_again": 4.0, "result_ok": 4.0, "reward_screen": 1.5,
-               "chest_reveal": 1.5}   # name -> cooldown after a tap (s)
+               "chest_reveal": 1.5, "connection_lost": 30.0}   # name -> cooldown after a tap (s)
 WAIT_LIMIT_S = {"in_battle": 1200.0, "battle_transition": 45.0, "banner_overlay": 60.0, "matchmaking": 300.0,
                 "draft_pick": 180.0}   # stuck on a wait screen -> stop
 UNVERIFIED: set = set()      # reward_screen left this set on 2026-12-04: real frame tests/fixtures/reward_card_fireball_20261204.png
@@ -85,7 +86,10 @@ PLAY_AGAIN_TRIES, PLAY_AGAIN_PATIENCE_S = 3, 20.0   # then fall back to OK
 TAP_BOX = (45, 30)             # half-size (ref px) of the box checked for gem icons around a tap point
 MAX_SAME_TAPS = 4
 FARM_UNKNOWN_S = 180.0       # farm mode: an unrecognised screen stops the run only after this long
-MAX_SAME = {"chest_reveal": 60, "reward_screen": 40}            # a chest needs many taps: its own "did not move on" limit
+# waits before the next RETRY LOGIN tap; starts over once a battle runs. The gaps grow so that the bot does not fight a person who logged in
+# on another device, and does not hammer a server that is down.
+RETRY_LOGIN_GAPS_S = (30.0, 60.0, 180.0, 600.0)
+MAX_SAME = {"chest_reveal": 60, "reward_screen": 40, "connection_lost": 10 ** 6}            # a chest needs many taps: its own "did not move on" limit
 OWN_RATE = {"chest_reveal": 30, "reward_screen": 30}     # 2026-12-04: several rewards in a row hit "rate limit 6/min" after six taps and sat there            # taps per minute, counted apart from --max-per-min
 RECOVER_AFTER_S, RECOVER_GAP_S, RECOVER_MAX = 5.0, 4.0, 3    # unknown screen: first recovery tap after, gap between, most taps
 BATTLE_STREAK = 3                          # consecutive in_battle ticks before a match counts as started
@@ -199,6 +203,8 @@ class Autopilot:
         self.min_conf, self.confirm_ticks, self.focus = min_conf, confirm_ticks, focus
         self.save_unknown = save_unknown
         self.farm = farm
+        self.login_taps = 0
+        self.login_since: Optional[float] = None       # when the connection dialog was first seen / last tapped
         self.pa_taps = 0
         self.pa_first: Optional[float] = None
         self.pa_failed = False
@@ -360,6 +366,7 @@ class Autopilot:
         if name not in ACT_SCREENS:                       # in_battle, battle_transition, banner_overlay: wait
             if name == "in_battle":
                 self.same_taps, self.last_tapped = 0, ""
+                self.login_taps, self.login_since = 0, None
                 self.pa_taps, self.pa_first, self.pa_failed = 0, None, False
             self.wait_since = self.wait_since if self.wait_since is not None else now
             if now - self.wait_since > WAIT_LIMIT_S.get(name, 60.0):
@@ -443,7 +450,11 @@ class Autopilot:
             return {"result": "skip", "screen": name, "why": f"{name} is an unverified screen: run with --allow-unverified"}
         if self.streak < self.confirm_ticks:
             return {"result": "skip", "screen": name, "why": f"waiting for {self.confirm_ticks} consistent frames"}
-        if now - self.last_tap.get(name, -1e9) < ACT_SCREENS[name]:
+        if name == "connection_lost":
+            self.login_since = now if self.login_since is None else self.login_since
+            if now - self.login_since < RETRY_LOGIN_GAPS_S[min(self.login_taps, len(RETRY_LOGIN_GAPS_S) - 1)]:
+                return {"result": "skip", "screen": name, "why": "connection lost: waiting before the next login try"}
+        elif now - self.last_tap.get(name, -1e9) < ACT_SCREENS[name]:
             return {"result": "skip", "screen": name, "why": "cooldown"}
         held = home_held(ROOT)
         if held and name == "home":
@@ -504,6 +515,8 @@ class Autopilot:
         if key == "result_play_again":
             self.pa_taps += 1
             self.pa_first = self.pa_first if self.pa_first is not None else now
+        if key == "connection_lost":
+            self.login_taps, self.login_since = self.login_taps + 1, now
         self.actions += 1
         rec = {"result": "tapped" if not self.dry_run else "would_tap", "screen": name, "target": key, "conf": round(conf, 2),
                "ref": (round(tx), round(ty)), "screen_px": pt, "why": why, "dry_run": self.dry_run}
