@@ -1,0 +1,7191 @@
+{
+"_note": "Decks of the opponents in the recorded matches -> data/live_opponents.json, for tools/deck_sim.py --opponents.",
+"since": "20261205",
+"decks": [
+{
+"match": "20261206-005805_m1",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Battle Ram",
+"Knight",
+"Cannon",
+"Valkyrie",
+"Wizard",
+"Fireball",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-005805_m2",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Barbarians",
+"Battle Ram",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Wizard",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-005805_m3",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Battle Ram",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Cannon"
+]
+},
+{
+"match": "20261206-005805_m4",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Wizard",
+"Mini P.E.K.K.A",
+"Knight",
+"Goblin Cage",
+"Giant",
+"Skeletons",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261206-005805_m5",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Battle Ram",
+"Skeleton Dragons",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Wizard",
+"Fireball",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261206-015107_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Wizard",
+"Goblin Hut",
+"Spear Goblins",
+"P.E.K.K.A",
+"Giant",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-015107_m3",
+"result": "win",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Wizard",
+"Tombstone",
+"Bomber",
+"Arrows"
+]
+},
+{
+"match": "20261206-015107_m4",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Wizard",
+"Goblin Hut",
+"Battle Ram",
+"Knight",
+"Archers",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261206-015107_m5",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Wizard",
+"Mini P.E.K.K.A",
+"Giant",
+"Skeleton Dragons",
+"Musketeer",
+"Fireball",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-015107_m6",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Goblins",
+"Mini P.E.K.K.A",
+"Wizard",
+"Goblin Cage",
+"Barbarians",
+"Arrows",
+"Minions"
+]
+},
+{
+"match": "20261206-095721_m1",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Giant",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Knight",
+"Bomber",
+"Wizard",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-095721_m2",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Valkyrie",
+"Spear Goblins",
+"Minions",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Musketeer",
+"Arrows"
+]
+},
+{
+"match": "20261206-140453_m1",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Musketeer",
+"Tombstone",
+"Knight",
+"Archers",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-140453_m2",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Musketeer",
+"Giant",
+"Knight",
+"Goblin Cage",
+"Wizard",
+"Arrows",
+"Goblins"
+]
+},
+{
+"match": "20261206-140453_m3",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Wizard",
+"Giant",
+"Bomber",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-153302_m1",
+"result": "win",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Cannon",
+"Minions",
+"Wizard",
+"Valkyrie",
+"Bomber",
+"Skeleton Dragons",
+"Barbarians"
+]
+},
+{
+"match": "20261206-153302_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Mini P.E.K.K.A",
+"Goblin Cage",
+"Skeleton Dragons",
+"P.E.K.K.A",
+"Minions",
+"Spear Goblins",
+"Barbarians"
+]
+},
+{
+"match": "20261206-153302_m3",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Wizard",
+"P.E.K.K.A",
+"Fireball",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261206-153302_m4",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Goblins",
+"Bomber",
+"Barbarians",
+"Skeleton Dragons",
+"Minions",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-153302_m6",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Minions",
+"Mini P.E.K.K.A",
+"Knight",
+"Bomber",
+"Musketeer",
+"Archers",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-153302_m7",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Valkyrie",
+"Barbarians",
+"Skeletons",
+"Wizard",
+"Fireball"
+]
+},
+{
+"match": "20261206-153302_m9",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Skeletons",
+"Valkyrie",
+"Musketeer",
+"Giant",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261206-162410_m1",
+"result": "win",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Giant",
+"Skeletons",
+"Valkyrie",
+"Cannon",
+"Fire Spirit",
+"Fireball",
+"Wizard"
+]
+},
+{
+"match": "20261206-165557_m3",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Minions",
+"Knight",
+"Giant",
+"Skeletons",
+"Wizard",
+"Arrows",
+"Fireball",
+"Cannon"
+]
+},
+{
+"match": "20261206-193422_m1",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Goblins",
+"Giant",
+"Knight",
+"Barbarians",
+"Fire Spirit",
+"Bomber"
+]
+},
+{
+"match": "20261206-193422_m10",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Skeletons",
+"Musketeer",
+"Knight",
+"Battle Ram",
+"Cannon",
+"Fireball",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-193422_m11",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Minions",
+"Spear Goblins",
+"Goblin Cage",
+"Tombstone",
+"Giant",
+"Skeleton Dragons",
+"Knight"
+]
+},
+{
+"match": "20261206-193422_m12",
+"result": "win",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Minions",
+"Wizard",
+"Bomber",
+"Giant",
+"Arrows",
+"Barbarians"
+]
+},
+{
+"match": "20261206-193422_m13",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Knight",
+"Tombstone",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261206-193422_m14",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Spear Goblins",
+"Giant",
+"Minions",
+"Skeletons",
+"Knight",
+"Wizard",
+"Zap"
+]
+},
+{
+"match": "20261206-193422_m15",
+"result": "win",
+"seen": 5,
+"deck": [
+"Giant",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Cannon",
+"Fireball",
+"Arrows",
+"Fire Spirit"
+]
+},
+{
+"match": "20261206-193422_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Wizard",
+"Battle Ram",
+"Minions",
+"Fire Spirit",
+"Goblin Cage",
+"Giant",
+"Bomber",
+"Knight"
+]
+},
+{
+"match": "20261206-193422_m4",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Knight",
+"Barbarians",
+"Skeleton Dragons",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Giant",
+"Valkyrie",
+"Fireball"
+]
+},
+{
+"match": "20261206-193422_m5",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Giant",
+"Goblin Cage",
+"Minions",
+"Wizard",
+"Archers",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Skeletons"
+]
+},
+{
+"match": "20261206-193422_m6",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Musketeer",
+"Giant",
+"Knight",
+"Cannon",
+"Barbarians",
+"Zap",
+"Fire Spirit"
+]
+},
+{
+"match": "20261206-193422_m7",
+"result": "win",
+"seen": 6,
+"deck": [
+"Giant",
+"Minions",
+"Knight",
+"Wizard",
+"Battle Ram",
+"Valkyrie",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-193422_m9",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Barbarians",
+"Archers",
+"Knight",
+"Mini P.E.K.K.A",
+"Wizard",
+"Skeleton Dragons",
+"Fireball"
+]
+},
+{
+"match": "20261206-211427_m1",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Knight",
+"Wizard",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Minions",
+"Battle Ram",
+"Arrows"
+]
+},
+{
+"match": "20261206-211427_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Knight",
+"Minions",
+"Goblins",
+"Battle Ram",
+"Valkyrie",
+"Giant",
+"Barbarians"
+]
+},
+{
+"match": "20261206-211427_m3",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Musketeer",
+"Giant",
+"Knight",
+"Barbarians",
+"Fireball",
+"Zap",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-211427_m4",
+"result": "win",
+"seen": 5,
+"deck": [
+"P.E.K.K.A",
+"Giant",
+"Cannon",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Arrows",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261206-211427_m5",
+"result": "win",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Minions",
+"Barbarians",
+"Giant",
+"Wizard",
+"Knight",
+"Musketeer"
+]
+},
+{
+"match": "20261206-211427_m7",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Spear Goblins",
+"Cannon",
+"Giant",
+"Skeletons",
+"Barbarians",
+"Musketeer",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-211427_m8",
+"result": "win",
+"seen": 5,
+"deck": [
+"P.E.K.K.A",
+"Giant",
+"Skeleton Dragons",
+"Battle Ram",
+"Barbarians",
+"Zap",
+"Fireball",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-214140_m1",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Knight",
+"Inferno Tower",
+"Giant",
+"P.E.K.K.A",
+"Mini P.E.K.K.A",
+"Arrows",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-214140_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Goblins",
+"Minions",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Goblin Hut",
+"Battle Ram",
+"Barbarians"
+]
+},
+{
+"match": "20261206-214140_m3",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Wizard",
+"Minions",
+"Valkyrie",
+"Barbarians",
+"Skeletons",
+"Zap",
+"Musketeer"
+]
+},
+{
+"match": "20261206-223349_m1",
+"result": "win",
+"seen": 5,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Knight",
+"Giant",
+"Cannon",
+"Fireball",
+"Arrows",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m10",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Goblin Cage",
+"Giant",
+"Skeletons",
+"Wizard",
+"Knight",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m100",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Giant",
+"Mini P.E.K.K.A",
+"Goblin Hut",
+"Arrows",
+"Zap",
+"Bomber"
+]
+},
+{
+"match": "20261206-223349_m101",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Giant",
+"Battle Ram",
+"Inferno Tower",
+"Knight",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m102",
+"result": "win",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Battle Ram",
+"Archers",
+"Skeletons",
+"Barbarians",
+"Giant",
+"Goblin Cage"
+]
+},
+{
+"match": "20261206-223349_m103",
+"result": "win",
+"seen": 8,
+"deck": [
+"Tombstone",
+"Goblins",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Valkyrie",
+"Giant",
+"Barbarians",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m104",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Giant",
+"Barbarians",
+"Bomber",
+"Musketeer",
+"P.E.K.K.A",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m105",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Knight",
+"Mini P.E.K.K.A",
+"Tombstone",
+"Goblins",
+"Spear Goblins",
+"Minions",
+"Bomber"
+]
+},
+{
+"match": "20261206-223349_m106",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Goblin Hut",
+"Musketeer",
+"Knight",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Arrows",
+"Barbarians"
+]
+},
+{
+"match": "20261206-223349_m108",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Archers",
+"Spear Goblins",
+"Minions",
+"Knight",
+"Skeletons",
+"Goblins",
+"Giant",
+"Tombstone"
+]
+},
+{
+"match": "20261206-223349_m109",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Skeletons",
+"Battle Ram",
+"Archers",
+"Musketeer",
+"Goblin Hut",
+"Knight",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m11",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Giant",
+"Skeletons",
+"Musketeer",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m110",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Giant",
+"Musketeer",
+"Skeletons",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Wizard",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m111",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Giant",
+"Wizard",
+"Skeletons",
+"Fireball",
+"Bats"
+]
+},
+{
+"match": "20261206-223349_m112",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Skeletons",
+"Battle Ram",
+"Giant",
+"Knight",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Goblin Cage"
+]
+},
+{
+"match": "20261206-223349_m114",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Battle Ram",
+"Minions",
+"Bomber",
+"Knight",
+"Mini P.E.K.K.A",
+"Archers",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m115",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Archers",
+"Skeletons",
+"Giant",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m116",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Valkyrie",
+"Wizard",
+"P.E.K.K.A",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m117",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Mini P.E.K.K.A",
+"Wizard",
+"Battle Ram",
+"Archers",
+"Skeletons",
+"Knight",
+"Cannon"
+]
+},
+{
+"match": "20261206-223349_m119",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Giant",
+"Battle Ram",
+"Wizard",
+"Musketeer",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m12",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Knight",
+"Musketeer",
+"Archers",
+"Giant",
+"Goblin Cage",
+"Barbarians",
+"Arrows",
+"Inferno Tower"
+]
+},
+{
+"match": "20261206-223349_m120",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Giant",
+"Musketeer",
+"Skeletons",
+"Tombstone",
+"Archers",
+"Barbarians",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m121",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Archers",
+"Bomber",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Knight",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-223349_m122",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Giant",
+"Mini P.E.K.K.A",
+"Wizard",
+"Skeletons",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-223349_m125",
+"result": "win",
+"seen": 6,
+"deck": [
+"Giant",
+"Knight",
+"Barbarians",
+"P.E.K.K.A",
+"Skeleton Dragons",
+"Musketeer",
+"Arrows",
+"Cannon"
+]
+},
+{
+"match": "20261206-223349_m127",
+"result": "win",
+"seen": 5,
+"deck": [
+"Knight",
+"Bomber",
+"Barbarians",
+"Giant",
+"Skeletons",
+"Arrows",
+"Fireball",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-223349_m128",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Goblins",
+"Skeletons",
+"Tombstone",
+"Giant",
+"Musketeer",
+"Goblin Hut",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m129",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Spear Goblins",
+"Battle Ram",
+"Archers",
+"Barbarians",
+"Giant",
+"Valkyrie",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m13",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Skeletons",
+"Wizard",
+"Fireball",
+"Arrows",
+"Inferno Tower"
+]
+},
+{
+"match": "20261206-223349_m130",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Musketeer",
+"Minions",
+"Giant",
+"Wizard",
+"Archers",
+"Barbarians",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m131",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Minions",
+"Spear Goblins",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Bomber",
+"Goblin Hut",
+"Archers"
+]
+},
+{
+"match": "20261206-223349_m132",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Knight",
+"Barbarians",
+"Musketeer",
+"Fireball",
+"Archers"
+]
+},
+{
+"match": "20261206-223349_m133",
+"result": "win",
+"seen": 6,
+"deck": [
+"Giant",
+"Knight",
+"Archers",
+"Musketeer",
+"Goblin Cage",
+"Minions",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261206-223349_m134",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Knight",
+"Mini P.E.K.K.A",
+"Minions",
+"Archers",
+"Musketeer",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m135",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Knight",
+"Musketeer",
+"Cannon",
+"Skeletons",
+"Barbarians",
+"Fireball",
+"Arrows",
+"Bats"
+]
+},
+{
+"match": "20261206-223349_m136",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Giant",
+"Minions",
+"Spear Goblins",
+"Bomber",
+"Archers",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m137",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Barbarians",
+"Skeleton Dragons",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Goblin Cage",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261206-223349_m138",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Skeleton Dragons",
+"Wizard",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Fireball",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m139",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"P.E.K.K.A",
+"Giant",
+"Skeletons",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m14",
+"result": "win",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Barbarians",
+"Giant",
+"Battle Ram",
+"Skeleton Dragons",
+"Musketeer",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m140",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Cannon",
+"Battle Ram",
+"Wizard",
+"Skeletons",
+"Knight",
+"Musketeer",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m141",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Spear Goblins",
+"Archers",
+"Barbarians",
+"Wizard",
+"Goblins",
+"Giant",
+"Fireball",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m143",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Archers",
+"Knight",
+"Minions",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Giant",
+"Fireball",
+"Fire Spirit"
+]
+},
+{
+"match": "20261206-223349_m144",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeleton Dragons",
+"Tombstone",
+"Battle Ram",
+"Giant",
+"Wizard",
+"Valkyrie",
+"Musketeer"
+]
+},
+{
+"match": "20261206-223349_m145",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Giant",
+"Valkyrie",
+"Wizard",
+"P.E.K.K.A",
+"Zap"
+]
+},
+{
+"match": "20261206-223349_m146",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Giant",
+"Battle Ram",
+"Wizard",
+"Knight",
+"Zap",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m147",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Battle Ram",
+"Giant",
+"Valkyrie",
+"Zap",
+"Fireball",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-223349_m148",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Wizard",
+"Battle Ram",
+"Giant",
+"Minions",
+"Knight",
+"Mini P.E.K.K.A",
+"Arrows",
+"Barbarians"
+]
+},
+{
+"match": "20261206-223349_m149",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Giant",
+"Knight",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-223349_m15",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Giant",
+"Battle Ram",
+"Knight",
+"Barbarians",
+"P.E.K.K.A",
+"Mini P.E.K.K.A",
+"Musketeer"
+]
+},
+{
+"match": "20261206-223349_m16",
+"result": "win",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Giant",
+"Goblin Hut",
+"Musketeer",
+"Cannon",
+"Knight",
+"Skeleton Dragons",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m17",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Cannon",
+"Giant",
+"Skeletons",
+"Skeleton Dragons",
+"Musketeer",
+"Knight",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m18",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Spear Goblins",
+"Giant",
+"Wizard",
+"Skeletons",
+"Goblin Cage",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-223349_m2",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Giant",
+"Wizard",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Fireball",
+"Goblin Hut"
+]
+},
+{
+"match": "20261206-223349_m20",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Knight",
+"Cannon",
+"Musketeer",
+"Battle Ram",
+"Giant",
+"Fireball",
+"Barbarians"
+]
+},
+{
+"match": "20261206-223349_m21",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Bomber",
+"Skeletons",
+"Minions",
+"Skeleton Dragons",
+"Giant",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m23",
+"result": "win",
+"seen": 5,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Giant",
+"Knight",
+"Cannon",
+"Arrows",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m25",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Spear Goblins",
+"Cannon",
+"Giant",
+"Musketeer",
+"Skeletons",
+"Barbarians",
+"Arrows",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m26",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Spear Goblins",
+"Minions",
+"Valkyrie",
+"Bomber",
+"Knight",
+"Mini P.E.K.K.A",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m27",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Wizard",
+"P.E.K.K.A",
+"Mini P.E.K.K.A",
+"Knight",
+"Skeleton Dragons",
+"Musketeer",
+"Cannon"
+]
+},
+{
+"match": "20261206-223349_m28",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Wizard",
+"Giant",
+"Knight",
+"Goblin Cage",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m29",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Cannon",
+"Knight",
+"Barbarians",
+"Musketeer",
+"Wizard",
+"Fire Spirit",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m3",
+"result": "win",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Barbarians",
+"Valkyrie",
+"Wizard",
+"Knight",
+"Skeletons",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m30",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Spear Goblins",
+"Tombstone",
+"Valkyrie",
+"Giant",
+"Wizard",
+"Battle Ram",
+"Skeletons"
+]
+},
+{
+"match": "20261206-223349_m31",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Barbarians",
+"Skeleton Dragons",
+"Wizard",
+"Minions",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m32",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Minions",
+"Giant",
+"Goblins",
+"Mini P.E.K.K.A",
+"Bomber",
+"Skeletons",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m34",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Giant",
+"Mini P.E.K.K.A",
+"Wizard",
+"Battle Ram",
+"P.E.K.K.A",
+"Zap",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m35",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Cannon",
+"Giant",
+"Musketeer",
+"Knight",
+"Battle Ram",
+"Valkyrie",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m36",
+"result": "win",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Giant",
+"Barbarians",
+"Skeleton Dragons",
+"Battle Ram",
+"Wizard",
+"Skeletons",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m37",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Skeletons",
+"Barbarians",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Knight",
+"Arrows",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m38",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Spear Goblins",
+"Cannon",
+"Mini P.E.K.K.A",
+"Giant",
+"Knight",
+"Musketeer",
+"Barbarians"
+]
+},
+{
+"match": "20261206-223349_m39",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Giant",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"P.E.K.K.A",
+"Barbarians",
+"Skeleton Dragons",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m40",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Giant",
+"Goblin Cage",
+"Knight",
+"Bomber",
+"Zap",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m41",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Tombstone",
+"Cannon",
+"Valkyrie",
+"Skeletons",
+"Knight",
+"Giant",
+"Goblin Hut"
+]
+},
+{
+"match": "20261206-223349_m42",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Wizard",
+"Battle Ram",
+"Knight",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m43",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Minions",
+"Cannon",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Knight",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261206-223349_m44",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Skeleton Dragons",
+"Giant",
+"Fireball",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m45",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Spear Goblins",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Cannon",
+"Archers",
+"Giant"
+]
+},
+{
+"match": "20261206-223349_m48",
+"result": "win",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Tombstone",
+"Knight",
+"Archers",
+"Musketeer",
+"Giant",
+"Goblin Hut",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m49",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Knight",
+"Giant",
+"Musketeer",
+"Battle Ram",
+"Barbarians",
+"Cannon",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m50",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Giant",
+"Barbarians",
+"Fireball",
+"Arrows",
+"Bomber"
+]
+},
+{
+"match": "20261206-223349_m52",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Spear Goblins",
+"Giant",
+"Skeletons",
+"Bomber",
+"Musketeer",
+"Knight",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m53",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Giant",
+"Minions",
+"Goblins",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Cannon",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m54",
+"result": "win",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Knight",
+"Minions",
+"Battle Ram",
+"Skeletons",
+"Giant",
+"Musketeer",
+"Archers"
+]
+},
+{
+"match": "20261206-223349_m55",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Skeleton Dragons",
+"Barbarians",
+"Battle Ram",
+"Minions",
+"Goblins",
+"Giant",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m56",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Spear Goblins",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Giant",
+"Skeleton Dragons",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m57",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Knight",
+"Giant",
+"Wizard",
+"Barbarians",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-223349_m58",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Goblins",
+"Goblin Cage",
+"Giant",
+"Fireball",
+"Zap",
+"Cannon"
+]
+},
+{
+"match": "20261206-223349_m59",
+"result": "win",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Barbarians",
+"Giant",
+"Bomber",
+"Knight",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m6",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Giant",
+"Inferno Tower",
+"Mini P.E.K.K.A",
+"Goblin Cage",
+"Battle Ram",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m62",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Giant",
+"Minions",
+"Knight",
+"Spear Goblins",
+"Fireball",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m65",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Giant",
+"Battle Ram",
+"Wizard",
+"Barbarians",
+"Skeleton Dragons",
+"Skeletons",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m66",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Giant",
+"Skeletons",
+"Musketeer",
+"Goblin Hut",
+"Knight",
+"Goblins",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m67",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Cannon",
+"Musketeer",
+"Goblin Cage",
+"Knight",
+"Skeletons",
+"Valkyrie",
+"Giant",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m68",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Spear Goblins",
+"Goblins",
+"Skeletons",
+"Knight",
+"Goblin Hut",
+"Tombstone",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m69",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Giant",
+"Barbarians",
+"Musketeer",
+"Goblin Cage",
+"Fireball",
+"Arrows",
+"Fire Spirit"
+]
+},
+{
+"match": "20261206-223349_m7",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Skeletons",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Knight",
+"Bomber",
+"P.E.K.K.A",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m70",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Giant",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Arrows",
+"Fireball",
+"Musketeer"
+]
+},
+{
+"match": "20261206-223349_m71",
+"result": "win",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Giant",
+"Cannon",
+"Minions",
+"Spear Goblins",
+"Goblins",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261206-223349_m72",
+"result": "win",
+"seen": 6,
+"deck": [
+"Archers",
+"Giant",
+"Knight",
+"Goblin Cage",
+"Musketeer",
+"Battle Ram",
+"Arrows",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m73",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Knight",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"P.E.K.K.A",
+"Giant",
+"Wizard"
+]
+},
+{
+"match": "20261206-223349_m76",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Minions",
+"Knight",
+"Giant",
+"Archers",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m77",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Goblins",
+"Knight",
+"Giant",
+"Tombstone",
+"Skeletons",
+"Bomber",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m78",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Giant",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Goblin Cage",
+"Fireball",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m80",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Battle Ram",
+"Musketeer",
+"Giant",
+"Goblin Hut",
+"Cannon",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m81",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Barbarians",
+"Valkyrie",
+"Skeleton Dragons",
+"Wizard",
+"Mini P.E.K.K.A",
+"Arrows",
+"Bomber"
+]
+},
+{
+"match": "20261206-223349_m82",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Knight",
+"Musketeer",
+"Giant",
+"Goblin Cage",
+"Fireball",
+"Arrows",
+"Tombstone"
+]
+},
+{
+"match": "20261206-223349_m83",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Giant",
+"Inferno Tower",
+"Battle Ram",
+"P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261206-223349_m84",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Giant",
+"Wizard",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Inferno Tower",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m86",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Barbarians",
+"Giant",
+"Wizard",
+"P.E.K.K.A",
+"Knight",
+"Musketeer",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261206-223349_m87",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Skeletons",
+"Spear Goblins",
+"Goblins",
+"Barbarians",
+"Knight",
+"Bomber",
+"Arrows"
+]
+},
+{
+"match": "20261206-223349_m9",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Valkyrie",
+"Giant",
+"Spear Goblins",
+"Bomber",
+"Knight",
+"Cannon",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m90",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Giant",
+"Spear Goblins",
+"Goblins",
+"Minions",
+"Mini P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Cannon"
+]
+},
+{
+"match": "20261206-223349_m91",
+"result": "win",
+"seen": 5,
+"deck": [
+"Musketeer",
+"Knight",
+"Giant",
+"Skeletons",
+"Cannon",
+"Zap",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261206-223349_m93",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Minions",
+"Archers",
+"Giant",
+"Spear Goblins",
+"Knight",
+"Wizard",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m94",
+"result": "win",
+"seen": 8,
+"deck": [
+"Giant",
+"Knight",
+"Valkyrie",
+"Musketeer",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Archers",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m95",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Giant",
+"Wizard",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Knight",
+"Fireball"
+]
+},
+{
+"match": "20261206-223349_m97",
+"result": "win",
+"seen": 5,
+"deck": [
+"Musketeer",
+"Knight",
+"Cannon",
+"Giant",
+"Skeletons",
+"Fireball",
+"Zap",
+"Valkyrie"
+]
+},
+{
+"match": "20261206-223349_m98",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Goblin Cage",
+"Musketeer",
+"Inferno Tower",
+"Wizard",
+"Knight",
+"Giant",
+"Battle Ram"
+]
+},
+{
+"match": "20261206-223349_m99",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Skeletons",
+"Musketeer",
+"Cannon",
+"Battle Ram",
+"Barbarians",
+"Knight",
+"Arrows"
+]
+},
+{
+"match": "20261207-074535_m1",
+"result": "win",
+"seen": 6,
+"deck": [
+"Valkyrie",
+"Skeletons",
+"Giant",
+"Cannon",
+"Musketeer",
+"Knight",
+"Arrows",
+"Minions"
+]
+},
+{
+"match": "20261207-074535_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Knight",
+"Giant",
+"Skeletons",
+"Cannon",
+"Valkyrie",
+"Musketeer",
+"Barbarians",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-074535_m3",
+"result": "win",
+"seen": 6,
+"deck": [
+"Minions",
+"Knight",
+"Bomber",
+"Valkyrie",
+"Giant",
+"Wizard",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261207-074535_m4",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Giant",
+"Wizard",
+"Knight",
+"Valkyrie",
+"Arrows"
+]
+},
+{
+"match": "20261207-074535_m5",
+"result": "win",
+"seen": 8,
+"deck": [
+"Wizard",
+"Tombstone",
+"Barbarians",
+"Spear Goblins",
+"Cannon",
+"Skeletons",
+"Valkyrie",
+"Battle Ram"
+]
+},
+{
+"match": "20261207-074535_m6",
+"result": "win",
+"seen": 7,
+"deck": [
+"Spear Goblins",
+"Giant",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Knight",
+"Skeleton Dragons",
+"Skeletons",
+"Fireball"
+]
+},
+{
+"match": "20261207-074535_m7",
+"result": "win",
+"seen": 8,
+"deck": [
+"Tombstone",
+"Knight",
+"Spear Goblins",
+"Musketeer",
+"Goblin Hut",
+"Archers",
+"Skeletons",
+"Giant"
+]
+},
+{
+"match": "20261207-174035_m1",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Giant",
+"Goblins",
+"Tombstone",
+"Goblin Hut",
+"Skeleton Dragons",
+"Knight"
+]
+},
+{
+"match": "20261207-174035_m11",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Archers",
+"Goblins",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Wizard",
+"Valkyrie",
+"Knight"
+]
+},
+{
+"match": "20261207-174035_m14",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Knight",
+"Minions",
+"Musketeer",
+"Wizard",
+"Giant",
+"Arrows",
+"Zap",
+"Valkyrie"
+]
+},
+{
+"match": "20261207-174035_m15",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Minions",
+"Giant",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Goblin Hut",
+"Goblins",
+"Fireball",
+"Musketeer"
+]
+},
+{
+"match": "20261207-174035_m16",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Skeletons",
+"Valkyrie",
+"Goblin Cage",
+"Goblins",
+"Wizard",
+"Skeleton Dragons",
+"Fireball"
+]
+},
+{
+"match": "20261207-174035_m17",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Tombstone",
+"Musketeer",
+"Valkyrie",
+"Giant",
+"Executioner",
+"Goblins",
+"Barbarians"
+]
+},
+{
+"match": "20261207-174035_m18",
+"result": "win",
+"seen": 5,
+"deck": [
+"Spear Goblins",
+"Barbarians",
+"Skeleton Dragons",
+"Bomber",
+"Goblin Hut",
+"Arrows",
+"Fireball",
+"Battle Ram"
+]
+},
+{
+"match": "20261207-174035_m19",
+"result": "win",
+"seen": 6,
+"deck": [
+"Giant",
+"Knight",
+"Musketeer",
+"Cannon",
+"Fire Spirit",
+"Skeletons",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261207-174035_m2",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Spear Goblins",
+"Goblins",
+"Minions",
+"Skeleton Dragons",
+"Fireball",
+"Zap",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261207-174035_m20",
+"result": "win",
+"seen": 8,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Knight",
+"Cannon",
+"Giant",
+"Executioner",
+"Barbarians",
+"Goblin Cage"
+]
+},
+{
+"match": "20261207-174035_m3",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeletons",
+"Giant",
+"Battle Ram",
+"Skeleton Dragons",
+"Archers",
+"Goblin Cage",
+"Barbarians"
+]
+},
+{
+"match": "20261207-174035_m7",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Goblins",
+"Barbarians",
+"Spear Goblins",
+"Giant",
+"Goblin Hut",
+"Valkyrie",
+"Arrows",
+"Battle Ram"
+]
+},
+{
+"match": "20261207-202022_m1",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Giant",
+"Minions",
+"Hog Rider",
+"Knight",
+"Musketeer",
+"Wizard",
+"Arrows",
+"Cannon"
+]
+},
+{
+"match": "20261207-202022_m10",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Goblins",
+"Tombstone",
+"Hog Rider",
+"Skeletons",
+"Valkyrie",
+"Barbarians",
+"Fireball"
+]
+},
+{
+"match": "20261207-202022_m11",
+"result": "win",
+"seen": 7,
+"deck": [
+"Valkyrie",
+"Giant",
+"Minions",
+"Bomber",
+"Hog Rider",
+"Wizard",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261207-202022_m13",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Musketeer",
+"Cannon",
+"Valkyrie",
+"Hog Rider",
+"Fire Spirit",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261207-202022_m14",
+"result": "win",
+"seen": 5,
+"deck": [
+"Goblins",
+"Archers",
+"Skeletons",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Zap",
+"Arrows",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-202022_m15",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Goblins",
+"Archers",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Skeleton Dragons",
+"Valkyrie",
+"Goblin Cage",
+"Arrows"
+]
+},
+{
+"match": "20261207-202022_m18",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Tombstone",
+"Giant",
+"Barbarians",
+"Skeletons",
+"Skeleton Dragons",
+"Zap",
+"Arrows",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261207-202022_m20",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Cannon",
+"Knight",
+"Musketeer",
+"Hog Rider",
+"Fire Spirit",
+"Arrows",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261207-202022_m3",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Hog Rider",
+"Giant",
+"Skeleton Dragons",
+"Fireball",
+"Arrows",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261207-202022_m4",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Minions",
+"Giant",
+"Mini P.E.K.K.A",
+"Bomber",
+"Valkyrie",
+"Archers",
+"Hog Rider",
+"Fireball"
+]
+},
+{
+"match": "20261207-202022_m6",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Knight",
+"Giant",
+"Arrows"
+]
+},
+{
+"match": "20261207-202022_m7",
+"result": "win",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Knight",
+"Cannon",
+"Fire Spirit",
+"Hog Rider",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-202022_m8",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Mini P.E.K.K.A",
+"Giant",
+"Musketeer",
+"Hog Rider",
+"Knight",
+"Minions",
+"Fireball"
+]
+},
+{
+"match": "20261207-202022_m9",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Knight",
+"Musketeer",
+"Cannon",
+"Giant",
+"Fireball",
+"Archers"
+]
+},
+{
+"match": "20261207-223710_m100",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Fire Spirit",
+"Giant",
+"Musketeer",
+"Cannon",
+"Arrows",
+"Valkyrie"
+]
+},
+{
+"match": "20261207-223710_m101",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Wizard",
+"Barbarians",
+"Musketeer",
+"Hog Rider",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m104",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Cannon",
+"Skeletons",
+"Hog Rider",
+"Musketeer",
+"Valkyrie",
+"Fireball",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m105",
+"result": "win",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Skeletons",
+"Knight",
+"Cannon",
+"Musketeer",
+"Fire Spirit",
+"Hog Rider",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m107",
+"result": "win",
+"seen": 8,
+"deck": [
+"Bats",
+"Goblins",
+"Fire Spirit",
+"Skeletons",
+"Giant",
+"Spear Goblins",
+"Wizard",
+"Barbarians"
+]
+},
+{
+"match": "20261207-223710_m11",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Hog Rider",
+"Valkyrie",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Fireball",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m112",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Hog Rider",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m113",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Knight",
+"Minions",
+"Giant",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Hog Rider",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m114",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Bomb Tower",
+"Battle Ram",
+"Skeleton Dragons",
+"Giant",
+"Zap"
+]
+},
+{
+"match": "20261207-223710_m115",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Goblins",
+"Mini P.E.K.K.A",
+"Knight",
+"Valkyrie",
+"Giant",
+"Arrows",
+"Fire Spirit"
+]
+},
+{
+"match": "20261207-223710_m116",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Knight",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Giant",
+"Hog Rider",
+"Valkyrie",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m119",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Knight",
+"Fire Spirit",
+"Giant",
+"Musketeer",
+"Hog Rider",
+"Cannon",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m12",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Wizard",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"P.E.K.K.A",
+"Arrows",
+"Archers"
+]
+},
+{
+"match": "20261207-223710_m121",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Wizard",
+"Inferno Tower",
+"Barbarians",
+"Valkyrie",
+"Giant",
+"Knight",
+"Hog Rider"
+]
+},
+{
+"match": "20261207-223710_m122",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Wizard",
+"Inferno Tower",
+"Valkyrie",
+"Battle Ram",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261207-223710_m124",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Cannon",
+"Wizard",
+"Knight",
+"Giant",
+"Musketeer",
+"Barbarians"
+]
+},
+{
+"match": "20261207-223710_m126",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Minions",
+"Battle Ram",
+"Archers",
+"Hog Rider",
+"Knight",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m128",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Giant",
+"Cannon",
+"Fire Spirit",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m129",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Battle Ram",
+"Musketeer",
+"Giant",
+"Zap",
+"Goblins"
+]
+},
+{
+"match": "20261207-223710_m13",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Giant",
+"Mini P.E.K.K.A",
+"Knight",
+"Valkyrie",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m130",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Fire Spirit",
+"Cannon",
+"Skeletons",
+"Knight",
+"Musketeer",
+"Battle Ram",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m131",
+"result": "win",
+"seen": 8,
+"deck": [
+"Bats",
+"Goblins",
+"Spear Goblins",
+"Giant",
+"Skeletons",
+"Musketeer",
+"Barbarians",
+"Bomber"
+]
+},
+{
+"match": "20261207-223710_m132",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Archers",
+"Knight",
+"Minions",
+"Fireball",
+"Arrows",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m133",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Spear Goblins",
+"Giant",
+"Hog Rider",
+"Knight",
+"Fire Spirit",
+"Bomber",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m134",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Musketeer",
+"Archers",
+"Skeletons",
+"Tombstone",
+"Giant",
+"Knight",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m136",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Minions",
+"Fire Spirit",
+"Skeletons",
+"Giant",
+"Hog Rider",
+"Spear Goblins",
+"Zap"
+]
+},
+{
+"match": "20261207-223710_m137",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Knight",
+"Musketeer",
+"Cannon",
+"Giant",
+"Arrows",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m138",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Spear Goblins",
+"Barbarians",
+"Goblin Hut",
+"Bomber",
+"Musketeer",
+"Fireball",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m14",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Barbarians",
+"Battle Ram",
+"Valkyrie",
+"Fire Spirit",
+"Hog Rider",
+"Bats",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m141",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Musketeer",
+"Cannon",
+"Knight",
+"Skeletons",
+"Fire Spirit",
+"Barbarians",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m142",
+"result": "win",
+"seen": 5,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Hog Rider",
+"Giant",
+"Skeleton Dragons",
+"Fireball",
+"Arrows",
+"Goblins"
+]
+},
+{
+"match": "20261207-223710_m15",
+"result": "win",
+"seen": 5,
+"deck": [
+"Minions",
+"Barbarians",
+"Knight",
+"Wizard",
+"Battle Ram",
+"Fireball",
+"Arrows",
+"Bomber"
+]
+},
+{
+"match": "20261207-223710_m18",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Hog Rider",
+"Knight",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Giant",
+"Barbarians",
+"Valkyrie"
+]
+},
+{
+"match": "20261207-223710_m19",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Giant",
+"Skeleton Dragons",
+"Wizard",
+"Barbarians",
+"Battle Ram",
+"Zap",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261207-223710_m2",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Wizard",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Musketeer",
+"Arrows",
+"Hog Rider"
+]
+},
+{
+"match": "20261207-223710_m20",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Cannon",
+"Wizard",
+"Fire Spirit",
+"Knight",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m21",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Valkyrie",
+"Musketeer",
+"Skeletons",
+"Hog Rider",
+"Cannon",
+"Giant",
+"Fire Spirit",
+"Zap"
+]
+},
+{
+"match": "20261207-223710_m22",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Minions",
+"Valkyrie",
+"Giant",
+"Hog Rider",
+"Knight",
+"Bomber"
+]
+},
+{
+"match": "20261207-223710_m23",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Knight",
+"Minions",
+"Giant",
+"Archers",
+"Barbarians",
+"Musketeer",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m24",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Tombstone",
+"Valkyrie",
+"Barbarians",
+"Goblins",
+"Giant",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m25",
+"result": "win",
+"seen": 5,
+"deck": [
+"Battle Ram",
+"Hog Rider",
+"Skeleton Dragons",
+"Barbarians",
+"Valkyrie",
+"Fireball",
+"Arrows",
+"Archers"
+]
+},
+{
+"match": "20261207-223710_m26",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Mini P.E.K.K.A",
+"P.E.K.K.A",
+"Knight",
+"Giant",
+"Hog Rider",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m27",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Archers",
+"Tombstone",
+"Goblin Hut",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m28",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Hog Rider",
+"Barbarians",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Fireball",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261207-223710_m29",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Inferno Tower",
+"Fireball",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m3",
+"result": "win",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Hog Rider",
+"Fire Spirit",
+"Valkyrie",
+"Cannon",
+"Giant",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m30",
+"result": "win",
+"seen": 8,
+"deck": [
+"Wizard",
+"Hog Rider",
+"Skeletons",
+"Musketeer",
+"Cannon",
+"Giant",
+"Knight",
+"Fire Spirit"
+]
+},
+{
+"match": "20261207-223710_m32",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Cannon",
+"Hog Rider",
+"Fire Spirit",
+"Knight",
+"Giant",
+"Musketeer",
+"Valkyrie"
+]
+},
+{
+"match": "20261207-223710_m33",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Giant",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Arrows",
+"Zap",
+"Inferno Tower"
+]
+},
+{
+"match": "20261207-223710_m34",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Hog Rider",
+"Knight",
+"Cannon",
+"Fire Spirit",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-223710_m35",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Giant",
+"Skeleton Dragons",
+"Valkyrie",
+"Barbarians",
+"Musketeer",
+"Fireball",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m36",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Knight",
+"Hog Rider",
+"Musketeer",
+"Fire Spirit",
+"Cannon",
+"Giant",
+"Battle Ram"
+]
+},
+{
+"match": "20261207-223710_m37",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Fire Spirit",
+"Bats",
+"Hog Rider",
+"Cannon",
+"Knight",
+"Wizard",
+"Bomber",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m39",
+"result": "win",
+"seen": 6,
+"deck": [
+"Goblins",
+"Hog Rider",
+"Minions",
+"Giant",
+"Wizard",
+"Skeletons",
+"Arrows",
+"Cannon"
+]
+},
+{
+"match": "20261207-223710_m4",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Archers",
+"Bats",
+"Cannon",
+"Battle Ram",
+"Knight",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m40",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Barbarians",
+"Fire Spirit",
+"Hog Rider",
+"Wizard",
+"Musketeer",
+"Cannon",
+"Goblin Hut"
+]
+},
+{
+"match": "20261207-223710_m42",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Giant",
+"Spear Goblins",
+"Wizard",
+"Bomber",
+"Archers",
+"Mini P.E.K.K.A",
+"Minions",
+"Fire Spirit"
+]
+},
+{
+"match": "20261207-223710_m43",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Knight",
+"Archers",
+"Barbarians",
+"Bomber",
+"Musketeer",
+"Valkyrie",
+"Goblins"
+]
+},
+{
+"match": "20261207-223710_m44",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Goblins",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Wizard",
+"Archers",
+"Giant",
+"Valkyrie",
+"Skeletons"
+]
+},
+{
+"match": "20261207-223710_m47",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Cannon",
+"Fire Spirit",
+"Musketeer",
+"Knight",
+"Skeletons",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m48",
+"result": "win",
+"seen": 8,
+"deck": [
+"Knight",
+"Spear Goblins",
+"Goblin Hut",
+"Tombstone",
+"Archers",
+"Musketeer",
+"Giant",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m49",
+"result": "win",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Spear Goblins",
+"Minions",
+"Knight",
+"Bomber",
+"Archers",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261207-223710_m5",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Valkyrie",
+"Giant",
+"Bomber",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Arrows",
+"Zap",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m50",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Valkyrie",
+"Battle Ram",
+"Fireball",
+"Arrows",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m51",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Archers",
+"Spear Goblins",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Skeletons",
+"Hog Rider",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m52",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Tombstone",
+"Skeletons",
+"Archers",
+"Musketeer",
+"Knight",
+"Minions",
+"Goblin Hut"
+]
+},
+{
+"match": "20261207-223710_m53",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Wizard",
+"Skeleton Dragons",
+"P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261207-223710_m54",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Battle Ram",
+"Skeleton Dragons",
+"Giant",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m57",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Bomb Tower",
+"Goblin Cage",
+"Valkyrie",
+"Hog Rider",
+"Skeletons",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261207-223710_m6",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Archers",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Knight",
+"Valkyrie",
+"Bomber",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m60",
+"result": "win",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Battle Ram",
+"Knight",
+"Giant",
+"Skeletons",
+"Fire Spirit",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m62",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Goblins",
+"Knight",
+"Mini P.E.K.K.A",
+"Fire Spirit",
+"Inferno Tower",
+"Valkyrie",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m63",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Tombstone",
+"Musketeer",
+"Skeletons",
+"Archers",
+"Spear Goblins",
+"Knight",
+"Minions",
+"Goblin Hut"
+]
+},
+{
+"match": "20261207-223710_m64",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Giant",
+"Cannon",
+"Fire Spirit",
+"Zap"
+]
+},
+{
+"match": "20261207-223710_m66",
+"result": "win",
+"seen": 8,
+"deck": [
+"Tombstone",
+"Spear Goblins",
+"Goblin Hut",
+"Minions",
+"Goblins",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Barbarians"
+]
+},
+{
+"match": "20261207-223710_m67",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Hog Rider",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Spear Goblins",
+"Fireball",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m68",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Musketeer",
+"Tombstone",
+"Skeletons",
+"Knight",
+"Archers",
+"Goblin Hut",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m69",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Spear Goblins",
+"Valkyrie",
+"Knight",
+"Bomber",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Archers"
+]
+},
+{
+"match": "20261207-223710_m7",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Goblins",
+"Valkyrie",
+"Battle Ram",
+"Archers",
+"Hog Rider",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m71",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Minions",
+"Knight",
+"Archers",
+"Hog Rider",
+"Bomber",
+"Arrows",
+"Valkyrie"
+]
+},
+{
+"match": "20261207-223710_m72",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Wizard",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Giant",
+"Knight",
+"Minions",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m73",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Giant",
+"Spear Goblins",
+"Fire Spirit",
+"Arrows",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m74",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Bats",
+"Bomber",
+"Spear Goblins",
+"Hog Rider",
+"Goblin Cage",
+"Giant",
+"Skeletons",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m75",
+"result": "win",
+"seen": 8,
+"deck": [
+"Knight",
+"Giant",
+"Wizard",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Minions",
+"Valkyrie",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-223710_m77",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Valkyrie",
+"Tombstone",
+"Skeletons",
+"Wizard",
+"Spear Goblins",
+"Skeleton Dragons",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m78",
+"result": "win",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Goblins",
+"Minions",
+"Hog Rider",
+"Giant",
+"Skeletons",
+"Fireball",
+"Archers"
+]
+},
+{
+"match": "20261207-223710_m79",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Skeleton Dragons",
+"Wizard",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Arrows",
+"Minions"
+]
+},
+{
+"match": "20261207-223710_m8",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Giant",
+"Skeletons",
+"Tombstone",
+"Hog Rider",
+"Musketeer",
+"Valkyrie",
+"Barbarians"
+]
+},
+{
+"match": "20261207-223710_m80",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Minions",
+"Giant",
+"Mini P.E.K.K.A",
+"Spear Goblins",
+"Archers",
+"Bomber",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m81",
+"result": "win",
+"seen": 8,
+"deck": [
+"Archers",
+"Wizard",
+"Skeletons",
+"Giant",
+"Hog Rider",
+"Cannon",
+"Barbarians",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261207-223710_m84",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Giant",
+"Wizard",
+"Inferno Tower",
+"Fireball",
+"Arrows",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261207-223710_m85",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Skeleton Dragons",
+"Wizard",
+"Mini P.E.K.K.A",
+"P.E.K.K.A",
+"Fireball",
+"Goblin Cage"
+]
+},
+{
+"match": "20261207-223710_m86",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Giant",
+"Bats",
+"Mini P.E.K.K.A",
+"Wizard",
+"Musketeer",
+"Fire Spirit",
+"Hog Rider"
+]
+},
+{
+"match": "20261207-223710_m87",
+"result": "win",
+"seen": 6,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Hog Rider",
+"Giant",
+"Fire Spirit",
+"Barbarians",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m88",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Bats",
+"Bomb Tower",
+"Inferno Tower",
+"Giant",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m89",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Tombstone",
+"Goblin Hut",
+"Knight",
+"Musketeer",
+"Archers",
+"Fire Spirit",
+"Skeletons"
+]
+},
+{
+"match": "20261207-223710_m9",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Bats",
+"Hog Rider",
+"Giant",
+"Cannon",
+"Barbarians",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m90",
+"result": "win",
+"seen": 6,
+"deck": [
+"Musketeer",
+"Hog Rider",
+"Cannon",
+"Knight",
+"Skeletons",
+"Giant",
+"Arrows",
+"Goblin Cage"
+]
+},
+{
+"match": "20261207-223710_m92",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Wizard",
+"Hog Rider",
+"Knight",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Bomber",
+"Bomb Tower"
+]
+},
+{
+"match": "20261207-223710_m93",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Minions",
+"Knight",
+"Arrows",
+"Fireball",
+"Hog Rider"
+]
+},
+{
+"match": "20261207-223710_m94",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Bomber",
+"Wizard",
+"Spear Goblins",
+"Battle Ram",
+"Valkyrie",
+"Hog Rider",
+"Musketeer",
+"Giant"
+]
+},
+{
+"match": "20261207-223710_m95",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Giant",
+"Valkyrie",
+"Inferno Tower",
+"Mini P.E.K.K.A",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261207-223710_m97",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Skeleton Dragons",
+"Spear Goblins",
+"Tombstone",
+"Giant",
+"Valkyrie",
+"Skeletons",
+"Arrows"
+]
+},
+{
+"match": "20261207-223710_m98",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Tombstone",
+"Goblins",
+"Musketeer",
+"Valkyrie",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261207-223710_m99",
+"result": "win",
+"seen": 8,
+"deck": [
+"Musketeer",
+"Bats",
+"Skeletons",
+"Hog Rider",
+"Giant",
+"Cannon",
+"Barbarians",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261208-070437_m10",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Hog Rider",
+"Wizard",
+"Giant",
+"Mini P.E.K.K.A",
+"Minions",
+"Zap",
+"Fireball",
+"Valkyrie"
+]
+},
+{
+"match": "20261208-070437_m12",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Wizard",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Skeletons",
+"Fireball",
+"Arrows",
+"Tombstone"
+]
+},
+{
+"match": "20261208-070437_m13",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Goblin Hut",
+"Skeleton Dragons",
+"Spear Goblins",
+"Valkyrie",
+"Wizard",
+"Skeletons",
+"Barbarians"
+]
+},
+{
+"match": "20261208-070437_m14",
+"result": "win",
+"seen": 6,
+"deck": [
+"Wizard",
+"Mini P.E.K.K.A",
+"Minions",
+"Valkyrie",
+"Spear Goblins",
+"Giant",
+"Fireball",
+"Hog Rider"
+]
+},
+{
+"match": "20261208-070437_m16",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Bats",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Musketeer",
+"Skeleton Dragons",
+"Goblin Cage",
+"Fireball"
+]
+},
+{
+"match": "20261208-070437_m17",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Archers",
+"Wizard",
+"Hog Rider",
+"Cannon",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Knight"
+]
+},
+{
+"match": "20261208-070437_m18",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Cannon",
+"Bats",
+"Hog Rider",
+"Musketeer",
+"Arrows",
+"Fireball",
+"Giant"
+]
+},
+{
+"match": "20261208-070437_m2",
+"result": "win",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Goblin Hut",
+"Spear Goblins",
+"Barbarians",
+"Knight",
+"Minions",
+"Arrows",
+"Valkyrie"
+]
+},
+{
+"match": "20261208-070437_m3",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Mini P.E.K.K.A",
+"Giant",
+"Wizard",
+"Skeleton Dragons",
+"Valkyrie",
+"Fireball",
+"Arrows",
+"Inferno Tower"
+]
+},
+{
+"match": "20261208-070437_m4",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Fire Spirit",
+"Arrows",
+"Archers"
+]
+},
+{
+"match": "20261208-070437_m5",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Battle Ram",
+"Wizard",
+"Giant"
+]
+},
+{
+"match": "20261208-070437_m7",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Bats",
+"Goblin Cage",
+"Giant",
+"Knight",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Barbarians"
+]
+},
+{
+"match": "20261208-070437_m8",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Spear Goblins",
+"Hog Rider",
+"Skeletons",
+"Fire Spirit",
+"Wizard",
+"Fireball",
+"Valkyrie"
+]
+},
+{
+"match": "20261208-070437_m9",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Minions",
+"Spear Goblins",
+"Barbarians",
+"Wizard",
+"Knight",
+"Zap",
+"Giant"
+]
+},
+{
+"match": "20261209-084338_m1",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Skeletons",
+"Spear Goblins",
+"Giant",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Tombstone",
+"Battle Ram"
+]
+},
+{
+"match": "20261210-074042_m1",
+"result": "win",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Cannon",
+"Skeletons",
+"Hog Rider",
+"Knight",
+"Fire Spirit",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261210-074042_m10",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Knight",
+"Cannon",
+"Skeletons",
+"Musketeer",
+"Fire Spirit",
+"Barbarians",
+"Giant"
+]
+},
+{
+"match": "20261210-074042_m11",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Musketeer",
+"Giant",
+"Cannon",
+"Fire Spirit",
+"Barbarians",
+"Fireball"
+]
+},
+{
+"match": "20261210-074042_m13",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Wizard",
+"Cannon",
+"Skeletons",
+"Barbarians",
+"Goblin Hut",
+"Musketeer",
+"Giant"
+]
+},
+{
+"match": "20261210-074042_m14",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Goblins",
+"Giant",
+"Minions",
+"Skeletons",
+"Barbarians",
+"Musketeer",
+"Fireball"
+]
+},
+{
+"match": "20261210-074042_m15",
+"result": "win",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Fire Spirit",
+"Musketeer",
+"Cannon",
+"Knight",
+"Fireball",
+"Wizard"
+]
+},
+{
+"match": "20261210-074042_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Archers",
+"Minions",
+"Spear Goblins",
+"Giant",
+"Skeleton Dragons",
+"Valkyrie",
+"Hog Rider",
+"Bomber"
+]
+},
+{
+"match": "20261210-074042_m6",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Musketeer",
+"Valkyrie",
+"Cannon",
+"Fire Spirit",
+"Giant",
+"Wizard"
+]
+},
+{
+"match": "20261210-074042_m7",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Battle Ram",
+"Giant",
+"Wizard",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Fireball"
+]
+},
+{
+"match": "20261210-074042_m8",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Barbarians",
+"Knight",
+"Skeleton Dragons",
+"Wizard",
+"Giant",
+"Fire Spirit",
+"Goblin Cage"
+]
+},
+{
+"match": "20261210-074042_m9",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Giant",
+"Wizard",
+"Spear Goblins",
+"Archers",
+"Minions",
+"Arrows",
+"Zap",
+"Bomber"
+]
+},
+{
+"match": "20261211-074241_m1",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Skeletons",
+"Bats",
+"Bomb Tower",
+"Giant",
+"Barbarians",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261211-074241_m2",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Giant",
+"Wizard",
+"P.E.K.K.A",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Fireball",
+"Skeletons"
+]
+},
+{
+"match": "20261211-074241_m3",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Bats",
+"Skeletons",
+"Goblins",
+"Mini P.E.K.K.A",
+"Giant",
+"Fire Spirit",
+"Knight"
+]
+},
+{
+"match": "20261211-074241_m4",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Musketeer",
+"Cannon",
+"Skeletons",
+"Knight",
+"Fire Spirit",
+"Wizard",
+"Giant"
+]
+},
+{
+"match": "20261211-074241_m5",
+"result": "win",
+"seen": 7,
+"deck": [
+"Minions",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Archers",
+"Wizard",
+"Bomber",
+"Spear Goblins",
+"Fireball"
+]
+},
+{
+"match": "20261211-074241_m6",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Skeleton Dragons",
+"Minions",
+"Spear Goblins",
+"Wizard",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261211-074241_m7",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Barbarians",
+"Valkyrie",
+"Goblin Cage",
+"Giant",
+"Skeleton Dragons",
+"Wizard",
+"Battle Ram"
+]
+},
+{
+"match": "20261211-074241_m8",
+"result": "win",
+"seen": 7,
+"deck": [
+"Goblin Cage",
+"Knight",
+"Musketeer",
+"Hog Rider",
+"Giant",
+"Wizard",
+"Bomb Tower",
+"Fireball"
+]
+},
+{
+"match": "20261211-074241_m9",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Musketeer",
+"Giant",
+"Bomber",
+"Fireball",
+"Valkyrie"
+]
+},
+{
+"match": "20261211-193927_m1",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Giant",
+"Knight",
+"Goblins",
+"Fireball",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261211-193927_m10",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Hog Rider",
+"Wizard",
+"Mini P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Fire Spirit"
+]
+},
+{
+"match": "20261211-193927_m13",
+"result": "win",
+"seen": 5,
+"deck": [
+"Giant",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"P.E.K.K.A",
+"Cannon",
+"Arrows",
+"Fireball",
+"Goblins"
+]
+},
+{
+"match": "20261211-193927_m14",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Battle Ram",
+"Valkyrie",
+"Fireball",
+"Zap",
+"Goblin Cage"
+]
+},
+{
+"match": "20261211-193927_m15",
+"result": "win",
+"seen": 8,
+"deck": [
+"Valkyrie",
+"Battle Ram",
+"Knight",
+"Mini P.E.K.K.A",
+"Minions",
+"Skeleton Dragons",
+"Barbarians",
+"Wizard"
+]
+},
+{
+"match": "20261211-193927_m16",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Skeleton Dragons",
+"Giant",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Wizard",
+"Arrows"
+]
+},
+{
+"match": "20261211-193927_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Bats",
+"Goblins",
+"Giant",
+"Skeletons",
+"Spear Goblins",
+"Hog Rider",
+"Fire Spirit",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261211-193927_m3",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Goblin Cage",
+"Battle Ram",
+"Wizard",
+"Archers",
+"Giant",
+"Skeletons",
+"Valkyrie",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261211-193927_m4",
+"result": "win",
+"seen": 7,
+"deck": [
+"Archers",
+"Minions",
+"Knight",
+"Wizard",
+"Mini P.E.K.K.A",
+"Musketeer",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261211-193927_m5",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Mini P.E.K.K.A",
+"Giant",
+"Battle Ram",
+"Hog Rider",
+"Skeleton Dragons",
+"Arrows",
+"Barbarians"
+]
+},
+{
+"match": "20261211-193927_m7",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Knight",
+"Cannon",
+"Minions",
+"Archers",
+"Valkyrie",
+"Skeletons",
+"Arrows"
+]
+},
+{
+"match": "20261211-193927_m9",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Goblins",
+"Spear Goblins",
+"Giant",
+"Minions",
+"Mini P.E.K.K.A",
+"Goblin Hut",
+"Hog Rider",
+"Fireball"
+]
+},
+{
+"match": "20261211-221043_m1",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Hog Rider",
+"Cannon",
+"Giant",
+"Valkyrie",
+"Wizard",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261211-221043_m10",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Minions",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Knight",
+"Skeleton Dragons",
+"Musketeer",
+"Wizard"
+]
+},
+{
+"match": "20261211-221043_m11",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Giant",
+"Fireball",
+"Arrows",
+"Tombstone"
+]
+},
+{
+"match": "20261211-221043_m12",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Battle Ram",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Inferno Tower",
+"Arrows",
+"Giant"
+]
+},
+{
+"match": "20261211-221043_m13",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Giant",
+"Hog Rider",
+"Knight",
+"Fire Spirit",
+"Arrows",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261211-221043_m14",
+"result": "win",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Hog Rider",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261211-221043_m16",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Valkyrie",
+"Cannon",
+"Musketeer",
+"Fire Spirit",
+"Barbarians",
+"Fireball"
+]
+},
+{
+"match": "20261211-221043_m17",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Knight",
+"Hog Rider",
+"Skeletons",
+"Musketeer",
+"Cannon",
+"Fire Spirit",
+"Fireball",
+"Goblin Cage"
+]
+},
+{
+"match": "20261211-221043_m18",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Giant",
+"Barbarians",
+"Skeleton Dragons",
+"Goblin Hut",
+"Mini P.E.K.K.A",
+"Fireball",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261211-221043_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Valkyrie",
+"Wizard",
+"Minions",
+"Knight",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Bomber"
+]
+},
+{
+"match": "20261211-221043_m21",
+"result": "win",
+"seen": 5,
+"deck": [
+"Battle Ram",
+"Wizard",
+"Barbarians",
+"Valkyrie",
+"Mini P.E.K.K.A",
+"Arrows",
+"Fireball",
+"Hog Rider"
+]
+},
+{
+"match": "20261211-221043_m22",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Minions",
+"Hog Rider",
+"Barbarians",
+"Wizard",
+"Mini P.E.K.K.A",
+"Spear Goblins",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261211-221043_m23",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Musketeer",
+"Knight",
+"Tombstone",
+"Goblin Hut",
+"Skeletons",
+"Archers",
+"Bats"
+]
+},
+{
+"match": "20261211-221043_m24",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Battle Ram",
+"Giant",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Knight",
+"Musketeer",
+"Wizard"
+]
+},
+{
+"match": "20261211-221043_m26",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Musketeer",
+"Hog Rider",
+"Fire Spirit",
+"Cannon",
+"Arrows",
+"Fireball",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261211-221043_m3",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Cannon",
+"Fire Spirit",
+"Goblin Hut",
+"Musketeer",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261211-221043_m4",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Goblins",
+"Skeletons",
+"Tombstone",
+"Hog Rider",
+"Musketeer",
+"Valkyrie",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261211-221043_m5",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Wizard",
+"Hog Rider",
+"Inferno Tower",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261211-221043_m7",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeletons",
+"Giant",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Cannon",
+"Archers",
+"Skeleton Dragons",
+"Fireball"
+]
+},
+{
+"match": "20261211-221043_m8",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Giant",
+"Fireball",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261212-120419_m1",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Giant",
+"Skeletons",
+"Barbarians",
+"Valkyrie",
+"Bomb Tower",
+"Mini P.E.K.K.A",
+"Arrows"
+]
+},
+{
+"match": "20261212-120419_m10",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Skeleton Dragons",
+"Tombstone",
+"Mini P.E.K.K.A",
+"Fire Spirit",
+"Giant",
+"Musketeer",
+"Barbarians"
+]
+},
+{
+"match": "20261212-120419_m11",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Valkyrie",
+"Musketeer",
+"Minions",
+"Wizard",
+"Skeleton Dragons",
+"Arrows"
+]
+},
+{
+"match": "20261212-120419_m12",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeletons",
+"Mini P.E.K.K.A",
+"Giant",
+"Skeleton Dragons",
+"Barbarians",
+"Fireball",
+"Arrows",
+"Spear Goblins"
+]
+},
+{
+"match": "20261212-120419_m2",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Giant",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Wizard",
+"Bomb Tower",
+"Zap"
+]
+},
+{
+"match": "20261212-120419_m3",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Knight",
+"Valkyrie",
+"Wizard",
+"Giant",
+"Fireball"
+]
+},
+{
+"match": "20261212-120419_m4",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Mini P.E.K.K.A",
+"Archers",
+"Hog Rider",
+"Wizard",
+"Knight",
+"Arrows",
+"Fireball",
+"Battle Ram"
+]
+},
+{
+"match": "20261212-120419_m5",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Minions",
+"Hog Rider",
+"Skeletons",
+"Giant",
+"Fire Spirit",
+"Barbarians",
+"Archers"
+]
+},
+{
+"match": "20261212-120419_m6",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Minions",
+"Giant",
+"Skeleton Dragons",
+"Goblins",
+"Goblin Hut",
+"Mini P.E.K.K.A",
+"Skeletons"
+]
+},
+{
+"match": "20261212-120419_m7",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Giant",
+"Valkyrie",
+"Zap",
+"Fireball",
+"Skeletons"
+]
+},
+{
+"match": "20261212-120419_m8",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Wizard",
+"Giant",
+"Hog Rider",
+"Barbarians",
+"Musketeer",
+"Fireball"
+]
+},
+{
+"match": "20261212-120419_m9",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Barbarians",
+"Inferno Tower",
+"Hog Rider",
+"Giant",
+"Wizard",
+"Archers",
+"Fireball"
+]
+},
+{
+"match": "20261212-130248_m1",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Hog Rider",
+"Barbarians",
+"P.E.K.K.A",
+"Wizard",
+"Arrows",
+"Goblin Cage"
+]
+},
+{
+"match": "20261212-130248_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Mini P.E.K.K.A",
+"Bats",
+"Hog Rider",
+"Valkyrie",
+"Goblin Hut",
+"Archers",
+"Fire Spirit",
+"Goblin Cage"
+]
+},
+{
+"match": "20261212-154958_m1",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Archers",
+"Giant",
+"Wizard",
+"Goblin Hut",
+"Fire Spirit"
+]
+},
+{
+"match": "20261212-154958_m10",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Fire Spirit",
+"Skeletons",
+"Valkyrie",
+"Musketeer",
+"Cannon",
+"Wizard",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m11",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Hog Rider",
+"Barbarians",
+"Goblin Hut",
+"Bomber",
+"Musketeer",
+"Giant",
+"Fire Spirit"
+]
+},
+{
+"match": "20261212-154958_m12",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Bats",
+"Cannon",
+"Musketeer",
+"Giant",
+"Skeletons",
+"Wizard",
+"Minions"
+]
+},
+{
+"match": "20261212-154958_m13",
+"result": "win",
+"seen": 7,
+"deck": [
+"Valkyrie",
+"Barbarians",
+"Hog Rider",
+"Skeleton Dragons",
+"Wizard",
+"Giant",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m14",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Skeleton Dragons",
+"Valkyrie",
+"Tombstone",
+"Spear Goblins",
+"Giant",
+"Skeletons",
+"Barbarians"
+]
+},
+{
+"match": "20261212-154958_m15",
+"result": "win",
+"seen": 7,
+"deck": [
+"Minions",
+"Archers",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Knight",
+"Giant",
+"Musketeer",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m16",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Minions",
+"Valkyrie",
+"Giant",
+"Goblin Cage",
+"Wizard",
+"Musketeer",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m17",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Hog Rider",
+"Giant",
+"Knight",
+"Mini P.E.K.K.A",
+"Fireball",
+"Zap",
+"Tombstone"
+]
+},
+{
+"match": "20261212-154958_m18",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Hog Rider",
+"Goblin Cage",
+"Giant",
+"Archers",
+"Fire Spirit"
+]
+},
+{
+"match": "20261212-154958_m19",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Barbarians",
+"Fire Spirit",
+"Inferno Tower",
+"Knight",
+"Musketeer",
+"Hog Rider",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Barbarians",
+"Knight",
+"Archers",
+"Minions",
+"Wizard",
+"Mini P.E.K.K.A",
+"Valkyrie"
+]
+},
+{
+"match": "20261212-154958_m20",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Mini P.E.K.K.A",
+"Giant",
+"Hog Rider",
+"Barbarians",
+"Goblin Cage",
+"Zap",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261212-154958_m21",
+"result": "win",
+"seen": 7,
+"deck": [
+"Bats",
+"Skeletons",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Giant",
+"Tombstone",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m22",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Knight",
+"Mini P.E.K.K.A",
+"Giant",
+"Skeletons",
+"Goblin Cage",
+"Musketeer",
+"Valkyrie"
+]
+},
+{
+"match": "20261212-154958_m23",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Archers",
+"Skeletons",
+"Spear Goblins",
+"Giant",
+"Minions",
+"Tombstone",
+"Knight"
+]
+},
+{
+"match": "20261212-154958_m24",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Battle Ram",
+"Barbarians",
+"Fireball",
+"Arrows",
+"Cannon"
+]
+},
+{
+"match": "20261212-154958_m26",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Hog Rider",
+"Giant",
+"Fire Spirit",
+"Barbarians",
+"Minions",
+"Arrows",
+"Tombstone"
+]
+},
+{
+"match": "20261212-154958_m27",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Minions",
+"Mini P.E.K.K.A",
+"Archers",
+"Skeletons",
+"Hog Rider",
+"Battle Ram",
+"Musketeer"
+]
+},
+{
+"match": "20261212-154958_m28",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Wizard",
+"Musketeer",
+"Hog Rider",
+"Giant",
+"Knight",
+"Barbarians",
+"Goblin Cage"
+]
+},
+{
+"match": "20261212-154958_m29",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Skeletons",
+"Valkyrie",
+"Knight",
+"Giant",
+"Barbarians",
+"Hog Rider",
+"Goblins"
+]
+},
+{
+"match": "20261212-154958_m3",
+"result": "win",
+"seen": 5,
+"deck": [
+"Goblins",
+"Giant",
+"Minions",
+"Spear Goblins",
+"Mini P.E.K.K.A",
+"Fireball",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261212-154958_m30",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Battle Ram",
+"Skeleton Dragons",
+"Giant",
+"Skeletons",
+"Goblin Cage",
+"Archers",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m32",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Barbarians",
+"Hog Rider",
+"Spear Goblins",
+"Bomber",
+"Giant",
+"Valkyrie",
+"Battle Ram"
+]
+},
+{
+"match": "20261212-154958_m33",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Knight",
+"Musketeer",
+"Skeletons",
+"Cannon",
+"Wizard",
+"Fire Spirit",
+"Archers"
+]
+},
+{
+"match": "20261212-154958_m35",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Mini P.E.K.K.A",
+"Wizard",
+"Archers",
+"Cannon",
+"Barbarians",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261212-154958_m36",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Giant",
+"Musketeer",
+"Goblin Cage",
+"Archers"
+]
+},
+{
+"match": "20261212-154958_m37",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Spear Goblins",
+"Minions",
+"Goblins",
+"Skeletons",
+"Barbarians",
+"Mini P.E.K.K.A",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m38",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Mini P.E.K.K.A",
+"Archers",
+"Minions",
+"Knight",
+"Giant",
+"Fireball",
+"Zap",
+"Valkyrie"
+]
+},
+{
+"match": "20261212-154958_m39",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Mini P.E.K.K.A",
+"Goblins",
+"Minions",
+"Spear Goblins",
+"Hog Rider",
+"Knight",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m4",
+"result": "win",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Musketeer",
+"Skeletons",
+"Knight",
+"Fire Spirit",
+"Cannon",
+"Giant",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m40",
+"result": "win",
+"seen": 5,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Giant",
+"Knight",
+"Skeletons",
+"Fireball",
+"Arrows",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261212-154958_m41",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Goblin Cage",
+"Giant",
+"Mini P.E.K.K.A",
+"Barbarians",
+"Knight",
+"Musketeer",
+"Skeletons"
+]
+},
+{
+"match": "20261212-154958_m43",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Barbarians",
+"Skeleton Dragons",
+"Goblin Cage",
+"Inferno Tower",
+"Giant",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261212-154958_m44",
+"result": "win",
+"seen": 7,
+"deck": [
+"Skeleton Dragons",
+"Spear Goblins",
+"Hog Rider",
+"Barbarians",
+"Giant",
+"Valkyrie",
+"Wizard",
+"Arrows"
+]
+},
+{
+"match": "20261212-154958_m6",
+"result": "win",
+"seen": 5,
+"deck": [
+"P.E.K.K.A",
+"Barbarians",
+"Hog Rider",
+"Wizard",
+"Giant",
+"Fireball",
+"Arrows",
+"Knight"
+]
+},
+{
+"match": "20261212-154958_m7",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Giant",
+"Minions",
+"Hog Rider",
+"Mini P.E.K.K.A",
+"Valkyrie",
+"Bomber",
+"Wizard",
+"Fireball"
+]
+},
+{
+"match": "20261212-154958_m8",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Goblins",
+"Minions",
+"Musketeer",
+"Giant",
+"Skeletons",
+"Fireball",
+"Archers"
+]
+},
+{
+"match": "20261212-154958_m9",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Valkyrie",
+"Skeleton Dragons",
+"Hog Rider",
+"Musketeer",
+"Fireball",
+"Arrows",
+"Archers"
+]
+},
+{
+"match": "20261215-215014_m1",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Barbarians",
+"Goblin Hut",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Fire Spirit",
+"Zap",
+"Arrows",
+"Giant"
+]
+},
+{
+"match": "20261215-215357_m1",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Bats",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Giant",
+"Hog Rider",
+"Barbarians",
+"Tombstone",
+"Fireball"
+]
+},
+{
+"match": "20261215-215357_m2",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Skeletons",
+"Spear Goblins",
+"Giant",
+"Musketeer",
+"Cannon",
+"Hog Rider",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261215-220439_m1",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Hog Rider",
+"Bats",
+"Giant",
+"Spear Goblins",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"P.E.K.K.A"
+]
+},
+{
+"match": "20261215-220439_m10",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Knight",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Goblins",
+"Barbarians",
+"Wizard",
+"Giant",
+"Battle Ram"
+]
+},
+{
+"match": "20261215-220439_m12",
+"result": "win",
+"seen": 7,
+"deck": [
+"Musketeer",
+"Skeletons",
+"Knight",
+"Hog Rider",
+"Cannon",
+"Fire Spirit",
+"Barbarians",
+"Arrows"
+]
+},
+{
+"match": "20261215-220439_m15",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Hog Rider",
+"Goblins",
+"Musketeer",
+"Skeletons",
+"Fire Spirit",
+"Giant",
+"Wizard",
+"Fireball"
+]
+},
+{
+"match": "20261215-220439_m17",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Goblins",
+"Spear Goblins",
+"Giant",
+"Tombstone",
+"Minions",
+"Knight",
+"Archers"
+]
+},
+{
+"match": "20261215-220439_m18",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Goblin Hut",
+"Inferno Tower",
+"Battle Ram",
+"Skeleton Dragons",
+"Wizard",
+"Mini P.E.K.K.A",
+"Hog Rider"
+]
+},
+{
+"match": "20261215-220439_m19",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Cannon",
+"Musketeer",
+"Archers",
+"Wizard",
+"Goblins",
+"Minions",
+"Valkyrie",
+"Hog Rider"
+]
+},
+{
+"match": "20261215-220439_m2",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Goblin Hut",
+"Hog Rider",
+"Wizard",
+"Bomb Tower",
+"Giant",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m20",
+"result": "win",
+"seen": 7,
+"deck": [
+"Goblins",
+"Fire Spirit",
+"Hog Rider",
+"Wizard",
+"Knight",
+"Mini P.E.K.K.A",
+"Giant",
+"Arrows"
+]
+},
+{
+"match": "20261215-220439_m22",
+"result": "win",
+"seen": 8,
+"deck": [
+"Battle Ram",
+"Goblins",
+"Wizard",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Knight",
+"Goblin Cage",
+"Skeleton Dragons"
+]
+},
+{
+"match": "20261215-220439_m25",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Bats",
+"Goblin Hut",
+"Barbarians",
+"Giant",
+"Hog Rider",
+"Tombstone",
+"Skeletons",
+"Valkyrie"
+]
+},
+{
+"match": "20261215-220439_m26",
+"result": "win",
+"seen": 6,
+"deck": [
+"Hog Rider",
+"Musketeer",
+"Skeletons",
+"Cannon",
+"Knight",
+"Mini P.E.K.K.A",
+"Zap",
+"Barbarians"
+]
+},
+{
+"match": "20261215-220439_m28",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Giant",
+"Musketeer",
+"Hog Rider",
+"Goblin Cage",
+"Mini P.E.K.K.A",
+"Knight",
+"Fireball"
+]
+},
+{
+"match": "20261215-220439_m29",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Giant",
+"Tombstone",
+"Barbarians",
+"Battle Ram",
+"Spear Goblins",
+"Musketeer",
+"Knight"
+]
+},
+{
+"match": "20261215-220439_m3",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Goblins",
+"Hog Rider",
+"Fire Spirit",
+"Musketeer",
+"Bomb Tower",
+"Valkyrie",
+"Fireball"
+]
+},
+{
+"match": "20261215-220439_m30",
+"result": "win",
+"seen": 6,
+"deck": [
+"Giant",
+"Goblins",
+"Hog Rider",
+"Fire Spirit",
+"Bomber",
+"Skeletons",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261215-220439_m31",
+"result": "loss",
+"seen": 7,
+"deck": [
+"Inferno Tower",
+"Fire Spirit",
+"Musketeer",
+"Skeletons",
+"Hog Rider",
+"Barbarians",
+"Skeleton Dragons",
+"Arrows"
+]
+},
+{
+"match": "20261215-220439_m32",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Musketeer",
+"Goblin Cage",
+"Archers",
+"Skeletons",
+"Knight",
+"Hog Rider",
+"Minions",
+"Battle Ram"
+]
+},
+{
+"match": "20261215-220439_m35",
+"result": "win",
+"seen": 8,
+"deck": [
+"Spear Goblins",
+"Tombstone",
+"Knight",
+"Archers",
+"Goblin Hut",
+"Musketeer",
+"Giant",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m36",
+"result": "win",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Hog Rider",
+"Wizard",
+"Battle Ram",
+"Goblin Hut",
+"Mini P.E.K.K.A",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m37",
+"result": "win",
+"seen": 8,
+"deck": [
+"Hog Rider",
+"Skeletons",
+"Knight",
+"Musketeer",
+"Cannon",
+"Skeleton Dragons",
+"Minions",
+"Giant"
+]
+},
+{
+"match": "20261215-220439_m38",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Skeletons",
+"Archers",
+"Skeleton Dragons",
+"Goblin Cage",
+"Knight"
+]
+},
+{
+"match": "20261215-220439_m39",
+"result": "win",
+"seen": 6,
+"deck": [
+"Knight",
+"Goblins",
+"Hog Rider",
+"Giant",
+"Mini P.E.K.K.A",
+"Goblin Cage",
+"Zap",
+"Minions"
+]
+},
+{
+"match": "20261215-220439_m4",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Giant",
+"Bats",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Tombstone",
+"P.E.K.K.A",
+"Barbarians"
+]
+},
+{
+"match": "20261215-220439_m40",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Tombstone",
+"Goblins",
+"Spear Goblins",
+"Skeletons",
+"Giant",
+"Archers",
+"Knight"
+]
+},
+{
+"match": "20261215-220439_m41",
+"result": "win",
+"seen": 8,
+"deck": [
+"Goblins",
+"Minions",
+"Spear Goblins",
+"Musketeer",
+"Cannon",
+"Giant",
+"Mini P.E.K.K.A",
+"Barbarians"
+]
+},
+{
+"match": "20261215-220439_m42",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Goblin Cage",
+"Archers",
+"Musketeer",
+"Knight",
+"Skeletons",
+"Minions",
+"Hog Rider",
+"Battle Ram"
+]
+},
+{
+"match": "20261215-220439_m43",
+"result": "win",
+"seen": 7,
+"deck": [
+"Barbarians",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Wizard",
+"Valkyrie",
+"Goblin Cage",
+"Fireball"
+]
+},
+{
+"match": "20261215-220439_m44",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Musketeer",
+"Bats",
+"Giant",
+"Barbarians",
+"Wizard",
+"Arrows",
+"Mini P.E.K.K.A"
+]
+},
+{
+"match": "20261215-220439_m45",
+"result": "win",
+"seen": 7,
+"deck": [
+"Knight",
+"Goblins",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Goblin Cage",
+"Fire Spirit",
+"Barbarians",
+"Fireball"
+]
+},
+{
+"match": "20261215-220439_m46",
+"result": "win",
+"seen": 8,
+"deck": [
+"Barbarians",
+"Hog Rider",
+"Spear Goblins",
+"Bats",
+"Mini P.E.K.K.A",
+"Inferno Tower",
+"Giant",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m47",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Hog Rider",
+"Battle Ram",
+"Cannon",
+"Spear Goblins",
+"Giant",
+"Arrows",
+"Wizard"
+]
+},
+{
+"match": "20261215-220439_m49",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeletons",
+"Knight",
+"Archers",
+"Hog Rider",
+"Bomber",
+"Bomb Tower",
+"Zap",
+"Giant"
+]
+},
+{
+"match": "20261215-220439_m5",
+"result": "win",
+"seen": 7,
+"deck": [
+"Giant",
+"Barbarians",
+"Skeleton Dragons",
+"Spear Goblins",
+"Battle Ram",
+"Hog Rider",
+"Inferno Tower",
+"Arrows"
+]
+},
+{
+"match": "20261215-220439_m50",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Bats",
+"Hog Rider",
+"Giant",
+"Battle Ram",
+"Cannon",
+"Skeletons",
+"Musketeer",
+"Goblins"
+]
+},
+{
+"match": "20261215-220439_m51",
+"result": "win",
+"seen": 6,
+"deck": [
+"Archers",
+"Goblins",
+"Hog Rider",
+"Cannon",
+"Valkyrie",
+"Giant",
+"Fireball",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m52",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Archers",
+"Musketeer",
+"Cannon",
+"Bomber",
+"Skeletons",
+"Fireball",
+"Arrows",
+"Goblin Cage"
+]
+},
+{
+"match": "20261215-220439_m53",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Skeleton Dragons",
+"Battle Ram",
+"Goblins",
+"Giant",
+"Hog Rider",
+"Barbarians",
+"Fireball",
+"Knight"
+]
+},
+{
+"match": "20261215-220439_m54",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Wizard",
+"Archers",
+"Minions",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Battle Ram",
+"Valkyrie",
+"Barbarians"
+]
+},
+{
+"match": "20261215-220439_m55",
+"result": "win",
+"seen": 8,
+"deck": [
+"Minions",
+"Spear Goblins",
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Bomber",
+"Wizard",
+"Archers",
+"Hog Rider"
+]
+},
+{
+"match": "20261215-220439_m56",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Minions",
+"Mini P.E.K.K.A",
+"Hog Rider",
+"Skeleton Dragons",
+"Wizard",
+"Spear Goblins",
+"Archers",
+"Giant"
+]
+},
+{
+"match": "20261215-220439_m57",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Bats",
+"Giant",
+"Mini P.E.K.K.A",
+"Archers",
+"Musketeer",
+"Minions",
+"Barbarians"
+]
+},
+{
+"match": "20261215-220439_m58",
+"result": "win",
+"seen": 8,
+"deck": [
+"Knight",
+"Spear Goblins",
+"Tombstone",
+"Goblin Hut",
+"Skeletons",
+"Archers",
+"Minions",
+"Giant"
+]
+},
+{
+"match": "20261215-220439_m59",
+"result": "win",
+"seen": 5,
+"deck": [
+"Cannon",
+"Goblins",
+"Archers",
+"Hog Rider",
+"Valkyrie",
+"Fireball",
+"Arrows",
+"Skeletons"
+]
+},
+{
+"match": "20261215-220439_m6",
+"result": "win",
+"seen": 5,
+"deck": [
+"Skeleton Dragons",
+"Mini P.E.K.K.A",
+"Giant",
+"Battle Ram",
+"Barbarians",
+"Zap",
+"Arrows",
+"Musketeer"
+]
+},
+{
+"match": "20261215-220439_m60",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Barbarians",
+"Battle Ram",
+"Mini P.E.K.K.A",
+"Wizard",
+"Valkyrie",
+"Inferno Tower",
+"Arrows",
+"Bats"
+]
+},
+{
+"match": "20261215-220439_m61",
+"result": "loss",
+"seen": 6,
+"deck": [
+"Battle Ram",
+"Barbarians",
+"Bats",
+"Hog Rider",
+"Musketeer",
+"Skeletons",
+"Arrows",
+"Giant"
+]
+},
+{
+"match": "20261215-220439_m62",
+"result": "loss",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Wizard",
+"Musketeer",
+"Barbarians",
+"Knight",
+"Hog Rider",
+"Giant",
+"Battle Ram"
+]
+},
+{
+"match": "20261215-220439_m7",
+"result": "win",
+"seen": 8,
+"deck": [
+"Skeletons",
+"Minions",
+"Goblins",
+"Spear Goblins",
+"Archers",
+"Knight",
+"Giant",
+"Tombstone"
+]
+},
+{
+"match": "20261215-220439_m8",
+"result": "win",
+"seen": 7,
+"deck": [
+"Mini P.E.K.K.A",
+"Battle Ram",
+"Goblin Cage",
+"Hog Rider",
+"Wizard",
+"Knight",
+"Musketeer",
+"Zap"
+]
+},
+{
+"match": "20261215-220439_m9",
+"result": "loss",
+"seen": 5,
+"deck": [
+"Mini P.E.K.K.A",
+"Skeleton Dragons",
+"Barbarians",
+"Wizard",
+"Hog Rider",
+"Zap",
+"Fireball",
+"Archers"
+]
+}
+]
+}

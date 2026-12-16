@@ -12,6 +12,7 @@ The perception side of the mismatch (delay, dropout, unseen enemy spells, a depl
 from __future__ import annotations
 
 import dataclasses
+import os
 import random
 
 from .synth import Perceiver
@@ -19,10 +20,15 @@ from .synth import Perceiver
 STAT_SD = 0.12
 SPEED_SD = 0.07
 TOWER_MULT = (0.55, 0.85)
+# 2026-12-16: SP_REAL=1 makes the judge move its troops at the measured speed, with the charge run, and land troop hits on towers in full (real
+# Hog Rider hits read 239 / 478 / 956 = 1, 2, 4 x the table damage at level 8).
+REAL = os.environ.get("SP_REAL") == "1"
 
 
 class Variant:
     def __init__(self, seed, stat_sd: float = STAT_SD, speed_sd: float = SPEED_SD, tower_mult=TOWER_MULT):
+        if REAL:
+            speed_sd, tower_mult = 0.01, 1.0
         self.rng = random.Random(f"variant-{seed}")
         self.stat_sd, self.speed_sd = stat_sd, speed_sd
         self.tower_mult = self.rng.uniform(*tower_mult) if isinstance(tower_mult, (tuple, list)) else float(tower_mult)

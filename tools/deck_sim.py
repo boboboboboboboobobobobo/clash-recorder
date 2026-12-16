@@ -129,6 +129,14 @@ def run(jobs: list, out: Path, procs: int) -> list:
         return (rows + pmap(play, jobs[len(rows):], procs, keep))[:len(jobs)]
 
 
+def live_opponents() -> list:
+    """(name, deck) of the opponents in the recorded matches (tools/live_opponents.py), shuffled once so that any first n are a fair sample."""
+    ds = json.loads((ROOT / "data" / "live_opponents.json").read_text(encoding="utf-8"))["decks"]
+    out = [("live:" + d["match"], d["deck"]) for d in ds]
+    random.Random("live opponents").shuffle(out)
+    return out
+
+
 def compare(pairs: list) -> str:
     """pairs of (new result, old result) on the same match."""
     g = sum(a["result"] > 0 and b["result"] <= 0 for a, b in pairs)
@@ -288,6 +296,7 @@ if __name__ == "__main__":
     ap.add_argument("--seed0", type=int, default=0)
     ap.add_argument("--procs", type=int, default=10)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--deck", default="today", help="models: our deck, a name in tools/selfplay.py DECKS")
     a = ap.parse_args()
     work, table = ROOT / "state" / "rl" / "draft", a.table
     if a.mode == "fit":
@@ -324,7 +333,7 @@ if __name__ == "__main__":
         res = run(js, a.out, a.procs)
         print("draft picker with the simulated strengths:", compare(list(zip(res[::2], res[1::2]))))
     elif a.mode == "models":
-        deck = sp.DECKS["today"]
+        deck = sp.DECKS[a.deck]
         js = [(deck, sp.ARCHETYPES[vs], vs, s, False, w) for s in range(a.seed0, a.seed0 + a.seeds) for vs in list(sp.ARCHETYPES)
               for w in (str(a.file), LIVE)]
         res = run(js, a.out, a.procs)

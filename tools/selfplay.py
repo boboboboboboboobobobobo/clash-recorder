@@ -53,7 +53,8 @@ CURRENT_DECK = ["Knight", "Bomber", "Valkyrie", "Arrows", "Cannon", "Mini P.E.K.
 TODAY_DECK = ["P.E.K.K.A", "Mini P.E.K.K.A", "Knight", "Valkyrie", "Battle Ram", "Cannon", "Arrows", "Skeleton Dragons"]
 # finalist of the deck search of 2026-12-16 (tools/deck_sim.py own); not the deck of the live games
 SEARCH_DECK = ["Archers", "Arrows", "Barbarians", "Battle Ram", "Cannon", "P.E.K.K.A", "Skeleton Army", "Skeleton Dragons"]
-DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK, "search": SEARCH_DECK}
+DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK, "search": SEARCH_DECK,
+         "barbs": [c if c != "Skeleton Army" else "Valkyrie" for c in SEARCH_DECK]}      # today's deck with Barbarians and Archers for Mini P.E.K.K.A and Knight
 HONEST_DECISION_S = 0.25
 HONEST_DELAY_S = 0.4
 ARCHETYPES = {
@@ -454,8 +455,11 @@ def play_match(args, observe=None, observe_reply=None) -> dict:
     a.default_level = [4, lvl]
     ours, theirs = Hand(deck, random.Random(f"us-{seed}")), Hand(ARCHETYPES[arch], random.Random(f"them-{arch}-{seed}"))
     if honest:
-        from crsim.variant import HonestPerceiver, Variant
+        from crsim.variant import REAL, HonestPerceiver, Variant
+        from crsim.arena import REAL_PACE
         a.variant = Variant(seed)
+        if REAL:
+            a.pace, a.charge_run = REAL_PACE, True
         per = HonestPerceiver(typing_rate=0.6, swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0)
         dec_s = HONEST_DECISION_S
     else:

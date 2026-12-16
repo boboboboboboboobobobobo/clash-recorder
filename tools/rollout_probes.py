@@ -65,21 +65,41 @@ def fork_arena(a):
     return b
 
 
+def opponent_deck(arch: str) -> list:
+    """A tools/selfplay.py archetype, or "live<k>": the k-th opponent of the recorded matches."""
+    if arch not in sp.ARCHETYPES and arch.startswith("live"):
+        from deck_sim import live_opponents
+        sp.ARCHETYPES.update({f"live{k}": d for k, (_, d) in enumerate(live_opponents())})
+    return sp.ARCHETYPES[arch]
+
+
+def match_list(arch: str, seed0: int, seeds: int) -> list:
+    """(opponent, seed): every archetype on every seed, or with "live" one recorded opponent per seed."""
+    if arch == "live":
+        from deck_sim import live_opponents
+        n = len(live_opponents())
+        return [(f"live{s % n}", s) for s in range(seed0, seed0 + seeds)]
+    return [(k, s) for s in range(seed0, seed0 + seeds) for k in (list(sp.ARCHETYPES) if arch == "every" else arch.split(","))]
+
+
 class Match:
     """One honest self-play match of `engine` (our side) against the scripted deck `arch`."""
 
     def __init__(self, engine: str, arch: str, seed: int, deck: str = ""):
-        from crsim.variant import HonestPerceiver, Variant
+        from crsim.variant import REAL, HonestPerceiver, Variant
+        from crsim.arena import REAL_PACE
         self.engine, self.arch, self.seed = engine, arch, seed
         rng = random.Random(f"{arch}-{seed}")
         self.lvl = sp.ENEMY_LEVEL + rng.choice((-1, -1, 0, 0))
         a = sp.Arena(levels=[dict(sp.TRUE_LEVELS), {}], record=True, **sp.TOWER_HP)
         a.default_level = [4, self.lvl]
         a.variant = Variant(seed)
+        if REAL:
+            a.pace, a.charge_run = REAL_PACE, True
         self.a = a
         names = os.environ.get("PROBE_DECKS", "today").split(",")        # several names: one after the other by seed
         self.ours = sp.Hand(sp.DECKS[deck or names[seed % len(names)]], random.Random(f"us-{seed}"))
-        self.theirs = sp.Hand(sp.ARCHETYPES[arch], random.Random(f"them-{arch}-{seed}"))
+        self.theirs = sp.Hand(opponent_deck(arch), random.Random(f"them-{arch}-{seed}"))
         self.per = HonestPerceiver(typing_rate=0.6, swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0)
         self.hist: list = []
         self.exec_rng = random.Random(f"exec-{seed}")
@@ -356,7 +376,7 @@ if __name__ == "__main__":
     p.add_argument("--procs", type=int, default=10)
     p.add_argument("--folder", type=Path, default=FOLDER / "labels")
     p.add_argument("--teacher", type=Path, default=q.WEIGHTS, help="policy that plays the match and continues every rollout")
-    p.add_argument("--arch", default="every", help="every, or a comma list of opponent decks")
+    p.add_argument("--arch", default="every", help="every, a comma list of opponent decks, or live: one recorded opponent per seed")
     p.add_argument("--gap", default="14,24", help="seconds between the periodic boards, uniform in lo,hi")
     p.add_argument("--p-play", type=float, default=0.5, help="share of the teacher's own plays that are probed too")
     p.add_argument("--hold", type=float, default=HOLD_S)
@@ -370,10 +390,9 @@ if __name__ == "__main__":
     if args.seed0 is None or args.seeds is None:
         p.error("--seed0 and --seeds are required")
     lo, hi = (float(v) for v in args.gap.split(","))
-    decks = list(sp.ARCHETYPES) if args.arch == "every" else args.arch.split(",")
     args.folder.mkdir(parents=True, exist_ok=True)
     jobs = [(k, s, args.folder, args.teacher, lo, hi, args.hold, HORIZONS, args.p_play, args.spots)
-            for s in range(args.seed0, args.seed0 + args.seeds) for k in decks]
+            for k, s in match_list(args.arch, args.seed0, args.seeds)]
     from deck_sim import pmap          # idle priority, few workers while the recorder runs
     jobs = [j for j in jobs if not (args.folder / f"{j[1]}_{j[0]}.npz").exists()]
     done = pmap(collect, jobs, args.procs)

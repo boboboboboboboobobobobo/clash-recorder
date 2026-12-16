@@ -99,8 +99,9 @@ if __name__ == "__main__":
     p.add_argument("--teacher", default="data/brain/q.npz")
     p.add_argument("--p-play", type=float, default=0.35)
     p.add_argument("--spots", type=int, default=7)
+    p.add_argument("--arch", default="every", help="every, a comma list of opponent decks, or live: one recorded opponent per seed")
     args = p.parse_args()
     Path(args.folder).mkdir(parents=True, exist_ok=True)
-    jobs = [(k, s, args.folder, args.teacher, args.p_play, args.spots) for s in range(args.seed0, args.seed0 + args.seeds) for k in sp.ARCHETYPES]
+    jobs = [(k, s, args.folder, args.teacher, args.p_play, args.spots) for k, s in rp.match_list(args.arch, args.seed0, args.seeds)]
     jobs = [j for j in jobs if not (Path(args.folder) / f"{j[1]}_{j[0]}.npz").exists()]
     print("boards", sum(pmap(collect, jobs, args.procs)), "matches", len(jobs))

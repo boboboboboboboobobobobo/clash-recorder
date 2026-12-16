@@ -31,6 +31,7 @@ NOT modelled: collisions / pushback / body blocking, projectile flight time of t
 from __future__ import annotations
 
 import math
+import os
 from typing import Optional
 
 from . import cards as C
@@ -86,6 +87,13 @@ def _spread(n: int) -> float:
     return 0.0 if n <= 1 else 0.35 * math.sqrt(n)
 
 
+# 2026-12-16, measured on the recordings since 2026-12-05 (straight walks of 1.4-1.8 s, the mode per card): every one of 25 cards moves 1.16-1.19 x
+# its table speed (60 = 1 tile/s), and a Battle Ram doubles its speed after 2-3 tiles. CRSIM_PACE sets the simulator the engine plans with.
+REAL_PACE = 1.175
+PACE = float(os.environ.get("CRSIM_PACE") or 1.0)
+CHARGE_RUN = {"Battle Ram": 2.5, "Prince": 2.5, "Dark Prince": 2.5, "Ram Rider": 2.5}     # tiles walked; measured for the Battle Ram only
+
+
 class Arena:
     def __init__(self, t: float = 0.0, princess_hp=(DEFAULT_PRINCESS_HP, DEFAULT_PRINCESS_HP), king_hp=(DEFAULT_KING_HP, DEFAULT_KING_HP),
                  tower_hp: Optional[dict] = None, elixir=(5.0, 5.0), levels=None, record: bool = False):
@@ -106,6 +114,7 @@ class Arena:
         self.winner: Optional[int] = None
         self.record = record
         self.events: list = []
+        self.pace, self.charge_run = PACE, PACE > 1.0     # the judge's variant sets its own (crsim/variant.py)
         self.variant = None                   # crsim.variant.Variant: the self-play JUDGE's model mismatch (None = the planner's model)
         self.troop_tower_mult = [1.0, 1.0]    # per attacking team: troop damage on crown towers (planner.py calibrates its model with it)
         # 2026-12-03: a SOFT calibration instead of the flat factor. Per attacking team (free_hp, tail): the first free_hp of troop damage on
@@ -673,7 +682,9 @@ class Arena:
                 dx, dy = wx - e.x, wy - e.y
                 dist = math.hypot(dx, dy)
                 if dist > 1e-6:
-                    stepd = e.speed * dt * (e.rage_mult if e.rage_until > self.t else 1.0)
+                    stepd = e.speed * self.pace * dt * (e.rage_mult if e.rage_until > self.t else 1.0)
+                    if self.charge_run and e.card in CHARGE_RUN and e.spec.bonly | (e.spec.charge_dmg > 0) and e.walked >= CHARGE_RUN[e.card]:
+                        stepd *= 2.0
                     e.walked += stepd
                     if wx == tg.x and wy == tg.y:
                         stepd = min(stepd, max(0.0, d - e.rng) + 0.05)
@@ -779,6 +790,7 @@ class Arena:
         a.default_level = self.default_level
         a.over, a.winner, a.record, a.events = self.over, self.winner, False, []
         a.variant = self.variant
+        a.pace, a.charge_run = self.pace, self.charge_run
         a.troop_tower_mult = self.troop_tower_mult
         a.troop_tower_soft = self.troop_tower_soft
         a.troop_dealt = dict(self.troop_dealt)
