@@ -132,6 +132,24 @@ class GameLock:
         release_lock(self.path)
 
 
+def recorder_alive() -> bool:
+    """Is a recorder process (python -m clash_recorder run) running? Unknown counts as yes."""
+    try:
+        import psutil
+        unreadable = False
+        for p in psutil.process_iter(["name", "cmdline"]):
+            if not (p.info["name"] or "").lower().startswith("python"):
+                continue
+            cmd = p.info["cmdline"]
+            if not cmd:
+                unreadable = True
+            elif "clash_recorder" in cmd and "run" in cmd:
+                return True
+        return unreadable
+    except Exception:       # noqa: BLE001
+        return True
+
+
 def match_gate(latest_path: Path = STATE / "latest.json", now: Optional[float] = None, max_age_s: float = 30.0) -> tuple:
     """(ok, reason) from the recorder's state/latest.json: not ok while a match is on.
 
@@ -147,6 +165,8 @@ def match_gate(latest_path: Path = STATE / "latest.json", now: Optional[float] =
     # an in_match up to 10 min old still blocks (the recorder pauses while the window is covered); older is a stopped recorder's
     # leftover (2026-12-07: a 72-min-old in_match blocked every deck run) and the screen check decides
     if st.get("in_match") and (age is None or age <= 600.0):
+        if age is not None and age > max_age_s and not recorder_alive():
+            return True, "recorder is stopped, its last state is %.0fs old (screen check decides)" % age
         return False, "state/latest.json says in_match (status %s)" % st.get("status")
     if age is not None and age > max_age_s:
         return True, "recorder state is %.0fs old (screen check decides)" % age

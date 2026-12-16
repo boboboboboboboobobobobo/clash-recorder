@@ -67,7 +67,8 @@ def test_release_does_not_remove_another_processs_lock(tmp_path):
     assert p.exists()
 
 
-def test_match_gate(tmp_path):
+def test_match_gate(tmp_path, monkeypatch):
+    monkeypatch.setattr(d, "recorder_alive", lambda: True)
     p = tmp_path / "latest.json"
     now = 1000.0
     assert d.match_gate(p, now)[0] is True                       # no file: screen check decides
@@ -76,6 +77,11 @@ def test_match_gate(tmp_path):
     assert not ok and "in_match" in why
     p.write_text(json.dumps({"status": "occluded", "in_match": True, "wall": now - 500}))
     assert d.match_gate(p, now)[0] is False                      # in_match wins even when occluded or stale (up to 10 min)
+    monkeypatch.setattr(d, "recorder_alive", lambda: False)
+    assert d.match_gate(p, now)[0] is True                       # the recorder was stopped mid-match: its leftover does not block
+    p.write_text(json.dumps({"status": "ok", "in_match": True, "wall": now - 5}))
+    assert d.match_gate(p, now)[0] is False                      # a fresh in_match always blocks
+    monkeypatch.setattr(d, "recorder_alive", lambda: True)
     p.write_text(json.dumps({"status": "occluded", "in_match": True, "wall": now - 4000}))
     assert d.match_gate(p, now)[0] is True                       # a stopped recorder's leftover: the screen check decides
     p.write_text(json.dumps({"status": "ok", "in_match": False, "wall": now}))
