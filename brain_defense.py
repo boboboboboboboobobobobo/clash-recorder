@@ -291,8 +291,8 @@ class Model:
         X = X[:, :self.n_in]                  # version-1 weights read the first N_FEATS_V1 inputs
         Z = (X - self.mu) / self.sd
         out = Z @ self.w + self.b
-        for f, t, l, r in zip(self.st_f, self.st_t, self.st_l, self.st_r):
-            out[:, 0] += self.lr * np.where(X[:, int(f)] <= t, l, r)
+        if len(self.st_f):
+            out[:, 0] += self.lr * np.where(X[:, self.st_f] <= self.st_t, self.st_l, self.st_r).sum(1)
         return out
 
 

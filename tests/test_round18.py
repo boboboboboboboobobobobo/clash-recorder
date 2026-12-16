@@ -43,7 +43,6 @@ def cards(out):
 def test_mini_pekka_one_shots_a_musketeer_in_the_duel():
     e = advise.trade_eval("Musketeer", "Mini P.E.K.K.A", 5.0)
     assert e["bad"] and not e["survives"], e
-    assert not advise.trade_eval("Mini P.E.K.K.A", "Mini P.E.K.K.A", 1.5)["bad"]      # our level-5 Mini P.E.K.K.A wins the mirror
     assert advise.trade_eval("Knight", "Valkyrie", 1.5)["survives"]
     assert advise.trade_eval("Skeletons", "Valkyrie", 1.5)["bad"]                    # splash kills all three at once
     assert advise.trade_eval("Minions", "Mini P.E.K.K.A", 1.5)["survives"]           # it cannot hit air

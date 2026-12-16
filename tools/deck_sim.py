@@ -9,7 +9,7 @@
 
 draft / drafts: both sides at LEVEL with the tower health seen on the draft screens (that the CARDS are level 11 too is an ASSUMPTION).
 decks: FILE.json = {"name": [8 cards], ...}; levels from data/account_levels.json through tools/selfplay.py.
-Every mode pauses while the recorder runs and continues from its output file.
+Every mode runs at idle priority, with few workers while the recorder runs, and continues from its output file.
 The opponent is selfplay's scripted Bot. It plays every deck with one generic logic, so a card's strength here mixes the card with how
 well our engine uses it; that is the number a picker for this bot needs, but it is not the card's strength for a human.
 """
@@ -37,6 +37,7 @@ TOWER_HP = {"princess_hp": (3052.0, 3052.0), "king_hp": (4824.0, 4824.0)}
 # Opponents this many levels above the real ones (not for draft matches). The scripted opponent plays worse than people: at the real levels the
 # bot wins ~85 % in the simulator and ~50 % live, and a test where nearly everything wins cannot tell two decks or engines apart.
 LEVELS_UP = int(os.environ.get("DECK_SIM_LEVELS_UP") or 0)
+PROCS_LIVE = 4                  # workers while the recorder runs: the live bot needs the CPU
 PRIOR_MATCHES = 40.0            # ridge strength: a card seen this often keeps half of its raw effect
 POINTS_PER_WIN = 12.0           # checklist points per 1.0 of win probability (the checklist's scale: a missing win condition is -6)
 
@@ -76,33 +77,47 @@ def bot_is_playing() -> bool:
         return False
 
 
-def run(jobs: list, out: Path, procs: int) -> list:
-    """Play the jobs and return their results in order. Results are kept in `out`: a second call with the same jobs continues where the first
-    stopped. While the recorder runs the worker processes are gone (the live bot needs the CPU); they come back when it has stopped."""
-    out.parent.mkdir(parents=True, exist_ok=True)
-    rows = [json.loads(x) for x in open(out, encoding="utf-8")] if out.exists() else []
-    for j, r in zip(jobs, rows):
-        assert (list(j[0]), j[2], j[3]) == (r["ours"], r["vs"], r["seed"]), f"{out} holds other matches: use a new file"
+def _worker_init() -> None:
+    try:
+        import psutil
+        psutil.Process().nice(psutil.IDLE_PRIORITY_CLASS)       # Windows gives these processes only what nothing else wants
+    except Exception:       # noqa: BLE001
+        pass
+
+
+def pmap(fn, jobs: list, procs: int, on_result=None) -> list:
+    """fn over jobs in order, at idle priority; only PROCS_LIVE workers while the recorder runs."""
+    rows: list = []
     while len(rows) < len(jobs):
-        if bot_is_playing():
-            print("waiting: the recorder is running", flush=True)
-            while bot_is_playing():
-                time.sleep(20)
-            continue
-        with mp.Pool(procs) as pool, open(out, "a", encoding="utf-8") as f:
-            it = pool.imap(play, jobs[len(rows):])
-            while len(rows) < len(jobs) and not bot_is_playing():
+        live = bot_is_playing()
+        with mp.Pool(min(procs, PROCS_LIVE) if live else procs, initializer=_worker_init) as pool:
+            it = pool.imap(fn, jobs[len(rows):])
+            while len(rows) < len(jobs) and bot_is_playing() == live:
                 try:
                     r = it.next(timeout=5)
                 except mp.TimeoutError:
                     continue
                 rows.append(r)
-                f.write(json.dumps(r) + "\n")
-                f.flush()
-                if len(rows) % 100 == 0:
-                    print(len(rows), "of", len(jobs), flush=True)
+                if on_result:
+                    on_result(r)
+                if len(rows) % 50 == 0:
+                    print(time.strftime("%H:%M"), len(rows), "of", len(jobs), flush=True)
             pool.terminate()
-    return rows[:len(jobs)]
+    return rows
+
+
+def run(jobs: list, out: Path, procs: int) -> list:
+    """Play the jobs and return their results in order. Results are kept in `out`: a second call with the same jobs continues where the first
+    stopped."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    rows = [json.loads(x) for x in open(out, encoding="utf-8")] if out.exists() else []
+    for j, r in zip(jobs, rows):
+        assert (list(j[0]), j[2], j[3]) == (r["ours"], r["vs"], r["seed"]), f"{out} holds other matches: use a new file"
+    with open(out, "a", encoding="utf-8") as f:
+        def keep(r):
+            f.write(json.dumps(r) + "\n")
+            f.flush()
+        return (rows + pmap(play, jobs[len(rows):], procs, keep))[:len(jobs)]
 
 
 def compare(pairs: list) -> str:

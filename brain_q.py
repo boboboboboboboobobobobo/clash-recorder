@@ -289,7 +289,10 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
         # An alternative spot stays where it is: placement could move it back to the lane it was chosen against.
         import brain_policy as bp
         try:
-            c = dict(c, play=bp.place(state, dict(c["play"]), kb, memory))
+            if net is not None and "S_n_nets" in net:
+                c = dict(c, play=bp.place_learned(state, dict(c["play"]), kb, memory, net))
+            else:
+                c = dict(c, play=bp.place(state, dict(c["play"]), kb, memory))
         except Exception:  # noqa: BLE001
             pass
     return {"play": None if c is None else c["play"], "psi": X[i].tolist(), "q": float(q[i]), "n": len(cands)}

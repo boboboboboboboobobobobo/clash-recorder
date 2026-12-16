@@ -661,6 +661,76 @@ def place(state: dict, play: dict, kb: Optional[dict], memory: Optional[dict] = 
                 place_gain=round(float(vals[k] - vals[0]), 2))
 
 
+# ---- learned spot choice (2026-12-15) ---------------------------------------------------------------------------------------------------
+# place() trusts a 9 s simulation in which neither side plays another card. The spot net is trained on rollouts in which both sides keep
+# playing (tools/spot_rollouts.py, tools/train_spot.py): it scores the same kind of candidates from the tile features of brain_place2, that
+# short simulation's margin and the state of the match.
+SPOT_N, SPOT_SEP = 12, 1.8         # candidates per play (tiles), least distance between two of them
+N_SPOT_X = 9
+
+
+def spot_candidates(state: dict, play: dict, kb: Optional[dict], memory: Optional[dict] = None) -> tuple:
+    """([(x, y)], features): the menu spot first, then the placement net's best tiles at least SPOT_SEP apart. ([], None) for spells."""
+    import brain_place2 as P2
+    net = P2.load()
+    if net is None or bf.card_info(play.get("card"), kb)["kind"] == "spell":
+        return [], None
+    fr = frame_of(state)
+    tiles, xy = P2.legal_tiles(fr, bool((P2.unit_desc(play.get("card")) or P2.GENERIC)[9]))
+    if not tiles:
+        return [], None
+    X = P2.features(fr, play.get("card"), tiles, kb)
+    sc = P2.forward(net, X)
+    mc, mr = P2.T.ref_to_tile(float(play["x"]), float(play["y"]))
+    at = [(mc, mr)]
+    pick = [int(np.argmin([math.hypot(c - mc, r - mr) for c, r in tiles]))]
+    for j in np.argsort(-sc):
+        c, r = tiles[int(j)]
+        if all(math.hypot(c - a, r - b) >= SPOT_SEP for a, b in at):
+            at.append((c, r))
+            pick.append(int(j))
+            if len(pick) > SPOT_N:
+                break
+    pts = [(float(play["x"]), float(play["y"]))] + [(float(xy[j][0]), float(xy[j][1])) for j in pick[1:]]
+    sim_mem = memory.setdefault("sim_memory", {}) if memory is not None else None
+    m = _sim_label().option_margins(state, [None] + [dict(play, x=x, y=y) for x, y in pts], kb or {}, memory=sim_mem)[1:]
+    sim = np.array([-5.0 if v is None else v for v in m], np.float32)
+    tw = state.get("towers") or {}
+    g = lambda k: float(tw[k]) if isinstance(tw.get(k), (int, float)) else 1.0  # noqa: E731
+    oe = (state.get("opponent") or {}).get("elixir_est")
+    same = np.array([g("enemy_left") if x < 290.0 else g("enemy_right") for x, _ in pts], np.float32)
+    n = len(pts)
+    extra = np.stack([sim / 5.0, (sim - sim[0]) / 5.0, sim - sim.max(), sc[pick] / 5.0, np.arange(n) == 0, same,
+                      np.full(n, g("enemy_left") + g("enemy_right")), np.full(n, g("enemy_king")),
+                      np.full(n, (float(oe) if isinstance(oe, (int, float)) else 5.0) / 10.0)], axis=1).astype(np.float32)
+    return pts, np.concatenate([X[pick], extra], axis=1)
+
+
+def spot_scores(net: dict, X: np.ndarray) -> np.ndarray:
+    """Mean score of the spot net's members. net: a brain_q weights file that carries one (keys S_*, tools/train_spot.py)."""
+    out = np.zeros(len(X))
+    for k in range(int(net["S_n_nets"])):
+        h = ((X - net["S_%d_mu" % k]) / net["S_%d_sd" % k]).clip(-6, 6)
+        n = int(net["S_n_layers"])
+        for i in range(n):
+            h = h @ net["S_%d_W%d" % (k, i)] + net["S_%d_b%d" % (k, i)]
+            if i < n - 1:
+                h = np.maximum(h, 0.0)
+        out += h[:, 0]
+    return out / int(net["S_n_nets"])
+
+
+def place_learned(state: dict, play: dict, kb: Optional[dict], memory: Optional[dict], net: dict) -> dict:
+    """The play moved to the spot the spot net scores highest; a play without candidates (a spell) goes through place()."""
+    pts, X = spot_candidates(state, play, kb, memory)
+    if len(pts) < 2 or X.shape[1] != int(net["S_n_feats"]):
+        return place(state, play, kb, memory)
+    k = int(np.argmax(spot_scores(net, X)))
+    if k == 0:
+        return dict(play, place="menu", place_gain=0.0)
+    return dict(play, x=round(pts[k][0], 1), y=round(pts[k][1], 1), spot="spotnet_%d" % k, place="learned")
+
+
 # 2026-12-12 critical-mistake guards for the hybrid (live losses: Arrows on the enemy tower while broke with a P.E.K.K.A at our tower;
 # damage split over both enemy towers).
 # THREAT_GUARD: while enemy units worth THREAT_V elixir or more are on our half (y >= THREAT_Y), only plays that answer them are allowed:

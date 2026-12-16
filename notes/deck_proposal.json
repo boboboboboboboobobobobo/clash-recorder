@@ -1,19 +1,19 @@
 {
  "deck": [
   {
-   "card": "Archers",
-   "level": 5,
+   "card": "Arrows",
+   "level": 6,
    "cost": 3.0
   },
   {
-   "card": "Fireball",
-   "level": 3,
-   "cost": 4.0
+   "card": "Cannon",
+   "level": 8,
+   "cost": 3.0
   },
   {
-   "card": "Giant",
-   "level": 3,
-   "cost": 5.0
+   "card": "Knight",
+   "level": 7,
+   "cost": 3.0
   },
   {
    "card": "Mini P.E.K.K.A",
@@ -21,161 +21,121 @@
    "cost": 4.0
   },
   {
-   "card": "Minions",
-   "level": 3,
-   "cost": 3.0
-  },
-  {
-   "card": "Musketeer",
-   "level": 4,
+   "card": "Skeleton Dragons",
+   "level": 7,
    "cost": 4.0
   },
   {
-   "card": "Skeletons",
-   "level": 1,
-   "cost": 1.0
+   "card": "Valkyrie",
+   "level": 5,
+   "cost": 4.0
   },
   {
-   "card": "Spear Goblins",
-   "level": 4,
-   "cost": 2.0
-  }
- ],
- "avg_elixir": 3.25,
- "score": 0.836,
- "source": "brain_deck",
- "runners_up": [
-  {
-   "deck": [
-    "Archers",
-    "Fireball",
-    "Giant",
-    "Knight",
-    "Mini P.E.K.K.A",
-    "Minions",
-    "Musketeer",
-    "Spear Goblins"
-   ],
-   "score": 0.836
+   "card": "Battle Ram",
+   "level": 7,
+   "cost": 4.0
   },
   {
-   "deck": [
-    "Archers",
-    "Fireball",
-    "Giant",
-    "Goblin Cage",
-    "Mini P.E.K.K.A",
-    "Minions",
-    "Musketeer",
-    "Spear Goblins"
-   ],
-   "score": 0.83
+   "card": "P.E.K.K.A",
+   "level": 8,
+   "cost": 7.0
   }
  ],
+ "avg_elixir": 4.0,
+ "score": null,
+ "source": "deck_sim",
  "why": [
-  "learned deck brain: predicted win 84% [95% 75-90%] vs the recent opponent pool",
-  "current deck predicted 83%"
+  "keeping the deck you play now"
  ],
+ "runners_up": [],
  "swaps_vs_current": {
-  "out": [
-   "Knight",
-   "Arrows"
-  ],
-  "in": [
-   "Fireball",
-   "Skeletons"
-  ]
+  "out": [],
+  "in": []
  },
- "next_upgrade": {
-  "card": "Skeletons",
-  "from": 1,
-  "to": 2,
-  "gold": 5,
-  "need": 2
- },
+ "next_upgrade": null,
  "upgrade_order": [
   {
    "rank": 1,
-   "card": "Skeletons",
-   "from": 1,
-   "to": 2,
-   "gold": 5,
-   "need": 2,
-   "have": 50,
-   "status": "ready"
+   "card": "Valkyrie",
+   "from": 5,
+   "to": 6,
+   "gold": 400,
+   "need": 10,
+   "have": 7,
+   "status": "need_cards"
   },
   {
    "rank": 2,
-   "card": "Arrows",
-   "from": 1,
-   "to": 2,
-   "gold": 5,
-   "need": 2,
-   "have": 1,
+   "card": "Mini P.E.K.K.A",
+   "from": 5,
+   "to": 6,
+   "gold": 400,
+   "need": 10,
+   "have": 8,
    "status": "need_cards"
   },
   {
    "rank": 3,
-   "card": "Giant",
-   "from": 3,
-   "to": 4,
-   "gold": 50,
-   "need": 2,
-   "have": 1,
+   "card": "Battle Ram",
+   "from": 7,
+   "to": 8,
+   "gold": 2000,
+   "need": 50,
+   "have": 29,
    "status": "need_cards"
   },
   {
    "rank": 4,
-   "card": "Musketeer",
-   "from": 4,
-   "to": 5,
-   "gold": 150,
-   "need": 4,
-   "have": 1,
+   "card": "Arrows",
+   "from": 6,
+   "to": 7,
+   "gold": 1000,
+   "need": 100,
+   "have": 0,
    "status": "need_cards"
   },
   {
    "rank": 5,
-   "card": "Spear Goblins",
-   "from": 4,
-   "to": 5,
-   "gold": 150,
-   "need": 20,
-   "have": 6,
+   "card": "Knight",
+   "from": 7,
+   "to": 8,
+   "gold": 2000,
+   "need": 200,
+   "have": 39,
    "status": "need_cards"
   },
   {
    "rank": 6,
-   "card": "Archers",
-   "from": 5,
-   "to": 6,
-   "gold": 400,
-   "need": 50,
-   "have": 10,
+   "card": "Skeleton Dragons",
+   "from": 7,
+   "to": 8,
+   "gold": 2000,
+   "need": 200,
+   "have": 127,
    "status": "need_cards"
   },
   {
    "rank": 7,
-   "card": "Mini P.E.K.K.A",
-   "from": 5,
-   "to": 6,
-   "gold": 400,
+   "card": "P.E.K.K.A",
+   "from": 8,
+   "to": 9,
+   "gold": 4000,
    "need": 10,
-   "have": 6,
+   "have": 1,
    "status": "need_cards"
   },
   {
    "rank": 8,
-   "card": "Goblin Cage",
-   "from": 5,
-   "to": 6,
-   "gold": 400,
-   "need": 10,
-   "have": 0,
+   "card": "Cannon",
+   "from": 8,
+   "to": 9,
+   "gold": 4000,
+   "need": 400,
+   "have": 14,
    "status": "need_cards"
   }
  ],
  "caveats": [
-  "trained on few matches (see brain_deck report); retrain after each session with tools/train_brain_deck.py"
+  "no simulated deck test for the current deck: run python tools/deck_sim.py own (about an hour of CPU)"
  ]
 }

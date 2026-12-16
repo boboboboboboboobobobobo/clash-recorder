@@ -80,17 +80,17 @@ def test_plain_params_give_the_old_arena():
 def test_tower_levels_snap_to_table():
     from sim import model as M
     assert M.snap_princess(2350) == 2352 and M.snap_princess(2190) == 2184 and M.snap_princess(2031) == 2030
-    st = {"t": 30.0, "towers_abs": {"your_left": 2184, "your_right": 2100, "enemy_left": 2352, "enemy_right": 2352}}
+    st = {"t": 30.0, "towers_abs": {"your_left": 2534, "your_right": 2400, "enemy_left": 2734, "enemy_right": 2734}}
     a = M.build_arena(st, M.Params(tower_levels=True))
-    assert a.towers[0]["left"].max_hp == 2184 and a.towers[1]["right"].max_hp == 2352
-    assert a.towers[1]["king"].max_hp == M.king_for_princess(2352)
+    assert a.towers[0]["left"].max_hp == 2534 and a.towers[1]["right"].max_hp == 2734
+    assert a.towers[1]["king"].max_hp == M.king_for_princess(2734)
 
 
 def test_multipliers_apply_through_the_variant_hook():
     from sim import model as M
     from crsim import cards as C
-    base = C.card_spec("Giant", 4).units[0][0]
     a = M.build_arena({"t": 30.0}, M.Params(hp={"Giant": 0.5}, speed={"Giant": 0.8}))
+    base = C.card_spec("Giant", a.default_level[1]).units[0][0]
     a.deploy_card(1, "Giant", 14.0, 10.0, pay=False)
     g = a.units(1)[0]
     assert abs(g.body_hp - base.hp * 0.5) < 1e-6 and abs(g.speed - base.speed * 0.8) < 1e-6
