@@ -706,18 +706,19 @@ def spot_candidates(state: dict, play: dict, kb: Optional[dict], memory: Optiona
     return pts, np.concatenate([X[pick], extra], axis=1)
 
 
-def spot_scores(net: dict, X: np.ndarray) -> np.ndarray:
-    """Mean score of the spot net's members. net: a brain_q weights file that carries one (keys S_*, tools/train_spot.py)."""
+def spot_scores(net: dict, X: np.ndarray, pre: str = "S_") -> np.ndarray:
+    """Mean score of an ensemble stored in a brain_q weights file: S_* = the spot net (tools/train_spot.py), C_* = the correction of the
+    decision values (tools/train_decide.py)."""
     out = np.zeros(len(X))
-    for k in range(int(net["S_n_nets"])):
-        h = ((X - net["S_%d_mu" % k]) / net["S_%d_sd" % k]).clip(-6, 6)
-        n = int(net["S_n_layers"])
+    for k in range(int(net[pre + "n_nets"])):
+        h = ((X - net["%s%d_mu" % (pre, k)]) / net["%s%d_sd" % (pre, k)]).clip(-6, 6)
+        n = int(net[pre + "n_layers"])
         for i in range(n):
-            h = h @ net["S_%d_W%d" % (k, i)] + net["S_%d_b%d" % (k, i)]
+            h = h @ net["%s%d_W%d" % (pre, k, i)] + net["%s%d_b%d" % (pre, k, i)]
             if i < n - 1:
                 h = np.maximum(h, 0.0)
         out += h[:, 0]
-    return out / int(net["S_n_nets"])
+    return out / int(net[pre + "n_nets"])
 
 
 def place_learned(state: dict, play: dict, kb: Optional[dict], memory: Optional[dict], net: dict) -> dict:

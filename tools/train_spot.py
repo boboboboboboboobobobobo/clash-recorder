@@ -98,6 +98,15 @@ def score(nets, x) -> np.ndarray:
     return out
 
 
+def pack(nets, n_feats: int, pre: str) -> dict:
+    out = {pre + "n_nets": len(nets), pre + "n_layers": len(nets[0]["W"]), pre + "n_feats": n_feats}
+    for k, n in enumerate(nets):
+        out.update({f"{pre}{k}_mu": n["mu"], f"{pre}{k}_sd": n["sd"]})
+        for i, (w, bb) in enumerate(zip(n["W"], n["b"])):
+            out.update({f"{pre}{k}_W{i}": w, f"{pre}{k}_b{i}": bb})
+    return out
+
+
 def gain(d, v, s, margin=0.0) -> np.ndarray:
     """Per board: value of the highest-scored spot minus value of the live spot; the live spot stays unless beaten by `margin`."""
     g = []
@@ -114,6 +123,7 @@ def main() -> None:
     p.add_argument("--out", type=Path, default=Path("state/rl/spot/spot.npz"))
     p.add_argument("--base", type=Path, default=q.WEIGHTS, help="brain_q weights the spot net is added to")
     p.add_argument("--only", help="train this recipe instead of the best held-out one")
+    p.add_argument("--target", default="outcome", choices=("outcome", "win"), help="outcome: tools/train_decide.py outcome(), the target checked against full matches")
     p.add_argument("--folds", type=int, default=5)
     p.add_argument("--fast", action="store_true", help="report only")
     args = p.parse_args()
@@ -124,7 +134,11 @@ def main() -> None:
     held = d["vg"] % 10 == 0
     vnet, loss, _ = vw.fit(d["vs"], d["vr"], held)
     print("win model: held-out log loss %.3f, AUC %.3f" % (loss, vw.auc(vw.predict(vnet, d["vs"][held]), d["vr"][held])))
-    v = values(vnet, d["y"])
+    if args.target == "outcome":
+        from train_decide import outcome
+        v = outcome(d["y"])
+    else:
+        v = values(vnet, d["y"])
     t = centred(v, d["b"])
     nb = d["b"].max() + 1
     print("boards", nb, "rows", len(v), "| spread of a spot's value %.3f" % t.std(), "| live spot vs the board's average %+.4f" % t[d["own"]].mean())
@@ -152,11 +166,7 @@ def main() -> None:
         return
     _, name, hidden, epochs, wd = best
     nets = [train(d["x"], t, d["b"], hidden, epochs, wd, i) for i in range(5)]
-    out = {"S_n_nets": len(nets), "S_n_layers": len(nets[0]["W"]), "S_n_feats": d["x"].shape[1]}
-    for k, n in enumerate(nets):
-        out.update({f"S_{k}_mu": n["mu"], f"S_{k}_sd": n["sd"]})
-        for i, (w, bb) in enumerate(zip(n["W"], n["b"])):
-            out.update({f"S_{k}_W{i}": w, f"S_{k}_b{i}": bb})
+    out = pack(nets, d["x"].shape[1], "S_")
     with np.load(args.base) as f:            # one file: the decision model with this spot net
         out.update({k: f[k] for k in f.files if not k.startswith("S_")})
     np.savez(args.out, **out)

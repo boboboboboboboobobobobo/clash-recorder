@@ -37,6 +37,7 @@ TOWER_HP = {"princess_hp": (3052.0, 3052.0), "king_hp": (4824.0, 4824.0)}
 # Opponents this many levels above the real ones (not for draft matches). The scripted opponent plays worse than people: at the real levels the
 # bot wins ~85 % in the simulator and ~50 % live, and a test where nearly everything wins cannot tell two decks or engines apart.
 LEVELS_UP = int(os.environ.get("DECK_SIM_LEVELS_UP") or 0)
+MATCH_GAP_S = 120.0             # the farm starts its next match well within this
 PROCS_LIVE = 4                  # workers while the recorder runs: the live bot needs the CPU
 PRIOR_MATCHES = 40.0            # ridge strength: a card seen this often keeps half of its raw effect
 POINTS_PER_WIN = 12.0           # checklist points per 1.0 of win probability (the checklist's scale: a missing win condition is -6)
@@ -62,19 +63,27 @@ def play(job) -> dict:
     if even:
         sp.Arena, sp.TRUE_LEVELS, sp.TOWER_HP = _EvenArena, {}, TOWER_HP
     try:
-        r = sp.play_match(("ai@" + str(ROOT / weights) if weights.endswith(".npz") else weights, name, seed, True, "_us"))
+        r = sp.play_match(("ai@" + str(ROOT / weights) if weights.endswith(".npz") and "@" not in weights else weights, name, seed, True, "_us"))
     finally:
         sp.Arena, sp.TRUE_LEVELS, sp.TOWER_HP, sp.ENEMY_LEVEL = keep
     return {"ours": list(ours), "theirs": list(theirs), "vs": name, "seed": seed, "result": r["result"], "lost": r["our_tower_lost"],
             "dealt": r["their_tower_lost"], "crowns": r["crowns"], "weights": weights}
 
 
+_SEEN = {"match": time.time()}      # when a running match was last seen (a fresh process assumes one)
+
+
 def bot_is_playing() -> bool:
-    """The recorder writes state/latest.json several times a second while it runs."""
+    """A match is running, or one ended less than MATCH_GAP_S ago, by state/latest.json (the recorder writes it several times a second)."""
+    p = ROOT / "state" / "latest.json"
     try:
-        return time.time() - (ROOT / "state" / "latest.json").stat().st_mtime < 30.0
-    except OSError:
-        return False
+        if time.time() - p.stat().st_mtime >= 30.0:
+            return False
+        if json.loads(p.read_text(encoding="utf-8")).get("in_match"):
+            _SEEN["match"] = time.time()
+    except (OSError, ValueError):
+        pass
+    return time.time() - _SEEN["match"] < MATCH_GAP_S
 
 
 def _worker_init() -> None:

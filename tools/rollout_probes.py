@@ -50,6 +50,8 @@ FOLDER = Path("state/rl/rollout")
 HORIZONS = (6.0, 12.0, 20.0)
 HOLD_S = 3.0
 N_OUT = 5
+BASE_LEVEL = sp.ENEMY_LEVEL
+LEVELS_BY_SEED = os.environ.get("PROBE_LEVELS_BY_SEED") == "1"        # opponents 0-3 levels above the real ones, by seed
 
 
 def fork_arena(a):
@@ -236,6 +238,7 @@ def collect(job):
     path = folder / f"{seed}_{arch}.npz"
     if path.exists():
         return 0, 0
+    sp.ENEMY_LEVEL = BASE_LEVEL + (seed % 4 if LEVELS_BY_SEED else 0)
     rng = random.Random(f"rollout-{arch}-{seed}")
     m = Match("ai@" + teacher.as_posix(), arch, seed)
     xs, ys, ts, names, picks, alts, where, yds = [], [], [], [], [], [], [], []
@@ -293,7 +296,7 @@ def collect(job):
         pass
     s = m.summary()
     if not xs or not s["plays"]:
-        raise ValueError(f"empty match {seed} {arch}")
+        return 0, 0
     tmp = path.with_suffix(".tmp.npz")
     np.savez_compressed(tmp, x=np.stack(xs), y=np.stack(ys), t=np.array(ts), card=np.array(names, dtype="U24"),
                         pick=np.array(picks, np.float32), alt=np.array(alts, np.float32), spot=np.array(where, dtype="U24"),
@@ -370,11 +373,7 @@ if __name__ == "__main__":
     args.folder.mkdir(parents=True, exist_ok=True)
     jobs = [(k, s, args.folder, args.teacher, lo, hi, args.hold, HORIZONS, args.p_play, args.spots)
             for s in range(args.seed0, args.seed0 + args.seeds) for k in decks]
-    t0 = time.time()
-    boards = rows = 0
-    with mp.Pool(args.procs) as pool:
-        for i, (g, n) in enumerate(pool.imap_unordered(collect, jobs), 1):
-            boards += g
-            rows += n
-            if i == 1 or i % 17 == 0 or i == len(jobs):
-                print(i, len(jobs), "new boards", boards, "rows", rows, "seconds", round(time.time() - t0), flush=True)
+    from deck_sim import pmap          # idle priority, few workers while the recorder runs
+    jobs = [j for j in jobs if not (args.folder / f"{j[1]}_{j[0]}.npz").exists()]
+    done = pmap(collect, jobs, args.procs)
+    print("boards", sum(g for g, _ in done), "rows", sum(n for _, n in done), "matches", len(jobs))

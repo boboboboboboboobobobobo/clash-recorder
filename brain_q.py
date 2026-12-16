@@ -249,11 +249,29 @@ def forward(net: dict, X: np.ndarray) -> np.ndarray:
     return out
 
 
+def game_time(state: dict) -> dict:
+    """The state with its times in game seconds. Live, state["t"] counts from the first frame with the battle HUD, about 10 s after the game's
+    0:00 (2026-12-15: 65 of 65 matches), so the model saw double elixir and overtime 10 s late; game_t is the recorder's corrected clock.
+    In the simulator t is already game time and there is no game_t."""
+    t, g = state.get("t"), state.get("game_t")
+    if not isinstance(t, (int, float)) or not isinstance(g, (int, float)) or g == t:
+        return state
+    move = lambda d, k: dict(d, **{k: d[k] + g - t}) if isinstance(d, dict) and isinstance(d.get(k), (int, float)) else d  # noqa: E731
+    out = dict(state, t=g)
+    if isinstance(state.get("opponent"), dict):
+        out["opponent"] = move(state["opponent"], "last_deploy_t")
+        if isinstance(out["opponent"].get("recent"), list):
+            out["opponent"] = dict(out["opponent"], recent=[move(r, "t") for r in out["opponent"]["recent"]])
+    out["last_spend"] = move(state.get("last_spend"), "t")
+    return out
+
+
 def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path = WEIGHTS, eps: float = 0.0,
            prior=None, wait_bias: Optional[float] = None) -> dict:
     """{"play": placed play or None, "psi": features of the chosen action, "q": its value}.
     prior(state, cands) -> index, used when there are no weights yet (generation 0 of training)."""
     net = load(path)
+    state = game_time(state)
     # a weights file may ask for several spots per card (lane and depth are then chosen here, not by the ranker alone)
     cands = candidates(state, kb, memory, int(net["spots"]) if net is not None and "spots" in net else 1)
     X = psi(state, cands, kb, memory)
@@ -265,6 +283,10 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
         q[0] += wb
         if "alt_cost" in net:                     # an alternative spot must beat the ranker's own choice by this much
             q[[bool(c and c.get("alt")) for c in cands]] -= float(net["alt_cost"])
+        if "C_n_nets" in net and len(cands) > 1:  # learned correction, trained on rollouts in which both sides keep playing
+            import brain_policy as bp
+            rel = (q - q[0]).astype(np.float32)
+            q = rel + float(net["C_alpha"]) * bp.spot_scores(net, np.concatenate([X, rel[:, None]], axis=1), "C_")
         i = int(np.argmax(q))
     else:
         q = np.zeros(len(cands), np.float32)

@@ -297,6 +297,12 @@ def engine_call(name: str, state: dict, memory: dict) -> dict:
                     if c is not None and c["play"].get("card") == o.get("card"):
                         return i
                 return 1 if len(cands) > 1 else 0
+        if head.startswith("ailag"):              # ailag10@weights: the clock the engine sees runs 10 s late, as live before 2026-12-16
+            lag = float(head[5:])
+            state = dict(state, t=state["t"] - lag)
+            o = state.get("opponent")
+            if isinstance(o, dict) and isinstance(o.get("last_deploy_t"), (int, float)):
+                state["opponent"] = dict(o, last_deploy_t=o["last_deploy_t"] - lag)
         if "_wb" not in memory:
             lo, hi = AI_BIAS
             memory["_wb"] = random.Random(hash(str(state.get("t")) + str(os.getpid()) + str(time.time()))).uniform(lo, hi) \
