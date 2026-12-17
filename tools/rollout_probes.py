@@ -103,7 +103,7 @@ class Match:
         self.per = HonestPerceiver(typing_rate=0.6, swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0)
         self.hist: list = []
         self.exec_rng = random.Random(f"exec-{seed}")
-        self.bot = sp.Bot(arch, random.Random(f"bot-{arch}-{seed}"), self.lvl, punish=True)
+        self.bot = sp.make_bot(seed, arch, random.Random(f"bot-{arch}-{seed}"), self.lvl, punish=True)
         self.memory: dict = {}
         self.next_dec, self.next_bot, self.last_batch = 0.3, 0.55, -9.0
         self.end = sp.REGULATION_S

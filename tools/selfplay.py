@@ -261,6 +261,15 @@ class Bot:
         return best, tx + self.rng.uniform(-1.0, 1.0), ty + self.rng.uniform(-1.0, 1.0)
 
 
+def make_bot(seed: int, *a, **k) -> Bot:
+    """OPP_BOT=human: the opponent learned from the recordings (tools/human_opponent.py); mix: on every other pair of seeds; else the scripted one."""
+    kind = os.environ.get("OPP_BOT", "")
+    if kind == "human" or (kind == "mix" and seed // 4 % 2):
+        from human_opponent import HumanBot
+        return HumanBot(*a, **k)
+    return Bot(*a, **k)
+
+
 # ---- our engines ----------------------------------------------------------------------------------------------------------------------------
 _KB = None
 
@@ -468,7 +477,7 @@ def play_match(args, observe=None, observe_reply=None) -> dict:
     hist: list = []
     elx: list = []
     exec_rng = random.Random(f"exec-{seed}")
-    bot = Bot(arch, random.Random(f"bot-{arch}-{seed}"), lvl, punish=honest)
+    bot = make_bot(seed, arch, random.Random(f"bot-{arch}-{seed}"), lvl, punish=honest)
     memory: dict = {}
     decisions: list = []
     dmg_track: list = []
