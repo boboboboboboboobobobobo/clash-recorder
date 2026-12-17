@@ -290,7 +290,9 @@ def collect(job):
             else:
                 play = dict(opt["play"])
                 if not opt.get("alt"):
-                    play = policy.place(st, play, sp.kb(), copy.deepcopy(mem, match._shared()))
+                    net = q.load(teacher)                 # placed the way the teacher places its own plays
+                    pm = copy.deepcopy(mem, match._shared())
+                    play = policy.place_learned(st, play, sp.kb(), pm, net) if net is not None and "S_n_nets" in net else policy.place(st, play, sp.kb(), pm)
                 if not f.force_play(play, jitter):
                     continue
             name = "" if opt is None else opt["play"]["card"]
