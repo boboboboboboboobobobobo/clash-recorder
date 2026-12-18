@@ -31,6 +31,7 @@ class Rect:
     top: int
     right: int
     bottom: int
+    inner: Optional[tuple] = None    # emulator only: (left, top, right, bottom) of the game picture on screen; the rest of the rect is padding
 
     @property
     def width(self) -> int:
@@ -48,11 +49,69 @@ def _title(hwnd: int) -> str:
     return buf.value
 
 
-def get_rect(hwnd: int) -> Optional[Rect]:
+def _raw_rect(hwnd: int) -> Optional[Rect]:
     r = wintypes.RECT()
     if not user32.GetWindowRect(hwnd, ctypes.byref(r)):
         return None
     return Rect(r.left, r.top, r.right, r.bottom)
+
+
+# --- BlueStacks -------------------------------------------------------------------------------------------------------
+# Measured 2026-12-17 on BlueStacks App Player 5.22.297.1001 (Pie64), maximized on a 1920x1200 screen, Clash Royale 17.456.261206:
+# the top-level window "BlueStacks App Player" holds a child window titled "HD-Player" that shows ONLY the Android picture; in a
+# portrait game it was 650x1157 (aspect 0.562, the game viewport's own). PrintWindow on that child returned the game while another
+# window covered it (83 ms). NOT measured: other BlueStacks versions, a landscape app, a non-maximized window, input.
+# The rest of the code expects a Google Play Games window: a 46 px title bar and thin borders around the game (layout.TITLE_H,
+# layout.BORDER). So the emulator's game picture is presented as such a window: `get_rect` returns the child's rect padded by
+# those margins (Rect.inner = the real picture) and the grabs paste the picture into a frame of that size.
+EMULATOR_TITLES = ("BlueStacks App Player",)
+EMULATOR_CHILD_TITLE = "HD-Player"
+_PAD = (2, 46, 5, 5)                 # left, top, right, bottom: layout.BORDER and layout.TITLE_H
+_emulator: dict = {}                 # top-level hwnd -> child hwnd with the Android picture
+
+
+def _emulator_child(top: int) -> Optional[int]:
+    """The visible portrait child of a BlueStacks window that shows the Android picture, or None."""
+    found: list[tuple[int, int]] = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def cb(hwnd, _lparam):
+        if user32.IsWindowVisible(hwnd) and _title(hwnd) == EMULATOR_CHILD_TITLE:
+            r = _raw_rect(hwnd)
+            if r and r.width > 150 and r.height > 250 and r.height >= r.width * 1.2:
+                found.append((r.width * r.height, hwnd))
+        return True
+
+    user32.EnumChildWindows(top, cb, 0)
+    return max(found)[1] if found else None
+
+
+def is_emulator(hwnd: int) -> bool:
+    return hwnd in _emulator
+
+
+def _is_game_title(title: str, contains: str, excludes: list[str]) -> bool:
+    t = title.lower()
+    return (t.startswith(contains.lower()) and not any(x.lower() in t for x in excludes)) or any(t.startswith(e.lower()) for e in EMULATOR_TITLES)
+
+
+def get_rect(hwnd: int) -> Optional[Rect]:
+    child = _emulator.get(hwnd)
+    if child is None:
+        return _raw_rect(hwnd)
+    g = _raw_rect(child) if user32.IsWindowVisible(child) else None
+    if g is None or g.height < g.width * 1.2:
+        return None                   # the picture is gone or landscape (no portrait game on screen)
+    return Rect(g.left - _PAD[0], g.top - _PAD[1], g.right + _PAD[2], g.bottom + _PAD[3], (g.left, g.top, g.right, g.bottom))
+
+
+def _framed(picture: np.ndarray, rect: Rect) -> np.ndarray:
+    """The emulator's game picture inside a frame shaped like the game's own window: bright top line, dark title bar, borders."""
+    out = np.zeros((rect.height, rect.width, 3), np.uint8)
+    out[0] = 96
+    h, w = min(picture.shape[0], rect.height - _PAD[1]), min(picture.shape[1], rect.width - _PAD[0])
+    out[_PAD[1]:_PAD[1] + h, _PAD[0]:_PAD[0] + w] = picture[:h, :w]
+    return out
 
 
 def restore_minimized(contains: str, excludes: list[str]) -> bool:
@@ -62,8 +121,7 @@ def restore_minimized(contains: str, excludes: list[str]) -> bool:
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def cb(hwnd, _lparam):
         if user32.IsWindowVisible(hwnd) and user32.IsIconic(hwnd):
-            title = _title(hwnd)
-            if title.lower().startswith(contains.lower()) and not any(x.lower() in title.lower() for x in excludes):
+            if _is_game_title(_title(hwnd), contains, excludes):
                 hits.append(hwnd)
         return True
 
@@ -95,7 +153,28 @@ def find_window(contains: str, excludes: list[str], restore: bool = False) -> Op
         return True
 
     user32.EnumWindows(cb, 0)
-    return max(found)[1] if found else None
+    if found:
+        return max(found)[1]
+    return _find_emulator()
+
+
+def _find_emulator() -> Optional[int]:
+    """A visible BlueStacks window that shows a portrait Android picture (used only when the game has no window of its own)."""
+    tops: list[int] = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def cb(hwnd, _lparam):
+        if user32.IsWindowVisible(hwnd) and not user32.IsIconic(hwnd) and any(_title(hwnd).startswith(e) for e in EMULATOR_TITLES):
+            tops.append(hwnd)
+        return True
+
+    user32.EnumWindows(cb, 0)
+    for top in tops:
+        child = _emulator_child(top)
+        if child:
+            _emulator[top] = child
+            return top
+    return None
 
 
 def window_title(hwnd: int) -> str:
@@ -185,6 +264,12 @@ def grab_window(hwnd: int, rect: Rect) -> Optional[np.ndarray]:
     """BGR image of the window's OWN content (PrintWindow with PW_RENDERFULLCONTENT), the same size and origin as a screen
     grab of `rect`. It does not depend on what is in front of the window, so it still reads the game while another window
     covers it. None when the call fails or the render is blank (some renderers give a black image)."""
+    child = _emulator.get(hwnd)
+    if child is not None:
+        if rect.inner is None:
+            return None
+        pic = grab_window(child, Rect(*rect.inner))
+        return None if pic is None else _framed(pic, rect)
     try:
         u, g = _pw_libs()
         w, h = rect.width, rect.height
@@ -254,7 +339,8 @@ def grab_covered(hwnd: int, rect: Rect, sct, partial_max: int = 2, use_printwind
 
 
 # full-screen system overlays that own pixels without hiding the game from the user (Windows "Click to Do", input panel)
-OVERLAY_TITLES = ("click to do", "windows input experience", "program manager", "task switching", "nvidia geforce overlay")
+OVERLAY_TITLES = ("click to do", "windows input experience", "program manager", "task switching", "nvidia geforce overlay",
+                  "bluestacks keymap overlay")
 
 
 def _is_taskbar(hwnd) -> bool:
@@ -281,6 +367,8 @@ def new_capturer():
 
 def grab(rect: Rect, sct) -> np.ndarray:
     """BGR image of a screen region using an mss instance."""
+    if rect.inner is not None:
+        return _framed(grab(Rect(*rect.inner), sct), rect)
     shot = sct.grab({"left": rect.left, "top": rect.top, "width": rect.width, "height": rect.height})
     # cvtColor drops the alpha byte into a new contiguous buffer in about 1 ms; slicing and .copy() took about 2.5 ms
     return cv2.cvtColor(np.asarray(shot), cv2.COLOR_BGRA2BGR)
@@ -305,7 +393,7 @@ def ensure_aspect(hwnd: int, rect: Optional[Rect] = None, tol: float = 0.025) ->
     """The game lays its UI out by window shape, so a window with another aspect makes every region (hand, elixir, towers)
     misaligned. Resize to the standard aspect, keeping the height. Returns True when it resized. Throttled to once per 3 s."""
     import time as _t
-    if _t.time() - _last_fix["t"] < 3.0:
+    if is_emulator(hwnd) or _t.time() - _last_fix["t"] < 3.0:      # an emulator sizes its own picture; never resize its window
         return False
     r = rect if rect is not None else get_rect(hwnd)
     if r is None or r.height < 300:
