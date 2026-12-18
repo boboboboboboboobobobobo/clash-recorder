@@ -469,7 +469,9 @@ def play_match(args, observe=None, observe_reply=None) -> dict:
         a.variant = Variant(seed)
         if REAL:
             a.pace, a.charge_run = REAL_PACE, True
-        per = HonestPerceiver(typing_rate=0.6, swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0)
+        # SP_TYPING / SP_DROPOUT / SP_NEVER: experiments on what better card recognition is worth (defaults = the recorder as measured)
+        per = HonestPerceiver(typing_rate=float(os.environ.get("SP_TYPING", 0.6)), swarm_badges=1, seed=seed, jitter_px=6.0, elixir_noise=1.0,
+                              dropout=float(os.environ.get("SP_DROPOUT", 0.12)), never_seen=float(os.environ.get("SP_NEVER", 0.08)))
         dec_s = HONEST_DECISION_S
     else:
         per = Perceiver(typing_rate=0.75, swarm_badges=1, seed=seed, jitter_px=4.0, elixir_noise=1.0)

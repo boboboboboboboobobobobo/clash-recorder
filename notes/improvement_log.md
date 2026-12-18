@@ -1756,3 +1756,20 @@ unnamed 87 -> 32, wrong 6 -> 12. A small gain, not a large one.
 Not done: new classes (Ram Rider 3 crops, Baby Dragon 1, others unnamed), the name-holding rule (HOLD_VOTES was already tuned on gaps).
 tests/test_unit_svm.py::test_the_saved_model_loads_and_reports_its_validation failed before this change too (the stored report of 2026-12-12 has
 no "accuracy" key).
+
+## 2026-12-17/18 night: phantom enemies, what recognition is worth, patient opponents (simulator; nothing seen in the game)
+
+- Recorder (commit 4a8b707): enemy tracks the classifier calls decoration for 1.5 s without a break are dropped. Before, crsim.fromstate made a
+  generic enemy unit of each (11 % of fresh enemy sightings, 19 % of frames; one beside our king tower from 174 s on in about half the matches).
+- What recognition is worth to the live model (OPP_BOT=human, +2 levels, SP_REAL=1, 300 matches, same seeds; SP_TYPING / SP_DROPOUT / SP_NEVER
+  in tools/selfplay.py): share of enemy troops named 25 % -> 173 wins, 60 % (the default) -> 180, 100 % -> 182, 100 % and no missed badge -> 182.
+  The model hardly uses card names; the simulator's result did not track the real result of the same opponent either (sim win rate 56 % where
+  the real match was won, 64 % where it was lost).
+- Real matches of run 20261217-161455: 2-4 s at full elixir per match on average, 17.6 s in m10 (calm board, model kept choosing WAIT for 25 s).
+  In the simulator the live model leaks 0.3 elixir per match (deck_sim.play now returns "leaked").
+- Opponent tempo (HUMAN_RATE, default 1.6): a first 120 matches suggested the live model is weaker against slow opponents (66 of 120 at 0.4
+  against 83 at 1.0). It was noise: on 150 fresh matches each it won 91 (0.4), 95 (0.8), 86 (1.6).
+- 420 new rollout label files against tempo 0.4 / 0.8 (state/rl/spot/hT2, hS2). tools/train_decide.py on hT1 + hT2: held-out +0.028 (alpha 1)
+  to +0.056 (alpha 3) per decision, waits on 39-26 % of boards instead of 58 %. Full matches, 150 per tempo, against the live model's
+  91 / 95 / 86: alpha 1 80 / 77 / 69, alpha 2 68 / 64 / 57, alpha 3 54 / 58 / 45. Much worse; discarded. Once more a held-out gain per decision
+  that is a loss in full matches, and less waiting was the wrong direction.

@@ -67,7 +67,7 @@ def play(job) -> dict:
     finally:
         sp.Arena, sp.TRUE_LEVELS, sp.TOWER_HP, sp.ENEMY_LEVEL = keep
     return {"ours": list(ours), "theirs": list(theirs), "vs": name, "seed": seed, "result": r["result"], "lost": r["our_tower_lost"],
-            "dealt": r["their_tower_lost"], "crowns": r["crowns"], "weights": weights}
+            "dealt": r["their_tower_lost"], "crowns": r["crowns"], "weights": weights, "leaked": r.get("leaked")}
 
 
 _SEEN = {"match": time.time()}      # when a running match was last seen (a fresh process assumes one)
