@@ -1733,3 +1733,26 @@ Not looked at: the tower hit-point reading ("slightly off"). First live match on
   level-11 cards. No enemy crop of Hog Rider / Prince / Baby Dragon / Mega Knight / Goblin Barrel was found. Friendly crops are never
   saved, so own plays give no labels. Red-tinted units are the death flash (labelled 'dying' = not_a_unit) and were left that way.
 - The trainer stores features as float16 and standardises in place (it needed ~6 GB before).
+
+## 2026-12-17 enemy troop recogniser: labels of the lava arena
+
+Measured on the 12 live matches of run 20261217-161455 (6 won, 6 lost, about 1800 trophies):
+- Own hand: 316 of 321 plays carried a card name.
+- Enemy troops: 38 % of sightings had no name; 27.5 % of the 1,107 tracks never got one; of the tracks that lived 3 s or longer 46 % changed name.
+  About half of the unnamed sightings in long tracks are decoration the classifier refused on purpose (no candidates); the rest are real troops.
+- The shipped model, crop by crop, on the 2,906 saved crops: troop named at p >= 0.9 on 63 %, decoration 20 %, unsure 17 %. Four full sheets of its
+  confident guesses checked by eye: 185 of 188 right. Unsure crops are mostly real troops under a deploy clock, an explosion or another unit, and
+  troops on the orange lava floor guessed as Giant.
+- One class is misnamed in the training data itself: the light-blue robot with dark-red horns and large fists is called "P.E.K.K.A". Our own
+  P.E.K.K.A and Mini P.E.K.K.A crops (named from the card played) are both dark slate with cyan horns, so it is a third card. Not renamed: its
+  identity is not established (notes/unknown_troops_20261217.jpg, row A).
+
+Change: 411 crops labelled by eye (data/audit/unit_labels_20261217.json) and 1,763 confident guesses added for training only
+(unit_late_names_20261217_confident.json); same model type, same 28 classes.
+Held out: matches 7-13 and the two evening runs (1,752 crops), model trained without them: crops with no answer 15.9 % -> 13.0 %, troop named
+65.5 % -> 67.2 %; where the old model was very sure (1,219 crops) the new one gives another name 10 times and no answer 31 times. On the 211
+by-eye troop labels of those matches (half of them picked because the old model was unsure, so this favours the new one): right 118 -> 167,
+unnamed 87 -> 32, wrong 6 -> 12. A small gain, not a large one.
+Not done: new classes (Ram Rider 3 crops, Baby Dragon 1, others unnamed), the name-holding rule (HOLD_VOTES was already tuned on gaps).
+tests/test_unit_svm.py::test_the_saved_model_loads_and_reports_its_validation failed before this change too (the stored report of 2026-12-12 has
+no "accuracy" key).
