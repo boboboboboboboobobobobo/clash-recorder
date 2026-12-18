@@ -1781,3 +1781,9 @@ no "accuracy" key).
 - Correction to the entry above about "P.E.K.K.A": the light-blue robot with red horns is most likely the ENEMY-coloured P.E.K.K.A (our own
   has cyan horns), i.e. the class is probably named right. Not established either way; the training data was not changed.
 - data/live_opponents.json (491 decks) and data/human_opponent.npz rebuilt with the matches up to 2026-12-17.
+- Deck, refreshed opponents, live model, 600 matches per deck (tempo 1.0 and 1.6): current 340, Barbarians + Archers for Knight + Mini P.E.K.K.A
+  488, plus Skeleton Army for Valkyrie 550. Levels in data/account_levels.json: Barbarians 8, Archers 8, Skeleton Army 6 against Knight 7,
+  Mini P.E.K.K.A 5, Valkyrie 5.
+- Two extra levels on one card of the current deck (SP_TRUE_LEVELS, 300 matches, same seeds, baseline 168): P.E.K.K.A 221, Skeleton Dragons 207,
+  Mini P.E.K.K.A 190, Valkyrie 190, Knight 184, Cannon 180, Battle Ram 174, Arrows 171.
+- Hand reader (tools/hand_art_eval.py): sessions left out, 418 of 426 right, 2 wrong, 6 refused.
