@@ -1819,3 +1819,10 @@ no "accuracy" key).
 - Opponent elixir (tools/opp_elixir_bench.py, 40 matches): live estimate bias +1.9, mean absolute error 2.2; it charges 56 % of the true spend
   (spells 22 % never seen, unnamed squads 27 %, never-seen squads 8 %). A perfect estimate is worth nothing to the current model: 300 matches on the
   same seeds, 176 wins with the live estimate, 175 with the true value (SP_OPP_TRUE=1, crsim/variant.py).
+- Shipped model (second self-training round, 15,553 self-named crops). Leave-runs-out validation of the first-round v3 model with the self-named
+  crops left out of the folds: 91.4 % per crop (v2 91.0 %); at p >= 0.9 coverage 92.6 %, accuracy 94.7 %. Of 26,634 unlabelled crops since 8 Dec
+  the model leaves 2,052 unnamed; clustered and viewed, they are deploy splashes, explosion flashes and crowds, not a missing card class.
+- Placement (tools/train_spot.py --fast on 770 spot-rollout files, 4,612 boards): the live spot is +0.13 above the board's average spot (spread
+  of a spot's value 0.35); every retrained spot net is at or below the live spot on held-out seeds (best +0.0002 +- 0.0021). Nothing installed.
+- Full test suite: 35 failed, 2,286 passed (the same 35 as on 2026-12-17). data/brain/q.npz unchanged.
+- Open: no match played with the v3 recogniser; crops that show only the deploy clock can get a confident wrong name (seen by eye, not counted).
