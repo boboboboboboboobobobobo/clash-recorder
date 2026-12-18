@@ -44,6 +44,11 @@ CROP_EVERY_S = 0.35
 RIVER_Y_TT = 395.0
 STICKY_REPLACE_P = 0.7
 HOLD_VOTES = 4            # refused classifier votes a named enemy track keeps its name for (see _merge_guess)
+# 2026-12-17 (12 live matches of run 20261217-161455): 11 % of the fresh enemy sightings were tracks the classifier called decoration, and
+# crsim.fromstate turned each into a generic enemy unit (19 % of the frames had one; one sat beside our king tower from 174 s on for up to
+# 124 s). The time a track had been called decoration without a break was bimodal: under 1 s 876 sightings (deploy clocks, a real troop
+# follows), 1-2 s 116, 2-4 s 105, 4 s and longer 896. `decor_s` is that time; the recorder drops an enemy unit at DECOR_DROP_S.
+DECOR_DROP_S = 1.5
 VEL_WINDOW_S = 0.6
 VEL_MIN_SPAN_S = 0.25
 CAND_PUBLISHED = 3
@@ -484,6 +489,10 @@ class TrackTyper:
             out["group"] = g["group"]
             if g.get("p_not_unit"):
                 out["p_not_unit"] = g["p_not_unit"]
+                if g.get("type_src") == "svm" and team == "enemy":
+                    out["decor_s"] = round(max(0.0, t - st.setdefault("decor_t0", t)), 2)
+            elif st is not None:
+                st.pop("decor_t0", None)
             out["type_src"] = g.get("type_src", "model")
             if ranged and g["type"] in RANGED_RELABEL:
                 out["type_behaviour"] = RANGED_RELABEL[g["type"]]

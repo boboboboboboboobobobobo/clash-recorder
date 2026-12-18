@@ -8,6 +8,7 @@ import pytest
 from clash_recorder import cards as cards_kb
 from clash_recorder import opponent
 from clash_recorder.analyze import load_config
+from clash_recorder import track_typing as ty
 from clash_recorder.track_typing import TrackTyper, compact, velocity
 from clash_recorder.unit_types import UnitTyper
 from clash_recorder.units import detect_units, unit_crop
@@ -143,7 +144,7 @@ def test_recorder_publishes_the_new_fields_in_latest_json(monkeypatch, tmp_path)
     assert (out / "unit_crops_wide").is_dir()
     rows = jl(out / "units.jsonl")
     # recorder cycle 2: the log keeps compact coarse (no probabilities) and top-3 candidates (improver cycle 5 replays size-class rules)
-    assert all(len(u.get("candidates", [])) <= 3 and "p" not in u.get("coarse", {}) and "p_not_unit" not in u for r in rows for u in r["units"])
+    assert all(len(u.get("candidates", [])) <= 3 and "p" not in u.get("coarse", {}) for r in rows for u in r["units"])
 
 
 def test_cost_model_names_new_cards_with_real_costs():
@@ -163,3 +164,20 @@ def test_deploy_of_a_typed_new_card_charges_its_cost_and_respects_the_cap():
     m.update(13.0, [])
     assert m.deploys and m.deploys[0]["assumed_cost"] == 4 and m.deploys[0]["types"] == ["Valkyrie"]
     assert m.snapshot()["elixir_high"] <= 10.0
+
+
+def test_a_track_called_decoration_without_a_break_gets_decor_s_and_is_dropped_after_the_limit():
+    from clash_recorder import recorder as rec
+    tt = TrackTyper.__new__(TrackTyper)
+    tt.builders, tt._lock = {}, __import__("threading").Lock()
+    deco = {"type": None, "type_p": 0.0, "candidates": [], "coarse": {}, "group": None, "p_not_unit": 0.95, "type_src": "svm"}
+    tt.state = {("enemy", 7): {"guess": dict(deco)}}
+    d = {"team": "enemy", "track_id": 7}
+    assert tt.public(d, 10.0)["decor_s"] == 0.0
+    out = tt.public(d, 10.0 + ty.DECOR_DROP_S)
+    assert out["decor_s"] == ty.DECOR_DROP_S and rec.long_decoration({**d, **out})
+    assert not rec.long_decoration({**d, **tt.public(d, 10.5)}) and not rec.long_decoration({"team": "friendly", "decor_s": 9.0})
+    tt.state[("enemy", 7)]["guess"] = {**deco, "type": "Giant", "type_p": 0.9, "p_not_unit": None}      # a troop after the deploy clock
+    assert "decor_s" not in tt.public(d, 12.0)
+    tt.state[("enemy", 7)]["guess"] = dict(deco)
+    assert tt.public(d, 13.0)["decor_s"] == 0.0                                                         # the count starts again

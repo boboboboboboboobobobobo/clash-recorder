@@ -360,7 +360,7 @@ RUN_ID = ""
 # below 0.8 `hp` is the last trusted value or full health, never a fresh guess.
 # 2026-12-07: "group" (the coarse values joined into one string, e.g. "slow ground melee heavy") is no longer published: it repeated `coarse`
 # and no consumer read it (grep of advise*, adv_*, play, brain*, tools/brain_data, overlay*, dashboard, opponent*). Every key: notes/recorder_fields.md
-UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "p_not_unit", "hp_conf", "hp_src", "ranged", "type_behaviour", "type_model")
+UNIT_EXTRA_KEYS = ("track_id", "age_s", "vx", "vy", "type_p", "type_src", "candidates", "coarse", "p_not_unit", "decor_s", "hp_conf", "hp_src", "ranged", "type_behaviour", "type_model")
 
 
 def _fast_state(state: dict) -> dict:
@@ -419,10 +419,16 @@ def enemy_ghost_on_our_tower(d: dict) -> bool:
             and d["age_s"] <= OUR_TOWER_ENEMY_GHOST_AGE)
 
 
+def long_decoration(d: dict) -> bool:
+    """An enemy track the real-crop classifier has called decoration for DECOR_DROP_S without a break (track_typing.DECOR_DROP_S)."""
+    from .track_typing import DECOR_DROP_S
+    return d.get("team") == "enemy" and float(d.get("decor_s") or 0.0) >= DECOR_DROP_S
+
+
 def _log_unit(u: dict) -> dict:
     """A unit as units.jsonl stores it. Recorder cycle 2 (improver cycle 5 asked): the size-class rules read `coarse` / `group` / `candidates`
     from latest.json, so the archive keeps them too, compactly (coarse values without their probabilities, candidates [name, p] top 3)."""
-    out = {k: v for k, v in u.items() if k not in ("candidates", "coarse", "p_not_unit")}
+    out = {k: v for k, v in u.items() if k not in ("candidates", "coarse")}
     c = u.get("coarse")
     if c:
         out["coarse"] = {k: v for k, v in c.items() if k != "p"}
@@ -896,7 +902,7 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
                             d.update(track_typing.public(d, t))      # type / type_p / candidates / coarse / track id / age / velocity
                             if d.get("tower_box") and d.get("team") == "enemy" and d.get("type") not in GHOST_BUILDINGS:
                                 d["type"], d["type_p"] = None, 0.0   # 2026-12-05: the enemy tower princess was published as "Musketeer"
-                        reading.units[:] = [d for d in reading.units if not enemy_ghost_on_our_tower(d)]
+                        reading.units[:] = [d for d in reading.units if not enemy_ghost_on_our_tower(d) and not long_decoration(d)]
                     if opp is not None and t - opp_fed_t >= OPP_FEED_S:
                         opp_fed_t = t
                         enemy_feed = [u for u in reading.units if u["team"] == "enemy"]
