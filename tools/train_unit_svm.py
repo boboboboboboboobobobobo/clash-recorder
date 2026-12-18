@@ -174,6 +174,17 @@ def late_labels() -> dict:
     return {f: MERGE.get(v, v) for f, v in out.items() if isinstance(v, str) and v}
 
 
+def model_named() -> set:
+    """Crops named by the classifier itself (tools/selftrain_unit_labels.py: files with a "rule" key). 2026-12-18: left out of the training
+    side of the validation folds, because the model that wrote them had seen the labels of every run, the held-out ones included."""
+    out: set = set()
+    for p in sorted(glob.glob(str(ROOT / "data" / "audit" / "unit_late_names_*.json"))):
+        d = json.load(open(p, encoding="utf-8"))
+        if "rule" in d:
+            out.update(d.get("labels", {}))
+    return out
+
+
 def crop_path(f: str) -> Path:
     if f.startswith(FRIENDLY_PREFIX):
         return ROOT / "state" / "unit_crops_friendly" / f[len(FRIENDLY_PREFIX):]
@@ -238,6 +249,7 @@ def main() -> None:
     ap.add_argument("--no-save", action="store_true")
     ap.add_argument("--friendly", action="store_true", help="also train on state/unit_crops_friendly (our own units, labelled from card_played)")
     ap.add_argument("--no-late", action="store_true", help="do not train on data/audit/unit_late_names_*.json")
+    ap.add_argument("--validate-only", action="store_true", help="run the held-out folds and store only their report in the existing meta.json")
     ap.add_argument("--no-validate", action="store_true", help="skip the held-out folds (about 45 min) and keep the stored validation report")
     a = ap.parse_args()
     labels = load_labels()
@@ -259,6 +271,7 @@ def main() -> None:
     print(len(labels), "labelled crops;", len(classes), "classes")
     print(" ", ", ".join(f"{c} {cnt[c]}" for c in classes if c != "other"), "| other", sum(n for c, n in cnt.items() if c not in classes))
     runs = sorted({f[:15] for f in labels})
+    self_named = model_named()
     rng = np.random.default_rng(0)
     conf = collections.Counter()
     tot = collections.Counter()
@@ -269,7 +282,7 @@ def main() -> None:
         te = [f for f in labels if f[:15] in test_runs]
         if not te or not tr:
             continue
-        Xtr, ytr = with_late(build(tr, labels_all, classes, a.aug, rng, np.float16), [f for f in late if f[:15] not in test_runs], late, classes, rng)
+        Xtr, ytr = with_late(build(tr, labels_all, classes, a.aug, rng, np.float16), [f for f in late if f[:15] not in test_runs and f not in self_named], late, classes, rng)
         mean, std = standardise(Xtr)
         Wm, b = softmax_train(Xtr, ytr, len(classes), a.l2, a.epochs)
         P = mlp_train(Xtr, ytr, len(classes))
@@ -300,6 +313,13 @@ def main() -> None:
             rep = json.loads((ROOT / "data" / "unit_svm" / "meta.json").read_text(encoding="utf-8")).get("validation") or rep
         except (OSError, ValueError):
             pass
+    if a.validate_only:
+        mp = ROOT / "data" / "unit_svm" / "meta.json"
+        meta = json.loads(mp.read_text(encoding="utf-8"))
+        meta["validation"] = rep
+        mp.write_text(json.dumps(meta), encoding="utf-8")
+        print("validation report stored in", mp)
+        return
     if a.no_save:
         return
     X, y = with_late(build(list(labels_all), labels_all, classes, a.aug, rng, np.float16), list(late), late, classes, rng)

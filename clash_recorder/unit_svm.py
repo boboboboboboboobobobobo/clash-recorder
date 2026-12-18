@@ -17,7 +17,7 @@ import cv2
 import numpy as np
 
 W, H = 96, 80                     # canonical crop size (w, h)
-FEATURE_VERSION = "v2"            # bump when features() changes (tools cache features under this name; meta.json "features" must match)
+FEATURE_VERSION = "v3"            # bump when features() changes (tools cache features under this name; meta.json "features" must match)
 # Decision rule (2026-12-03; the figures were measured on the model of 2026-11-27, on runs it never saw, with six groups of classes left
 # out of training as "unknown cards"; the end-to-end numbers of the current model are in notes/improvement_log.md):
 # * one crop: the name needs p >= MIN_P_ONE. An unknown card (its class left out of training) got a wrong name on 42 % of single crops at
@@ -66,20 +66,67 @@ HB, SB, VB = 24, 5, 5
 NOT_UNIT = ("not_a_unit", "dying")
 
 
+_RING = np.ones((H, W), bool)
+_RING[6:-6, 6:-6] = False
+GB = (30, 6, 6)                   # bins of the one whole-crop foreground colour histogram
+
+
+def fg_weight(im: np.ndarray) -> np.ndarray:
+    """0..1 per pixel of a W x H crop: how far its colour (Lab) is from the nearer of the two colours of the crop's 6 px border
+    (arena tiles come in two tones). 2026-12-18: the plain colour histogram described mostly the arena floor, so a recording date whose
+    arenas were not in the labels scored 72-76 % per crop against 91 % on a known one; see features()."""
+    lab = cv2.cvtColor(im, cv2.COLOR_BGR2LAB).astype(np.float32)
+    cv2.setRNGSeed(0)
+    _c, _l, cen = cv2.kmeans(lab[_RING], 2, None, (cv2.TERM_CRITERIA_MAX_ITER, 6, 0), 1, cv2.KMEANS_PP_CENTERS)
+    d = np.minimum(np.linalg.norm(lab - cen[0], axis=2), np.linalg.norm(lab - cen[1], axis=2))
+    return np.clip((d - 10.0) / 25.0, 0.0, 1.0)
+
+
+def _hog_weighted(g: np.ndarray, w: np.ndarray) -> np.ndarray:
+    """_hog with every gradient magnitude multiplied by w (H x W)."""
+    g = g.astype(np.float32)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=1)
+    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=1)
+    mag = cv2.magnitude(gx, gy) * w
+    ang = (np.arctan2(gy, gx) % np.pi) * (NB / np.pi)
+    fl = np.floor(ang)
+    lo = fl.astype(np.int64) % NB
+    frac = ang - fl
+    ch, cw = H // CELL, W // CELL
+    n = ch * cw * NB
+    hist = (np.bincount((_CELL_BIN + lo).ravel(), (mag * (1 - frac)).ravel(), n)
+            + np.bincount((_CELL_BIN + (lo + 1) % NB).ravel(), (mag * frac).ravel(), n)).astype(np.float32).reshape(ch, cw, NB)
+    blocks = np.concatenate([hist[:-1, :-1], hist[:-1, 1:], hist[1:, :-1], hist[1:, 1:]], axis=2)
+    blocks /= np.sqrt((blocks ** 2).sum(axis=2, keepdims=True) + 1e-3)
+    blocks = np.minimum(blocks, 0.2)
+    blocks /= np.sqrt((blocks ** 2).sum(axis=2, keepdims=True) + 1e-3)
+    return blocks.reshape(-1)
+
+
 def features(crop_bgr: np.ndarray) -> np.ndarray:
+    """v3 (2026-12-18): HOG, the 3 x 3 grid of HSV histograms with every pixel weighted by fg_weight (the floor counts little), the mean
+    weight, a second HOG of foreground-weighted gradients and one whole-crop foreground colour histogram. Held-out recording DATES (train on
+    the other dates, same training recipe, v2 -> v3): 2026-12-17 72.0 -> 75.4 % per crop, troops named right at p >= 0.8 64.1 -> 73.1 %;
+    2026-11-26 76.2 -> 80.9 %, 63.3 -> 72.9 %; 2026-12-05 (arenas also in the other dates) 91.3 -> 91.2 %, 86.9 -> 87.1 %."""
     im = cv2.resize(crop_bgr, (W, H), interpolation=cv2.INTER_AREA)
     g = cv2.cvtColor(im, cv2.COLOR_BGR2GRAY)
-    hog = _hog(g)
     hsv = cv2.cvtColor(im, cv2.COLOR_BGR2HSV)
-    parts = []
+    w = fg_weight(im)
+    h_, s_, v_ = (hsv[..., i].astype(np.int64) for i in range(3))
+    code = ((h_ * HB // 180) * SB + s_ * SB // 256) * VB + v_ * VB // 256
+    nb = HB * SB * VB
     gh, gw = H // GRID[0], W // GRID[1]
+    parts = []
     for r in range(GRID[0]):
         for c in range(GRID[1]):
-            cell = hsv[r * gh:(r + 1) * gh, c * gw:(c + 1) * gw]
-            hist = cv2.calcHist([cell], [0, 1, 2], None, [HB, SB, VB], [0, 180, 0, 256, 0, 256]).reshape(-1)
-            parts.append(hist / max(1.0, float(hist.sum())))
-    col = np.concatenate(parts).astype(np.float32)
-    return np.concatenate([hog.astype(np.float32), 2.0 * np.sqrt(col)])
+            sl = (slice(r * gh, (r + 1) * gh), slice(c * gw, (c + 1) * gw))
+            parts.append(np.bincount(code[sl].ravel(), w[sl].ravel(), nb) / (gh * gw))
+    col = np.concatenate(parts)
+    gcode = ((h_ * GB[0] // 180) * GB[1] + s_ * GB[1] // 256) * GB[2] + v_ * GB[2] // 256
+    glob = np.bincount(gcode.ravel(), w.ravel(), GB[0] * GB[1] * GB[2])
+    glob /= max(1.0, float(glob.sum()))
+    wd = cv2.dilate(w, np.ones((5, 5), np.uint8)) * 0.85 + 0.15
+    return np.concatenate([_hog(g), 2.0 * np.sqrt(col), [w.mean()], _hog_weighted(g, wd), 3.0 * np.sqrt(glob)]).astype(np.float32)
 
 
 def augment(crop_bgr: np.ndarray, rng: np.random.Generator, n: int) -> list:

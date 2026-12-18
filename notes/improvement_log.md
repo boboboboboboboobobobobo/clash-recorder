@@ -1797,3 +1797,25 @@ no "accuracy" key).
   Skeleton Army for Knight alone 239.
 - Where the night ended: the live model is unchanged (no candidate beat it on fresh matches); the measured levers are the deck and card levels,
   both the user's decision. Open: names of the unknown troops (notes/unknown_troops_20261217.jpg), a live match with the phantom-enemy fix.
+
+## 2026-12-18, day run (card recognition first)
+- Troop recogniser, same arenas (4 folds of whole runs, 10,048 labels): v2 features 90.96 % per crop. Learned patch features (k-means dictionary of
+  512 patches) alone 86.7 %, added to v2 91.25 %; a second copy of the v2 features on the centre of the crop 91.27 %. By eye, the 908 held-out errors
+  are mostly crops with several units under neighbouring badges, units under the deploy clock (labelled inconsistently) and Goblins against Spear
+  Goblins (Goblin Gang is merged into Goblins). Features are not what limits the same-arena figure.
+- The real weakness is a recording date whose arenas are not in the labels (nearly all labels are 2026-11-27 .. 12-05): the crops the model cannot
+  name cluster by arena (lava arena, grey stone arena). Whole dates held out of training, per-crop accuracy / troops named right at p >= 0.8:
+  v2 72.0 % / 64.1 % (2026-12-17), 76.2 % / 63.3 % (2026-11-26), 91.3 % / 86.9 % (2026-12-05, arenas also in other dates).
+  Colour-normalised crops (grey world) 67.2 / 70.9 / 83.5 % per crop: worse. Random colour tints of the training crops: mixed (70.8 / 78.9 / 90.9 %).
+  Arena floor masked out of the colour histograms 75.9 / 79.8 / 90.7 %; with a foreground-weighted HOG and one whole-crop foreground histogram
+  as well (features v3, shipped) 75.4 / 80.9 / 91.2 % per crop and 73.1 / 72.9 / 87.1 % of troops named right.
+- Self-training (tools/selftrain_unit_labels.py): with both unfamiliar dates held out, adding the model's own names (p >= 0.95) of unlabelled
+  crops of 2026-12-10 .. 12-15 took 2026-12-17 from 78.1 to 81.8 % and, after a second round, 83.0 % per crop (troops named right 76.0 -> 85.0 %,
+  named wrong 7.7 -> 7.1 %); 2026-11-26 80.2 -> 79.8 %, 72.1 -> 73.3 %. Shipped: v3 features, 15,086 self-named crops (at most 700 per class,
+  spread over the dates) of 70,479 unlabelled ones. features() costs 2.7 ms per crop (v2: 0.9 ms).
+- Spot check by eye of 48 crops the old model left unnamed and the new one names: roughly 6 in 10 clearly right; the doubtful ones are mostly
+  crops that show only the deploy clock (several called Hog Rider on the grey stone arena). On 8,939 unlabelled crops of 10-17 December the named
+  share went from 4,795 to 5,194, unnamed from 1,375 to 971.
+- Opponent elixir (tools/opp_elixir_bench.py, 40 matches): live estimate bias +1.9, mean absolute error 2.2; it charges 56 % of the true spend
+  (spells 22 % never seen, unnamed squads 27 %, never-seen squads 8 %). A perfect estimate is worth nothing to the current model: 300 matches on the
+  same seeds, 176 wins with the live estimate, 175 with the true value (SP_OPP_TRUE=1, crsim/variant.py).

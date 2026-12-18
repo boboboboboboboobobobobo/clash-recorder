@@ -138,6 +138,8 @@ class HonestPerceiver(Perceiver):
                 st.setdefault("opponent", {}).update({k: sn[k] for k in ("elixir_est", "elixir_low", "elixir_high")})
             except Exception:  # noqa: BLE001
                 pass
+        if os.environ.get("SP_OPP_TRUE") == "1":       # experiment only: what a perfect opponent-elixir estimate would be worth
+            st.setdefault("opponent", {}).update({"elixir_est": round(real, 2), "elixir_low": round(real, 2), "elixir_high": round(real, 2)})
         return st
 
 
