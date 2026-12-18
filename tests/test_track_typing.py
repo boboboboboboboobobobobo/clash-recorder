@@ -144,7 +144,7 @@ def test_recorder_publishes_the_new_fields_in_latest_json(monkeypatch, tmp_path)
     assert (out / "unit_crops_wide").is_dir()
     rows = jl(out / "units.jsonl")
     # recorder cycle 2: the log keeps compact coarse (no probabilities) and top-3 candidates (improver cycle 5 replays size-class rules)
-    assert all(len(u.get("candidates", [])) <= 3 and "p" not in u.get("coarse", {}) for r in rows for u in r["units"])
+    assert all(len(u.get("candidates", [])) <= 3 and "p" not in u.get("coarse", {}) and "p_not_unit" not in u for r in rows for u in r["units"])
 
 
 def test_cost_model_names_new_cards_with_real_costs():

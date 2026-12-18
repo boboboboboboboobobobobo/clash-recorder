@@ -1787,3 +1787,7 @@ no "accuracy" key).
 - Two extra levels on one card of the current deck (SP_TRUE_LEVELS, 300 matches, same seeds, baseline 168): P.E.K.K.A 221, Skeleton Dragons 207,
   Mini P.E.K.K.A 190, Valkyrie 190, Knight 184, Cannon 180, Battle Ram 174, Arrows 171.
 - Hand reader (tools/hand_art_eval.py): sessions left out, 418 of 426 right, 2 wrong, 6 refused.
+- Troop recogniser retrained with its 4 held-out folds (runs left out), 10,048 labels: accuracy 0.910; at p >= 0.9 coverage 0.907, accuracy
+  0.952. Weakest: Fire Spirit 0.32 (28 crops), other 0.57, Bomb Tower 0.69 (26), Bats 0.81, Skeleton Dragons 0.83, Wizard 0.84.
+- Full test suite: 35 failed, 2,286 passed (36 failed before tonight; the stored validation report repaired test_unit_svm's one). units.jsonl
+  keeps decor_s; p_not_unit stays out of it as tests/test_recorder_cycle2.py requires.

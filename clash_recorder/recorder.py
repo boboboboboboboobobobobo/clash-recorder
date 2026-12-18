@@ -428,7 +428,7 @@ def long_decoration(d: dict) -> bool:
 def _log_unit(u: dict) -> dict:
     """A unit as units.jsonl stores it. Recorder cycle 2 (improver cycle 5 asked): the size-class rules read `coarse` / `group` / `candidates`
     from latest.json, so the archive keeps them too, compactly (coarse values without their probabilities, candidates [name, p] top 3)."""
-    out = {k: v for k, v in u.items() if k not in ("candidates", "coarse")}
+    out = {k: v for k, v in u.items() if k not in ("candidates", "coarse", "p_not_unit")}
     c = u.get("coarse")
     if c:
         out["coarse"] = {k: v for k, v in c.items() if k != "p"}
