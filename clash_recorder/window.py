@@ -68,6 +68,24 @@ EMULATOR_TITLES = ("BlueStacks App Player",)
 EMULATOR_CHILD_TITLE = "HD-Player"
 _PAD = (2, 46, 5, 5)                 # left, top, right, bottom: layout.BORDER and layout.TITLE_H
 _emulator: dict = {}                 # top-level hwnd -> child hwnd with the Android picture
+GAME_WINDOWS = ("auto", "gpg", "bluestacks")
+
+
+def game_window_mode() -> str:
+    """Which program's window to play in: env CLASH_GAME_WINDOW, else config.json "game_window", else "auto".
+    "gpg": only the game's own Google Play Games window (the behaviour before BlueStacks support); "bluestacks": only BlueStacks;
+    "auto": Google Play Games when its window is open, else BlueStacks."""
+    import json
+    import os
+    from pathlib import Path
+    mode = os.environ.get("CLASH_GAME_WINDOW", "")
+    if not mode:
+        try:
+            mode = json.loads((Path(__file__).resolve().parent.parent / "config.json").read_text(encoding="utf-8")).get("game_window", "")
+        except (OSError, ValueError):
+            mode = ""
+    mode = str(mode).strip().lower()
+    return mode if mode in GAME_WINDOWS else "auto"
 
 
 def _emulator_child(top: int) -> Optional[int]:
@@ -91,8 +109,9 @@ def is_emulator(hwnd: int) -> bool:
 
 
 def _is_game_title(title: str, contains: str, excludes: list[str]) -> bool:
-    t = title.lower()
-    return (t.startswith(contains.lower()) and not any(x.lower() in t for x in excludes)) or any(t.startswith(e.lower()) for e in EMULATOR_TITLES)
+    t, mode = title.lower(), game_window_mode()
+    own = mode != "bluestacks" and t.startswith(contains.lower()) and not any(x.lower() in t for x in excludes)
+    return own or (mode != "gpg" and any(t.startswith(e.lower()) for e in EMULATOR_TITLES))
 
 
 def get_rect(hwnd: int) -> Optional[Rect]:
@@ -138,6 +157,7 @@ def find_window(contains: str, excludes: list[str], restore: bool = False) -> Op
         import time as _t
         _t.sleep(0.4)
     found: list[tuple[int, int]] = []
+    mode = game_window_mode()
 
     @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
     def cb(hwnd, _lparam):
@@ -146,7 +166,7 @@ def find_window(contains: str, excludes: list[str], restore: bool = False) -> Op
         title = _title(hwnd)
         # the game window is titled "Clash Royale - <account>"; a browser tab or a video named
         # "Clash Royale ..." must not match, so require the title to START with it and be portrait
-        if title.lower().startswith(contains.lower()) and not any(x.lower() in title.lower() for x in excludes):
+        if mode != "bluestacks" and title.lower().startswith(contains.lower()) and not any(x.lower() in title.lower() for x in excludes):
             r = get_rect(hwnd)
             if r and r.width > 150 and r.height > 250 and r.height >= r.width * 1.2:
                 found.append((r.width * r.height, hwnd))
@@ -155,7 +175,7 @@ def find_window(contains: str, excludes: list[str], restore: bool = False) -> Op
     user32.EnumWindows(cb, 0)
     if found:
         return max(found)[1]
-    return _find_emulator()
+    return None if mode == "gpg" else _find_emulator()
 
 
 def _find_emulator() -> Optional[int]:

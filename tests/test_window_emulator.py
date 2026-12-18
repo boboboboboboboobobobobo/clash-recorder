@@ -47,3 +47,13 @@ def test_emulator_window_is_never_resized(monkeypatch):
     monkeypatch.setitem(win._emulator, 101, 202)
     win._last_fix["t"] = 0.0
     assert win.ensure_aspect(101, win.Rect(0, 0, 1920, 1200)) is False
+
+
+def test_game_window_mode_separates_the_two(monkeypatch):
+    monkeypatch.setenv("CLASH_GAME_WINDOW", "gpg")
+    assert win.game_window_mode() == "gpg"
+    assert win._is_game_title("Clash Royale - me", "Clash Royale", []) and not win._is_game_title("BlueStacks App Player", "Clash Royale", [])
+    monkeypatch.setenv("CLASH_GAME_WINDOW", "bluestacks")
+    assert not win._is_game_title("Clash Royale - me", "Clash Royale", []) and win._is_game_title("BlueStacks App Player", "Clash Royale", [])
+    monkeypatch.setenv("CLASH_GAME_WINDOW", "nonsense")
+    assert win.game_window_mode() == "auto"
