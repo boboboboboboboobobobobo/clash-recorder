@@ -1773,3 +1773,11 @@ no "accuracy" key).
   to +0.056 (alpha 3) per decision, waits on 39-26 % of boards instead of 58 %. Full matches, 150 per tempo, against the live model's
   91 / 95 / 86: alpha 1 80 / 77 / 69, alpha 2 68 / 64 / 57, alpha 3 54 / 58 / 45. Much worse; discarded. Once more a held-out gain per decision
   that is a loss in full matches, and less waiting was the wrong direction.
+- Last night's candidate h1a_2_12 at slower tempos: 205 against the live model's 176 of 300 (z 2.9) on a first set, then 709 against 736 of
+  1,200 fresh matches at tempo 0.4 / 0.8 / 1.0 / 1.6 (179-190, 178-190, 186-176, 166-180). Not installed. A z of 2.9 on 300 matches picked out of
+  several candidates and tempos was luck; the live model wins 736 of 1,200 (61 %) whatever the tempo.
+- m10's idle stretch: both sides waited from 48 s to 71 s, the board was empty and our elixir stood at 10 from 61 s; the model played 1.5 s after
+  the opponent's Hog Rider. The simulated opponent never stands off, so the model has not seen this situation in training.
+- Correction to the entry above about "P.E.K.K.A": the light-blue robot with red horns is most likely the ENEMY-coloured P.E.K.K.A (our own
+  has cyan horns), i.e. the class is probably named right. Not established either way; the training data was not changed.
+- data/live_opponents.json (491 decks) and data/human_opponent.npz rebuilt with the matches up to 2026-12-17.
