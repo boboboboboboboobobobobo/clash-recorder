@@ -298,7 +298,7 @@ if __name__ == "__main__":
     ap.add_argument("--out", type=Path)
     ap.add_argument("--deck", default="today", help="models: our deck, a name in tools/selfplay.py DECKS")
     a = ap.parse_args()
-    work, table = ROOT / "state" / "rl" / "draft", a.table
+    work, table = Path(os.environ.get("DECK_SIM_WORK") or ROOT / "state" / "rl" / "draft"), a.table
     if a.mode == "fit":
         fit(a.file, table, real_levels="mutants" in a.file.name)
     elif a.mode == "own":

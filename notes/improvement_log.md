@@ -1791,3 +1791,9 @@ no "accuracy" key).
   0.952. Weakest: Fire Spirit 0.32 (28 crops), other 0.57, Bomb Tower 0.69 (26), Bats 0.81, Skeleton Dragons 0.83, Wizard 0.84.
 - Full test suite: 35 failed, 2,286 passed (36 failed before tonight; the stored validation report repaired test_unit_svm's one). units.jsonl
   keeps decor_s; p_not_unit stays out of it as tests/test_recorder_cycle2.py requires.
+- Deck search over the collection (tools/deck_sim.py own, DECK_SIM_WORK=state/rl/draft18, scripted opponent decks, 510 matches per deck): current
+  400, Skeleton Army for Knight 445, Barbarians + Bomb Tower + Skeleton Army for Knight + Mini P.E.K.K.A + Valkyrie 456. On the benchmark of
+  this night (human-like opponents, 300 matches, same seeds, current deck 168): Barbarians + Archers + Skeleton Army 275, the Bomb Tower deck 267,
+  Skeleton Army for Knight alone 239.
+- Where the night ended: the live model is unchanged (no candidate beat it on fresh matches); the measured levers are the deck and card levels,
+  both the user's decision. Open: names of the unknown troops (notes/unknown_troops_20261217.jpg), a live match with the phantom-enemy fix.
