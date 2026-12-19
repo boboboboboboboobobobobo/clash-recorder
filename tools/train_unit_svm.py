@@ -27,10 +27,24 @@ MERGE = {"dying": "not_a_unit", "Skeleton Army": "Skeletons", "Minion Horde": "M
          # the four labellers named two units differently (same sprite, checked on the sheets): the large light-blue horned robot was 'Mega Knight' in
          # part 1 and 'P.E.K.K.A' in parts 2-3; the long-range gunner was 'Firecracker' in part 3 and 'Musketeer' elsewhere (the opponents' decks
          # in the logs list Musketeer, never Firecracker)
-         "Mega Knight": "P.E.K.K.A", "Firecracker": "Musketeer",
+         "Mega Knight": "P.E.K.K.A", "Firecracker": "Musketeer",        # (that robot is neither: see ROBOT_IS below)
          # 2026-12-07: the 10 'Goblin Giant' crops of 20261126-211320_m1 are the muscular green goblin with red braces and nothing on its
          # back, the same sprite as the 133 'Goblin Brawler' crops (checked side by side on a sheet; desert arena, level 4)
          "Goblin Giant": "Goblin Brawler"}
+
+
+# 2026-12-19: the 'large light-blue horned robot' labelled P.E.K.K.A until 2026-12-17 is not P.E.K.K.A. Our own P.E.K.K.A (named by our
+# card_played events, state/unit_crops_friendly) is the big dark navy one, and so are the enemy ones of run 20261218-221507. The light
+# robot shows level 5 badges (P.E.K.K.A is epic: level 6 at least), and in the river band its tracks are spread like Minions and Bats
+# (49 % outside the bridge column; Knight 15 %, Mini P.E.K.K.A 13 %): a flying rare card, by its look Mega Minion (ASSUMED name; that it
+# is not P.E.K.K.A is measured). Labels of crops recorded before ROBOT_UNTIL are renamed; model-written names (late files) always are,
+# because the model that wrote them had learned the old class.
+ROBOT_IS = "Mega Minion"
+ROBOT_UNTIL = "20261218"
+
+
+def fix_robot(crop: str, label: str, model_named: bool = False) -> str:
+    return ROBOT_IS if label == "P.E.K.K.A" and (model_named or crop[:8] < ROBOT_UNTIL) else label
 
 
 def load_labels() -> dict:
@@ -59,7 +73,7 @@ def load_labels() -> dict:
                 lab.update(dict(zip(files, labels)))
     for d in late:
         lab.update(d)
-    return {f: MERGE.get(v, v) for f, v in lab.items() if isinstance(v, str) and v.strip() and v != "?"}
+    return {f: fix_robot(f, MERGE.get(v, v)) for f, v in lab.items() if isinstance(v, str) and v.strip() and v != "?"}
 
 
 def softmax_train(X: np.ndarray, y: np.ndarray, k: int, l2: float, epochs: int, seed: int = 0) -> tuple:
@@ -171,7 +185,7 @@ def late_labels() -> dict:
     out: dict = {}
     for p in sorted(glob.glob(str(ROOT / "data" / "audit" / "unit_late_names_*.json"))):
         out.update(json.load(open(p, encoding="utf-8")).get("labels", {}))
-    return {f: MERGE.get(v, v) for f, v in out.items() if isinstance(v, str) and v}
+    return {f: fix_robot(f, MERGE.get(v, v), True) for f, v in out.items() if isinstance(v, str) and v}
 
 
 def model_named() -> set:
