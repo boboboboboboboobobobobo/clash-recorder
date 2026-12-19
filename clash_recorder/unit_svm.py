@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Optional
+from typing import Iterable, Optional
 
 import cv2
 import numpy as np
@@ -33,6 +33,12 @@ NEWEST_P = 0.5                    # the newest crop's own probability of the vot
 NOT_UNIT_P = 0.8                  # decoration (tower, clock, banner, death silhouette) at or above this
 SPAN_S = 2.5                      # crops older than this (against the newest) do not vote: a track id often moves to another unit
 NO_NAME = ("not_a_unit", "other")
+# Cards the opponent was already seen playing this match (confidently, on two tracks: draftctx.OppPool.seen) are more likely than the
+# rest of the classes: a deck holds DECK_N cards. Replay of every crop of two held-out recording dates in time order (2026-12-18, model
+# that never saw those dates): troops named wrong 7.1 -> 6.1 % and 7.5 -> 7.1 %, named right 84.7 -> 86.0 % and 72.9 -> 72.5 %, decoration
+# named as a troop unchanged (the prior only moves probability between troop classes).
+DECK_N = 8
+SEEN_ALPHA, SEEN_CAP = 1.5, 3.0
 CELL, NB = 8, 9
 
 _CELL_BIN = ((np.arange(H) // CELL)[:, None] * (W // CELL) + (np.arange(W) // CELL)[None, :]).astype(np.int64) * NB
@@ -207,6 +213,30 @@ def vote(scores: list) -> np.ndarray:
     lp = np.mean([np.log(np.asarray(s, np.float64) + 1e-6) for s in scores], axis=0)
     p = np.exp(lp - lp.max())
     return p / p.sum()
+
+
+def seen_boost(seen: Iterable[str], classes: list) -> Optional[np.ndarray]:
+    """Log boost per class for the cards in `seen`, or None when there is nothing to boost."""
+    idx = [classes.index(c) for c in set(seen) if c in classes and c not in NO_NAME]
+    if not idx:
+        return None
+    k = min(len(idx), DECK_N - 1)
+    n_troop = sum(c not in NO_NAME for c in classes)
+    b = np.zeros(len(classes))
+    b[idx] = min(max(SEEN_ALPHA * float(np.log(max(n_troop - k, 1) / (DECK_N - k))), 0.0), SEEN_CAP)
+    return b
+
+
+def with_prior(score, classes: list, boost: Optional[np.ndarray]) -> np.ndarray:
+    """One crop's class probabilities re-weighted by `boost` among the troop classes only: 'not a unit' and 'other' keep their mass."""
+    q = np.asarray(score, np.float64)
+    if boost is None:
+        return q
+    troop = np.array([c not in NO_NAME for c in classes])
+    w = q[troop] * np.exp(boost[troop])
+    out = q.copy()
+    out[troop] = w * (q[troop].sum() / max(float(w.sum()), 1e-12))
+    return out
 
 
 def decide_scores(scores: list, classes: list, params: Optional[dict] = None) -> tuple[str, Optional[str], float, list]:

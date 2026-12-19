@@ -179,14 +179,18 @@ def _crop_scores(svm, wide: list) -> list:
     return out
 
 
-def apply_svm(guess: Optional[dict], svm, wide: list) -> Optional[dict]:
+def apply_svm(guess: Optional[dict], svm, wide: list, seen: Optional[Iterable[str]] = None) -> Optional[dict]:
     """The classifier trained on by-eye labelled real crops (unit_svm) decides an enemy track's name: a confident, consistent answer names
     it, anything else (decoration, an unknown card, crops that disagree) leaves it unnamed. Without a classifier or a crop the older
-    model's guess is returned unchanged."""
+    model's guess is returned unchanged. `seen`: the opponent's cards already seen this match (unit_svm.seen_boost)."""
     if svm is None or not wide:
         return guess
-    from .unit_svm import decide_scores
-    kind, label, p, top = decide_scores(_crop_scores(svm, wide), svm.classes, getattr(svm, "decision", None))
+    from .unit_svm import decide_scores, seen_boost, with_prior
+    scores = _crop_scores(svm, wide)
+    boost = seen_boost(seen, svm.classes) if seen else None
+    if boost is not None:
+        scores = [with_prior(sc, svm.classes, boost) for sc in scores]
+    kind, label, p, top = decide_scores(scores, svm.classes, getattr(svm, "decision", None))
     g = dict(guess or {"type": None, "type_p": 0.0, "candidates": [], "coarse": {}, "group": None, "p_not_unit": None})
     if g.get("type_src") != "svm":
         g["model_type"] = g.get("type")                 # what the older model said, for the logs
@@ -239,10 +243,12 @@ def _merge_guess(old: Optional[dict], new: dict) -> dict:
 
 class TrackTyper:
     def __init__(self, typer: UnitTyper, threaded: bool = False, allowed: Optional[Callable[[], Optional[Iterable[str]]]] = None,
-                 warm: bool = True, boost: Optional[Callable[[], Optional[dict]]] = None) -> None:
+                 warm: bool = True, boost: Optional[Callable[[], Optional[dict]]] = None,
+                 seen: Optional[Callable[[], Optional[Iterable[str]]]] = None) -> None:
         self.typer = typer
         self.allowed_fn = allowed
         self.boost_fn = boost            # perception round 2026-11-27: enemy prior boosts (draft pool, cards seen this match)
+        self.seen_fn = seen              # 2026-12-18: the opponent's cards seen this match, a prior for the real-crop classifier
         self.builders = {"enemy": UnitTrackBuilder("enemy"), "friendly": UnitTrackBuilder("friendly")}
         self.state: dict[tuple, dict[str, Any]] = {}      # (team, tid) -> {"calls", "next_n", "pending", "guess"}
         self.has_model = (typer.model is not None) if warm else None    # loads the model now (about 2 s) unless warm=False
@@ -343,6 +349,7 @@ class TrackTyper:
                 except Exception:
                     boost = None
             job = {"key": key, "epoch": self._epoch, "n": n, "allowed": allowed, "boost": boost, "wide": list(st.get("wide") or []),
+                   "seen": self._seen() if team == "enemy" else None,
                    "track": {"points": list(tr["points"]), "crops": list(tr["crops"]), "disks": list(tr["disks"]),
                              "cluster_n": tr.get("cluster_n")}}
             with self._lock:
@@ -374,7 +381,15 @@ class TrackTyper:
             return                               # the worker is behind: the older model's calls keep the room, this track votes at its next crop
         st["svm_t"] = t
         st["svm_busy"] = True
-        self._submit({"key": key, "epoch": self._epoch, "svm_only": True, "wide": list(st["wide"])})
+        self._submit({"key": key, "epoch": self._epoch, "svm_only": True, "wide": list(st["wide"]), "seen": self._seen()})
+
+    def _seen(self) -> Optional[list]:
+        if self.seen_fn is None:
+            return None
+        try:
+            return list(self.seen_fn() or []) or None
+        except Exception:
+            return None
 
     def _old_typer(self, d: dict, img, cfg: dict, clocks) -> None:
         if not self.typer.examples:
@@ -428,7 +443,7 @@ class TrackTyper:
             self.last_error = exc
         try:
             if job["key"][0] == "enemy":
-                guess = apply_svm(guess, self.svm, job.get("wide") or [])
+                guess = apply_svm(guess, self.svm, job.get("wide") or [], job.get("seen"))
         except Exception as exc:                  # a bad crop must not kill the thread
             self.last_error = exc
         ms = (time.perf_counter() - t0) * 1000.0
@@ -451,7 +466,7 @@ class TrackTyper:
         guess = None
         try:
             if base is not None:
-                guess = apply_svm(base, self.svm, job["wide"])
+                guess = apply_svm(base, self.svm, job["wide"], job.get("seen"))
         except Exception as exc:                  # a bad crop must not kill the thread
             self.last_error = exc
         with self._lock:

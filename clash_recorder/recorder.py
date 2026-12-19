@@ -542,7 +542,7 @@ def run(cfg: dict[str, Any], out_dir: Path, exemplars_dir: Path, hz: float, thre
         # mid-match: 115906_m1 came in ~20 s late) are read at once; units stay untyped until it is in
         lazy = bool(threaded and ucfg.get("lazy_model", True))
         track_typing = TrackTyper(typer, threaded=threaded, allowed=lambda: sorted(deck_seen) if len(deck_seen) >= 5 else None,
-                                  warm=not lazy, boost=lambda: typing_boost)
+                                  warm=not lazy, boost=lambda: typing_boost, seen=lambda: opp_pool.seen())
         if lazy:
             track_typing.load_in_background()
             print("unit track typing: model loading in the background", flush=True)

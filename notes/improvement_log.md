@@ -1826,3 +1826,21 @@ no "accuracy" key).
   of a spot's value 0.35); every retrained spot net is at or below the live spot on held-out seeds (best +0.0002 +- 0.0021). Nothing installed.
 - Full test suite: 35 failed, 2,286 passed (the same 35 as on 2026-12-17). data/brain/q.npz unchanged.
 - Open: no match played with the v3 recogniser; crops that show only the deploy clock can get a confident wrong name (seen by eye, not counted).
+
+## 2026-12-18, afternoon (card recognition: the opponent's seen cards as a prior)
+
+- No new recordings since the morning. Until now the real-crop classifier, which alone decides an enemy troop's name, ignored what the opponent
+  had already played (the seen-card boost only reached the older model). New: cards seen with confidence on two tracks (draftctx.OppPool.seen)
+  get a log boost among the troop classes (unit_svm.seen_boost / with_prior, wired through track_typing.apply_svm and the recorder); 'not a unit'
+  and 'other' keep their probability.
+- Measured by replaying EVERY crop (9,142) of the two held-out dates in time order with a model that never saw them (state/rec18/dp_fit.py,
+  dp_sim.py), scored on the by-eye labels: 2026-12-17 (379 troops) named right 84.7 -> 86.0 %, named wrong 7.1 -> 6.1 %; 2026-11-26 (240 troops)
+  72.9 -> 72.5 %, wrong 7.5 -> 7.1 %; decoration named as a troop 8.1 -> 8.1 % and 59.4 -> 56.2 % (32 crops). A gain of a few crops per date:
+  small, and inside what these sample sizes can show. A stronger prior that also takes probability from 'not a unit' named more troops
+  (74.6 / 87.1 %) but named more decoration (8.1 -> 11.4 %): not used.
+- What is still missed on those dates has no single cause: a long tail of one-to-five-crop confusions (Mini P.E.K.K.A as P.E.K.K.A or Skeletons,
+  Skeletons as Giant, Goblins as Spear Goblins, Barbarians and Archers left as 'other', Bomb Tower dropped as decoration).
+- Correction of the morning entry: one crop costs 5-7 ms end to end with features v3, not 2.7 ms (that was features() alone; the two models
+  then read 20 MB of weights from a cold cache). The timing test's bound is now 15 ms.
+- Full test suite (tests/): 35 failed, 2,287 passed, the same 35 failures as in the morning.
+- Open: no match played with either change; the effect of 5-7 ms per crop on the recorder's frame rate is not measured.

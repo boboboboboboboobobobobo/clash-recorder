@@ -171,4 +171,34 @@ def test_one_crop_costs_about_a_millisecond():
     t0 = time.perf_counter()
     for _ in range(50):
         m.scores(crop)
-    assert (time.perf_counter() - t0) / 50 < 0.005          # measured 2026-12-03: see notes/improvement_log.md (generous bound for a busy machine)
+    # 2026-12-03 (features v2): about 1 ms. 2026-12-18 (features v3, 13,609 values): 5-7 ms, of which features 2.5 ms and the rest the two
+    # models reading 20 MB of weights that the feature step pushed out of the cache. The bound only catches a gross slowdown.
+    assert (time.perf_counter() - t0) / 50 < 0.015
+
+
+def test_seen_cards_prior():
+    """2026-12-18: cards the opponent was already seen playing are boosted among the troop classes; decoration keeps its probability."""
+    cls = ["Giant", "Knight"] + [f"Card{i}" for i in range(24)] + ["not_a_unit", "other"]
+
+    class Many(Fake):
+        classes = cls
+
+    def v(**kw):
+        a = np.full(len(cls), (1.0 - sum(kw.values())) / (len(cls) - len(kw)))
+        for k, x in kw.items():
+            a[cls.index(k)] = x
+        return a
+
+    assert us.seen_boost([], cls) is None and us.seen_boost(["not_a_unit", "No Such Card"], cls) is None
+    assert us.seen_boost(["Knight"], CLS)[CLS.index("Knight")] == 0.0          # fewer troop classes than a deck holds: no information
+    b = us.seen_boost(["Knight"], cls)
+    assert abs(b[cls.index("Knight")] - 1.5 * np.log(25 / 7)) < 1e-9 and b[cls.index("Giant")] == 0 and b[cls.index("not_a_unit")] == 0
+    assert us.seen_boost(cls[:7], cls)[0] == us.SEEN_CAP
+    s = v(Knight=0.4, Giant=0.45, not_a_unit=0.1)
+    q = us.with_prior(s, cls, b)
+    assert abs(q.sum() - s.sum()) < 1e-9 and abs(q[cls.index("not_a_unit")] - 0.1) < 1e-9
+    assert q[cls.index("Knight")] > q[cls.index("Giant")]
+    assert (us.with_prior(s, cls, None) == s).all()
+    assert tt.apply_svm(dict(OLD), Many(), [v(Knight=0.4, Giant=0.45)])["type"] is None
+    assert tt.apply_svm(dict(OLD), Many(), [v(Knight=0.4, Giant=0.45)], ["Knight"])["type"] == "Knight"
+    assert tt.apply_svm(dict(OLD), Many(), [v(not_a_unit=0.95, Knight=0.03)], ["Knight"])["type"] is None
