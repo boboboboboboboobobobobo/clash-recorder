@@ -242,8 +242,42 @@ def measure_strip(img: np.ndarray, vp: tuple) -> Optional[float]:
     if float((cv2.inRange(hsv, (135, 90, 130), (170, 255, 255)) > 0).mean()) < 0.05:
         return None
     n = max(5, int(25 * ky))
+    edge = None
     for i in range(1, len(ok) - n):              # i >= 1: blue from the very first row means "not an edge"
         if ok[i] and not ok[i - 1] and ok[i:i + n].all():
+            edge = float((ya + i - exp) / ky)
+            break
+    # 2026-12-19 (run 20261218-221507, matches 19-22): an arena with a blue wall right above the strip gave a blue edge 17-33 px too high,
+    # the elixir bar was then read 20 px off as 0 and the bot made no play for whole matches. The elixir drop's top edge is the second
+    # anchor: magenta exists nowhere else in that column. Over 193 saved battle frames it sits DROP_BELOW_STRIP_STD (173-176) px below the
+    # strip's top. The blue edge is kept only when the drop agrees with it.
+    drop = _drop_top(img, vp, exp, ky)
+    if drop is None:
+        return edge
+    dy = drop - DROP_BELOW_STRIP_STD
+    if edge is not None and abs(edge - dy) <= 12.0:
+        return edge                              # the drop turns pale while it flashes and then reads 7-10 px low: the blue edge is the finer one
+    i0 = int(exp + (dy + 4) * ky) - ya
+    if i0 < 0 or i0 + n > len(ok) or not ok[i0:i0 + n].all():
+        return edge                              # no blue strip where the drop puts it (the purple draft screen has magenta there too)
+    return float(dy)
+
+
+DROP_BELOW_STRIP_STD = 175.0
+
+
+def _drop_top(img: np.ndarray, vp: tuple, exp: float, ky: float) -> Optional[float]:
+    """Std px from the strip's expected top down to the first row of the magenta elixir drop, or None."""
+    x0, _y0, x1, _y1 = vp
+    vw = x1 - x0
+    ya, yb = max(0, int(exp + 100 * ky)), min(img.shape[0], int(exp + 245 * ky))
+    if yb - ya < 20:
+        return None
+    hsv = cv2.cvtColor(img[ya:yb, int(x0 + 0.20 * vw):int(x0 + 0.26 * vw)], cv2.COLOR_BGR2HSV)
+    m = (cv2.inRange(hsv, (135, 90, 130), (170, 255, 255)) > 0).mean(axis=1) > 0.5
+    n = max(4, int(10 * ky))
+    for i in range(1, len(m) - n):
+        if m[i] and not m[i - 1] and m[i:i + n].all():
             return float((ya + i - exp) / ky)
     return None
 
