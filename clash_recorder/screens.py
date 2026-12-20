@@ -293,6 +293,32 @@ def reveal_like(hsv: np.ndarray) -> bool:
     return True
 
 
+def fallback_taps(img: np.ndarray, unverified: bool = True) -> list:
+    """Points worth one tap on a page that does not move on, safest first: the Battle tab candidates when the tab bar shows; otherwise a
+    dialog's close X (only with `unverified`) and then the bare CHEST_TAPS points that have no gem icon in autopilot's tap box and no
+    button-like blob (orange, green, bright blue or red, at least 90 px wide) within 110 x 60 px."""
+    if img is None or img.size == 0:
+        return []
+    bgr = _ref(img)
+    if nav_bar(bgr) >= NAV_MIN:
+        return [(x, TAB_BATTLE[1]) for x in BATTLE_TAB_XS]
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    out = []
+    x = find_close_x(bgr) if unverified else None
+    if x is not None:
+        out.append(x)
+    btn = (_mask(hsv, (5, 170, 170), (30, 255, 255)) | _mask(hsv, (40, 150, 150), (75, 255, 255)) | _mask(hsv, (95, 170, 170), (115, 255, 255))
+           | _mask(hsv, (172, 150, 150), (180, 255, 255)) | _mask(hsv, (0, 150, 150), (4, 255, 255)))
+    for tx, ty in CHEST_TAPS:
+        near = btn[ty - 60:ty + 60, tx - 110:tx + 110]
+        if any(w >= 90 and 35 <= h <= 110 and area / float(w * h) >= 0.6 for _x, _y, w, h, area in _blobs(near, 2500)):
+            continue
+        if has_gem(bgr, (tx - GEM_BOX[0], ty - GEM_BOX[1], tx + GEM_BOX[0], ty + GEM_BOX[1])):
+            continue
+        out.append((tx, ty))
+    return out
+
+
 def recovery_target(img: np.ndarray, attempt: int = 0, unverified: bool = True) -> Optional[dict]:
     """A safe way off a screen `classify` does not know, or None: see the module docstring. `attempt` (0, 1, 2...) walks
     the Battle tab's x candidates, because the tab sits further left when the window has no sidebar. With

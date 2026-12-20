@@ -89,9 +89,13 @@ FARM_UNKNOWN_S = 180.0       # farm mode: an unrecognised screen stops the run o
 # waits before the next RETRY LOGIN tap; starts over once a battle runs. The gaps grow so that the bot does not fight a person who logged in
 # on another device, and does not hammer a server that is down.
 RETRY_LOGIN_GAPS_S = (30.0, 60.0, 180.0, 600.0)
-MAX_SAME = {"chest_reveal": 60, "reward_screen": 40, "connection_lost": 10 ** 6}            # a chest needs many taps: its own "did not move on" limit
+MAX_SAME = {"chest_reveal": 60, "reward_screen": 40, "connection_lost": 10 ** 6, "stuck_fallback": 10 ** 6}            # a chest needs many taps: its own "did not move on" limit
 OWN_RATE = {"chest_reveal": 30, "reward_screen": 30}     # 2026-12-04: several rewards in a row hit "rate limit 6/min" after six taps and sat there            # taps per minute, counted apart from --max-per-min
 RECOVER_AFTER_S, RECOVER_GAP_S, RECOVER_MAX = 5.0, 4.0, 3    # unknown screen: first recovery tap after, gap between, most taps
+# 2026-12-19: a blue chest page read as a menu ended the run after 4 taps, again and again. In farm mode a stuck screen no longer ends
+# the run: the frame is saved to state/autopilot_unknown, then one tap on a bare point (screens.fallback_taps: no gem, no button near)
+# every STUCK_GAP_S, walking through the candidates, while the normal taps keep trying in between.
+STUCK_GAP_S = 15.0
 BATTLE_STREAK = 3                          # consecutive in_battle ticks before a match counts as started
 MATCH_END = ("home", "result_play_again", "result_ok")
 RESULT_PAGES = ("result_play_again", "result_ok")
@@ -209,6 +213,7 @@ class Autopilot:
         self.pa_first: Optional[float] = None
         self.pa_failed = False
         self.stopped = False
+        self.stuck_since, self.stuck_last, self.stuck_n = None, -1e9, 0
         self.stop_reason = ""
         self.actions = 0
         self.tap_times: list[float] = []
@@ -308,6 +313,24 @@ class Autopilot:
         self.log({"event": "stop", "why": why})
         return {"result": "stopped", "why": why}
 
+    def _stuck(self, now: float, why: str, img: Any, rect: tuple, root: int) -> dict:
+        """Farm mode's answer to a screen that does not move on: keep the run alive and try a bare-point tap."""
+        if self.stuck_since is None:
+            self.stuck_since = now
+            self.log({"event": "stuck", "why": why})
+            if self.save_unknown:
+                self.save_unknown(img, "stuck: " + why)
+        if now - self.stuck_last < STUCK_GAP_S:
+            return {"result": "skip", "screen": "stuck", "why": "stuck (" + why + "): waiting for the next fallback tap"}
+        pts = screens.fallback_taps(img, unverified=self.allow_unverified)
+        if not pts or not self._rate_ok(now, "unknown")[0]:
+            return {"result": "skip", "screen": "stuck", "why": "stuck (" + why + "): no safe fallback tap right now"}
+        out = self._tap(now, "stuck", "stuck_fallback", pts[self.stuck_n % len(pts)], f"fallback {self.stuck_n + 1}: {why}", 0.0, img, rect, root)
+        if out["result"] in ("tapped", "would_tap"):
+            self.stuck_n += 1
+            self.stuck_last = now
+        return out
+
     def tick(self, now: float) -> dict:
         if self.stopped:                                   # a stopped autopilot never acts again
             return {"result": "stopped", "why": self.stop_reason}
@@ -351,14 +374,16 @@ class Autopilot:
             self.log({"event": "match_end", "matches": self.matches, "since_upgrade": self.since_upgrade})
         if name in ("home", "in_battle"):
             self.recover_taps = 0
+        if name == "in_battle":                           # home itself can be the stuck screen, so only a battle ends the episode
+            self.stuck_since, self.stuck_n = None, 0
 
         if name == "unknown":
             out = self._unknown_tick(now, f"unrecognised screen (best guess {res.name} {res.confidence:.2f}: {res.why})", img)
-            if out["result"] == "skip":
+            if out["result"] in ("skip", "stuck"):
                 rec = self._recover(now, img, rect, root)
                 if rec is not None:
                     return rec
-            return out
+            return self._stuck(now, out["why"], img, rect, root) if out["result"] == "stuck" else out
         self.unknown_since = None
         held = self._read_result(now, name, img) if self.streak >= self.confirm_ticks or name not in RESULT_PAGES else None
         if held is not None:
@@ -369,6 +394,12 @@ class Autopilot:
                 self.login_taps, self.login_since = 0, None
                 self.pa_taps, self.pa_first, self.pa_failed = 0, None, False
             self.wait_since = self.wait_since if self.wait_since is not None else now
+            if now - self.wait_since > WAIT_LIMIT_S.get(name, 60.0) and self.farm:
+                if name == "in_battle":                   # nothing safe to tap inside a battle: keep waiting
+                    self.wait_since = now
+                    self.log({"event": "stuck", "why": "in_battle for more than 1200s, still waiting"})
+                    return {"result": "wait", "screen": name}
+                return self._stuck(now, f"stuck on {name} for more than {WAIT_LIMIT_S.get(name, 60.0):.0f}s", img, rect, root)
             if now - self.wait_since > WAIT_LIMIT_S.get(name, 60.0):
                 return self._stop(f"stuck on {name} for more than {WAIT_LIMIT_S.get(name, 60.0):.0f}s", img)
             return {"result": "wait", "screen": name}
@@ -395,6 +426,8 @@ class Autopilot:
                 self.log({"event": "blocked", "why": why})
             self.unknown_since = now
             return {"result": "skip", "why": why}
+        if now - self.unknown_since >= limit and self.farm and img is not None:
+            return {"result": "stuck", "why": f"{why.split(' (')[0]} for more than {limit:.0f}s"}
         if now - self.unknown_since >= limit:
             return self._stop(f"{why} for {now - self.unknown_since:.0f}s", img)
         return {"result": "skip", "why": why}
@@ -484,7 +517,8 @@ class Autopilot:
         if tap is None:
             return {"result": "skip", "screen": name, "why": "no tap target"}
         if self.last_tapped == key and self.same_taps >= MAX_SAME.get(key, MAX_SAME_TAPS):
-            return self._stop(f"tapped {key} {self.same_taps} times and the game did not move on", img)
+            why_stuck = f"tapped {key} {self.same_taps} times and the game did not move on"
+            return self._stuck(now, why_stuck, img, rect, root) if self.farm else self._stop(why_stuck, img)
         tx, ty = tap
         ref_img = screens._ref(img)
         if screens.has_gem(ref_img, (tx - TAP_BOX[0], ty - TAP_BOX[1], tx + TAP_BOX[0], ty + TAP_BOX[1])):

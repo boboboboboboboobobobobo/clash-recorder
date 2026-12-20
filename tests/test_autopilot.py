@@ -206,8 +206,9 @@ def test_play_again_falls_back_to_ok_after_three_taps_and_20_seconds():
     p, be, logs, _ = make(REAL, farm=True, max_per_min=100)
     run(p, 40, dt=1.0)                                     # the screen never changes: Play Again does nothing
     xs = [c[0] - 100 for c in be.clicks]
-    assert len(be.clicks) == 3 + ap.MAX_SAME_TAPS          # 3 Play Again, then OK until the "did not move on" stop
-    assert p.stopped and "result_ok" in p.stop_reason
+    stuck = [r for r in logs if r.get("event") == "stuck"]
+    assert not p.stopped and len(stuck) == 1 and "result_ok" in stuck[0]["why"]      # farm mode: a stuck screen never ends the run
+    assert [r.get("target") for r in logs if r.get("event") == "action"][:3 + ap.MAX_SAME_TAPS] == ["result_play_again"] * 3 + ["result_ok"] * ap.MAX_SAME_TAPS
     assert all(abs(x - 219) <= 6 for x in xs[:3])          # exactly three Play Again taps first
     assert abs(xs[3] - 364) <= 8                           # then OK
     first_ok_t = [r for r in logs if r.get("event") == "play_again_failed"]
@@ -285,3 +286,19 @@ def test_connection_lost_dialog_over_home_taps_retry_login_with_growing_gaps():
     assert not p.stopped and [round(b - a) for a, b in zip(taps, taps[1:])] == [60, 180, 600, 600][:len(taps) - 1] and 30 <= taps[0] <= 33
     x, y = be.clicks[0]
     assert 100 + 105 <= x <= 100 + 185 and 50 + 485 <= y <= 50 + 505         # the RETRY LOGIN text, not Battle (y 687)
+
+
+def test_farm_mode_never_stops_on_a_stuck_screen_and_tries_fallback_taps():
+    p, be, logs, saved = make("home_menu_full.png", farm=True, max_per_min=100)
+    run(p, 120, dt=9.0)                                      # 18 minutes of a home screen that ignores every tap
+    acts = [r["target"] for r in logs if r.get("event") == "action"]
+    assert not p.stopped and acts.count("stuck_fallback") >= 3 and acts.count("home") > ap.MAX_SAME_TAPS
+    assert len([r for r in logs if r.get("event") == "stuck"]) == 1 and any(w.startswith("stuck: ") for w in saved)
+
+
+def test_fallback_taps_avoid_buttons_and_gems():
+    img = cv2.imread(str(SCR / REAL))                        # result page: orange Play Again and blue OK at the bottom
+    ref = ap.screens._ref(img)
+    for x, y in ap.screens.fallback_taps(img):
+        assert not ap.screens.has_gem(ref, (x - 45, y - 30, x + 45, y + 30))
+    assert ap.screens.fallback_taps(None) == []
