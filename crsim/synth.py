@@ -6,6 +6,7 @@ Perception emulation (defaults follow what the logs show): swarm cards show `swa
 from __future__ import annotations
 
 import math
+import os
 import random
 from typing import Optional
 
@@ -14,6 +15,11 @@ from clash_recorder import tiles as T
 from . import cards as C
 from . import fromstate as FS
 from .arena import Arena
+
+# SP_SWARM_FRAC: share of a swarm's bodies the recorder reports as separate units (0 = the old rule: swarm_badges, 1 badge).
+# Real matches of 2026-12-19 (state/matches, 24,506 samples): 3 or more Skeletons at once on 46 % of the samples that show any, 8 or more on
+# 14 %; Barbarians 3+ on 47 %, Bats 3+ on 51 %. One badge per swarm, measured on older recordings, no longer describes the recorder.
+SWARM_FRAC = float(os.environ.get("SP_SWARM_FRAC") or 0.0)
 
 WIN = {"left": 0, "top": 0, "width": 524, "height": 868, "screen_w": 524, "screen_h": 868}
 SIDE_KEYS = {0: "your", 1: "enemy"}
@@ -59,7 +65,7 @@ class Perceiver:
         for e in a.units(team):
             if e.deploy > 0.6:
                 continue
-            nb = e.n if e.n <= 2 else min(e.n, self.swarm_badges)
+            nb = e.n if e.n <= 2 else max(1, min(8, round(SWARM_FRAC * e.n))) if SWARM_FRAC > 0 else min(e.n, self.swarm_badges)
             if e.id not in self.typed:
                 self.typed[e.id] = self.rng.random() < (1.0 if team == 0 else self.typing_rate)
             typed = self.typed[e.id]

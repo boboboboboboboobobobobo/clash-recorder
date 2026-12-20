@@ -54,6 +54,8 @@ BASE_LEVEL = sp.ENEMY_LEVEL
 LEVELS_BY_SEED = os.environ.get("PROBE_LEVELS_BY_SEED") == "1"        # opponents 0-3 levels above the real ones, by seed
 
 
+CROWD = int(os.environ.get("PROBE_CROWD") or 0)
+
 def fork_arena(a):
     """Arena.clone() shares the Variant (lazily randomised card stats + its random stream): a fork gets its own copy."""
     b = a.clone()
@@ -264,12 +266,17 @@ def collect(job):
     m = Match("ai@" + teacher.as_posix(), arch, seed)
     xs, ys, ts, names, picks, alts, where, yds = [], [], [], [], [], [], [], []
     next_t = rng.uniform(1.0, hi)
+    crowd_t = [0.0]
 
     def hook(match, st, out):
         nonlocal next_t
         a = match.a
         playing = out.get("action") == "play"
-        if not ((playing and rng.random() < p_play) or a.t >= next_t):
+        # CROWD (env PROBE_CROWD=N): also probe when N or more enemy bodies are on our half, at most every 4 s. Periodic boards alone
+        # hold 3+ enemy bodies in front of a candidate card on 5 % of the boards (2026-12-19, 8,268 boards).
+        crowd = CROWD and a.t >= crowd_t[0] and sum(1 for u in st.get("enemy_units") or [] if isinstance(u.get("y"), (int, float))
+                                                     and u["y"] >= q.OWN_HALF_Y - 20) >= CROWD
+        if not ((playing and rng.random() < p_play) or a.t >= next_t or crowd):
             return
         if not any(h.get("card") and (h.get("cost") or 99) <= st["elixir"] for h in st["hand"]):
             return
@@ -279,6 +286,7 @@ def collect(job):
             return
         if a.t >= next_t:
             next_t = a.t + rng.uniform(lo, hi)
+        crowd_t[0] = a.t + 4.0
         x = q.psi3(st, opts, sp.kb(), mem)
         chosen = out.get("card") if playing else ""
         jitter = (rng.gauss(0, .35), rng.gauss(0, .35))
