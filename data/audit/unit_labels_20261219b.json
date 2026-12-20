@@ -1,5 +1,5 @@
 {
-"note": "by-eye labels 2026-12-19 (night) of runs 20261219-170217 / 172756 / 202635 / 203705: crops the installed model called 'other' (9 sheets, unmistakable enemy cells only: crowds, deploy clocks, overlays, friendly blue badges left out), plus Baby Dragon look-alikes found by feature similarity to those (2 sheets). Second pass: 60 crops the first retrained model newly called Witch or Baby Dragon, checked by eye; the clear ones labelled with what they show (also Skeletons and Bats it mistook for Witch).",
+"note": "by-eye labels 2026-12-19 (night) of runs 20261219-170217 / 172756 / 202635 / 203705: crops the installed model called 'other' (9 sheets, unmistakable enemy cells only: crowds, deploy clocks, overlays, friendly blue badges left out), plus Baby Dragon look-alikes found by feature similarity to those (2 sheets). Second pass: 60 crops the first retrained model newly called Witch or Baby Dragon, checked by eye; the clear ones labelled with what they show (also Skeletons and Bats it mistook for Witch). Third pass: look-alikes of the by-eye P.E.K.K.A crops (2 sheets): big dark navy P.E.K.K.A and the small dark Mini P.E.K.K.A.",
 "labels": {
 "20261219-203705_m2_t00614_322.png": "Witch",
 "20261219-203705_m1_t00321_38.png": "Witch",
@@ -130,6 +130,26 @@
 "20261219-172756_m9_t00465_1656.png": "Witch",
 "20261219-172756_m7_t00680_1253.png": "Skeletons",
 "20261219-203705_m1_t00753_105.png": "Skeletons",
-"20261219-203705_m6_t01005_1180.png": "Bats"
+"20261219-203705_m6_t01005_1180.png": "Bats",
+"20261219-170217_m1_t01046_139.png": "P.E.K.K.A",
+"20261219-170217_m1_t01029_137.png": "P.E.K.K.A",
+"20261219-202635_m3_t01209_568.png": "P.E.K.K.A",
+"20261219-170217_m1_t01001_135.png": "P.E.K.K.A",
+"20261219-172756_m4_t00960_631.png": "P.E.K.K.A",
+"20261219-170217_m1_t00986_133.png": "P.E.K.K.A",
+"20261219-172756_m4_t00994_633.png": "P.E.K.K.A",
+"20261219-172756_m14_t00121_2511.png": "P.E.K.K.A",
+"20261219-170217_m1_t01120_151.png": "P.E.K.K.A",
+"20261219-203705_m15_t00344_2876.png": "Mini P.E.K.K.A",
+"20261219-172756_m8_t00832_1429.png": "Mini P.E.K.K.A",
+"20261219-202635_m3_t00193_425.png": "Mini P.E.K.K.A",
+"20261219-172756_m1_t00543_89.png": "Mini P.E.K.K.A",
+"20261219-172756_m6_t01013_1031.png": "Mini P.E.K.K.A",
+"20261219-172756_m8_t00152_1325.png": "Mini P.E.K.K.A",
+"20261219-172756_m3_t01265_429.png": "Mini P.E.K.K.A",
+"20261219-170217_m1_t00800_117.png": "Mini P.E.K.K.A",
+"20261219-172756_m8_t00189_1335.png": "Mini P.E.K.K.A",
+"20261219-172756_m2_t00532_245.png": "Mini P.E.K.K.A",
+"20261219-172756_m1_t00524_87.png": "Mini P.E.K.K.A"
 }
 }
