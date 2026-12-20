@@ -258,3 +258,9 @@ what the board looks like, not yet explained.
 
 The zip made on 2026-12-20 contains the repository at that commit plus `state/rl/s6/labels` (1,294 files, 29 decks, realistic view),
 `state/rl/lad/labels` (real opponents, as far as the laptop got) and the candidates `state/rl/s6/c5*.npz`.
+
+Update, same day: `l1` (correction trained only on the 700 real-opponent label matches) scored 49.4 % against live 56.6 % on 700 fresh
+real opponents - clearly worse, although its held-out label score was positive. So before generating 10x more labels, find out why
+label gain turns into match loss (see `notes/improvement_log.md`, 2026-12-20 day). Cheapest experiments: alpha 0.25-0.5 on the
+real-opponent benchmark; labels whose continuation is played by the candidate instead of the teacher (one round of policy iteration);
+longer horizons. `train_decide.py --labels` takes ONE folder.

@@ -1913,3 +1913,17 @@ overall 91.4 % of 10,375 (previous 91.6 %), P.E.K.K.A 47 % of 40 (previous 36 % 
 Baby Dragon 95 % (each one point lower). Overall did not hold, so the previous model (commit 62fd0ec) stays installed; the trial
 model is in `state/backups/20261220/unit_svm_d/`. The labels are kept: P.E.K.K.A needs crops from more matches, not more crops
 from the same four.
+
+## 2026-12-20 (day): real-opponent benchmark
+
+- `tools/deck_sim.py models --opponents live`: one recorded ladder opponent per seed from `data/live_opponents.json` (563 decks,
+  refreshed). Live model there: 58.6 % of 700 and 56.6 % of another 700 (real record 53-62 %): a calibrated test. The 29-deck
+  benchmark is diluted (ten decks won 95-100 %).
+- c5_wp (29-deck labels, wait_bias 1.4) on real opponents: 57.0 % vs 58.6 % of 700 (129/140) - not better.
+- l1 = correction trained only on real-opponent labels (`state/rl/lad/labels`, 700 matches, 11,176 boards; held-out +0.026 at alpha 1):
+  49.4 % vs live 56.6 % of 700 (gained 106, lost 156) - clearly WORSE. A positive held-out label score and a 7-point loss in matches
+  means the rollout-label -> correction-net method itself is not trustworthy, not just short of data. Do not scale it up before finding
+  out why (suspects: labels value a play under the teacher's continuation while the corrected policy continues differently; the 6-20 s
+  horizons; alpha). `l2` in the same run never trained (train_decide takes one --labels folder); its 0 % row is not a result.
+- Real matches 12-18/19 (47 W, 29 L): every win took a tower, 18 of 29 losses did; tempo/elixir/opening do not differ; a single-target
+  card into 3+ enemy troops 1.4 per loss vs 0.4 per win; plays failing to land 17 of ~1,550 (not a cause).
