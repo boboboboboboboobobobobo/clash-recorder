@@ -229,3 +229,32 @@ files changed; commands run with exit codes; checks and their results; and "not 
   (one did pass and then failed, see `notes/improvement_log.md`).
 - Five label-trained candidates tied or lost against live on the laptop. The big machine should spend its budget on many more
   realistic-view labels (10x) and on longer rollout horizons, not on more inputs.
+
+## 11. START HERE (2026-12-20, written after the laptop's 10-hour night): the test that matters is real opponents
+
+The 29 hand-picked decks of `tools/selfplay.py` are a diluted test: ten are won 95-100 %, and the model wins about 80 % overall
+while the owner's real record is 53-62 %. The calibrated test is the 563 decks rebuilt from his recorded opponents
+(`data/live_opponents.json`, refresh with `python tools/live_opponents.py`): the live model wins 58.6 % of 700 there.
+
+Benchmark (one recorded opponent per seed; `--seeds` = number of paired matches; seeds on this PC start at 2,000,000):
+```bash
+SP_SWARM_FRAC=0.6 OPP_BOT=human SP_REAL=1 DECK_SIM_LEVELS_UP=2 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0 \
+  python tools/deck_sim.py models CAND.npz --opponents live --seeds 1000 --seed0 2000000 --procs <cores> --deck now --out state/rl/lad/b.jsonl
+```
+Labels against the same real decks (resumable: existing files are skipped):
+```bash
+SP_SWARM_FRAC=0.6 PROBE_CROWD=3 PROBE_DECKS=now OPP_BOT=human SP_REAL=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONHASHSEED=0 \
+  python tools/rollout_probes.py --seed0 2100000 --seeds 5000 --procs <cores> --arch live --folder state/rl/lad/labels
+python tools/train_decide.py --matchup --labels state/rl/lad/labels --live data/brain/q.npz --out state/rl/lad/l1.npz
+```
+Install rule unchanged: gained - lost >= 1.64*sqrt(gained+lost) on >= 500 pairs, then the same again on fresh seeds, both on
+`--opponents live`. Results so far on real opponents: `state/rl/s6/c5_wp.npz` (trained on the 29 decks) 57.0 % vs live 58.6 % of 700:
+not better. No candidate trained on real-opponent labels has been benchmarked yet.
+
+What the real matches of 12-18/19 say (47 wins, 29 losses; `state/rec19/*.py` are the scratch scripts): every win took a tower, only
+18 of 29 losses did; tempo, elixir held and opening card do not differ; a single-target card into 3+ enemy troops is played 1.4
+times per loss against 0.4 per win, while on simulator boards the same model picks splash 90 % of the time - a sim-to-real gap in
+what the board looks like, not yet explained.
+
+The zip made on 2026-12-20 contains the repository at that commit plus `state/rl/s6/labels` (1,294 files, 29 decks, realistic view),
+`state/rl/lad/labels` (real opponents, as far as the laptop got) and the candidates `state/rl/s6/c5*.npz`.

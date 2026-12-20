@@ -297,6 +297,7 @@ if __name__ == "__main__":
     ap.add_argument("--procs", type=int, default=10)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--deck", default="today", help="models: our deck, a name in tools/selfplay.py DECKS")
+    ap.add_argument("--opponents", default="archetypes", help="models: archetypes (every deck of selfplay.py on every seed) or live")
     a = ap.parse_args()
     work, table = Path(os.environ.get("DECK_SIM_WORK") or ROOT / "state" / "rl" / "draft"), a.table
     if a.mode == "fit":
@@ -334,8 +335,12 @@ if __name__ == "__main__":
         print("draft picker with the simulated strengths:", compare(list(zip(res[::2], res[1::2]))))
     elif a.mode == "models":
         deck = sp.DECKS[a.deck]
-        js = [(deck, sp.ARCHETYPES[vs], vs, s, False, w) for s in range(a.seed0, a.seed0 + a.seeds) for vs in list(sp.ARCHETYPES)
-              for w in (str(a.file), LIVE)]
+        if a.opponents == "live":           # one recorded ladder opponent per seed (data/live_opponents.json), --seeds = number of pairs
+            opp = live_opponents()
+            vss = [(n, d, s) for s in range(a.seed0, a.seed0 + a.seeds) for n, d in [opp[s % len(opp)]]]
+        else:
+            vss = [(vs, sp.ARCHETYPES[vs], s) for s in range(a.seed0, a.seed0 + a.seeds) for vs in list(sp.ARCHETYPES)]
+        js = [(deck, d, vs, s, False, w) for vs, d, s in vss for w in (str(a.file), LIVE)]
         res = run(js, a.out, a.procs)
         print(a.file, compare(list(zip(res[::2], res[1::2]))))
     else:
