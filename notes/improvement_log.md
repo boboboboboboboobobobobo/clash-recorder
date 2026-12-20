@@ -1896,3 +1896,14 @@ trained `--min-matches 2`. Held-out by match: 91.6 % of 10,357 (was 91.4 %); Wit
 P.E.K.K.A 36 % (n 28, was 0 of 19; confused with Mini P.E.K.K.A - needs more matches), Skeletons 93 %. On unlabelled crops, 35 of 60
 new Witch / Baby Dragon calls were right by eye, 14 wrong. Backup of the old model: `state/backups/20261219/unit_svm_b/`.
 Still unnamed in crops: gold-armoured knight, goblin in barrel armour, grey-bearded giant, lava-pot building.
+
+Later the same night (realistic view, second label batch -> `state/rl/s6/labels` 1,294 files, 20,459 boards):
+
+| candidate | pairs | cand | live | gained/lost | verdict |
+|---|---|---|---|---|---|
+| c5 (all s6 labels, matchup, alpha 1) | 522 | 76.6 % | 77.0 % | 63/65 | tie |
+| c5 + wait_bias 1.4 | 522 | 80.3 % | 77.6 % | 64/50 | short of 17.5 |
+| same, confirmation on fresh seeds | 870 | 80.8 % | 79.8 % | 105/96 | not proven -> not installed |
+
+Label-trained correction + wait_bias 1.4 over all four runs (c4 and c5, 2,494 pairs): gained 311, lost 280, needed 39.9. At most a
+gain of about one point in the simulator; doubling the labels did not change it. `state/rl/s6/c5_wp.npz` is kept for the training PC.
