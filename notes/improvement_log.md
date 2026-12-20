@@ -1907,3 +1907,9 @@ Later the same night (realistic view, second label batch -> `state/rl/s6/labels`
 
 Label-trained correction + wait_bias 1.4 over all four runs (c4 and c5, 2,494 pairs): gained 311, lost 280, needed 39.9. At most a
 gain of about one point in the simulator; doubling the labels did not change it. `state/rl/s6/c5_wp.npz` is kept for the training PC.
+
+Recogniser, last attempt of the night: 18 more by-eye labels (12 P.E.K.K.A, 6 Mini P.E.K.K.A; label file now 168). Held-out:
+overall 91.4 % of 10,375 (previous 91.6 %), P.E.K.K.A 47 % of 40 (previous 36 % of 28), Mini P.E.K.K.A 92 %, Skeletons 92 %,
+Baby Dragon 95 % (each one point lower). Overall did not hold, so the previous model (commit 62fd0ec) stays installed; the trial
+model is in `state/backups/20261220/unit_svm_d/`. The labels are kept: P.E.K.K.A needs crops from more matches, not more crops
+from the same four.
