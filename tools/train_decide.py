@@ -31,7 +31,7 @@ def outcome(y: np.ndarray, material: float = MATERIAL) -> np.ndarray:
     return np.mean([y[:, h * k + 1] - y[:, h * k] + material * y[:, h * k + 2] for h in range((y.shape[1] - 2) // k)], axis=0)
 
 
-def read(folders, live: Path) -> dict:
+def read(folders, live: Path, width: int = q.N_PSI) -> dict:
     net = q.load(live)
     X, V, B, own, seed, S = [], [], [], [], [], []
     nb = 0
@@ -43,6 +43,9 @@ def read(folders, live: Path) -> dict:
                 x, y, pk = f["x"], f["y"], f["pick"]
                 alt = f["alt"] if "alt" in f.files else np.zeros(len(pk))
                 yd = f["yd"] if "yd" in f.files else None
+            if x.shape[1] < width:
+                continue                          # written before the matchup block existed
+            x = x[:, :width]
             first = np.flatnonzero(x[:, q.N_S] == 1)
             v, vd, s = outcome(y), None if yd is None else outcome(yd), q.forward(net, x)
             for j, (lo, hi) in enumerate(zip(first, [*first[1:], len(pk)])):
@@ -79,8 +82,9 @@ def main() -> None:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--recipe", default="net 64-32", choices=RECIPES)
     p.add_argument("--alpha", type=float, default=1.0)
+    p.add_argument("--matchup", action="store_true", help="also read the matchup block (brain_q.matchup); label files without it are skipped")
     a = p.parse_args()
-    d = read(a.labels.split(","), a.live)
+    d = read(a.labels.split(","), a.live, q.N_PSI3 if a.matchup else q.N_PSI)
     t = ts.centred(d["v"], d["b"])
     txt = lambda g: "%+.4f +- %.4f" % (g.mean(), g.std() / len(g) ** .5)  # noqa: E731
     print("boards", d["b"].max() + 1, "options", len(t), "| live model, must be ~0:", txt(chosen(d, d["s"])))

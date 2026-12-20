@@ -53,7 +53,9 @@ CURRENT_DECK = ["Knight", "Bomber", "Valkyrie", "Arrows", "Cannon", "Mini P.E.K.
 TODAY_DECK = ["P.E.K.K.A", "Mini P.E.K.K.A", "Knight", "Valkyrie", "Battle Ram", "Cannon", "Arrows", "Skeleton Dragons"]
 # finalist of the deck search of 2026-12-16 (tools/deck_sim.py own); not the deck of the live games
 SEARCH_DECK = ["Archers", "Arrows", "Barbarians", "Battle Ram", "Cannon", "P.E.K.K.A", "Skeleton Army", "Skeleton Dragons"]
-DECKS = {"old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK, "search": SEARCH_DECK,
+# 2026-12-19 deck of the live games (card_played events of run 20261219-202635)
+NOW_DECK = ["Cannon", "Witch", "Mini P.E.K.K.A", "Baby Dragon", "Valkyrie", "P.E.K.K.A", "Arrows", "Battle Ram"]
+DECKS = {"now": NOW_DECK, "old": OUR_DECK, "live": LIVE_DECK, "current": CURRENT_DECK, "today": TODAY_DECK, "search": SEARCH_DECK,
          "barbs": [c if c != "Skeleton Army" else "Valkyrie" for c in SEARCH_DECK]}      # today's deck with Barbarians and Archers for Mini P.E.K.K.A and Knight
 HONEST_DECISION_S = 0.25
 HONEST_DELAY_S = 0.4
@@ -81,6 +83,23 @@ META = {
 }
 META_THRESH = {"lavaloon": (7, 10), "golem": (8, 10), "hog26": (4, 7), "xbow": (5, 8), "giantprince": (7, 10), "balloon": (6, 9)}
 ARCHETYPES.update(META)
+# 2026-12-19 most-rated ladder decks read from royaleapi.com/decks/popular (7 days). Evolution and Hero forms are played as the base card: the
+# simulator has no evolution or hero abilities. Decks with Minion Giant or Barbarian King are left out (crsim.cards has no record of them).
+META26 = {
+    "m_ramgs": ["Battle Ram", "Bowler", "Lumberjack", "Giant Skeleton", "Mother Witch", "Bandit", "Zappies", "Arrows"],
+    "m_rhogsaq": ["Knight", "Royal Hogs", "Archer Queen", "Fireball", "Goblin Hut", "Skeletons", "Electro Spirit", "Barbarian Barrel"],
+    "m_egolem": ["Skeleton Army", "Skeleton King", "Witch", "Elixir Golem", "Void", "Night Witch", "Goblin Curse", "Rage"],
+    "m_rhogseq": ["Earthquake", "Royal Hogs", "Archer Queen", "Skeletons", "Ice Spirit", "Royal Delivery", "The Log", "Cannon"],
+    "m_gyfurnace": ["Furnace", "Ice Wizard", "Knight", "Graveyard", "Poison", "Goblin Hut", "Skeletons", "Barbarian Barrel"],
+    "m_bait": ["Goblin Barrel", "Valkyrie", "Skeleton Army", "Wall Breakers", "Princess", "Dart Goblin", "Ice Spirit", "Cannon"],
+    "m_mortar": ["Skeleton Barrel", "Ice Wizard", "Mortar", "Cannon Cart", "Fireball", "Goblin Gang", "Rascals", "Barbarian Barrel"],
+    "m_giantgy": ["Witch", "Bowler", "Giant Snowball", "Graveyard", "Giant", "Guards", "Zappies", "Arrows"],
+    "m_rambarbs": ["Barbarians", "Battle Ram", "Archer Queen", "Royal Ghost", "Bandit", "Arrows", "Heal Spirit", "Elixir Collector"],
+    "m_rg": ["Royal Giant", "Barbarian Barrel", "Royal Ghost", "Hunter", "Fisherman", "Fireball", "Skeletons", "Electro Spirit"],
+    "m_xbow": ["Archers", "Knight", "Tesla", "X-Bow", "Fireball", "Skeletons", "Electro Spirit", "The Log"],
+    "m_hogeq": ["Firecracker", "Mighty Miner", "Tesla", "Hog Rider", "Earthquake", "Skeletons", "Electro Spirit", "Barbarian Barrel"],
+}
+ARCHETYPES.update(META26)
 BASE5 = ["bot", "swarm", "beatdown", "hogcycle", "bait"]
 # Levels the matches are PLAYED at (ours and the opponents'). SP_TRUE_LEVELS=<file> separates them from what the engine under test believes
 # (data/account_levels.json), to measure what a wrong belief costs.

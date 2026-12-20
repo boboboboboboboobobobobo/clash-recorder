@@ -152,6 +152,90 @@ def psi(state: dict, cands: list, kb: Optional[dict], memory: Optional[dict]) ->
     return np.stack([np.concatenate([s, action_vec(state, c, kb), s2, action_vec2(state, c, kb)]) for c in cands])
 
 
+N_M = 16                           # 2026-12-19 matchup block: the candidate card's own numbers against the enemy troops it would meet
+N_PSI3 = N_PSI + N_M
+TILE_PX = 20.0                     # mean of clash_recorder.tiles TILE_W 22.08 and ROW_PITCH 18.05
+
+
+def _enemy_spec(u):
+    from crsim import cards as C
+    cs = C.card_spec(u["type"]) if u.get("type") else None
+    if cs is not None and cs.units:
+        return cs.units[0][0]
+    return C.generic_unit(u.get("coarse"))
+
+
+def matchup(state: dict, cands: list, kb: Optional[dict]) -> np.ndarray:
+    """(len(cands), N_M): card statistics only, no table of counters. Enemy bodies count at the assumed enemy level and at full hit points
+    (the recorder reads neither); an unnamed enemy is crsim.cards.generic_unit of its coarse class. Row of WAIT: zeros.
+    Troop / building: enemies = the ones on our half of the play's lane or within 120 px of the spot. Spell: enemies inside its radius."""
+    from crsim import cards as C
+    out = np.zeros((len(cands), N_M), np.float32)
+    en = [(u, _enemy_spec(u)) for u in state.get("enemy_units") or [] if _xy(u)]
+    lv = C.our_levels()
+    for k, row in enumerate(cands):
+        if row is None:
+            continue
+        p = row["play"]
+        cs = C.card_spec(p.get("card"), lv.get(p.get("card")))
+        if cs is None:
+            continue
+        x, y = float(p.get("x") or 0.0), float(p.get("y") or 0.0)
+        left = x < CENTRE_X
+        dist = lambda u: ((u["x"] - x) ** 2 + (u["y"] - y) ** 2) ** 0.5  # noqa: E731
+        a = out[k]
+        if cs.spell is not None:
+            sp = cs.spell
+            hit = [(u, e) for u, e in en if dist(u) <= sp.radius * TILE_PX and (sp.hits_air if e.flying else sp.hits_ground)]
+            a[0], a[1] = len(hit) / 8.0, sum(e.hp for _, e in hit) / 4000.0
+            a[2] = sum(e.dmg / max(e.hit_s, .1) for _, e in hit) / 600.0
+            a[3] = max((e.hp for _, e in hit), default=0.0) / 4000.0
+            a[14] = sum(min(e.hp, sp.dmg) for _, e in hit) / 2000.0
+            a[15] = sum(_val(u, kb) for u, e in hit if e.hp <= sp.dmg) / 10.0
+            continue
+        if not cs.units:
+            continue
+        T = [(u, e) for u, e in en if ((u["x"] < CENTRE_X) == left and u["y"] >= OWN_HALF_Y - 20) or dist(u) <= 120.0]
+        hp = sum(u.hp * n for u, n in cs.units)
+        dps = sum(u.dmg / max(u.hit_s, .1) * n for u, n in cs.units)
+        hitd = max(u.dmg for u, _ in cs.units)
+        bodies = max(1, cs.bodies)
+        splash = any(u.splash > 0 for u, _ in cs.units)
+        air_ok, gnd_ok = any(u.hits_air for u, _ in cs.units), any(u.hits_ground for u, _ in cs.units)
+        bonly = all(u.bonly for u, _ in cs.units)
+        flying = all(u.flying for u, _ in cs.units)
+        a[10], a[11], a[12] = hp / 4000.0, dps / 600.0, hitd / 800.0
+        if not T:
+            continue
+        thp = sum(e.hp for _, e in T)
+        reach = [] if bonly else [e for _, e in T if (air_ok if e.flying else gnd_ok)]
+        a[0], a[1] = len(T) / 8.0, thp / 4000.0
+        a[2] = sum(e.dmg / max(e.hit_s, .1) for _, e in T) / 600.0
+        a[3] = max(e.hp for _, e in T) / 4000.0
+        a[4] = thp / len(T) / 1500.0
+        a[5] = sum(e.hp for e in reach) / max(thp, 1.0)
+        if reach and dps > 0:
+            if splash:
+                ttk = max(e.hp for e in reach) / dps
+            else:
+                hs = max(u.hit_s for u, _ in cs.units)
+                ttk = sum(-(-e.hp // max(hitd, 1.0)) for e in reach) * hs / bodies
+                a[7] = 1.0 - sum(min(1.0, e.hp / max(hitd, 1.0)) for e in reach) / len(reach)
+            a[6] = min(1.0, ttk / 15.0)
+        else:
+            a[6] = 1.0
+        hurts = [e for _, e in T if not e.bonly and (e.hits_air if flying else e.hits_ground)]
+        edps = sum(e.dmg / max(e.hit_s, .1) for e in hurts)
+        a[8] = min(1.0, hp / edps / 15.0) if edps > 0 else 1.0
+        a[9] = edps / max(sum(e.dmg / max(e.hit_s, .1) for _, e in T), 1.0)
+        a[13] = sum(e.hp for _, e in T if e.bonly) / max(thp, 1.0)
+    return out
+
+
+def psi3(state: dict, cands: list, kb: Optional[dict], memory: Optional[dict]) -> np.ndarray:
+    return np.concatenate([psi(state, cands, kb, memory), matchup(state, cands, kb)], axis=1)
+
+
 def action_vec(state: dict, row: Optional[dict], kb: Optional[dict]) -> np.ndarray:
     """row: a brain_policy.rank row (play, score, sim, adv); None = WAIT."""
     a = np.zeros(N_A, np.float32)
@@ -286,7 +370,8 @@ def decide(state: dict, kb: Optional[dict], memory: Optional[dict], path: Path =
         if "C_n_nets" in net and len(cands) > 1:  # learned correction, trained on rollouts in which both sides keep playing
             import brain_policy as bp
             rel = (q - q[0]).astype(np.float32)
-            q = rel + float(net["C_alpha"]) * bp.spot_scores(net, np.concatenate([X, rel[:, None]], axis=1), "C_")
+            XC = np.concatenate([X, matchup(state, cands, kb)], axis=1) if net["C_0_mu"].shape[-1] == N_PSI3 + 1 else X
+            q = rel + float(net["C_alpha"]) * bp.spot_scores(net, np.concatenate([XC, rel[:, None]], axis=1), "C_")
         i = int(np.argmax(q))
     else:
         q = np.zeros(len(cands), np.float32)

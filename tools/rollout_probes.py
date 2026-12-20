@@ -279,7 +279,7 @@ def collect(job):
             return
         if a.t >= next_t:
             next_t = a.t + rng.uniform(lo, hi)
-        x = q.psi(st, opts, sp.kb(), mem)
+        x = q.psi3(st, opts, sp.kb(), mem)
         chosen = out.get("card") if playing else ""
         jitter = (rng.gauss(0, .35), rng.gauss(0, .35))
         rows = []
