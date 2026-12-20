@@ -189,3 +189,11 @@ def test_home_and_menu_frames_are_not_result_pages():
     for fn in ("home_menu_full.png", "home_pass_royale.png", "menu_collection.png", "menu_decks.png", "reward_gold.png",
                "vs_page.png", "result_page.png", "transition_after_battle.png"):
         assert not cls(SCR / fn).name.startswith("result_"), fn
+
+
+def test_blue_chest_page_is_a_chest_not_a_menu():
+    p = FIX / "chest_reveal_blue_20261219.jpg"
+    if not p.exists():
+        pytest.skip("local fixture")
+    r = cls(p)
+    assert r.name == "chest_reveal" and r.tap == (283, 655)

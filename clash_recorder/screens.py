@@ -79,6 +79,11 @@ TAP_THROUGH = (283, 700)                          # recovery tap on an unknown p
 CHEST_PINK = ((160, 60, 180), (180, 210, 255))     # the pink top band
 CHEST_TEAL = ((75, 110, 100), (100, 255, 230))     # the teal checkered floor
 CHEST_PINK_MIN = (0.80, 0.60)                      # pink share of the top band, teal share of the floor band
+# 2026-12-19: a third palette, deep blue sky and blue checkered floor ("Tap to open", then "?" coins): measured on one live frame, top band
+# HSV 5-95 % (109-111, 214-237, 82-97), floor band (107-112, 201-226, 115-137), tab bar slate 0.003. It was read as menu_other, whose
+# Battle-tab tap stops after 4 taps. Only tried where the page would otherwise be menu_other, and only without the tab bar.
+CHEST_BLUE = ((102, 170, 60), (116, 255, 190))
+CHEST_BLUE_MIN = (0.85, 0.80)                      # blue share of the top band, of the floor band
 CHEST_TAPS = ((283, 655), (283, 700), (160, 690), (410, 690), (283, 780), (283, 820), (130, 790), (445, 800), (190, 760))   # bare-floor candidates, first clean one wins
 # 2026-12-11: on the pink/teal card page the green "Upgrade Available" bar put gem-hue pixels in every upper candidate's
 # autopilot gem box (TAP_BOX 45x30) and autopilot refused for 33 min; a candidate must now also pass that gem test
@@ -201,7 +206,7 @@ def _result_buttons(hsv: np.ndarray, bgr: np.ndarray) -> dict:
     return out
 
 
-def _chest_reveal(hsv: np.ndarray) -> dict:
+def _chest_reveal(hsv: np.ndarray, blue: bool = False) -> dict:
     """Features of the chest reveal page: {"warm": (frame, top, floor), "is": bool, "coins": [boxes], "tap": point or None}."""
     warm = _mask(hsv, *CHEST_WARM)
     f = (_frac(warm, (70, 40, 510, 850)), _frac(warm, (70, 40, 510, 150)), _frac(warm, (70, 690, 510, 850)))
@@ -214,6 +219,13 @@ def _chest_reveal(hsv: np.ndarray) -> dict:
             out["is"], out["palette"] = True, "pink"
             warm = _mask(hsv, *CHEST_TEAL)                # the bare-floor test below runs on the teal floor
             out["warm"] = (round((pink + teal) / 2, 3), round(pink, 3), round(teal, 3))
+    if not out["is"] and blue and _frac(_mask(hsv, *NAV_SLATE), NAV_BOX) < NAV_MIN:
+        bm = _mask(hsv, *CHEST_BLUE)
+        top, fl = _frac(bm, (70, 40, 510, 150)), _frac(bm, (70, 690, 510, 850))
+        out["blue"] = (round(top, 3), round(fl, 3))
+        if top >= CHEST_BLUE_MIN[0] and fl >= CHEST_BLUE_MIN[1]:
+            out["is"], out["palette"], warm = True, "blue", bm
+            out["warm"] = (round((top + fl) / 2, 3), round(top, 3), round(fl, 3))
     if not out["is"]:
         return out
     coin = _mask(hsv, *CHEST_COIN)
@@ -386,6 +398,12 @@ def classify(img: np.ndarray, cfg: dict[str, Any]) -> ScreenResult:
     blue = _frac(_mask(hsv, (100, 110, 60), (125, 255, 255)), (ax0, ay0, ax1, 780))
     d["blue"] = round(blue, 3)
     if blue >= 0.3:
+        chest = _chest_reveal(hsv, blue=True)
+        if chest["is"]:
+            d["coins"], f = chest["coins"], chest["warm"]
+            return ScreenResult("chest_reveal", round(min(1.0, 0.5 + f[0] / 2), 2), chest["tap"],
+                                f"blue chest-reveal background {f[0]:.0%} (top {f[1]:.0%}, floor {f[2]:.0%}), "
+                                f"{len(chest['coins'])} '?' coin(s); tap the floor to open", True, d)
         return ScreenResult("menu_other", round(min(1.0, 0.5 + blue), 2), TAB_BATTLE,
                             f"blue menu background {blue:.0%}, no Battle button", True, d)
     cancel = _cancel_button(hsv, bgr)
