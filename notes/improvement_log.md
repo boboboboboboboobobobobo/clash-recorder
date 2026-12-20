@@ -1844,3 +1844,22 @@ no "accuracy" key).
   then read 20 MB of weights from a cold cache). The timing test's bound is now 15 ms.
 - Full test suite (tests/): 35 failed, 2,287 passed, the same 35 failures as in the morning.
 - Open: no match played with either change; the effect of 5-7 ms per crop on the recorder's frame rate is not measured.
+
+## 2026-12-19
+
+- Troop recogniser retrained on by-eye labels of 2026-12-18 and installed (commit 104a1da): held-out 19 -> 28 of 33 named right, P.E.K.K.A
+  misnamed 13 -> 3 of 14.
+- Live record of the day (tools/match_report.py --since 20261219): 24 wins, 24 losses in 48 usable matches (2026-12-18: 11 wins, 3 losses).
+  9 of the losses were three-crown losses.
+- Queue stall at 20:22: a blue 'Tap to open' chest page was read as menu_other, the autopilot tapped the Battle tab position 4 times and stopped.
+  screens.py now reads the blue chest page as chest_reveal (855b4ce). In farm mode the autopilot no longer stops on a stuck screen: it saves the
+  frame and tries safe fallback taps every 15 s (8a17c9a). Tests pass; neither change has been seen working in the live game.
+- tools/loss_review.py (8a17c9a): over 20 archived losses, 38.5 % of princess-tower damage fell in tower-hp reading gaps, 24.2 % with only
+  unnamed enemy troops present, Hog Rider 5.9 % (top named card). Attribution is by presence, not by who hit.
+- Play model inputs: brain_q.psi (74 inputs) carries a per-lane threat value but nothing about the candidate card against the enemy troops.
+  New block brain_q.matchup (16 inputs, card statistics only; 62c497c). Check: against 12 Skeleton Army bodies P.E.K.K.A reads time-to-kill 1.0
+  (the cap) and 0.9 wasted damage, Witch 0.05 and 0.
+- RoyaleAPI, read 2026-12-19: 125 base cards on the ranked list, crsim.cards builds 122 (no record: Minion Giant, Barbarian King; Royal Chef is a
+  tower troop). 12 of the 20 most-rated ladder decks added to tools/selfplay.py (META26), base card forms only.
+- Goblin Barrel labels: 302 matches against bait and logbait (state/rl/barrel/labels, 4,778 boards). A correction trained on them alone:
+  held-out +0.053 at alpha 1, +0.083 at alpha 2. Not benchmarked alone (it would replace the general correction).

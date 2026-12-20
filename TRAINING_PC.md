@@ -188,8 +188,12 @@ Lessons paid for in earlier nights (`notes/training_20261217.md`):
   2026-12-19: the class labelled "P.E.K.K.A" until 2026-12-17 is a different troop, a light steel horned flyer (level 5 badges,
   crosses the river off the bridges like Minions; ASSUMED to be Mega Minion). Real enemy P.E.K.K.A (big, dark navy) was therefore
   named Mini P.E.K.K.A in live matches. `tools/train_unit_svm.py` now renames the old labels (`ROBOT_IS`), 33 real P.E.K.K.A and 32
-  Mega Minion crops of 2026-12-18 were labelled by eye (`data/audit/unit_labels_20261219.json`), and a retrain is in progress on
-  the laptop. Until it is installed the live bot does not recognise P.E.K.K.A.
+  Mega Minion crops of 2026-12-18 were labelled by eye (`data/audit/unit_labels_20261219.json`), and the retrained recogniser is installed
+  (commit `104a1da`: held-out 19 -> 28 of 33 named right, P.E.K.K.A misnamed 13 -> 3 of 14).
+- 2026-12-19 (commit `62c497c`): `brain_q.matchup` adds 16 inputs per candidate card (its statistics against the enemy troops it would
+  meet). Label files written from then on are 90 columns wide; `tools/train_decide.py --matchup` reads them, older 74-column files are
+  skipped with that flag. `tools/selfplay.py` has `now` (the live deck) and 12 RoyaleAPI ladder decks (`m_*`), so `--arch every` and the
+  benchmark now cover 29 opponent decks.
 - Enemy spells are never recognised; `clash_recorder/spells.py` skips Goblin Barrel by name. In-flight detection is not built.
 - Layout fix of 2026-12-19 (commit `3ea535b`): arenas with a blue wall above the card strip made the elixir read 0 and the bot
   stopped playing. Fixed in `clash_recorder/layout.py`; seen working in live matches the same day (the bot played cards again).
