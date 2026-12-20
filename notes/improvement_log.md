@@ -1863,3 +1863,36 @@ no "accuracy" key).
   tower troop). 12 of the 20 most-rated ladder decks added to tools/selfplay.py (META26), base card forms only.
 - Goblin Barrel labels: 302 matches against bait and logbait (state/rl/barrel/labels, 4,778 boards). A correction trained on them alone:
   held-out +0.053 at alpha 1, +0.083 at alpha 2. Not benchmarked alone (it would replace the general correction).
+
+## 2026-12-20 (night loop, laptop)
+
+**Simulator swarm view was wrong.** `crsim/synth.py` reported each swarm as one badge. Real matches of 2026-12-19 (24,506 samples)
+show 3+ Skeletons on 46 % of samples with any, 8+ on 14 %; Barbarians 3+ 47 %; Bats 3+ 51 %. New `SP_SWARM_FRAC=0.6` (default 0 =
+old view) reports 60 % of a swarm's bodies, at most 8. Label and benchmark runs should use it. New `PROBE_CROWD=3` in
+`tools/rollout_probes.py` adds a probe when 3+ enemy bodies are on our half (boards with 3+ bodies in front of a card: 5 % -> 21 %).
+
+**Play model: nothing installed, `data/brain/q.npz` unchanged.** All benchmarks paired against live, `--deck now`, 29 opponent decks,
+`OPP_BOT=human SP_REAL=1 DECK_SIM_LEVELS_UP=2`. Rule: gained - lost >= 1.64*sqrt(gained+lost).
+
+| candidate | view | pairs | cand | live | gained/lost | verdict |
+|---|---|---|---|---|---|---|
+| cand_m_a2 (m3 labels, matchup, alpha 2) | old | 229 | 72.5 % | 78.6 % | 20/34 | rejected |
+| cand2_m (m3+crowd, matchup) | old | 260 | 80.4 % | 81.2 % | - | tie, stopped |
+| cand2_m | 0.6 | 290 | 80.3 % | 79.7 % | 40/38 | tie |
+| c3 (s6 labels only, matchup) | 0.6 | 522 | 80.3 % | 83.0 % | 52/66 | rejected |
+| live, wait_bias 0.8 | 0.6 | 522 | 70.9 % | 78.0 % | 54/91 | worse |
+| live, wait_bias 1.4 | 0.6 | 522 | 75.1 % | 77.4 % | 60/72 | not better |
+| c4 (all s6 labels, 10,604 boards) + wait_bias 1.4 | 0.6 | 522 | 83.1 % | 79.5 % | 76/57 | narrow pass |
+| same, confirmation on fresh seeds | 0.6 | 580 | 78.4 % | 80.3 % | 66/77 | failed -> not installed |
+| c4 + wait_bias 1.7 | 0.6 | see log | ~70 % | ~81 % | - | worse |
+
+Readings: (1) the 16 matchup inputs alone gave no held-out gain (+0.0404 vs +0.0406); (2) held-out label gain (+0.04) does not
+turn into match wins - five candidates in a row tie or lose; (3) wait_bias 1.1 is near the optimum, both directions lose;
+(4) a single 522-pair pass at the threshold was noise - always confirm on fresh seeds. Live per deck under the 0.6 view: swarm 50 %,
+lavaloon 50 %, bait / m_egolem / m_gyfurnace / m_bait 60 %. The simulator is easier than ladder (live went 24-24 for real on 12-19).
+
+**Recogniser (installed, `data/unit_svm`):** 28 -> 32 classes with 150 by-eye labels (`data/audit/unit_labels_20261219b.json`),
+trained `--min-matches 2`. Held-out by match: 91.6 % of 10,357 (was 91.4 %); Witch 94 % (n 78), Baby Dragon 97 % (n 40),
+P.E.K.K.A 36 % (n 28, was 0 of 19; confused with Mini P.E.K.K.A - needs more matches), Skeletons 93 %. On unlabelled crops, 35 of 60
+new Witch / Baby Dragon calls were right by eye, 14 wrong. Backup of the old model: `state/backups/20261219/unit_svm_b/`.
+Still unnamed in crops: gold-armoured knight, goblin in barrel armour, grey-bearded giant, lava-pot building.

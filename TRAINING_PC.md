@@ -217,3 +217,15 @@ Lessons paid for in earlier nights (`notes/training_20261217.md`):
 He reads short, plain messages. Lead with the result, give real numbers (matches, wins for both models, seed range), say what was
 not checked, and never call something better or working unless a run in this session showed it. After each piece of work list:
 files changed; commands run with exit codes; checks and their results; and "not verified in the game" unless he saw it live.
+
+
+## 9. Settings found on 2026-12-20 (use these for every label and benchmark run)
+
+- `SP_SWARM_FRAC=0.6`: the simulated recorder reports 60 % of a swarm's bodies (max 8), as real matches show. Without it a swarm
+  is one badge and the model never learns what a swarm looks like.
+- `PROBE_CROWD=3`: extra label boards when 3+ enemy bodies are on our half.
+- Labels from this view: `state/rl/s6/labels` (656 files, 10,604 boards). Older folders (`m3`, `crowd`, `barrel`) used the old view.
+- A candidate that passes one 500-pair benchmark at the threshold must pass a second one on fresh seeds before install
+  (one did pass and then failed, see `notes/improvement_log.md`).
+- Five label-trained candidates tied or lost against live on the laptop. The big machine should spend its budget on many more
+  realistic-view labels (10x) and on longer rollout horizons, not on more inputs.
